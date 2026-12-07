@@ -170,3 +170,18 @@ table.rd-terse td > .sub { display: none }
 /* r4: export bar in the parts sheet */
 .rd-exbar { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; margin: 0 0 14px; padding: 10px 14px; border-radius: 14px; background: var(--surface) }
 .rd-exbar span { flex: 1 1 200px; color: var(--muted); font-size: 13px }
+/* r5: every section tab always visible (no horizontal scrolling) */
+@media (max-width: 1024px) {
+  .nav-in { height: auto !important; flex-wrap: wrap !important; padding: 8px 14px 0 !important; gap: 6px 10px !important }
+  .nav-tools { margin-left: auto !important }
+  .tabs { order: 3 !important; flex: 1 1 100% !important; display: grid !important; grid-template-columns: repeat(7, minmax(0, 1fr)) !important; overflow: visible !important; height: auto !important; -webkit-mask-image: none !important; mask-image: none !important }
+  .tab { justify-content: center !important; padding: 10px 4px !important; min-height: 40px !important; height: auto !important; min-width: 0 !important }
+}
+@media (max-width: 760px) {
+  .tab b { display: none !important }
+  .tab { font-size: 13px !important }
+}
+@media (max-width: 620px) {
+  .tabs { grid-template-columns: repeat(4, minmax(0, 1fr)) !important }
+  .tab { padding: 8px 2px !important; min-height: 36px !important; font-size: 12.5px !important; white-space: nowrap !important; overflow: hidden !important; text-overflow: ellipsis !important }
+}

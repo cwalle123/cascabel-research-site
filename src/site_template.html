@@ -619,6 +619,21 @@ table.rd-terse td > .sub { display: none }
 /* r4: export bar in the parts sheet */
 .rd-exbar { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; margin: 0 0 14px; padding: 10px 14px; border-radius: 14px; background: var(--surface) }
 .rd-exbar span { flex: 1 1 200px; color: var(--muted); font-size: 13px }
+/* r5: every section tab always visible (no horizontal scrolling) */
+@media (max-width: 1024px) {
+  .nav-in { height: auto !important; flex-wrap: wrap !important; padding: 8px 14px 0 !important; gap: 6px 10px !important }
+  .nav-tools { margin-left: auto !important }
+  .tabs { order: 3 !important; flex: 1 1 100% !important; display: grid !important; grid-template-columns: repeat(7, minmax(0, 1fr)) !important; overflow: visible !important; height: auto !important; -webkit-mask-image: none !important; mask-image: none !important }
+  .tab { justify-content: center !important; padding: 10px 4px !important; min-height: 40px !important; height: auto !important; min-width: 0 !important }
+}
+@media (max-width: 760px) {
+  .tab b { display: none !important }
+  .tab { font-size: 13px !important }
+}
+@media (max-width: 620px) {
+  .tabs { grid-template-columns: repeat(4, minmax(0, 1fr)) !important }
+  .tab { padding: 8px 2px !important; min-height: 36px !important; font-size: 12.5px !important; white-space: nowrap !important; overflow: hidden !important; text-overflow: ellipsis !important }
+}
 
 /*RD-CSS-END*/
 </style></head>
@@ -634,7 +649,7 @@ table.rd-terse td > .sub { display: none }
     <button class="tab" role="tab" data-tab="poc"><b>05</b>POC</button>
     <button class="tab" role="tab" data-tab="v1"><b>06</b>V1</button>
   </nav>
-  <div class="nav-tools"><span class="wn-wrap up-wrap"><button class="btn up-btn" id="upBtn" type="button" aria-expanded="false" aria-controls="upPanel" title="Check GitHub for a newer version of this site">Update<i class="wn-dot" id="upDot" hidden></i></button><div class="wn-panel up-panel" id="upPanel" role="dialog" aria-label="Site updates" hidden></div></span><span class="wn-wrap"><button class="btn" id="wnBtn" type="button" aria-expanded="false" aria-controls="wnPanel">What's new<i class="wn-dot" id="wnDot" hidden></i></button><div class="wn-panel" id="wnPanel" role="dialog" aria-label="Recent changes" hidden></div></span><button class="btn" id="toggleAll" type="button">Expand all</button><button class="btn primary" id="tourBtn" type="button">Tutorial</button></div>
+  <div class="nav-tools"><span class="wn-wrap up-wrap"><button class="btn up-btn" id="upBtn" type="button" aria-expanded="false" aria-controls="upPanel" title="Check GitHub for a newer version of this site">Update<i class="wn-dot" id="upDot" hidden></i></button><div class="wn-panel up-panel" id="upPanel" role="dialog" aria-label="Site updates" hidden></div></span><span class="wn-wrap"><button class="btn" id="wnBtn" type="button" aria-expanded="false" aria-controls="wnPanel">What's new<i class="wn-dot" id="wnDot" hidden></i></button><div class="wn-panel" id="wnPanel" role="dialog" aria-label="Recent changes" hidden></div></span><button class="btn primary" id="tourBtn" type="button">Tutorial</button></div>
 </div></header>
 
 <main>
@@ -1235,12 +1250,6 @@ document.querySelectorAll("details").forEach((d, i) => {
   if (d.open && d.dataset.tool) setTimeout(() => loadTool(d), 0);
 });
 { const mf = $("p-map-fold"); if (mf) mf.addEventListener("toggle", () => { if (mf.open) loadMap(); }); }
-let allOpen = false;
-$("toggleAll").addEventListener("click", () => {
-  allOpen = !allOpen;
-  document.querySelectorAll(".page:not([hidden]) details:not([data-tool])").forEach(d => d.open = allOpen);
-  $("toggleAll").textContent = allOpen ? "Collapse all" : "Expand all";
-});
 const TOOL_THEME = ".tab[aria-selected=\"true\"],.chip[aria-pressed=\"true\"],.seg button[aria-pressed=\"true\"]{color:#0c1a14!important}.card,.kpi,.panel,details{border-radius:6px}td.r,th.r,.kpi b,.num{font-variant-numeric:tabular-nums}::selection{background:#8fd4b4;color:#0c1a14}";
 const DARK = ":root{--bg:#0b0c0e!important;--surface:#121418!important;--ink:#e3e6ea!important;--muted:#9aa1ab!important;--line:#262a31!important;--soft:#1b1f25!important;--accent:#8fd4b4!important;--fit:#8fd4b4!important;--big:#d97a6c!important;--heavy:#d9a75b!important;--no:#3a4049!important;--c1:#8fd4b4!important;--c2:#d9a75b!important;--c3:#8b93c9!important;--c4:#d97a6c!important;--c5:#6fb0bd!important;--c6:#5c9a80!important;--c7:#c8b98c!important;--c8:#8a9099!important;--c9:#a9bb72!important;--c10:#b48fae!important;color-scheme:dark!important}body{background:#0b0c0e!important}.leaflet-tile{filter:brightness(1.05) saturate(.6)}.leaflet-container{background:#0b0c0e!important}" + TOOL_THEME;
 const TOOL_HIDE = {
@@ -1526,7 +1535,7 @@ const TOUR = [
   { tab: "sensitivity", sel: "#s-delta", t: "What drives cost", p: "Each bar shows how one requirement change moves the cheapest compliant drone. Green saves, red costs." },
   { tab: "poc", sel: "#p-cards", t: "The proof of concept", p: "O001 with a manual battery swap is the POC; the automatic-swap version is the production target." },
   { tab: "poc", sel: "#p-map", t: "Coverage on Aruba", p: "Choose payload and wind; drag or click to move the hub. Without internet an offline island outline is shown." },
-  { tab: "overview", sel: "#tourBtn", t: "Replay any time", p: "Use 'Expand all' to open every explanation on a tab, and this button to replay the tour." }];
+  { tab: "overview", sel: "#tourBtn", t: "Replay any time", p: "Press this button any time to replay the tour." }];
 let tourI = -1, tourEls = null;
 function tourEnd() { if (!tourEls) return; tourEls.forEach(e => e.remove()); tourEls = null; tourI = -1; document.removeEventListener("keydown", tourKey); window.removeEventListener("resize", tourPlace); window.removeEventListener("scroll", tourPlace, true); }
 function tourKey(e) { if (e.key === "Escape") { e.preventDefault(); tourEnd(); } else if (e.key === "ArrowRight") tourGo(tourI + 1); else if (e.key === "ArrowLeft") tourGo(tourI - 1); }
@@ -1742,7 +1751,7 @@ function hookShow() {
 }
 
 function run() { markKeep(); adjustables(); clampText(); clampCallout(); clampLists(); clampTables(); capKpis(); plusRows(); reveal(); }
-const ta = document.getElementById("toggleAll"); if (ta) { ta.textContent = "Show all details"; new MutationObserver(() => { const t = ta.textContent; if (t === "Expand all") ta.textContent = "Show all details"; else if (t === "Collapse all") ta.textContent = "Hide details"; }).observe(ta, { childList: true, characterData: true, subtree: true }); }
+
 hookShow(); run();
 window.addEventListener("load", run);
 })();

@@ -168,7 +168,7 @@ function hookShow() {
 }
 
 function run() { markKeep(); adjustables(); clampText(); clampCallout(); clampLists(); clampTables(); capKpis(); plusRows(); reveal(); }
-const ta = document.getElementById("toggleAll"); if (ta) { ta.textContent = "Show all details"; new MutationObserver(() => { const t = ta.textContent; if (t === "Expand all") ta.textContent = "Show all details"; else if (t === "Collapse all") ta.textContent = "Hide details"; }).observe(ta, { childList: true, characterData: true, subtree: true }); }
+
 hookShow(); run();
 window.addEventListener("load", run);
 })();
