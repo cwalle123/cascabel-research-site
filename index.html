@@ -703,7 +703,6 @@ body { background-image: radial-gradient(color-mix(in oklab, var(--ink) 9%, tran
     <div class="bh"><h2>SMART goals</h2><p>Five goals frame the work. Every required result links to the section that delivers it.</p></div>
     <div class="grid2" id="goalCards"></div>
   </section>
-  <div class="feeds"><span class="arrow">→</span><div><span class="label">Feeds into 01 · Market</span><p>Start with the products: what is sold, how heavy and big it is, and how much delivery demand it creates.</p></div><button class="btn" data-goto="market">Go to Market</button></div>
 </div>
 
 <!-- ============ MARKET ============ -->
@@ -845,7 +844,6 @@ body { background-image: radial-gradient(color-mix(in oklab, var(--ink) 9%, tran
   <details class="more" id="d-catalogue" data-tool="boxfit"><summary>Open the full product catalogue &amp; fit tool <span class="hint">· 53,202 products, categories, include-in-transport ticks, explorer</span></summary><div class="in"><p class="sub">The original research tool. Change the box, the weight limits, tick families to include, search single products and export CSV.</p><div class="toolslot"></div></div></details>
 
   </div></details>
-  <div class="feeds"><span class="arrow">→</span><div><span class="label">Feeds into 02 · Requirements</span><p>The 40 × 30 × 25 cm box and 2.25 kg design / 2.5 kg max come from here (<span class="f2fit"></span> of purchases fit). The subscription price sets the €2,500 hard budget per POC drone.</p></div><button class="btn" data-goto="requirements">Go to Requirements</button></div>
 </div>
 
 <!-- ============ REQUIREMENTS ============ -->
@@ -935,7 +933,6 @@ body { background-image: radial-gradient(color-mix(in oklab, var(--ink) 9%, tran
       <li>Rules: 120 m ceiling and airport zones reported for Curaçao; no published delivery or beyond-line-of-sight rules found for any island (open).</li>
     </ul></div></details>
 
-  <div class="feeds"><span class="arrow">→</span><div><span class="label">Feeds into 03 · Concepts</span><p>25 requirements plus the hard €2,500 POC budget (strict landed basis) become the gate every concept must pass.</p></div><button class="btn" data-goto="concepts">Go to Concepts</button></div>
 </div>
 
 <!-- ============ CONCEPTS ============ -->
@@ -986,7 +983,6 @@ body { background-image: radial-gradient(color-mix(in oklab, var(--ink) 9%, tran
   </section>
   <details class="more" data-tool="concepts"><summary>Open the full concept explorer <span class="hint">· filters, relax-a-requirement, failure reasons, every concept's details</span></summary><div class="in"><div class="toolslot"></div></div></details>
   </div></details></div></details>
-  <div class="feeds"><span class="arrow">→</span><div><span class="label">Feeds into 04 · Sensitivity</span><p>At the POC levels P2 fits at €2,421 on L2. Next: what each route, the box and redundancy do to the minimum budget.</p></div><button class="btn" data-goto="sensitivity">Go to Sensitivity</button></div>
 </div>
 
 <!-- ============ SENSITIVITY ============ -->
@@ -1029,7 +1025,6 @@ body { background-image: radial-gradient(color-mix(in oklab, var(--ink) 9%, tran
   <details class="more"><summary>All 48 scenarios <span class="hint">· best design per scenario</span></summary><div class="in scroll"><table id="scenTable"></table></div></details>
   <details class="more" data-tool="explorer"><summary>Open the requirement explorer <span class="hint">· sortable scenarios, Pareto designs, near-misses</span></summary><div class="in"><div class="toolslot"></div></div></details>
   </div></details></div></details>
-  <div class="feeds"><span class="arrow">→</span><div><span class="label">Feeds into 05 · POC</span><p>Route L2 and no parachute rule leave one strong build under the cap: P2 becomes the POC, with P1 as the second option if the forwarder quote is low enough.</p></div><button class="btn" data-goto="poc">Go to POC</button></div>
 </div>
 
 <!-- ============ POC ============ -->
@@ -1107,7 +1102,6 @@ body { background-image: radial-gradient(color-mix(in oklab, var(--ink) 9%, tran
   </section></div></details>
   
 
-  <div class="feeds"><span class="arrow">→</span><div><span class="label">Feeds into 06 · V1</span><p>POC flights validate flight time, range and swap. V1 then adds the dock, automatic swap and production-grade avionics, up to €5,000 per drone.</p></div><button class="btn" data-goto="v1">Go to V1</button></div>
 </div>
 <!-- ============ V1 ============ -->
 <div class="page" data-page="v1" hidden>
@@ -1142,7 +1136,6 @@ body { background-image: radial-gradient(color-mix(in oklab, var(--ink) 9%, tran
       <div class="card"><span class="label">Operations</span><h3 style="margin-top:6px">Energy cost and a typical flight day</h3><p class="sub" style="margin-top:6px">Energy, battery wear and staff time per day per drone to make recurring costs and profit per subscriber exact.</p></div>
     </div>
   </section></div></details>
-  <div class="feeds"><span class="arrow">↺</span><div><span class="label">Back to the start</span><p>POC and V1 test data (real flight time, real orders) feed back into the market model and the requirements.</p></div><button class="btn" data-goto="overview">Back to Overview</button></div>
 </div>
 
 </main>
@@ -1189,7 +1182,7 @@ function show(tab, anchor) {
 }
 document.querySelectorAll(".tab").forEach(b => b.addEventListener("click", () => show(b.dataset.tab)));
 // ---- Update: checks GitHub Pages for a newer build; one click gets it ----
-const BUILD = {"version": "2026.12.07-1856-4422ee", "built": "2026-12-07T18:56:49Z", "notes": ["Page navigator and scroll hint", "Shorter tab intros, one-row numbers", "All tabs always visible"]};
+const BUILD = {"version": "2026.12.07-1857-185666", "built": "2026-12-07T18:57:52Z", "notes": ["Page navigator and scroll hint", "Shorter tab intros, one-row numbers", "All tabs always visible"]};
 const PAGES_URL = "https://cwalle123.github.io/cascabel-research-site/";
 (function initUpdate() {
   const btn = $("upBtn"), panel = $("upPanel"), dot = $("upDot"); if (!btn || !panel) return;
