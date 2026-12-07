@@ -1202,7 +1202,7 @@ function show(tab, anchor) {
 }
 document.querySelectorAll(".tab").forEach(b => b.addEventListener("click", () => show(b.dataset.tab)));
 // ---- Update: checks GitHub Pages for a newer build; one click gets it ----
-const BUILD = {"version": "2026.12.07-2242-bc82c8", "built": "2026-12-07T22:42:45Z", "notes": ["Real prices for every part; assembly guides", "Landing gear fixed; 3D model next to the POC and V1 intros", "Page navigator and scroll hint"]};
+const BUILD = {"version": "2026.12.07-2253-830dc6", "built": "2026-12-07T22:53:35Z", "notes": ["Real prices for every part; assembly guides", "Landing gear fixed; 3D model next to the POC and V1 intros", "Page navigator and scroll hint"]};
 const PAGES_URL = "https://cwalle123.github.io/cascabel-research-site/";
 (function initUpdate() {
   const btn = $("upBtn"), panel = $("upPanel"), dot = $("upDot"); if (!btn || !panel) return;
@@ -2031,7 +2031,7 @@ let THREEP = null;
 function loadThree() {
   if (window.THREE) return Promise.resolve(window.THREE);
   if (THREEP) return THREEP;
-  THREEP = new Promise((res, rej) => { const s = document.createElement("script"); s.src = "https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"; const to = setTimeout(() => rej(new Error("timeout")), 8000);
+  THREEP = new Promise((res, rej) => { const s = document.createElement("script"); s.src = "https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"; const to = setTimeout(() => rej(new Error("timeout")), 30000);
     s.onload = () => { clearTimeout(to); window.THREE ? res(window.THREE) : rej(new Error("no THREE")); }; s.onerror = () => { clearTimeout(to); rej(new Error("load")); }; document.head.appendChild(s); });
   THREEP.catch(() => { THREEP = null; });
   return THREEP;
@@ -2284,12 +2284,19 @@ function heroMinis() {
     b.addEventListener("click", () => open3d(d));
     const stage = b.querySelector(".hm-stage");
     const active = () => m.vis && !document.hidden && $("mBack").hidden;
-    const start = () => { if (m.started) return; m.started = true;
-      loadThree().then(T => { stage.innerHTML = ""; m.stop = build3d(T, d, { host: stage, still, active }); })
-        .catch(() => { const v = svgViews(d), i = v.indexOf("<svg"); stage.innerHTML = v.slice(i, v.indexOf("</svg>", i) + 6); b.querySelector(".hm-hint").textContent = "3D needs internet · open ↗"; }); };
+    /* r8: show the drawing at once, swap in the live 3D model as soon as three.js is there (retry if the first load was slow/failed) */
+    const hint = b.querySelector(".hm-hint");
+    const drawing = () => { const v = svgViews(d), i = v.indexOf("<svg"); stage.innerHTML = v.slice(i, v.indexOf("</svg>", i) + 6); };
+    let tries = 0;
+    const go3d = T => { if (m.stop) return; try { stage.innerHTML = ""; m.stop = build3d(T, d, { host: stage, still, active }); hint.textContent = "open ↗"; } catch (err) { console.warn("hero 3D", err); m.stop = null; drawing(); hint.textContent = "open 3D ↗"; } };
+    const attempt = () => loadThree().then(go3d).catch(() => { if (++tries < 6 && navigator.onLine !== false) { hint.textContent = "loading 3D…"; setTimeout(attempt, 4000 * tries); } else hint.textContent = "3D needs internet · open ↗"; });
+    const start = () => { if (m.started) return; m.started = true; if (window.THREE) return go3d(window.THREE); drawing(); hint.textContent = "loading 3D…"; attempt(); };
+    addEventListener("online", () => { if (m.started && !m.stop) attempt(); });
     if ("IntersectionObserver" in window) new IntersectionObserver(es => { es.forEach(e => { m.vis = e.isIntersecting && b.offsetParent !== null; }); if (m.vis) { start(); m.stop && m.stop.resume(); } }).observe(b);
     else { m.vis = true; start(); }
   });
+  const pre = () => loadThree().catch(() => {});
+  if (document.readyState === "complete") setTimeout(pre, 1500); else addEventListener("load", () => setTimeout(pre, 1500), { once: true });
   document.addEventListener("visibilitychange", resumeAll);
   new MutationObserver(resumeAll).observe($("mBack"), { attributes: true, attributeFilter: ["hidden"] });
 }
