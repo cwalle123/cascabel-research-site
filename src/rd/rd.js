@@ -9,7 +9,7 @@ const inFold = el => !!el.closest("details, .mback, .wn-panel, .tour-pop");
 /* 0 · importance allowlist (r4): these state a tab's purpose, its key result/decision, or feed the next step.
    They are never clamped, whatever their length. Folds listed in KEEP_OPEN start open. See site/r4_progress.md. */
 const KEEP = [
-  '[data-page="overview"] .hero p.lede', '[data-page="overview"] .hero .callout', '#ovKpis', '#goalCards ul',
+  '[data-page="overview"] .hero p.lede', '[data-page="overview"] .hero .callout', '#ovKpis',
   '[data-page="requirements"] .hero p.lede', '#r2-budget .bh > p',
   '[data-page="concepts"] .hero p.lede', '#c3Best',
   '[data-page="poc"] .hero p.lede', '#p-next ul',
@@ -108,7 +108,7 @@ function capKpis() {
 function plusRows() {
   /* small folds (a few lines of plain text) are not worth a click: show them inline */
   $$("details.more, details.note").forEach(d => {
-    if (d.dataset.rdi) return; d.dataset.rdi = 1;
+    if (d.dataset.rdi) return; d.dataset.rdi = 1; if (d.closest("#goalCards")) return; /* r7: required results always stay a + row */
     const sum = d.querySelector(":scope > summary"); if (!sum) return;
     const kids = [...d.children].filter(x => x !== sum);
     const txt = kids.map(x => x.textContent).join(" ").replace(/\s+/g, " ").trim();
@@ -173,7 +173,35 @@ function hookShow() {
   wrapped.rd = 1; try { show = wrapped; } catch (e) {} window.show = wrapped;
 }
 
-function run() { markKeep(); setTimeout(() => $$(".kpis").forEach(kcols), 0); adjustables(); clampText(); clampCallout(); clampLists(); clampTables(); capKpis(); plusRows(); reveal(); }
+/* r7 · soft scroll hint + bottom page navigator */
+function pager() {
+  const tabs = $$(".tabs .tab"); if (!tabs.length) return;
+  const go = t => { const b = document.querySelector(`.tabs .tab[data-tab="${t}"]`); if (b) { b.click(); scrollTo({ top: 0, behavior: "smooth" }); } };
+  $$(".page[data-page]").forEach(pg => {
+    if (pg.querySelector(":scope > .rd-pager")) return;
+    const i = tabs.findIndex(t => t.dataset.tab === pg.dataset.page); if (i < 0) return;
+    const nm = t => t.textContent.replace(/^\s*\d+\s*/, "").trim(), no = t => (t.querySelector("b") || {}).textContent || "";
+    const nav = document.createElement("nav"); nav.className = "rd-pager"; nav.setAttribute("aria-label", "Page navigation");
+    const btn = (j, cls, html, lab) => `<button type="button" class="${cls}" ${j < 0 || j >= tabs.length || j === i ? "disabled" : `data-go="${tabs[j].dataset.tab}"`} aria-label="${lab}">${html}</button>`;
+    const prev = tabs[i - 1], next = tabs[i + 1];
+    nav.innerHTML = btn(0, "rp-end", "⏮", "First page") +
+      btn(i - 1, "rp-side", prev ? `<span>‹</span><small>${no(prev)}</small> <em class="rp-nm">${nm(prev)}</em>` : "", prev ? "Previous: " + nm(prev) : "No previous page") +
+      `<span class="rp-cur" aria-current="page"><small>${no(tabs[i])}</small> ${nm(tabs[i])}</span>` +
+      btn(i + 1, "rp-side", next ? `<small>${no(next)}</small> <em class="rp-nm">${nm(next)}</em> <span>›</span>` : "", next ? "Next: " + nm(next) : "No next page") +
+      btn(tabs.length - 1, "rp-end", "⏭", "Last page");
+    nav.addEventListener("click", e => { const b = e.target.closest("[data-go]"); if (b) go(b.dataset.go); });
+    pg.appendChild(nav);
+  });
+  if (!document.querySelector(".rd-hint")) {
+    const h = document.createElement("button"); h.type = "button"; h.className = "rd-hint"; h.setAttribute("aria-label", "Scroll down for more"); h.innerHTML = '<svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M6 9l6 6 6-6" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+    h.addEventListener("click", () => scrollBy({ top: innerHeight * 0.8, behavior: "smooth" }));
+    document.body.appendChild(h);
+    let raf = 0; const upd = () => { raf = 0; const left = document.documentElement.scrollHeight - (scrollY + innerHeight); h.classList.toggle("on", left > 240 && !((document.querySelector(".tour-card") || {}).offsetParent)); };
+    const q = () => { if (!raf) raf = requestAnimationFrame(upd); };
+    addEventListener("scroll", q, { passive: true }); addEventListener("resize", q); document.addEventListener("click", () => setTimeout(q, 80)); new ResizeObserver(q).observe(document.body); q();
+  }
+}
+function run() { markKeep(); pager(); setTimeout(() => $$(".kpis").forEach(kcols), 0); adjustables(); clampText(); clampCallout(); clampLists(); clampTables(); capKpis(); plusRows(); reveal(); }
 
 hookShow(); run();
 window.addEventListener("load", run);

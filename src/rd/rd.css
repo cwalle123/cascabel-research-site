@@ -195,3 +195,24 @@ table.rd-terse td > .sub { display: none }
 .kpis.rd-row > .kpi:last-child:nth-child(odd) { grid-column: auto !important }
 /* r6: faint dot grid across the whole page, not only the tab headers */
 body { background-image: radial-gradient(color-mix(in oklab, var(--ink) 9%, transparent) 1px, transparent 1.3px) !important; background-size: 20px 20px !important; background-attachment: fixed !important }
+/* r7: soft "more below" hint */
+.rd-hint { position: fixed; left: 50%; bottom: 14px; transform: translate(-50%, 6px); z-index: 40; appearance: none; border: 0; background: none; padding: 6px 10px; color: var(--muted); opacity: 0; pointer-events: none; cursor: pointer; transition: opacity .5s ease, transform .5s ease }
+.rd-hint.on { opacity: .32; transform: translate(-50%, 0); pointer-events: auto; animation: rdHint 2.8s ease-in-out infinite }
+.rd-hint:hover { opacity: .7 }
+@keyframes rdHint { 0%, 100% { translate: 0 0 } 50% { translate: 0 4px } }
+@media (prefers-reduced-motion: reduce) { .rd-hint.on { animation: none } }
+@media print { .rd-hint, .rd-pager { display: none !important } }
+/* r7: bottom page navigator (first · previous · current · next · last) */
+.rd-pager { display: flex; align-items: center; justify-content: center; gap: 6px; margin: 56px auto 8px; padding: 6px; width: fit-content; max-width: 100%; border: 1px solid var(--line); border-radius: 999px; background: color-mix(in oklab, var(--surface) 80%, transparent); backdrop-filter: blur(6px) }
+.rd-pager button, .rd-pager .rp-cur { appearance: none; border: 0; background: none; color: var(--muted); font: 500 13.5px var(--body); padding: 9px 14px; border-radius: 999px; white-space: nowrap; display: inline-flex; align-items: center; gap: 6px }
+.rd-pager button { cursor: pointer; transition: background .2s, color .2s }
+.rd-pager button:not([disabled]):hover { background: var(--soft); color: var(--ink) }
+.rd-pager button[disabled] { opacity: .3; cursor: default }
+.rd-pager .rp-side[disabled]:empty { display: none }
+.rd-pager .rp-cur { color: var(--accent); background: color-mix(in oklab, var(--accent) 13%, transparent); font-weight: 600 }
+.rd-pager small { font: 500 10.5px var(--mono); opacity: .75 }
+.rd-pager .rp-end { font-size: 12px; padding: 9px 11px }
+.rd-pager .rp-side span { font-size: 17px; line-height: 1 }
+@media (max-width: 620px) { .rd-pager { gap: 2px; margin-top: 40px } .rd-pager button, .rd-pager .rp-cur { padding: 8px 9px; font-size: 12.5px } .rd-pager .rp-side small { display: none } }
+.rd-pager em { font-style: normal }
+@media (max-width: 480px) { .rd-pager .rp-side .rp-nm { display: none } .rd-pager .rp-side small { display: inline } }
