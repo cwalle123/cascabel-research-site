@@ -402,6 +402,13 @@ function loadThree() {
   THREEP.catch(() => { THREEP = null; });
   return THREEP;
 }
+/* Landing gear: box-straddling T-skids (two downtubes outside the box, skids along the box's long side). Falls back to a safe layout
+   derived from the box size for designs without a gear spec (V1: box/dock interface still open). Never intersects the box. */
+function gearOf(g) {
+  const bx = g.box_mm, gg = g.gear || {}, gap = gg.box_gap_mm || 30, clr = gg.box_ground_clearance_mm || 65;
+  const h = Math.max(gg.height_mm || 0, gap + bx[2] + clr), track = Math.max(gg.track_mm || 0, bx[1] + 2 * 90), skid = Math.max(gg.skid_length_mm || 0, track);
+  return { h, track, skid, dt: gg.downtube_d_mm || 25, sd: gg.skid_d_mm || 16, gap, clr: h - gap - bx[2], spec: !!g.gear };
+}
 function svgViews(d) {
   const g = d.geometry, pr = g.prop_diameter_mm / 2, bp = g.body_plate_mm, bx = g.box_mm, bc = g.battery_cassette_mm, M = g.motor_positions_m.map(p => [p[0] * 1000, p[1] * 1000]);
   const ext = Math.max(...M.map(p => Math.hypot(p[0], p[1]))) + pr + 40, s = 300 / ext, cx = 320, cy = 320;
@@ -410,22 +417,27 @@ function svgViews(d) {
   M.forEach(p => { top += `<line x1="${cx}" y1="${cy}" x2="${cx + p[0] * s}" y2="${cy - p[1] * s}" stroke="#4a515c" stroke-width="${Math.max(2, g.arm_diameter_mm * s)}" stroke-linecap="round"/>`; });
   M.forEach(p => { top += `<circle cx="${cx + p[0] * s}" cy="${cy - p[1] * s}" r="${pr * s}" fill="rgba(143,212,180,.07)" stroke="rgba(143,212,180,.55)" stroke-dasharray="4 3"/><circle cx="${cx + p[0] * s}" cy="${cy - p[1] * s}" r="${Math.max(5, 28 * s)}" fill="#9aa1ab"/>`; });
   top += `<rect x="${cx - bx[0] / 2 * s}" y="${cy - bx[1] / 2 * s}" width="${bx[0] * s}" height="${bx[1] * s}" fill="none" stroke="#e3e6ea" stroke-opacity=".5" stroke-dasharray="6 4"/>`;
+  const G = gearOf(g);
+  [-1, 1].forEach(k => { const y = cy - k * G.track / 2 * s; top += `<line x1="${cx - G.skid / 2 * s}" x2="${cx + G.skid / 2 * s}" y1="${y}" y2="${y}" stroke="#6b727c" stroke-width="${Math.max(2, G.sd * s)}" stroke-linecap="round"/><circle cx="${cx}" cy="${y}" r="${Math.max(3, G.dt / 2 * s)}" fill="#6b727c"/>`; });
   const hex = [...Array(6)].map((_, i) => { const a = Math.PI / 6 + i * Math.PI / 3, r = bp[0] / 2 * s; return `${cx + r * Math.cos(a)},${cy + r * Math.sin(a)}`; }).join(" ");
-  top += `<polygon points="${hex}" fill="#2b2f36" stroke="#8fd4b4" stroke-opacity=".5"/><rect x="${cx - bc[0] / 2 * s}" y="${cy - bc[1] / 2 * s}" width="${bc[0] * s}" height="${bc[1] * s}" fill="#d9a75b" fill-opacity=".85" rx="3"/>`;
+  top += (g.body_shape === "square" ? `<rect x="${cx - bp[0] / 2 * s}" y="${cy - bp[1] / 2 * s}" width="${bp[0] * s}" height="${bp[1] * s}" fill="#2b2f36" stroke="#8fd4b4" stroke-opacity=".5"/>` : `<polygon points="${hex}" fill="#2b2f36" stroke="#8fd4b4" stroke-opacity=".5"/>`) + `<rect x="${cx - bc[0] / 2 * s}" y="${cy - bc[1] / 2 * s}" width="${bc[0] * s}" height="${bc[1] * s}" fill="#d9a75b" fill-opacity=".85" rx="3"/>`;
   const fx = d.specs.footprint_m[0] * 1000 * s;
   top += `<line x1="${cx - fx / 2}" x2="${cx + fx / 2}" y1="645" y2="645" stroke="#9aa1ab"/><line x1="${cx - fx / 2}" x2="${cx - fx / 2}" y1="638" y2="652" stroke="#9aa1ab"/><line x1="${cx + fx / 2}" x2="${cx + fx / 2}" y1="638" y2="652" stroke="#9aa1ab"/>` + svgText(cx, 636, `${d.specs.footprint_m[0]} m incl. props`, { a: "middle", fs: 11, fill: "#e3e6ea" });
   top += "</svg>";
-  const gh = g.landing_gear_height_mm, s2 = 300 / ext, base = 440, by = base - gh * s2;
-  let side = `<svg viewBox="0 0 640 660" role="img" aria-label="Side view of ${esc(d.id)}">` + svgText(16, 24, "SIDE VIEW", { fs: 11, fill: "var(--accent)" });
+  const gh = G.h, s2 = 300 / ext, base = 440, by = base - gh * s2;
+  let side = `<svg viewBox="0 0 640 660" role="img" aria-label="Front view of ${esc(d.id)}, looking along the skids">` + svgText(16, 24, "FRONT VIEW · along the skids", { fs: 11, fill: "var(--accent)" });
   side += `<line x1="20" x2="620" y1="${base}" y2="${base}" stroke="#3a4049"/>`;
-  const xs = M.map(p => p[0]); const xmin = Math.min(...xs), xmax = Math.max(...xs);
-  side += `<rect x="${cx - bp[0] / 2 * s2}" y="${by - 40 * s2}" width="${bp[0] * s2}" height="${44 * s2}" fill="#2b2f36" stroke="#8fd4b4" stroke-opacity=".4"/>`;
-  side += `<rect x="${cx - bc[0] / 2 * s2}" y="${by - 40 * s2 - bc[2] * s2}" width="${bc[0] * s2}" height="${bc[2] * s2}" fill="#d9a75b" fill-opacity=".85" rx="2"/>`;
-  side += `<line x1="${cx + xmin * s2}" x2="${cx + xmax * s2}" y1="${by - 20 * s2}" y2="${by - 20 * s2}" stroke="#4a515c" stroke-width="${Math.max(2, g.arm_diameter_mm * s2)}"/>`;
-  [xmin, xmax, 0].forEach(x => { side += `<rect x="${cx + x * s2 - 14 * s2}" y="${by - 20 * s2 - 40 * s2}" width="${28 * s2}" height="${40 * s2}" fill="#9aa1ab"/><line x1="${cx + x * s2 - pr * s2}" x2="${cx + x * s2 + pr * s2}" y1="${by - 64 * s2}" y2="${by - 64 * s2}" stroke="rgba(143,212,180,.7)" stroke-width="2"/>`; });
-  side += `<rect x="${cx - bx[0] / 2 * s2}" y="${by + 30 * s2}" width="${bx[0] * s2}" height="${bx[2] * s2}" fill="#e3e6ea" fill-opacity=".14" stroke="#e3e6ea" stroke-opacity=".6"/>` + svgText(cx, by + 30 * s2 + bx[2] * s2 / 2 + 4, "box 40 × 30 × 25 cm", { a: "middle", fs: 11, fill: "#e3e6ea" });
-  [-1, 1].forEach(k => { side += `<line x1="${cx + k * 120 * s2}" y1="${by}" x2="${cx + k * 230 * s2}" y2="${base}" stroke="#6b727c" stroke-width="3"/>`; });
-  side += svgText(cx, base + 22, `gear ${gh} mm · rotor tips ${d.specs.footprint_m[0]} m`, { a: "middle", fs: 11 }) + "</svg>";
+  const ys = M.map(p => p[1]); const ymin = Math.min(...ys), ymax = Math.max(...ys);
+  side += `<rect x="${cx - bp[1] / 2 * s2}" y="${by - 45 * s2}" width="${bp[1] * s2}" height="${45 * s2}" fill="#2b2f36" stroke="#8fd4b4" stroke-opacity=".4"/>`;
+  side += `<rect x="${cx - bc[1] / 2 * s2}" y="${by - 45 * s2 - bc[2] * s2}" width="${bc[1] * s2}" height="${bc[2] * s2}" fill="#d9a75b" fill-opacity=".85" rx="2"/>`;
+  side += `<line x1="${cx + ymin * s2}" x2="${cx + ymax * s2}" y1="${by - 15 * s2}" y2="${by - 15 * s2}" stroke="#4a515c" stroke-width="${Math.max(2, g.arm_diameter_mm * s2)}"/>`;
+  [...new Set(ys.map(y => Math.round(y * 1000)))].forEach(y => { side += `<rect x="${cx + y * s2 - 14 * s2}" y="${by - 15 * s2 - 40 * s2}" width="${28 * s2}" height="${40 * s2}" fill="#9aa1ab"/><line x1="${cx + (y - pr) * s2}" x2="${cx + (y + pr) * s2}" y1="${by - 59 * s2}" y2="${by - 59 * s2}" stroke="rgba(143,212,180,.7)" stroke-width="2"/>`; });
+  side += `<rect x="${cx - G.track / 2 * s2 - 12}" y="${by - 4}" width="${G.track * s2 + 24}" height="4" fill="#2b2f36"/>`;
+  side += `<rect x="${cx - bx[1] / 2 * s2}" y="${by + G.gap * s2}" width="${bx[1] * s2}" height="${bx[2] * s2}" fill="#e3e6ea" fill-opacity=".14" stroke="#e3e6ea" stroke-opacity=".6"/>` + svgText(cx, by + (G.gap + bx[2] / 2) * s2 + 4, "box 30 cm wide", { a: "middle", fs: 11, fill: "#e3e6ea" });
+  [-1, 1].forEach(k => { const x = cx + k * G.track / 2 * s2; side += `<line x1="${x}" x2="${x}" y1="${by}" y2="${base - G.sd * s2}" stroke="#6b727c" stroke-width="${Math.max(3, G.dt * s2)}"/><circle cx="${x}" cy="${base - G.sd / 2 * s2}" r="${Math.max(3, G.sd / 2 * s2)}" fill="#6b727c"/>`; });
+  side += svgText(cx, base + 22, `skids ${(G.track / 10).toFixed(0)} cm apart · box ${Math.round(G.clr)} mm off the ground · ${G.h} mm tall`, { a: "middle", fs: 11 });
+  if (!G.spec) side += svgText(cx, base + 42, "V1 gear drawn as a placeholder: the box/dock interface is still open", { a: "middle", fs: 11, fill: "#9aa1ab" });
+  side += "</svg>";
   return `<div class="svgviews">${top}${side}</div>`;
 }
 function open3d(d) {
@@ -433,7 +445,7 @@ function open3d(d) {
   const html = `<div class="vbar"><button class="btn" type="button" id="v3Rot" aria-pressed="true">Auto-rotate: on</button><button class="btn" type="button" id="v3Reset">Reset view</button><button class="btn" type="button" id="v3Svg">Top / side drawing</button><span class="sub">Drag to orbit · scroll or pinch to zoom</span></div>
     <div class="v3d" id="v3d"><div class="ld" id="v3Ld">Loading 3D viewer…</div><div class="ov">${esc(d.id)} · wheelbase ${g.wheelbase_mm} mm · ${g.arm_count} arms · ${g.prop_diameter_in}″ props · ${d.specs.footprint_m[0]} × ${d.specs.footprint_m[1]} m · ${f1(d.specs.mtow_kg_design)} kg</div></div>
     <div id="v3SvgBox" hidden>${svgViews(d)}</div>
-    <p class="sub">Drawn to scale from the design geometry (mm). Battery: ${esc(d.specs.battery)} (${esc(g.battery_position)}). Box ${g.box_mm.join(" × ")} mm, ${esc(g.box_position)}.</p>`;
+    <p class="sub">Drawn to scale from the design geometry (mm). Battery: ${esc(d.specs.battery)} (${esc(g.battery_position)}). Box ${g.box_mm.join(" × ")} mm, ${esc(g.box_position)}. ${g.gear ? "Landing gear: skids " + g.gear.track_mm / 10 + " cm apart, " + g.gear.height_mm + " mm tall; the box hangs between them." : "Landing gear drawn as a placeholder: the V1 box/dock interface is still open."}</p>`;
   let stop = () => {};
   modalOpen(`${d.id} · 3D model`, d.label, html, () => stop());
   $("v3Svg").addEventListener("click", () => { const b = $("v3SvgBox"); b.hidden = !b.hidden; $("v3Svg").textContent = b.hidden ? "Top / side drawing" : "Hide drawing"; });
@@ -441,8 +453,8 @@ function open3d(d) {
     if (!$("v3d")) return; $("v3d").style.display = "none"; $("v3SvgBox").hidden = false; $("v3Svg").hidden = true; $("v3Rot").hidden = true; $("v3Reset").hidden = true;
     $("v3SvgBox").insertAdjacentHTML("beforebegin", '<p class="sub" id="v3Off">The 3D viewer needs internet (three.js from cdnjs). Showing the scale drawing instead.</p>'); });
 }
-function build3d(T, d) {
-  const host = $("v3d"), ld = $("v3Ld"); if (ld) ld.remove();
+function build3d(T, d, opt = {}) {
+  const mini = !!opt.host, host = opt.host || $("v3d"), ld = mini ? null : $("v3Ld"); if (ld) ld.remove();
   const g = d.geometry, mm = v => v / 1000;
   const W = () => host.clientWidth, H = () => host.clientHeight;
   const ren = new T.WebGLRenderer({ antialias: true, alpha: true }); ren.setPixelRatio(Math.min(2, devicePixelRatio || 1)); ren.setSize(W(), H()); host.appendChild(ren.domElement);
@@ -451,7 +463,7 @@ function build3d(T, d) {
   const mat = (c, o = {}) => new T.MeshStandardMaterial(Object.assign({ color: c, roughness: 0.55, metalness: 0.25 }, o));
   const carbon = mat(0x2b2f36, { roughness: 0.4 }), motorM = mat(0x9aa1ab, { metalness: 0.6, roughness: 0.35 }), propM = mat(0x3a3f47, { roughness: 0.5 }), accent = mat(0x8fd4b4, { emissive: 0x1c3a2f, roughness: 0.4 }), batt = mat(0xd9a75b, { roughness: 0.6 }), boxM = mat(0xe3e6ea, { roughness: 0.85, metalness: 0, transparent: true, opacity: 0.9 }), gearM = mat(0x6b727c);
   const drone = new T.Group(); sc.add(drone);
-  const gh = mm(g.landing_gear_height_mm), bodyY = gh, plate = mm(g.body_plate_mm[0]) / 2, armY = bodyY + 0.03;
+  const G = gearOf(g), gh = mm(G.h), bodyY = gh, plate = mm(g.body_plate_mm[0]) / 2, armY = bodyY + 0.03;
   [0, 0.045].forEach(dy => { const p = new T.Mesh(new T.CylinderGeometry(plate, plate, 0.004, 6), carbon); p.position.y = bodyY + dy; p.rotation.y = Math.PI / 6; drone.add(p); });
   for (let i = 0; i < 6; i++) { const a = i * Math.PI / 3, st = new T.Mesh(new T.CylinderGeometry(0.004, 0.004, 0.045, 8), motorM); st.position.set(Math.cos(a) * plate * 0.7, bodyY + 0.0225, Math.sin(a) * plate * 0.7); drone.add(st); }
   const ring = new T.Mesh(new T.TorusGeometry(plate * 0.98, 0.003, 6, 6), accent); ring.rotation.x = Math.PI / 2; ring.rotation.z = Math.PI / 6; ring.position.y = bodyY + 0.047; drone.add(ring);
@@ -467,17 +479,21 @@ function build3d(T, d) {
     const rim = new T.Mesh(new T.RingGeometry(pr - 0.003, pr, 48), new T.MeshBasicMaterial({ color: 0x8fd4b4, transparent: true, opacity: 0.35, side: T.DoubleSide })); rim.rotation.x = -Math.PI / 2; rim.position.copy(disc.position); drone.add(rim); });
   const bx = g.box_mm.map(mm), box = new T.Mesh(new T.BoxGeometry(bx[0], bx[2], bx[1]), boxM); box.position.y = bodyY - 0.03 - bx[2] / 2; drone.add(box);
   const edges = new T.LineSegments(new T.EdgesGeometry(new T.BoxGeometry(bx[0], bx[2], bx[1])), new T.LineBasicMaterial({ color: 0x8fd4b4, transparent: true, opacity: 0.6 })); edges.position.copy(box.position); drone.add(edges);
-  [-1, 1].forEach(k => { const z = k * (bx[1] / 2 + 0.05);
-    [-1, 1].forEach(j => { const top = new T.Vector3(j * 0.1, bodyY, z * 0.6), bot = new T.Vector3(j * 0.2, 0.01, z), len = top.distanceTo(bot), leg = new T.Mesh(new T.CylinderGeometry(0.008, 0.008, len, 10), gearM); leg.position.copy(top.clone().add(bot).multiplyScalar(0.5)); leg.quaternion.setFromUnitVectors(new T.Vector3(0, 1, 0), bot.clone().sub(top).normalize()); drone.add(leg); });
-    const skid = new T.Mesh(new T.CylinderGeometry(0.01, 0.01, 0.62, 12), gearM); skid.rotation.z = Math.PI / 2; skid.position.set(0, 0.01, z); drone.add(skid); });
+  const tz = mm(G.track) / 2, sr = mm(G.sd) / 2, dr = mm(G.dt) / 2, sl = mm(G.skid);
+  [-1, 1].forEach(k => { const z = k * tz;
+    const tl = tz - plate * 0.8 + 0.03, tab = new T.Mesh(new T.BoxGeometry(0.07, 0.049, tl), carbon); tab.position.set(0, bodyY + 0.0225, k * (plate * 0.8 + tl / 2)); drone.add(tab);
+    const dt = new T.Mesh(new T.CylinderGeometry(dr, dr, bodyY + 0.05 - sr, 14), gearM); dt.position.set(0, (bodyY + 0.05 + sr) / 2, z); drone.add(dt);
+    const tee = new T.Mesh(new T.BoxGeometry(0.045, 0.03, 0.032), motorM); tee.position.set(0, sr * 2 + 0.006, z); drone.add(tee);
+    const skid = new T.Mesh(new T.CylinderGeometry(sr, sr, sl, 12), gearM); skid.rotation.z = Math.PI / 2; skid.position.set(0, sr, z); drone.add(skid); });
   const grid = new T.GridHelper(2, 20, 0x2a3038, 0x1b1f25); sc.add(grid);
   const span = d.specs.footprint_m[0], dim = new T.Group(), lm = new T.LineBasicMaterial({ color: 0x9aa1ab });
   const zf = mm(g.motor_positions_m.reduce((m, p) => Math.max(m, Math.abs(p[1])), 0) * 1000) + pr + 0.08;
   dim.add(new T.Line(new T.BufferGeometry().setFromPoints([new T.Vector3(-span / 2, 0.002, zf), new T.Vector3(span / 2, 0.002, zf)]), lm)); sc.add(dim);
-  const target = new T.Vector3(0, gh * 0.75, 0); let th = 0.8, ph = 1.05, r = span * 1.9, auto = true;
+  const target = new T.Vector3(0, gh * 0.75, 0); let th = 0.8, ph = 1.05, r = span * (mini ? 1.75 : 1.9), auto = !opt.still;
   const place = () => { cam.position.set(target.x + r * Math.sin(ph) * Math.cos(th), target.y + r * Math.cos(ph), target.z + r * Math.sin(ph) * Math.sin(th)); cam.lookAt(target); };
   let drag = null; const pts = new Map();
   const el = ren.domElement;
+  if (!mini) {
   el.addEventListener("pointerdown", e => { el.setPointerCapture(e.pointerId); pts.set(e.pointerId, [e.clientX, e.clientY]); drag = [e.clientX, e.clientY]; host.style.cursor = "grabbing"; });
   el.addEventListener("pointermove", e => { if (!pts.has(e.pointerId)) return; const prev = pts.get(e.pointerId); pts.set(e.pointerId, [e.clientX, e.clientY]);
     if (pts.size === 2) { const [a, b] = [...pts.values()], dNow = Math.hypot(a[0] - b[0], a[1] - b[1]), o = [...pts.entries()].find(([k]) => k !== e.pointerId)[1], dPrev = Math.hypot(prev[0] - o[0], prev[1] - o[1]); r = Math.min(6, Math.max(0.6, r * dPrev / Math.max(1, dNow))); }
@@ -487,10 +503,17 @@ function build3d(T, d) {
   el.addEventListener("wheel", e => { e.preventDefault(); r = Math.min(6, Math.max(0.6, r * (e.deltaY > 0 ? 1.08 : 0.92))); place(); }, { passive: false });
   $("v3Rot").onclick = () => { auto = !auto; $("v3Rot").textContent = "Auto-rotate: " + (auto ? "on" : "off"); $("v3Rot").setAttribute("aria-pressed", auto); };
   $("v3Reset").onclick = () => { th = 0.8; ph = 1.05; r = span * 1.9; place(); };
-  const onR = () => { cam.aspect = W() / Math.max(1, H()); cam.updateProjectionMatrix(); ren.setSize(W(), H()); }; window.addEventListener("resize", onR);
-  place(); let alive = true;
-  const loop = () => { if (!alive) return; if (auto && !pts.size) { th += 0.004; place(); } props.forEach(p => { p.pg.rotation.y += 0.35 * p.dir; }); ren.render(sc, cam); requestAnimationFrame(loop); }; loop();
-  return () => { alive = false; window.removeEventListener("resize", onR); ren.dispose(); };
+  }
+  const onR = () => { cam.aspect = W() / Math.max(1, H()); cam.updateProjectionMatrix(); ren.setSize(W(), H()); ren.render(sc, cam); }; window.addEventListener("resize", onR);
+  place(); let alive = true, running = false;
+  const active = opt.active || (() => true);
+  const loop = () => { if (!alive || !active()) { running = false; return; } running = true;
+    if (auto && !pts.size) { th += 0.004; place(); } if (!opt.still) props.forEach(p => { p.pg.rotation.y += 0.35 * p.dir; }); ren.render(sc, cam);
+    if (opt.still) { running = false; return; } requestAnimationFrame(loop); };
+  ren.render(sc, cam); loop();
+  const stop = () => { alive = false; window.removeEventListener("resize", onR); ren.dispose(); };
+  stop.resume = () => { if (alive && !running) loop(); };
+  return stop;
 }
 
 /* ================= OVERVIEW + GOALS + TOUR ================= */
@@ -503,7 +526,7 @@ GOALS.push(
   { n: "05", t: "V1 production drone", s: "Select the V1 drone within €5,000 and 1.4 m for maximum range and flight time at 2.0–2.25 kg, with dock and subscription.", items: [["V1 top 3 (Tattu semi-solid hexacopters)", "done", "v1", "v1-cards"], ["POC → V1 comparison", "done", "v1", "v1-compare"], ["Drone + dock subscription", "done", "v1", "v1-econ"], ["Dock with swappable batteries", "open", "v1", "v1-next"], ["Air corridors", "open", "v1", "v1-next"], ["Energy cost and flight-day model", "open", "v1", "v1-next"]] });
 function renderOverview2() {
   const P1 = BY.get(D.poc_best), V = D.v1_top3, s = sizing("poc"), y3 = s.yrs[2], o = MK2.fit.overall;
-  $("ovAnswer").innerHTML = `Drones can carry <b>${f1(o["purch_fit_2.5"])}%</b> of what island households buy. The POC, <b>P2</b>, a ${P1.specs.footprint_m[0]} m quadcopter with two CNHL 6S 12 Ah packs, flies <b>${f1(P1.specs.endurance_design_min)} min</b> with 2.0 kg (${f1(P1.specs.delivery_radius_design_km)} km radius) and costs <b>${eur(P1.cost.landed_strict)}</b> landed on Aruba: built and test-flown in the Netherlands, shipped without battery, the battery flown in from the US through a Miami forwarder. P1 (20″, ${f1(BY.get("P1").specs.endurance_design_min)} min) is the second option at ${eur(BY.get("P1").cost.landed_strict)}, fitting the cap only if the forwarder quotes ≤ ~€255. Businesses subscribe for ${eur(q.suP)} up front and ${eur(q.feP)}/month, below a scooter and courier; V1 drones cost ${eur(Math.min(...V.map(d => d.cost.landed_strict)))}–${eur(Math.max(...V.map(d => d.cost.landed_strict))).slice(1)}.`;
+  $("ovAnswer").innerHTML = `Drones can carry <b>${f1(o["purch_fit_2.5"])}%</b> of what island households buy. The POC, <b>P2</b>, a ${P1.specs.footprint_m[0]} m quadcopter with two CNHL 6S 12 Ah packs, flies <b>${f1(P1.specs.endurance_design_min)} min</b> with 2.0 kg (${f1(P1.specs.delivery_radius_design_km)} km radius) and costs <b>${eur(P1.cost.landed_strict)}</b> landed on Aruba: built and test-flown in the Netherlands, shipped without battery, the battery flown in from the US through a Miami forwarder. P1 (20″, ${f1(BY.get("P1").specs.endurance_design_min)} min) is the second option at ${eur(BY.get("P1").cost.landed_strict)}, fitting the cap only if the forwarder quotes ≤ ~€205. Businesses subscribe for ${eur(q.suP)} up front and ${eur(q.feP)}/month, below a scooter and courier; V1 drones cost ${eur(Math.min(...V.map(d => d.cost.landed_strict)))}–${eur(Math.max(...V.map(d => d.cost.landed_strict))).slice(1)}.`;
   $("ovKpis").innerHTML = [[f1(o["purch_fit_2.5"]) + "%", "of purchases fit the drone"], [n0(MKT.sam_n), "SAM · businesses that could subscribe"], [eurM(s.sam.rec), "SAM · subscriptions / yr"], [eurM(y3.rec + y3.st), "SOM · year 3 revenue"], [eur(q.feP) + "/mo", "POC subscription (+" + eur(q.suP) + " startup)"], [eur(P1.cost.landed_strict), "POC drone (P2), landed"], [eur(Math.min(...V.map(d => d.cost.landed_strict))).replace("€", "€"), "cheapest V1 drone"]]
     .map(([b, t], i) => `<div class="kpi${i === 5 ? " accent" : ""}"><b>${b}</b><span>${t}</span></div>`).join("");
   const steps = [["00", "Overview", "overview", "The chain from data to V1.", "5 SMART goals"], ["01", "Market", "market", "Products, fit, subscriptions, segments.", f1(o["purch_fit_2.5"]) + "% fit"], ["02", "Requirements", "requirements", "Spec sheet, hard €2,500 budget, traces.", "25 + budget"], ["03", "Concepts", "concepts", "Full rerun with real parts, no parachute rule.", n0(RR.n_concepts || 0) + " concepts"], ["04", "Sensitivity", "sensitivity", "Routes L1–L4, box, redundancy, parachute.", "4 routes"], ["05", "POC", "poc", "P2 (POC) + P1 with 3D and parts lists.", eur(P1.cost.landed_strict)], ["06", "V1", "v1", "Production drone, dock, subscription.", eur(Math.min(...V.map(d => d.cost.landed_strict))) + "+"]];
@@ -520,7 +543,7 @@ TOUR.push(
   { tab: "overview", sel: "#goalCards", t: "SMART goals", p: "Progress per goal. 'Required results' opens a sheet; each item links to the section that delivers it." },
   { tab: "market", sel: "#m2-fit", t: "What fits the drone", p: "95.2% of island purchases fit the 2.5 kg box. 'Learn more' links open the full explanation in a sheet." },
   { tab: "market", sel: "#m2CtrlBtn", t: "Controls on demand", p: "The subscription price and hardware sliders sit behind this button. Every chart and number updates live." },
-  { tab: "requirements", sel: "#r2-budget", t: "The hard €2,500", p: "What P2's €2,421 is spent on, landed on Aruba by route L2." },
+  { tab: "requirements", sel: "#r2-budget", t: "The hard €2,500", p: "What P2's €2,485 is spent on, landed on Aruba by route L2." },
   { tab: "requirements", sel: "#r3-scen-fold", t: "Details behind “+”", p: "Rows with a + hold the deeper analyses: routes, traceability, the calculator, the change log. Nothing was removed." },
   { tab: "concepts", sel: "#c3-rerun", t: "Full rerun", p: "Every concept re-costed on four routes. Long tables show the first rows; 'Show all rows' reveals the rest." },
   { tab: "sensitivity", sel: "#s3-rerun", t: "What moves the price", p: "Minimum budget per route for ≥ 25 min and ≥ 5 km at 2.0 kg, with and without box or redundancy rules." },
@@ -595,8 +618,50 @@ function renderPoc3() {
     .map(([b, s], i) => `<div class="kpi${i === 0 ? " accent" : ""}"><b>${b}</b><span>${s}</span></div>`).join("");
 }
 
+/* ================= hero 3D window (POC: best POC, V1: top-ranked V1) =================
+   Lazy: three.js loads only when a window first comes on screen; renders only while its tab is visible, the window is on
+   screen, the page is visible and no sheet is open; static view with prefers-reduced-motion; SVG top view if offline. */
+function heroMinis() {
+  if (!document.getElementById("hm3dCss")) {
+    const st = document.createElement("style"); st.id = "hm3dCss";
+    st.textContent = `.hm3d { display: none }
+@media (min-width: 1180px) { .hero:has(> .hm3d) { position: relative } .hm3d { display: block; position: absolute; right: 0; top: clamp(18px, 4vw, 48px); width: clamp(260px, calc(100% - 800px), 380px); aspect-ratio: 4 / 3 } }
+@media (min-width: 761px) and (max-width: 1179px) { .hm3d { display: block; position: relative; width: min(100%, 420px); aspect-ratio: 16 / 9 } }
+.hm3d { padding: 0; margin: 0; border: 1px solid color-mix(in oklab, var(--line, #2a3038) 80%, transparent); border-radius: 16px; background: color-mix(in oklab, var(--soft, #15181d) 70%, transparent); overflow: hidden; cursor: pointer; color: inherit; font: inherit; text-align: left }
+.hm3d:hover { border-color: color-mix(in oklab, var(--accent, #8fd4b4) 45%, transparent) }
+.hm3d:focus-visible { outline: 2px solid var(--accent, #8fd4b4); outline-offset: 2px }
+.hm3d .hm-stage { position: absolute; inset: 0 } .hm3d .hm-stage canvas { display: block; width: 100% !important; height: 100% !important }
+.hm3d .hm-stage svg { width: 100%; height: 100%; display: block } .hm3d .hm-stage svg > text:first-of-type { display: none }
+@media (min-width: 1180px) { .hero:has(> .hm3d) > div:first-child { max-width: calc(100% - 400px) } }
+.hm3d .hm-lab { position: absolute; left: 12px; top: 9px; font-size: 11px; letter-spacing: .08em; text-transform: uppercase; color: var(--muted, #9aa1ab); opacity: .8; pointer-events: none }
+.hm3d .hm-hint { position: absolute; right: 12px; bottom: 9px; font-size: 11px; color: var(--muted, #9aa1ab); opacity: .7; pointer-events: none }`;
+    document.head.appendChild(st);
+  }
+  const still = window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const all = [];
+  const resumeAll = () => all.forEach(m => m.stop && m.stop.resume());
+  [["poc", D.poc_best], ["v1", (D.v1_top3[0] || {}).id]].forEach(([tab, id]) => {
+    const d = BY.get(id), hero = document.querySelector(`[data-page="${tab}"] .hero`);
+    if (!d || !hero || hero.querySelector(".hm3d")) return;
+    const b = document.createElement("button"); b.type = "button"; b.className = "hm3d"; b.setAttribute("aria-label", `Open the 3D model of ${d.id}`);
+    b.innerHTML = `<div class="hm-stage"></div><span class="hm-lab">${esc(d.id)} · 3D</span><span class="hm-hint">open ↗</span>`;
+    hero.appendChild(b);
+    const m = { d, b, vis: false, stop: null, started: false }; all.push(m);
+    b.addEventListener("click", () => open3d(d));
+    const stage = b.querySelector(".hm-stage");
+    const active = () => m.vis && !document.hidden && $("mBack").hidden;
+    const start = () => { if (m.started) return; m.started = true;
+      loadThree().then(T => { stage.innerHTML = ""; m.stop = build3d(T, d, { host: stage, still, active }); })
+        .catch(() => { const v = svgViews(d), i = v.indexOf("<svg"); stage.innerHTML = v.slice(i, v.indexOf("</svg>", i) + 6); b.querySelector(".hm-hint").textContent = "3D needs internet · open ↗"; }); };
+    if ("IntersectionObserver" in window) new IntersectionObserver(es => { es.forEach(e => { m.vis = e.isIntersecting && b.offsetParent !== null; }); if (m.vis) { start(); m.stop && m.stop.resume(); } }).observe(b);
+    else { m.vis = true; start(); }
+  });
+  document.addEventListener("visibilitychange", resumeAll);
+  new MutationObserver(resumeAll).observe($("mBack"), { attributes: true, attributeFilter: ["hidden"] });
+}
+
 /* ================= boot ================= */
-syncSliders(); renderFit(); renderTop(); renderSegIsl(); renderReq2(); renderConcepts2(); renderSens2(); renderPoc2(); renderPoc3(); renderRerun(); renderV1(); renderSub();
+syncSliders(); renderFit(); renderTop(); renderSegIsl(); renderReq2(); renderConcepts2(); renderSens2(); renderPoc2(); renderPoc3(); renderRerun(); renderV1(); renderSub(); heroMinis();
 const hh = (location.hash || "").slice(1).split("/");
 if (hh[0] === "v1" || (!hh[0] && store.get("abcSiteTab", "") === "v1")) show("v1", hh[1]);
 })();

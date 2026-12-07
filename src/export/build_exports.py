@@ -34,7 +34,8 @@ def pack(d):
              ["Thrust-to-weight", f"{s['thrust_to_weight']['at_2_0']:.2f} at 2.0 kg · {s['thrust_to_weight']['at_2_5']:.2f} at 2.5 kg"],
              ["Cruise / wind", f"{s['cruise_kmh']} km/h ({s['cruise_kmh']/3.6:.1f} m/s) · wind tolerance {s['wind_tolerance_kmh']} km/h ({s['wind_tolerance_ms']:.1f} m/s)"],
              ["Battery", f"{s['battery']} · {s['battery_wh']} Wh"], ["Motor-out redundancy", "yes" if s["redundant"] else "no (quad)"],
-             ["Payload box", f"{g['box_mm'][0]/10:.0f} × {g['box_mm'][1]/10:.0f} × {g['box_mm'][2]/10:.0f} cm, {'insulated' if g['box_insulated'] else 'not insulated'}, {g['box_position']}"]]
+             ["Payload box", f"{g['box_mm'][0]/10:.0f} × {g['box_mm'][1]/10:.0f} × {g['box_mm'][2]/10:.0f} cm, {'insulated' if g['box_insulated'] else 'not insulated'}, {g['box_position']}"],
+             ["Landing gear", (g["gear"]["note"] if g.get("gear") else "Placeholder: the V1 box/dock interface is still open and will be designed together with the dock underneath.")]]
     parts = [{"part": x["part"], "name": x["name"], "notes": x.get("notes") or "", "qty": (f"{x['qty']:.2f}" if float(x["qty"]) % 1 else str(int(x["qty"]))),
               "unit": f"{x['unit_eu']:.2f}", "total": f"{x['total_eu']:.2f}", "shop": x.get("shop") or "", "url": x.get("url") or "",
               "status": "estimate" if x.get("estimate") else "verified"} for x in d["bom"]]

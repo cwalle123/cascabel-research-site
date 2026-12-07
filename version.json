@@ -1,9 +1,9 @@
 {
- "version": "2026.12.07-1857-185666",
- "built": "2026-12-07T18:57:52Z",
+ "version": "2026.12.07-1913-02c339",
+ "built": "2026-12-07T19:13:58Z",
  "notes": [
+  "Landing gear fixed; 3D model next to the POC and V1 intros",
   "Page navigator and scroll hint",
-  "Shorter tab intros, one-row numbers",
-  "All tabs always visible"
+  "Shorter tab intros, one-row numbers"
  ]
 }
