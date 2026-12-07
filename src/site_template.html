@@ -1231,11 +1231,14 @@ const PAGES_URL = "https://cwalle123.github.io/cascabel-research-site/";
   document.addEventListener("visibilitychange", () => { if (document.visibilityState === "visible") check(false); });
 })();
 // ---- What's new: recent changes with jump links ----
-const WN_VERSION = "2026-12-07f";
+const WN_VERSION = "2026-12-07g";
 const WHATS_NEW = [
-  { d: "7 Dec 2026", t: "Export a parts and build pack (Word + PDF)", x: "P2, P1 and the V1 top 3: drone image, specs, full parts list with buy links, costs, route L2 steps, requirement levels, risks and sources. Export sits on each card and in the parts list.", tab: "poc", a: "p2-cards" },
-  { d: "7 Dec 2026", t: "Update button and version number", x: "The site lives on GitHub; Update (top right) checks for a newer version and gets it in one click. Version and build date are in the footer.", tab: "overview", a: "upBtn" },
-  { d: "7 Dec 2026", t: "Key context always visible again", x: "The Overview intro and 'Answer in one line', each tab's decision text, the budget result, the route legend, best-designs and V1 comparison tables and next steps are no longer folded away.", tab: "overview", a: "ovAnswer" },
+  { d: "7 Dec 2026", h: "19:53", t: "Page navigator and scroll hint", x: "Each tab ends with a first · previous · current · next · last bar; a faint arrow at the bottom shows there is more below. SMART-goal 'Required results' are always a + row.", tab: "overview", a: "goalCards" },
+  { d: "7 Dec 2026", h: "19:42", t: "Shorter tab intros, one-row numbers", x: "Tab intros rewritten shorter; stat tiles stay on one row; the dot pattern now runs across the whole page.", tab: "poc", a: "p3Kpis" },
+  { d: "7 Dec 2026", h: "19:34", t: "All tabs always visible", x: "Removed 'Show all details'; the seven tabs never scroll out of view, on phones they wrap into two rows.", tab: "overview", a: "" },
+  { d: "7 Dec 2026", h: "19:29", t: "Export a parts and build pack (Word + PDF)", x: "P2, P1 and the V1 top 3: drone image, specs, full parts list with buy links, costs, route L2 steps, requirement levels, risks and sources. Export sits on each card and in the parts list.", tab: "poc", a: "p2-cards" },
+  { d: "7 Dec 2026", h: "19:29", t: "Update button and version number", x: "The site lives on GitHub; Update (top right) checks for a newer version and gets it in one click. Version and build date are in the footer.", tab: "overview", a: "upBtn" },
+  { d: "7 Dec 2026", h: "19:29", t: "Key context always visible again", x: "The Overview intro and 'Answer in one line', each tab's decision text, the budget result, the route legend, best-designs and V1 comparison tables and next steps are no longer folded away.", tab: "overview", a: "ovAnswer" },
   { d: "7 Dec 2026", t: "Redesign: simpler, product-page style", x: "Drone cards show price and three numbers; Specs, 3D, Parts and Compare open in sheets. Extra numbers, long lists, tables and sliders open on tap. Tutorial rebuilt.", tab: "poc", a: "p2-cards" },
   { d: "7 Dec 2026", t: "Cleaner layout: details moved into dropdowns", x: "Each tab now shows only its key numbers and visuals; everything else opens on click, older analyses sit in an Archive box.", tab: "requirements", a: "r3Levels" },
   { d: "7 Dec 2026", t: "Shipping routes L1–L4 explained", x: "What each route means and which one is chosen (L2).", tab: "requirements", a: "routeLegend" },
@@ -1255,7 +1258,7 @@ const WHATS_NEW = [
   let seen = ""; try { seen = localStorage.getItem("abcWhatsNewSeen") || ""; } catch (e) {}
   if (seen !== WN_VERSION) dot.hidden = false;
   panel.innerHTML = "<h4>Recent changes · click to jump</h4>" + WHATS_NEW.map((c, i) =>
-    `<button class="wn-item" type="button" data-i="${i}"><b>${c.t}</b>${c.x}<br><small>${c.d} · ${c.tab}${seen !== WN_VERSION ? '<span class="wn-new">new</span>' : ""}</small></button>`).join("");
+    `<button class="wn-item" type="button" data-i="${i}"><b>${c.t}</b>${c.x}<br><small>${c.d}${c.h ? " · " + c.h : ""} · ${c.tab}${seen !== WN_VERSION ? '<span class="wn-new">new</span>' : ""}</small></button>`).join("");
   const close = () => { panel.hidden = true; btn.setAttribute("aria-expanded", "false"); };
   btn.addEventListener("click", e => {
     e.stopPropagation(); const open = panel.hidden; panel.hidden = !open; btn.setAttribute("aria-expanded", String(open));

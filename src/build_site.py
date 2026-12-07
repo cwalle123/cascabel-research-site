@@ -35,7 +35,7 @@ t = t.replace('<!--__EXPORTS__-->', '<script type="application/json" id="exports
 now = datetime.datetime.now(datetime.timezone.utc).replace(microsecond=0)
 h = hashlib.sha1(t.encode()).hexdigest()[:6]
 ver = now.strftime('%Y.%m.%d-%H%M') + '-' + h
-notes = re.findall(r'\{ d: "[^"]*", t: "([^"]*)"', t[t.index('const WHATS_NEW'):])[:3]
+notes = re.findall(r'\{ d: "[^"]*",(?: h: "[^"]*",)? t: "([^"]*)"', t[t.index('const WHATS_NEW'):])[:3]
 B = {'version': ver, 'built': now.strftime('%Y-%m-%dT%H:%M:%SZ'), 'notes': notes}
 assert '/*__BUILD__*/{ "version": "dev", "built": "" }' in t
 t = t.replace('/*__BUILD__*/{ "version": "dev", "built": "" }', js(json.dumps(B, ensure_ascii=False)))
