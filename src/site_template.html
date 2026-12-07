@@ -947,7 +947,7 @@ body { background-image: radial-gradient(color-mix(in oklab, var(--ink) 9%, tran
   </div>
     <div class="kpis" id="c3Kpis"></div>
   <section class="block" id="c3-rerun">
-    <div class="bh"><h2>Full rerun, 7 Dec: parachute rule removed, four shipping routes</h2><p>Every concept was re-costed on routes L1–L4 at the POC levels (2.0 kg design, ≥ 25 min, ≥ 5 km, no box). Under €2,500 on L2 only one build is strong: P2. Everything else under the cap flies less than 22 minutes at 2.0 kg.</p></div>
+    <div class="bh"><h2>Full rerun, 7 Dec: parachute rule removed, four shipping routes</h2><p>Every concept was re-costed on routes L1–L4 at the POC levels (2.0 kg design, ≥ 25 min, ≥ 5 km, no box). Under €2,500 on L2 only one build is strong: P2. Everything else under the cap flies less than 22 minutes at 2.0 kg. Sweep at 6–7 Dec catalogue prices; after the 7 Dec price check P2 itself lands at €2,590 (P2 rows show the new cost).</p></div>
     <div class="card scroll"><table id="c3Best"></table></div>
     <details class="more" id="c3-pareto"><summary>Cheapest design per requirement level on L2 <span class="hint">· design load, flight time and radius against cost</span></summary><div class="in scroll"><table id="c3Pareto"></table></div></details>
   </section>
@@ -993,7 +993,7 @@ body { background-image: radial-gradient(color-mix(in oklab, var(--ink) 9%, tran
       <h1>What moves a drone toward €2,500: route, box and redundancy</h1>
       <p class="lede">Each requirement and design choice was changed one at a time and re-optimised with real prices. The cheapest compliant drone and the number of designs under €2,500 show what binds.</p>
     </div>
-    <div class="callout"><b>Takeaway.</b> For ≥ 25 min and ≥ 5 km at 2.0 kg, the route decides whether the budget fits: €2,485 on L2 (P2), about €2,630 on L3 and about €2,950 on L1 (L4, unbuildable for us, about €1,690). Requiring motor-out redundancy adds about €255–315 on L2 (€2,740–2,800); an insulated box about €175. At the full current requirements a parachute/redundancy rule adds €250–375 on every route — on top of designs that already cost €3,000+.</div>
+    <div class="callout"><b>Takeaway.</b> For ≥ 25 min and ≥ 5 km at 2.0 kg, the route decides whether the budget fits: €2,590 on L2 (P2, after the 7 Dec price check — €90 over the cap until the battery forwarder quotes ≤ ~€220), about €2,830 on L3 and about €3,070 on L1 (L4, unbuildable for us, about €1,690). Requiring motor-out redundancy adds about €255–315 on L2 (€2,740–2,800); an insulated box about €175. At the full current requirements a parachute/redundancy rule adds €250–375 on every route — on top of designs that already cost €3,000+.</div>
   </div>
     <section class="block" id="s3-rerun">
     <div class="bh"><h2>Minimum budget per route — ≥ 25 min and ≥ 5 km at 2.0 kg</h2><p>Full rerun, 7 Dec. Each cell is the cheapest design that meets the POC levels; mint = under €2,500.</p></div>
@@ -1032,16 +1032,21 @@ body { background-image: radial-gradient(color-mix(in oklab, var(--ink) 9%, tran
   <div class="hero">
     <div>
       <div class="kicker"><span class="step-no">05</span><span class="label">Proof of concept</span></div>
-      <h1>P2: an 18″ quadcopter for €2,485 that flies 26 minutes with 2 kg</h1>
-      <p class="lede">The POC is P2, an 18″ quad: 26.3 min and 5.7 km at 2.0 kg, €2,485 landed on Aruba via L2. Backup P1 flies 27.9 min but is €108 over the cap unless the battery forwarder quotes ≤ ~€205. Click a card for its 3D model and parts.</p>
+      <h1>P2: an 18″ quadcopter that flies 26 minutes with 2 kg — €2,590 at real prices</h1>
+      <p class="lede">The POC is P2, an 18″ quad: 26.3 min and 5.7 km at 2.0 kg. After the 7 Dec price check it lands on Aruba for €2,590 via L2 — €90 over the €2,500 cap until the battery forwarder quotes ≤ ~€220 or a saving is taken. Backup P1 flies 27.9 min and is €168 over (fits at a quote ≤ ~€155). Click a card for its 3D model, parts and build guide.</p>
     </div>
     <div class="smart"><span class="label">SMART goal 04</span><p>Define a buildable proof of concept from the top-ranked design — parts list, cost, performance at the design payload and coverage on Aruba — and the tests that validate it.</p></div>
   </div>
     <section class="block" id="p2-cards">
-    <div class="bh"><h2>The POC and the second option · route L2</h2><p>P2 is the POC: under the cap with no conditions. P1 is the second option: it fits only if the Miami forwarder quotes ≤ ~€205 for its heavier battery leg. Each card opens the 3D model or the parts list with shop and shipping lines.</p></div>
+    <div class="bh"><h2>The POC and the second option · route L2</h2><p>P2 is the POC; with real 7 Dec prices it is €90 over the cap and fits if the Miami forwarder quotes ≤ ~€220 for the battery leg. P1 is the second option: it fits only at a quote ≤ ~€155 for its heavier battery leg. Each card opens the 3D model, the parts list with shop and shipping lines, or the build guide.</p></div>
     <div class="kpis" id="p3Kpis"></div>
     <div class="dgrid" id="p2Cards"></div>
+    <div id="p2PriceCheck"></div>
   </section>
+  <details class="more fold" id="p2-build-fold"><summary>Assembly: how we build P2 and P1 in the Netherlands <span class="hint">· by hand, cut plates outsourced, ~49 h first unit, tools ~€612 once</span></summary><div class="in"><section class="block" id="p2-build">
+    <div class="bh"><h2>Assembly in NL</h2><p>Build route, tools, step-by-step order, firmware set-up, tests, safety and QA before the drone goes to Aruba. Open a guide for the full steps.</p></div>
+    <div id="p2Build"></div>
+  </section></div></details>
   <details class="more fold" id="p2-gear-fold"><summary>Landing gear: the box hangs between two skids <span class="hint">· +€64, +0.02 kg, −0.1 min; options compared</span></summary><div class="in"><section class="block" id="p2-gear">
     <div class="bh"><h2>Landing gear and box</h2><p>The 40 × 30 × 25 cm box hangs under the drone, so the legs must stand outside it. P2 and P1 get two T-shaped skids: one 25 mm carbon leg per side through tabs on both centre plates, 48 cm apart, on a 48 cm skid. The box hangs between them 65 mm off the ground. At the customer: open the 4 latches, lower the box and slide it out along the skids.</p></div>
     <div class="card scroll"><table id="p2GearTable"><thead><tr><th>Option (P2)</th><th>Landed on L2</th><th>Flight at 2.0 kg</th><th>Standing stability</th><th>Verdict</th></tr></thead><tbody>
@@ -1050,7 +1055,7 @@ body { background-image: radial-gradient(color-mix(in oklab, var(--ink) 9%, tran
       <tr><td>Ready-made Tarot TL8X028 T-gear pair</td><td>€2,509</td><td>25.6 min · 5.5 km</td><td>short 33 cm skids</td><td>No: over the €2,500 cap</td></tr>
       <tr><td>Old parts line (1 m of tube, €45 estimate)</td><td>€2,421</td><td>26.4 min</td><td>—</td><td>No: too little tube for legs that clear the box</td></tr>
     </tbody></table></div>
-    <p class="sub">Wind: Aruba's trade wind is about 27 km/h (7.5 m/s) with gusts to 55 km/h (15.3 m/s); a landed, switched-off P2 tips over only at ~69 km/h (19.3 m/s) with an empty box and ~81 km/h (22.5 m/s) loaded. Legs: 25 × 22 mm carbon, ~39 MPa at a 1 g side load (carbon tube is good for 400+ MPa). P1 with the same gear: €2,608, 27.9 min, 6.0 km. The design sweep on the Concepts tab still uses the old €45 gear line.</p>
+    <p class="sub">Wind: Aruba's trade wind is about 27 km/h (7.5 m/s) with gusts to 55 km/h (15.3 m/s); a landed, switched-off P2 tips over only at ~69 km/h (19.3 m/s) with an empty box and ~81 km/h (22.5 m/s) loaded. Legs: 25 × 22 mm carbon, ~39 MPa at a 1 g side load (carbon tube is good for 400+ MPa). P1 with the same gear: €2,608, 27.9 min, 6.0 km. Costs in this table are from before the 7 Dec price check (P2 now €2,590, P1 €2,668). The design sweep on the Concepts tab still uses the old €45 gear line.</p>
   </section></div></details>
   <section class="block" id="p-next">
     <div class="bh"><h2>Next steps</h2><p>What must be true before the POC flies deliveries.</p></div>
@@ -1058,7 +1063,7 @@ body { background-image: radial-gradient(color-mix(in oklab, var(--ink) 9%, tran
       <div class="card"><span class="label">Build (route L2)</span><ul class="sub tidy"><li>Order P2's parts to the Netherlands (see the parts list) plus a ~€135 test pack</li><li>Assemble and test-fly in NL; ship the drone without battery by PostNL</li><li>Order 2× CNHL 6S 12 Ah from the US warehouse to the Miami forwarder → Amerijet DG to Aruba</li><li>On Aruba: plug in the pack, hover check, then the validation flights</li><li>Keep the X650 as test bed for software and swap trials</li></ul></div>
       <div class="card"><span class="label">Validate</span><ul class="sub tidy"><li>Flight time at 0, 0.54, 2.0 and 2.5 kg</li><li>Wind tests at 27 and 40 km/h (7.5 / 11.1 m/s)</li><li>Heat soak at 35–45 °C, salt exposure</li><li>Manual swap time and pack temperature after a cycle</li><li>Skid gear drop test at 2.5 kg; box off and on by hand</li><li>Motor-cut termination and return-home drills</li></ul></div>
       <div class="card"><span class="label">Open items</span><ul class="check" style="margin:0">
-        <li><span class="tag t-open">open</span>Written Miami forwarder quote for the battery leg (estimate €300 ±80; P1 fits at ≤ ~€205)</li>
+        <li><span class="tag t-open">open</span>Written Miami forwarder quote for the battery leg (estimate €300 ±80; P2 fits at ≤ ~€220, P1 at ≤ ~€155)</li>
         <li><span class="tag t-open">open</span>CNHL 6S 12 Ah stock at the US warehouse</li>
         <li><span class="tag t-open">open</span>Tattu semi-solid availability from US shops (V1 packs)</li>
         <li><span class="tag t-open">open</span>Measured thrust data for MN5008 on 18″ props at 6S</li>
@@ -1068,7 +1073,7 @@ body { background-image: radial-gradient(color-mix(in oklab, var(--ink) 9%, tran
     </div>
   </section>
   <details class="more fold" id="p2-paths-fold"><summary>Why only P2 qualifies <span class="hint">· every design under €2,500 on L2, the no-redundancy trade-off and mitigations, earlier candidates</span></summary><div class="in"><section class="block" id="p2-paths">
-    <div class="bh"><h2>Why only P2 qualifies</h2><p>Every design under €2,500 on route L2 from the full rerun. Only P2 reaches ≥ 25 min and ≥ 5 km at 2.0 kg; the others fly under 22 minutes — too short for real test flights.</p></div>
+    <div class="bh"><h2>Why only P2 qualifies</h2><p>Every design under €2,500 on route L2 from the full rerun. Only P2 reaches ≥ 25 min and ≥ 5 km at 2.0 kg; the others fly under 22 minutes — too short for real test flights. With the 7 Dec real prices P2 is €2,590, €90 over, until the forwarder quote is in; the others would rise too.</p></div>
     <div class="card scroll"><table id="p3Why"></table></div>
     <div class="grid2">
       <div class="card"><span class="label">Trade-off</span><h3 style="margin-top:6px">No motor-out redundancy on the POC</h3><p class="sub" style="margin-top:6px">P2 is a quad: if a motor or ESC fails it comes down. The cheapest redundant hexa with the same flight time costs €2,740 on L2, and a certified parachute €1,070–1,300. For a test POC the team accepted the risk (7 Dec); V1 keeps redundancy.</p></div>
@@ -1125,9 +1130,14 @@ body { background-image: radial-gradient(color-mix(in oklab, var(--ink) 9%, tran
   </div>
   <div class="kpis" id="v1Kpis"></div>
   <section class="block" id="v1-cards">
-    <div class="bh"><h2>V1 top 3: hexacopters on Tattu semi-solid packs</h2><p>All keep motor-out redundancy (six motors) and fly 34–38 min and 10–12 km at 2.25 kg, landed on route L2 for €3,951–4,068. Each card has a 3D model and a parts list with shop and shipping lines. The V1 box/dock interface is still open: box mount and landing gear will be designed together with the dock underneath (the 3D gear is a placeholder).</p></div>
+    <div class="bh"><h2>V1 top 3: hexacopters on Tattu semi-solid packs</h2><p>All keep motor-out redundancy (six motors) and fly 34–38 min and 10–12 km at 2.25 kg, landed on route L2 for €3,996–4,080 (7 Dec price check). Each card has a 3D model and a parts list with shop and shipping lines. The V1 box/dock interface is still open: box mount and landing gear will be designed together with the dock underneath (the 3D gear is a placeholder).</p></div>
     <div class="dgrid" id="v1Cards"></div>
+    <div id="v1PriceCheck"></div>
   </section>
+  <details class="more fold" id="v1-build-fold"><summary>Assembly: how we build a V1 hexacopter in the Netherlands <span class="hint">· same route as P2, ~61 h first unit; hex, redundancy and dock cassette steps</span></summary><div class="in"><section class="block" id="v1-build">
+    <div class="bh"><h2>Assembly in NL</h2><p>V1 shares most steps with P2; the guides add the six-motor set-up, the motor-out checks and the dock battery cassette.</p></div>
+    <div id="v1Build"></div>
+  </section></div></details>
   <section class="block" id="v1-compare">
     <div class="bh"><h2>From POC to V1</h2><p>What the extra budget buys.</p></div>
     <div class="card scroll"><table id="v1Compare"></table></div>
@@ -1234,8 +1244,9 @@ const PAGES_URL = "https://cwalle123.github.io/cascabel-research-site/";
   document.addEventListener("visibilitychange", () => { if (document.visibilityState === "visible") check(false); });
 })();
 // ---- What's new: recent changes with jump links ----
-const WN_VERSION = "2026-12-07h";
+const WN_VERSION = "2026-12-07i";
 const WHATS_NEW = [
+  { d: "7 Dec 2026", h: "20:17", t: "Real prices for every part; assembly guides", x: "Every estimated or unsourced part now has a real shop, price and stock check. P2 rises to €2,590 on L2 — €90 over the cap until the battery forwarder quotes ≤ ~€220 (savings listed). P1 €2,668; V1 €3,996–4,080. New: a build guide per option (route, tools, steps, firmware, tests, safety, QA), also in the Word/PDF packs.", tab: "poc", a: "p2-build-fold" },
   { d: "7 Dec 2026", h: "20:09", t: "Landing gear fixed; 3D model next to the POC and V1 intros", x: "3D models and drawings no longer show the box cutting through the gear. P2 and P1 get real box-straddling T-skids (+€64): P2 now €2,485, 26.3 min, 5.7 km; P1 €2,608. The POC and V1 tabs now show a slowly turning 3D model of the best design next to the intro; click it for the full 3D view.", tab: "poc", a: "p2-gear-fold" },
   { d: "7 Dec 2026", h: "19:53", t: "Page navigator and scroll hint", x: "Each tab ends with a first · previous · current · next · last bar; a faint arrow at the bottom shows there is more below. SMART-goal 'Required results' are always a + row.", tab: "overview", a: "goalCards" },
   { d: "7 Dec 2026", h: "19:42", t: "Shorter tab intros, one-row numbers", x: "Tab intros rewritten shorter; stat tiles stay on one row; the dot pattern now runs across the whole page.", tab: "poc", a: "p3Kpis" },
@@ -1404,7 +1415,7 @@ const TRACE = [
   ["R-23", "Parts", "Off the shelf, bolt-on / plug-in", "Team decision", "Set", ""],
   ["R-24", "Battery swap", "Automatic cassette (production); manual quick-release for POC", "Team; manual saves €130", "Set", "p-swap"],
   ["R-25", "Overload handling", "At 2.5 kg: thrust/weight ≥ 1.7, wind ≥ 40 km/h", "Follows from R-01", "Set", ""],
-  ["Budget", "Cost per drone", "POC: hard €2,500 landed on route L2; V1 ≤ €5,000", "P2 €2,485 (26.3 min, 5.7 km at 2.0 kg); V1 from €3,951", "Set", "p2-cards"]];
+  ["Budget", "Cost per drone", "POC: hard €2,500 landed on route L2; V1 ≤ €5,000", "P2 €2,590 at 7 Dec prices, €90 over until the forwarder quote (26.3 min, 5.7 km at 2.0 kg); V1 from €3,996", "Set", "p2-cards"]];
 const SPEC = [
   ["Mission", "One store order per flight, delivered and flown back empty"],
   ["Payload", "V1 2.25 kg design, 2.5 kg max · POC 2.0 kg design, 2.5 kg max"],
@@ -1419,7 +1430,7 @@ const SPEC = [
   ["Safety", "V1: motor-out redundancy (hexacopter). POC quad: no parachute; routes away from crowds, geofencing, ESC telemetry, pre-flight checks, motor-cut termination. Flights ≤ 120 m; no flammables, alcohol or high-value goods"],
   ["Build", "Off-the-shelf and cut-carbon parts, assembled and test-flown in NL; only parts that ship to Aruba; commercial batteries only; hard €2,500 per POC drone on route L2"],
   ["Market coverage", "SAM ≈ 89% of modelled orders (2 items/order, 2.5 kg) · see Market"]];
-const LOG = [["7 Dec 2026", "POC landing gear: the box hangs between two T-skids (the old gear line could not clear the box)", "P2 +€64 → €2,485; P1 €2,608"], ["7 Dec 2026", "Route L2 chosen: assemble + test-fly in NL, drone by PostNL without battery, battery US → Miami forwarder → Amerijet DG", "P2 €2,421 landed"], ["7 Dec 2026", "R-19 parachute/redundancy rule removed for the POC (kept as a V1 recommendation); full rerun of 24,476 concepts", "a chute/redundancy rule costs €250–375 extra"], ["7 Dec 2026", "POC levels: 2.0 kg design (2.5 max), ≥ 25 min, ≥ 5 km, no insulated box; no DIY packs; no VAT registration", "P2 is the POC, P1 second option (€2,544)"], ["5 Dec 2026", "Design payload 2.0 → 2.25 kg; POC with manual battery swap", "+€10; manual −€130"], ["4 Dec 2026", "Size cap 1.6 → 1.4 m, ideal 1 m", "+€20"], ["4 Dec 2026", "IP55 → IP43; cheaper H7 electronics", "−€357"], ["4 Dec 2026", "2.0 kg design / 2.5 kg max; deliveries return empty; R-25 added", "−€126"], ["4 Dec 2026", "Flight time 30 → 25 min; LiPo allowed", "−€126"], ["3 Dec 2026", "Off-the-shelf parts (R-23) and automatic swap (R-24)", "+€570"], ["3 Dec 2026", "Size cap added (2 m → 1.5 m); €2,500 target", "Winged types out"], ["3 Dec 2026", "First requirement set R-01…R-21 from market and island data", "—"]];
+const LOG = [["7 Dec 2026", "Price check: real current prices and shop links for every estimated or unsourced part; H743-WING V3 discontinued, CNHL pack up USD 19", "P2 €2,485 → €2,590 (€90 over the cap); P1 €2,668; V1 €3,996–4,080"], ["7 Dec 2026", "POC landing gear: the box hangs between two T-skids (the old gear line could not clear the box)", "P2 +€64 → €2,485; P1 €2,608"], ["7 Dec 2026", "Route L2 chosen: assemble + test-fly in NL, drone by PostNL without battery, battery US → Miami forwarder → Amerijet DG", "P2 €2,421 landed"], ["7 Dec 2026", "R-19 parachute/redundancy rule removed for the POC (kept as a V1 recommendation); full rerun of 24,476 concepts", "a chute/redundancy rule costs €250–375 extra"], ["7 Dec 2026", "POC levels: 2.0 kg design (2.5 max), ≥ 25 min, ≥ 5 km, no insulated box; no DIY packs; no VAT registration", "P2 is the POC, P1 second option (€2,544)"], ["5 Dec 2026", "Design payload 2.0 → 2.25 kg; POC with manual battery swap", "+€10; manual −€130"], ["4 Dec 2026", "Size cap 1.6 → 1.4 m, ideal 1 m", "+€20"], ["4 Dec 2026", "IP55 → IP43; cheaper H7 electronics", "−€357"], ["4 Dec 2026", "2.0 kg design / 2.5 kg max; deliveries return empty; R-25 added", "−€126"], ["4 Dec 2026", "Flight time 30 → 25 min; LiPo allowed", "−€126"], ["3 Dec 2026", "Off-the-shelf parts (R-23) and automatic swap (R-24)", "+€570"], ["3 Dec 2026", "Size cap added (2 m → 1.5 m); €2,500 target", "Winged types out"], ["3 Dec 2026", "First requirement set R-01…R-21 from market and island data", "—"]];
 function renderReq() {
   const cls = { Set: "t-set", Assumed: "t-ass", Open: "t-open" };
   $("traceTable").innerHTML = `<thead><tr><th>ID</th><th>Requirement</th><th>Value</th><th>Derived from</th><th>Basis</th></tr></thead><tbody>` +
