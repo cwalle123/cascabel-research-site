@@ -1,9 +1,9 @@
 {
- "version": "2026.12.07-2258-5c59d8",
- "built": "2026-12-07T22:58:15Z",
+ "version": "2026.12.07-2313-3cf771",
+ "built": "2026-12-07T23:13:53Z",
  "notes": [
+  "POC back under the €2,500 cap",
   "Real prices for every part; assembly guides",
-  "Landing gear fixed; 3D model next to the POC and V1 intros",
-  "Page navigator and scroll hint"
+  "Landing gear fixed; 3D model next to the POC and V1 intros"
  ]
 }
