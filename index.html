@@ -634,6 +634,16 @@ table.rd-terse td > .sub { display: none }
   .tabs { grid-template-columns: repeat(4, minmax(0, 1fr)) !important }
   .tab { padding: 8px 2px !important; min-height: 36px !important; font-size: 12.5px !important; white-space: nowrap !important; overflow: hidden !important; text-overflow: ellipsis !important }
 }
+/* r6: stat tiles stay in one row (no orphan tile on a second line) */
+.kpis.rd-row, .kpis.rd-row.rd-all { grid-template-columns: repeat(var(--kc), minmax(0, 1fr)) !important }
+.kpis.rd-row .kpi { min-width: 0 }
+.kpis.rd-row .kpi > b { font-size: clamp(17px, calc(13vw / var(--kc) + 6px), 30px) !important; white-space: nowrap; overflow-wrap: normal }
+.kpis.rd-row .kpi > span, .kpis.rd-row .kpi > small { overflow-wrap: anywhere }
+@media (max-width: 1100px) { .kpis.rd-row, .kpis.rd-row.rd-all { grid-template-columns: repeat(var(--kct), minmax(0, 1fr)) !important } .kpis.rd-row .kpi > b { font-size: clamp(17px, calc(26vw / var(--kct) + 4px), 28px) !important } }
+@media (max-width: 620px) { .kpis.rd-row, .kpis.rd-row.rd-all { grid-template-columns: repeat(var(--kcm), minmax(0, 1fr)) !important } .kpis.rd-row .kpi { padding: 12px 10px !important } .kpis.rd-row .kpi > b { font-size: clamp(15px, calc(56vw / var(--kcm) / 6), 22px) !important } }
+.kpis.rd-row > .kpi:last-child:nth-child(odd) { grid-column: auto !important }
+/* r6: faint dot grid across the whole page, not only the tab headers */
+body { background-image: radial-gradient(color-mix(in oklab, var(--ink) 9%, transparent) 1px, transparent 1.3px) !important; background-size: 20px 20px !important; background-attachment: fixed !important }
 
 /*RD-CSS-END*/
 </style></head>
@@ -681,7 +691,7 @@ table.rd-terse td > .sub { display: none }
     <div>
       <div class="kicker"><span class="step-no">01</span><span class="label">Market analysis &amp; commercial opportunity</span></div>
       <h1>What can a drone deliver, and who pays for it?</h1>
-      <p class="lede"><span class="num" id="m2N"></span> verified products from <span class="num" id="m2S"></span> island stores are weighed, sized and tested against the drone box. Cascabel sells the drone as a service: a one-time startup fee plus a monthly subscription, priced just below what a scooter and courier cost today. <span class="hidden" id="mkN"></span></p>
+      <p class="lede"><span class="num" id="m2N"></span> verified products from <span class="num" id="m2S"></span> island stores are tested against the drone box. Cascabel sells the drone as a subscription: a startup fee plus a monthly fee, just below today's scooter-and-courier cost. <span class="hidden" id="mkN"></span></p>
     </div>
     <div class="smart"><span class="label">SMART goal 01</span><p>Build a verified product catalogue (weight, size, value, demand), decide which products fit drone delivery, size TAM / SAM / SOM in subscriptions, and name the most attractive customer segments.</p></div>
   </div>
@@ -823,7 +833,7 @@ table.rd-terse td > .sub { display: none }
     <div>
       <div class="kicker"><span class="step-no">02</span><span class="label">Product definition &amp; technical requirements</span></div>
       <h1>What exactly are we building?</h1>
-      <p class="lede">A battery multirotor that carries one store order in a 40 × 30 × 25 cm box, lands at the customer and returns empty — under 1.4 m. For the POC: <b>2.0 kg design (2.5 kg max), ≥ 25 min and ≥ 5 km</b>, no insulated box, no parachute or redundancy rule, and a <b>hard €2,500</b> per drone landed on Aruba. V1 goes back to 2.25 kg, ≥ 10 km and motor-out redundancy.</p>
+      <p class="lede">A multirotor under 1.4 m that delivers one order in a 40 × 30 × 25 cm box and returns empty. POC: <b>2.0 kg (2.5 kg max), ≥ 25 min, ≥ 5 km, hard €2,500</b> landed on Aruba. V1: 2.25 kg, ≥ 10 km, motor-out redundancy.</p>
     </div>
     <div class="smart"><span class="label">SMART goal 02</span><p>Turn the market findings into a measurable product definition and technical specification — payload, box, range, endurance, speed, operations, cargo and market coverage — that engineering can design against.</p></div>
   </div>
@@ -913,7 +923,7 @@ table.rd-terse td > .sub { display: none }
     <div>
       <div class="kicker"><span class="step-no">03</span><span class="label">Concept generation &amp; selection</span></div>
       <h1>Real parts, real prices: one POC that fits, three V1 hexacopters</h1>
-      <p class="lede">Every concept is built from real, linked parts and costed on four shipping routes; the chosen route L2 builds and test-flies the drone in the Netherlands, posts it without battery and flies the battery in from the US through a Miami forwarder. All builds use commercial (UN38.3-certified) batteries from shops that can reach Aruba. The 7 Dec rerun drops the parachute rule for the POC and tests every concept at the POC levels.</p>
+      <p class="lede">Every concept uses real, linked parts and commercial batteries that can reach Aruba, costed on four shipping routes. Chosen route L2: build and test in the Netherlands, battery flown in from the US.</p>
     </div>
     <div class="smart"><span class="label">SMART goal 03</span><p>Generate and screen drone configurations with real component prices against all requirements and the hard €2,500 POC budget (€5,000 for V1), and rank a robust shortlist.</p></div>
   </div>
@@ -1007,7 +1017,7 @@ table.rd-terse td > .sub { display: none }
     <div>
       <div class="kicker"><span class="step-no">05</span><span class="label">Proof of concept</span></div>
       <h1>P2: an 18″ quadcopter for €2,421 that flies 26 minutes with 2 kg</h1>
-      <p class="lede">The POC is P2: cut-carbon 18″ quad, T-Motor MN5008 motors, two CNHL 6S 12 Ah LiPo packs, H7 avionics. It flies 26.4 min and 5.7 km at 2.0 kg (33.9 min with an average order) and lands on Aruba for €2,421 by route L2 — built and test-flown in the Netherlands, posted without battery, the battery flown in from the US through a Miami forwarder. P1, a 20″ quad, flies a bit longer (28.0 min) but is €44 over the cap unless the forwarder quotes ≤ ~€255. Click a card for its 3D model and parts list.</p>
+      <p class="lede">The POC is P2, an 18″ quad: 26.4 min and 5.7 km at 2.0 kg, €2,421 landed on Aruba via L2. Backup P1 flies 28.0 min but is €44 over the cap unless the battery forwarder quotes ≤ ~€255. Click a card for its 3D model and parts.</p>
     </div>
     <div class="smart"><span class="label">SMART goal 04</span><p>Define a buildable proof of concept from the top-ranked design — parts list, cost, performance at the design payload and coverage on Aruba — and the tests that validate it.</p></div>
   </div>
@@ -1084,7 +1094,7 @@ table.rd-terse td > .sub { display: none }
     <div>
       <div class="kicker"><span class="step-no">06</span><span class="label">Version 1 · first production drones</span></div>
       <h1>V1: longer range, a dock and automatic battery swap</h1>
-      <p class="lede">V1 is the drone Cascabel puts out after the POC: up to €5,000 per drone (as little as possible), compact under 1.4 m, designed for 2.25 kg (2.5 kg max), six motors for motor-out redundancy, Tattu semi-solid packs, Pixhawk-class avionics, carbon props and an automatic swap cassette for the dock. Customers pay two subscriptions: drone and dock.</p>
+      <p class="lede">V1 follows the POC: a hexacopter under 1.4 m and €5,000, 2.25 kg design, motor-out redundancy and an automatic battery-swap dock. Customers subscribe to drone and dock separately.</p>
     </div>
     <div class="smart"><span class="label">SMART goal 05</span><p>Select the V1 production drone from all research: maximise range and flight time at 2.0–2.25 kg within €5,000 and 1.4 m, define its dock and subscription, and plan the path from POC to V1.</p></div>
   </div>
@@ -1158,7 +1168,7 @@ function show(tab, anchor) {
 }
 document.querySelectorAll(".tab").forEach(b => b.addEventListener("click", () => show(b.dataset.tab)));
 // ---- Update: checks GitHub Pages for a newer build; one click gets it ----
-const BUILD = {"version": "2026.12.07-1833-283490", "built": "2026-12-07T18:33:40Z", "notes": ["Export a parts and build pack (Word + PDF)", "Update button and version number", "Key context always visible again"]};
+const BUILD = {"version": "2026.12.07-1840-d8222b", "built": "2026-12-07T18:40:42Z", "notes": ["Export a parts and build pack (Word + PDF)", "Update button and version number", "Key context always visible again"]};
 const PAGES_URL = "https://cwalle123.github.io/cascabel-research-site/";
 (function initUpdate() {
   const btn = $("upBtn"), panel = $("upPanel"), dot = $("upDot"); if (!btn || !panel) return;
@@ -2275,14 +2285,20 @@ function adjustables() {
   });
 }
 
+/* r6: stat strips always sit in one row on wide screens (column count = visible tiles); balanced rows on phones */
+function kcols(k) { const n = [...k.children].filter(x => x.classList.contains("kpi") && getComputedStyle(x).display !== "none").length || k.children.length;
+  k.style.setProperty("--kc", Math.max(1, n)); k.style.setProperty("--kcm", n % 3 === 0 || n === 5 ? 3 : n === 1 ? 1 : 2); k.style.setProperty("--kct", n <= 7 ? n : Math.ceil(n / 2)); k.classList.add("rd-row"); requestAnimationFrame(() => kfit(k)); if (!k.dataset.rdro && window.ResizeObserver) { k.dataset.rdro = 1; let w0 = 0; let mt; new MutationObserver(() => { clearTimeout(mt); mt = setTimeout(() => kfit(k), 80); }).observe(k, { subtree: true, characterData: true, childList: true }); new ResizeObserver(en => { const w = Math.round(en[0].contentRect.width); if (w && w !== w0) { w0 = w; kfit(k); } }).observe(k); } }
+function kfit(k) { $$(".kpi > b", k).forEach(b => { b.style.removeProperty("font-size"); if (!b.offsetParent) return; let f = parseFloat(getComputedStyle(b).fontSize), i = 0; b.style.removeProperty("white-space"); while (b.scrollWidth > b.clientWidth + 1 && f > 12 && i++ < 30) { f -= 1; b.style.setProperty("font-size", f + "px", "important"); } if (b.scrollWidth > b.clientWidth + 1) b.style.setProperty("white-space", "normal", "important"); }); }
+let kfitT; addEventListener("resize", () => { clearTimeout(kfitT); kfitT = setTimeout(() => $$(".kpis.rd-row").forEach(kfit), 120); });
+document.addEventListener("click", e => { if (e.target.closest(".tab")) setTimeout(() => $$(".page:not([hidden]) .kpis.rd-row").forEach(kfit), 60); });
 /* 3 · stat strips show 4 tiles, the rest behind "More numbers" */
 function capKpis() {
   $$(".kpis").forEach(k => {
     if (k.dataset.rdk || kept(k)) return; k.dataset.rdk = 1;
     const b = document.createElement("button"); b.type = "button"; b.className = "rd-more rd-kmore";
     const upd = () => { const n = k.children.length; if (n <= 6) k.classList.add("rd-all"); b.hidden = n <= 6; b.textContent = k.classList.contains("rd-all") ? "Fewer numbers" : `${n - 4} more number${n - 4 === 1 ? "" : "s"}`; b.setAttribute("aria-expanded", k.classList.contains("rd-all")); };
-    b.addEventListener("click", () => { k.classList.toggle("rd-all"); upd(); });
-    const lng = () => $$(".kpi > b", k).forEach(x => x.classList.toggle("rd-long", x.textContent.trim().length > 7));
+    b.addEventListener("click", () => { k.classList.toggle("rd-all"); upd(); kcols(k); });
+    const lng = () => { $$(".kpi > b", k).forEach(x => x.classList.toggle("rd-long", x.textContent.trim().length > 7)); kcols(k); };
     k.after(b); upd(); lng(); new MutationObserver(() => { upd(); lng(); }).observe(k, { childList: true });
   });
 }
@@ -2356,7 +2372,7 @@ function hookShow() {
   wrapped.rd = 1; try { show = wrapped; } catch (e) {} window.show = wrapped;
 }
 
-function run() { markKeep(); adjustables(); clampText(); clampCallout(); clampLists(); clampTables(); capKpis(); plusRows(); reveal(); }
+function run() { markKeep(); setTimeout(() => $$(".kpis").forEach(kcols), 0); adjustables(); clampText(); clampCallout(); clampLists(); clampTables(); capKpis(); plusRows(); reveal(); }
 
 hookShow(); run();
 window.addEventListener("load", run);

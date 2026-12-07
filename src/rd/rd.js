@@ -86,14 +86,20 @@ function adjustables() {
   });
 }
 
+/* r6: stat strips always sit in one row on wide screens (column count = visible tiles); balanced rows on phones */
+function kcols(k) { const n = [...k.children].filter(x => x.classList.contains("kpi") && getComputedStyle(x).display !== "none").length || k.children.length;
+  k.style.setProperty("--kc", Math.max(1, n)); k.style.setProperty("--kcm", n % 3 === 0 || n === 5 ? 3 : n === 1 ? 1 : 2); k.style.setProperty("--kct", n <= 7 ? n : Math.ceil(n / 2)); k.classList.add("rd-row"); requestAnimationFrame(() => kfit(k)); if (!k.dataset.rdro && window.ResizeObserver) { k.dataset.rdro = 1; let w0 = 0; let mt; new MutationObserver(() => { clearTimeout(mt); mt = setTimeout(() => kfit(k), 80); }).observe(k, { subtree: true, characterData: true, childList: true }); new ResizeObserver(en => { const w = Math.round(en[0].contentRect.width); if (w && w !== w0) { w0 = w; kfit(k); } }).observe(k); } }
+function kfit(k) { $$(".kpi > b", k).forEach(b => { b.style.removeProperty("font-size"); if (!b.offsetParent) return; let f = parseFloat(getComputedStyle(b).fontSize), i = 0; b.style.removeProperty("white-space"); while (b.scrollWidth > b.clientWidth + 1 && f > 12 && i++ < 30) { f -= 1; b.style.setProperty("font-size", f + "px", "important"); } if (b.scrollWidth > b.clientWidth + 1) b.style.setProperty("white-space", "normal", "important"); }); }
+let kfitT; addEventListener("resize", () => { clearTimeout(kfitT); kfitT = setTimeout(() => $$(".kpis.rd-row").forEach(kfit), 120); });
+document.addEventListener("click", e => { if (e.target.closest(".tab")) setTimeout(() => $$(".page:not([hidden]) .kpis.rd-row").forEach(kfit), 60); });
 /* 3 · stat strips show 4 tiles, the rest behind "More numbers" */
 function capKpis() {
   $$(".kpis").forEach(k => {
     if (k.dataset.rdk || kept(k)) return; k.dataset.rdk = 1;
     const b = document.createElement("button"); b.type = "button"; b.className = "rd-more rd-kmore";
     const upd = () => { const n = k.children.length; if (n <= 6) k.classList.add("rd-all"); b.hidden = n <= 6; b.textContent = k.classList.contains("rd-all") ? "Fewer numbers" : `${n - 4} more number${n - 4 === 1 ? "" : "s"}`; b.setAttribute("aria-expanded", k.classList.contains("rd-all")); };
-    b.addEventListener("click", () => { k.classList.toggle("rd-all"); upd(); });
-    const lng = () => $$(".kpi > b", k).forEach(x => x.classList.toggle("rd-long", x.textContent.trim().length > 7));
+    b.addEventListener("click", () => { k.classList.toggle("rd-all"); upd(); kcols(k); });
+    const lng = () => { $$(".kpi > b", k).forEach(x => x.classList.toggle("rd-long", x.textContent.trim().length > 7)); kcols(k); };
     k.after(b); upd(); lng(); new MutationObserver(() => { upd(); lng(); }).observe(k, { childList: true });
   });
 }
@@ -167,7 +173,7 @@ function hookShow() {
   wrapped.rd = 1; try { show = wrapped; } catch (e) {} window.show = wrapped;
 }
 
-function run() { markKeep(); adjustables(); clampText(); clampCallout(); clampLists(); clampTables(); capKpis(); plusRows(); reveal(); }
+function run() { markKeep(); setTimeout(() => $$(".kpis").forEach(kcols), 0); adjustables(); clampText(); clampCallout(); clampLists(); clampTables(); capKpis(); plusRows(); reveal(); }
 
 hookShow(); run();
 window.addEventListener("load", run);

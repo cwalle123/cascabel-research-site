@@ -185,3 +185,13 @@ table.rd-terse td > .sub { display: none }
   .tabs { grid-template-columns: repeat(4, minmax(0, 1fr)) !important }
   .tab { padding: 8px 2px !important; min-height: 36px !important; font-size: 12.5px !important; white-space: nowrap !important; overflow: hidden !important; text-overflow: ellipsis !important }
 }
+/* r6: stat tiles stay in one row (no orphan tile on a second line) */
+.kpis.rd-row, .kpis.rd-row.rd-all { grid-template-columns: repeat(var(--kc), minmax(0, 1fr)) !important }
+.kpis.rd-row .kpi { min-width: 0 }
+.kpis.rd-row .kpi > b { font-size: clamp(17px, calc(13vw / var(--kc) + 6px), 30px) !important; white-space: nowrap; overflow-wrap: normal }
+.kpis.rd-row .kpi > span, .kpis.rd-row .kpi > small { overflow-wrap: anywhere }
+@media (max-width: 1100px) { .kpis.rd-row, .kpis.rd-row.rd-all { grid-template-columns: repeat(var(--kct), minmax(0, 1fr)) !important } .kpis.rd-row .kpi > b { font-size: clamp(17px, calc(26vw / var(--kct) + 4px), 28px) !important } }
+@media (max-width: 620px) { .kpis.rd-row, .kpis.rd-row.rd-all { grid-template-columns: repeat(var(--kcm), minmax(0, 1fr)) !important } .kpis.rd-row .kpi { padding: 12px 10px !important } .kpis.rd-row .kpi > b { font-size: clamp(15px, calc(56vw / var(--kcm) / 6), 22px) !important } }
+.kpis.rd-row > .kpi:last-child:nth-child(odd) { grid-column: auto !important }
+/* r6: faint dot grid across the whole page, not only the tab headers */
+body { background-image: radial-gradient(color-mix(in oklab, var(--ink) 9%, transparent) 1px, transparent 1.3px) !important; background-size: 20px 20px !important; background-attachment: fixed !important }
