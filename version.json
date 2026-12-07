@@ -1,0 +1,9 @@
+{
+ "version": "2026.12.07-1827-b666d7",
+ "built": "2026-12-07T18:27:26Z",
+ "notes": [
+  "Export a parts and build pack (Word + PDF)",
+  "Update button and version number",
+  "Key context always visible again"
+ ]
+}

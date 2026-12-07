@@ -1,0 +1,172 @@
+/* ===== REDESIGN 7 Dec 2026 (e): product-page layer — progressive disclosure, big numbers, sheets ===== */
+:root { --dim: #8a919b; --ease: cubic-bezier(.2,.8,.2,1); --rr: 18px }
+body { font-size: 16px; line-height: 1.55 }
+main, .wrap { overflow-x: clip }
+:root { --pg: clamp(44px, 6vw, 84px) }
+.page { gap: var(--pg); padding-top: clamp(26px, 4vw, 56px); padding-bottom: 40px }
+
+/* --- type scale --- */
+h1 { font-size: clamp(34px, 5.2vw, 60px); line-height: 1.02; letter-spacing: -.022em; max-width: 20ch }
+h2 { font-size: clamp(24px, 3vw, 34px); line-height: 1.1; letter-spacing: -.012em }
+h3 { font-size: clamp(16px, 1.4vw, 19px) }
+.label, .rd-eyebrow { font: 500 12px/1.2 var(--mono); letter-spacing: .08em; text-transform: uppercase; color: var(--accent) }
+
+/* --- hero: eyebrow, one-line headline, one sentence --- */
+.hero { grid-template-columns: 1fr; gap: 20px; padding: clamp(18px, 4vw, 48px) 0 4px; align-items: start }
+.hero::before { opacity: .35 }
+.hero p.lede { font-size: clamp(17px, 1.6vw, 21px); line-height: 1.45; color: var(--muted); max-width: 58ch; margin-top: 16px }
+.hero .callout, .hero .smart { max-width: 760px; border: 0; background: var(--soft); border-radius: var(--rr); padding: 18px 22px }
+.hero .smart p, .hero .callout { font-size: 15px }
+.rd-clamp { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden }
+.rd-more { appearance: none; background: none; border: 0; padding: 6px 0; margin-top: 4px; color: var(--accent); font: 500 14px var(--body); cursor: pointer; display: inline-flex; align-items: center; gap: 6px; min-height: 32px }
+.rd-more::after { content: "+"; display: inline-grid; place-items: center; width: 20px; height: 20px; border-radius: 50%; border: 1.5px solid currentColor; font: 500 14px/1 var(--body); transition: transform .3s var(--ease) }
+.rd-more:hover::after { transform: rotate(90deg) }
+.rd-more:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; border-radius: 6px }
+
+/* --- section headers --- */
+section.block { gap: 20px }
+.bh { flex-direction: column; align-items: flex-start; gap: 10px; border: 0 !important; padding-bottom: 0 !important }
+.bh h2::before { display: none !important }
+.bh p { padding-left: 0 !important; font-size: 16px !important; max-width: 64ch !important }
+.bh p { font-size: 16px; max-width: 64ch }
+
+/* --- stat tiles: fewer borders, bigger numbers --- */
+.kpis { background: none !important; border: 0 !important; gap: 12px; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); border-radius: 0; overflow: visible }
+.kpi { background: var(--surface) !important; border-radius: var(--rr); padding: 22px 22px 20px; gap: 8px; transition: transform .35s var(--ease) }
+.kpi b { font: 500 clamp(26px, 2.6vw, 36px)/1 var(--mono) !important; letter-spacing: -.02em; white-space: nowrap }
+.kpi b.rd-long { font-size: clamp(20px, 1.9vw, 28px) !important }
+.kpi span { font-size: 13.5px !important; line-height: 1.4 }
+.kpi.accent { background: linear-gradient(160deg, color-mix(in oklab, var(--accent) 13%, var(--surface)), var(--surface) 70%) !important }
+.kpis:not(.rd-all) > .kpi:nth-child(n+5) { display: none }
+.rd-kmore { align-self: flex-start; margin-top: -8px }
+@media (hover: hover) { .kpi:hover, .rd-card:hover, .card:hover { transform: translateY(-3px) } }
+
+/* --- cards: no hard borders, soft surfaces --- */
+.card { border: 0 !important; border-radius: var(--rr); background: var(--surface); padding: 22px; transition: transform .35s var(--ease) }
+.grid2, .grid3 { gap: 14px }
+.feeds { border: 0; border-radius: var(--rr); background: var(--soft); padding: 20px 22px }
+.flow button { border-radius: 14px }
+li.rd-x { display: none }
+ul.rd-open li.rd-x { display: list-item }
+ul.check.rd-open li.rd-x { display: flex }
+
+/* --- "+" disclosure rows (details.more) --- */
+details.more { background: none; border: 0; border-top: 1px solid var(--line); border-radius: 0 }
+details.more.archive { border-style: solid; opacity: 1 }
+details.more:last-of-type { border-bottom: 1px solid var(--line) }
+details.more > summary { padding: 20px 2px; gap: 16px; font: 500 clamp(17px, 1.6vw, 20px)/1.3 var(--body); justify-content: space-between; min-height: 56px; border-radius: 4px }
+details.more > summary::before { display: none }
+details.more > summary::after { content: ""; flex: none; order: 2; width: 34px; height: 34px; border-radius: 50%; background: var(--soft) center/14px 14px no-repeat url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 14 14'%3E%3Cpath d='M7 1v12M1 7h12' stroke='%238fd4b4' stroke-width='1.8' stroke-linecap='round'/%3E%3C/svg%3E"); transition: transform .35s var(--ease), background-color .2s }
+details.more[open] > summary::after { transform: rotate(45deg) }
+details.more > summary:hover::after { background-color: color-mix(in oklab, var(--accent) 16%, var(--soft)) }
+details.more > summary .hint { display: block; font: 400 14px/1.4 var(--body); color: var(--muted); margin-top: 3px }
+details.more > summary { flex-wrap: nowrap !important }
+details.more > summary > .rd-sum { display: flex; flex-direction: column; min-width: 0; flex: 1 1 auto }
+details.more > .in { padding: 0 0 28px; gap: 18px }
+details.more.fold + details.more.fold, section.block + details.more.fold, details.more.fold + section.block { margin-top: 0 }
+details.more + details.more { margin-top: -1px }
+.page > details.more + details.more { margin-top: calc(-1 * var(--pg) - 1px) !important }
+details.more[open] > .in { animation: rdIn .5s var(--ease) both }
+details.more details.more > summary { font-size: 16px; padding: 14px 2px; min-height: 48px }
+details.more details.more > summary::after { width: 28px; height: 28px; background-size: 12px 12px }
+.page > section.block + details.more { margin-top: calc(-1 * var(--pg) + 28px) !important }
+.page > .rd-kmore { margin-top: calc(-1 * var(--pg) + 12px) }
+.hero .callout.rd-clamp3 { padding-block: 0 !important; border-block: 18px solid var(--soft) !important; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 3; overflow: hidden }
+tr.rd-x { display: none } table.rd-open tr.rd-x { display: table-row }
+.rd-tmore { margin-top: -6px }
+@media (max-width: 1520px) { .brand { font-size: 0 !important; gap: 0 !important } .brand i { font-size: 13px } .tab { padding: 0 11px } }
+.rd-adj[hidden] { display: none !important }
+
+/* --- details.note → "Learn more" link that opens a sheet --- */
+details.note > summary { list-style: none; display: inline-flex; align-items: center; gap: 6px; color: var(--accent); font: 500 14px var(--body); min-height: 32px }
+details.note > summary::-webkit-details-marker { display: none }
+details.note > summary::after { content: "+"; display: inline-grid; place-items: center; width: 18px; height: 18px; border-radius: 50%; border: 1.5px solid currentColor; font-size: 13px; line-height: 1 }
+details.note[open] > summary::after { content: "−" }
+
+/* --- design cards: ≤3 hero stats, actions open sheets --- */
+.dgrid { gap: 16px }
+.rd-card { border: 0 !important; border-radius: 22px !important; padding: 26px !important; gap: 18px !important; background: var(--surface) !important; transition: transform .35s var(--ease) }
+.rd-card.best { background: linear-gradient(165deg, color-mix(in oklab, var(--accent) 16%, var(--surface)), var(--surface) 62%) !important; box-shadow: inset 0 0 0 1px color-mix(in oklab, var(--accent) 35%, transparent) }
+.rd-card header { display: flex; flex-direction: column; gap: 8px }
+.rd-card .rd-eyebrow { display: flex; align-items: center; gap: 10px; flex-wrap: wrap }
+.rd-card h3 { font-size: clamp(20px, 2vw, 24px); line-height: 1.15; padding: 0; letter-spacing: -.01em }
+.rd-badge { font: 500 11px/1 var(--body); letter-spacing: .02em; text-transform: none; padding: 5px 9px; border-radius: 999px }
+.rd-badge.mint { background: var(--accent); color: var(--on-accent) }
+.rd-badge.amber { background: color-mix(in oklab, var(--heavy) 22%, transparent); color: #f0c98a }
+.rd-badge.coral { background: color-mix(in oklab, var(--big) 22%, transparent); color: #f2a99e }
+.rd-price b { display: block; font: 500 clamp(38px, 4vw, 52px)/1 var(--mono); letter-spacing: -.03em; color: var(--ink) }
+.rd-card.best .rd-price b { color: var(--accent) }
+.rd-price span { display: block; margin-top: 8px; color: var(--muted); font-size: 14px }
+.rd-stats { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; padding-top: 18px; border-top: 1px solid var(--line) }
+.rd-stats b { display: block; font: 500 clamp(20px, 2vw, 26px)/1.05 var(--mono); letter-spacing: -.02em }
+.rd-stats small { font-size: .55em; color: var(--muted); margin-left: 3px; letter-spacing: 0 }
+.rd-stats span { display: block; color: var(--muted); font-size: 12.5px; line-height: 1.3; margin-top: 5px }
+.rd-actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: auto }
+.rd-pill { appearance: none; border: 0; cursor: pointer; background: var(--soft); color: var(--ink); font: 500 14px var(--body); padding: 10px 16px; min-height: 40px; border-radius: 999px; transition: transform .2s var(--ease), background-color .2s }
+.rd-pill:hover { background: color-mix(in oklab, var(--accent) 14%, var(--soft)) }
+.rd-pill:active { transform: scale(.97) }
+.rd-pill.primary { background: var(--accent); color: var(--on-accent) }
+.rd-pill:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px }
+
+/* --- sheets (modal): centred on desktop, bottom sheet on mobile --- */
+.mback { background: rgba(5, 6, 8, .62); backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px); opacity: 0; transition: opacity .28s var(--ease); padding: 24px }
+.mback.in { opacity: 1 }
+.modal { border: 0; border-radius: 24px; box-shadow: 0 30px 80px rgba(0,0,0,.55), inset 0 0 0 1px var(--line); width: min(1040px, 100%); transform: translateY(18px) scale(.975); opacity: 0; transition: transform .42s var(--ease), opacity .3s var(--ease) }
+.mback.in .modal { transform: none; opacity: 1 }
+.mhead { border: 0; padding: 22px 26px 8px; align-items: center }
+.mhead h3 { font-size: clamp(19px, 2vw, 24px); margin-top: 6px }
+#mClose { border-radius: 999px; min-height: 40px; padding: 0 16px }
+.mbody { padding: 12px 26px 26px; gap: 16px }
+.rd-lead { font-size: 16px; color: var(--muted); margin: 0; max-width: 70ch }
+.rd-callout { padding: 12px 14px; border-radius: 12px; font-size: 14px; background: var(--soft) }
+.rd-callout.warn { background: color-mix(in oklab, var(--heavy) 12%, var(--soft)) }
+.rd-specs { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 12px }
+.rd-specs section { background: var(--soft); border-radius: 16px; padding: 16px 18px }
+.rd-specs h4 { margin: 0 0 10px; font: 500 12px var(--mono); letter-spacing: .08em; text-transform: uppercase; color: var(--accent) }
+.rd-specs dl { display: grid; grid-template-columns: minmax(42%, 1fr) minmax(0, 1.3fr); gap: 8px 14px; margin: 0; font-size: 14px }
+.rd-specs dt { color: var(--muted) } .rd-specs dd { margin: 0; text-align: right; overflow-wrap: anywhere; font-variant-numeric: tabular-nums }
+.rd-specs p { margin: 0 0 6px } .rd-specs ul { margin: 0 }
+table.rd-cmp { width: 100%; border-collapse: collapse; font-size: 14px }
+table.rd-cmp th, table.rd-cmp td { padding: 9px 10px; border-bottom: 1px solid var(--line); text-align: left }
+table.rd-cmp .r { text-align: right; font-variant-numeric: tabular-nums }
+table.rd-cmp tr.g th { padding-top: 18px; font: 500 12px var(--mono); letter-spacing: .08em; text-transform: uppercase; color: var(--accent); border-bottom: 0 }
+.rd-sheet-text p { font-size: 16px; line-height: 1.6; margin: 0 0 10px; max-width: 70ch }
+@media (max-width: 640px) {
+  html { scroll-padding-top: 112px }
+  .mback { align-items: flex-end; padding: 0 }
+  .modal { width: 100%; max-height: 90vh; border-radius: 22px 22px 0 0; transform: translateY(100%); opacity: 1 }
+  .modal::before { content: ""; width: 40px; height: 5px; border-radius: 3px; background: var(--line); margin: 10px auto 0; flex: none }
+  .mhead { padding: 10px 18px 4px } .mbody { padding: 10px 18px 28px }
+  .rd-card { padding: 22px !important }
+  .rd-stats b { font-size: 20px }
+  .kpis { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px }
+  .kpi { padding: 16px 16px 15px }
+  .kpi b { font-size: 24px !important }
+  .kpi b.rd-long { font-size: 17px !important }
+  details.more > summary { padding: 18px 0 }
+}
+
+/* --- motion: scroll reveal + tab cross-fade (transform/opacity only) --- */
+@keyframes rdIn { from { opacity: 0; transform: translateY(14px) } to { opacity: 1; transform: none } }
+.rd-rv { opacity: 0; transform: translateY(26px); transition: opacity .6s var(--ease), transform .6s var(--ease) }
+.rd-rv.on { opacity: 1; transform: none }
+.page.rd-enter { animation: rdIn .5s var(--ease) both }
+@media (prefers-reduced-motion: reduce) {
+  .rd-rv { opacity: 1 !important; transform: none !important; transition: none !important }
+  .page.rd-enter, details.more[open] > .in { animation: none !important }
+  .mback, .modal, .kpi, .card, .rd-card, .rd-pill, details.more > summary::after, .rd-more::after { transition: none !important }
+  .modal { transform: none !important; opacity: 1 !important } .mback { opacity: 1 !important }
+}
+
+table.rd-terse td > .sub { display: none }
+
+.rd-inline { margin: 14px 0; padding: 14px 18px; border-radius: 14px; background: var(--surface) }
+.rd-inline-t { font-weight: 600; margin-bottom: 6px; color: var(--ink) }
+.rd-inline p:last-child, .rd-inline ul:last-child { margin-bottom: 0 }
+
+.kpis.rd-all { grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)) !important }
+@media (max-width: 760px) { .kpis.rd-all { grid-template-columns: repeat(2, minmax(0, 1fr)) !important } }
+.kpis.rd-all .kpi b.rd-long { font-size: clamp(18px, 1.6vw, 25px) !important }
+/* r4: export bar in the parts sheet */
+.rd-exbar { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; margin: 0 0 14px; padding: 10px 14px; border-radius: 14px; background: var(--surface) }
+.rd-exbar span { flex: 1 1 200px; color: var(--muted); font-size: 13px }

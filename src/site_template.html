@@ -1,0 +1,1751 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Cascabel · ABC Drone Delivery — Market to POC</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans+Condensed:wght@500;600&family=IBM+Plex+Sans:wght@400;500;600&display=swap">
+<style>
+:root {
+  --bg: #0b0c0e; --surface: #121418; --raised: #16191e; --ink: #e3e6ea; --muted: #9aa1ab; --dim: #6b727c; --line: #262a31; --soft: #1b1f25;
+  --accent: #8fd4b4; --accent-2: #6fae93; --on-accent: #0c1a14; --fit: #8fd4b4; --big: #d97a6c; --heavy: #d9a75b; --no: #3a4049; --violet: #8b93c9;
+  --c1:#8fd4b4; --c2:#d9a75b; --c3:#8b93c9; --c4:#d97a6c; --c5:#6fb0bd; --c6:#5c9a80; --c7:#c8b98c; --c8:#8a9099; --c9:#a9bb72; --c10:#b48fae;
+  --r: 6px;
+  --display: "IBM Plex Sans Condensed", "Arial Narrow", system-ui, sans-serif;
+  --body: "IBM Plex Sans", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --mono: "IBM Plex Mono", ui-monospace, "SF Mono", Menlo, monospace;
+  color-scheme: dark;
+}
+[hidden] { display: none !important }
+* { box-sizing: border-box }
+html { scroll-behavior: smooth; scroll-padding-top: 76px }
+body { margin: 0; background: var(--bg); color: var(--ink); font: 15px/1.55 var(--body) }
+a { color: var(--accent) }
+h1, h2, h3 { font-family: var(--display); font-weight: 600; text-wrap: balance; margin: 0 }
+h1 { font-size: clamp(30px, 4.2vw, 46px); line-height: 1.06 }
+h2 { font-size: 23px; line-height: 1.2 }
+h3 { font-size: 16px; line-height: 1.25 }
+p { margin: 0 }
+.mono, .label { font-family: var(--mono) }
+.label { font-size: 11px; font-weight: 500; text-transform: uppercase; letter-spacing: .08em; color: var(--muted) }
+.sub { color: var(--muted); font-size: 13px }
+.num { font-variant-numeric: tabular-nums }
+/* nav */
+header.nav { position: sticky; top: 0; z-index: 50; background: color-mix(in oklab, var(--surface) 92%, transparent); backdrop-filter: blur(8px); border-bottom: 1px solid var(--line) }
+.nav-in { max-width: 1240px; margin: 0 auto; padding: 0 20px; display: flex; align-items: center; gap: 20px; height: 60px }
+.brand { display: flex; align-items: center; gap: 10px; font: 600 16px var(--display); white-space: nowrap }
+.brand i { width: 26px; height: 26px; border-radius: 6px; border: 1px solid var(--accent); display: inline-grid; place-items: center; color: var(--accent); font: 500 13px var(--mono); font-style: normal }
+.tabs { display: flex; gap: 2px; overflow-x: auto; scrollbar-width: none; flex: 1 }
+.tabs::-webkit-scrollbar { display: none }
+.tab { appearance: none; border: 0; background: none; color: var(--muted); font: 500 14px var(--body); padding: 8px 12px; border-radius: 8px; cursor: pointer; white-space: nowrap; display: flex; align-items: center; gap: 7px }
+.tab b { font: 500 11px var(--mono); color: var(--muted); opacity: .8 }
+.tab:hover { background: var(--soft); color: var(--ink) }
+.tab[aria-selected="true"] { background: color-mix(in oklab, var(--accent) 14%, transparent); color: var(--accent); box-shadow: inset 0 -2px 0 var(--accent) }
+.tab[aria-selected="true"] b { color: var(--accent) }
+.nav-tools { display: flex; gap: 6px }
+.btn { appearance: none; font: 500 13px var(--body); color: var(--ink); background: var(--surface); border: 1px solid var(--line); border-radius: 8px; padding: 6px 11px; cursor: pointer; white-space: nowrap }
+.btn:hover { border-color: var(--accent) }
+.wn-wrap { position: relative; display: inline-block }
+.wn-dot { position: absolute; top: -3px; right: -3px; width: 8px; height: 8px; border-radius: 50%; background: var(--accent); box-shadow: 0 0 0 2px var(--bg) }
+#wnBtn { position: relative }
+.wn-panel { position: absolute; right: 0; top: calc(100% + 8px); width: min(420px, 92vw); max-height: 70vh; overflow: auto; background: var(--surface); border: 1px solid var(--line); border-radius: 10px; padding: 12px; z-index: 60; box-shadow: 0 12px 40px rgba(0,0,0,.45) }
+.wn-panel h4 { margin: 2px 4px 8px; font: 600 11px var(--mono, monospace); letter-spacing: .08em; text-transform: uppercase; color: var(--muted) }
+.wn-item { display: block; width: 100%; text-align: left; background: none; border: 1px solid transparent; border-radius: 8px; padding: 8px 10px; color: var(--ink); cursor: pointer; font: 400 13px var(--body) }
+.wn-item:hover, .wn-item:focus-visible { border-color: var(--accent); background: var(--bg) }
+.wn-item b { display: block; font-weight: 600; margin-bottom: 2px }
+.wn-item small { color: var(--muted); font-family: var(--mono, monospace); font-size: 11px }
+.wn-item .wn-new { color: var(--accent); margin-left: 6px }
+.up-btn { position: relative }
+.up-btn.up-has { border-color: var(--accent); color: var(--accent) }
+.up-panel { width: min(360px, 92vw) }
+.up-panel p { margin: 4px 6px 10px; font-size: 13px; color: var(--ink) }
+.up-panel p.sub { color: var(--muted); font-size: 12px }
+.up-panel ul { margin: 0 6px 10px 22px; padding: 0; font-size: 13px }
+.up-panel .btnrow { display: flex; gap: 8px; flex-wrap: wrap; margin: 6px }
+.up-ok { color: var(--accent) }
+.wn-flash { outline: 2px solid var(--accent); outline-offset: 6px; border-radius: 8px; transition: outline-color 1.6s ease }
+.wn-flash.wn-fade { outline-color: transparent }
+@media (max-width: 760px) { .wn-panel { position: fixed; left: 12px; right: 12px; top: 110px; width: auto; max-height: calc(100vh - 130px) } }
+
+.btn.primary { background: var(--accent); border-color: var(--accent); color: var(--on-accent) }
+button:focus-visible, select:focus-visible, input:focus-visible, summary:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px }
+/* pages */
+main { max-width: 1240px; margin: 0 auto; padding: 0 20px 80px }
+.page { display: flex; flex-direction: column; gap: 34px; padding-top: 30px }
+.hero { position: relative; isolation: isolate; display: grid; grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr); gap: 28px; align-items: end; padding: 26px 0 6px }
+@media (max-width: 900px) { .hero { grid-template-columns: 1fr } }
+.hero::before { content: ""; position: absolute; inset: -30px -20px 0; z-index: -1; background-image: radial-gradient(color-mix(in oklab, var(--accent) 22%, transparent) 1px, transparent 1.2px); background-size: 18px 18px; -webkit-mask-image: linear-gradient(to bottom, #000 10%, transparent 95%); mask-image: linear-gradient(to bottom, #000 10%, transparent 95%); opacity: .55; pointer-events: none }
+h1 { letter-spacing: -.01em }
+.step-no { color: var(--on-accent) !important }
+.label, th { letter-spacing: .1em }
+.card, .kpis, details.more, .smart, .poc-card { box-shadow: none }
+.callout { background: color-mix(in oklab, var(--accent) 7%, var(--surface)) }
+/* tour */
+.tour-spot { position: fixed; z-index: 200; border-radius: 10px; box-shadow: 0 0 0 9999px rgba(3, 5, 7, .78), 0 0 0 2px var(--accent); pointer-events: none; transition: all .25s ease }
+.tour-block { position: fixed; inset: 0; z-index: 199 }
+.tour-card { position: fixed; z-index: 201; width: min(360px, calc(100vw - 24px)); background: var(--surface); border: 1px solid var(--accent); border-radius: 12px; padding: 16px; display: flex; flex-direction: column; gap: 8px; box-shadow: 0 10px 40px rgba(0,0,0,.6) }
+.tour-card h3 { font-size: 17px }
+.tour-card p { color: var(--muted); font-size: 13.5px }
+.tour-row { display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap }
+.tour-row .cnt { font: 500 12px var(--mono); color: var(--accent) }
+.tour-card label { font-size: 12.5px; color: var(--muted); display: flex; gap: 6px; align-items: center }
+.btn.skip { border-color: var(--big); color: var(--big) }
+.hero .kicker { display: flex; gap: 10px; align-items: center; margin-bottom: 10px }
+.step-no { font: 600 12px var(--mono); background: var(--accent); color: var(--surface); border-radius: 999px; padding: 3px 9px }
+.hero p.lede { color: var(--muted); font-size: 16.5px; margin-top: 12px; max-width: 64ch }
+.smart { background: var(--surface); border: 1px solid var(--line); border-left: 3px solid var(--accent); border-radius: 10px; padding: 14px 16px; font-size: 13.5px }
+.smart .label { color: var(--accent) }
+.smart p { margin-top: 6px }
+section.block { display: flex; flex-direction: column; gap: 14px; scroll-margin-top: 80px }
+.bh { display: flex; justify-content: space-between; align-items: baseline; gap: 6px 18px; flex-wrap: wrap }
+.bh p { color: var(--muted); font-size: 14px; max-width: 76ch }
+.card { background: var(--surface); border: 1px solid var(--line); border-radius: 12px; padding: 18px }
+.grid2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px }
+.grid3 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px }
+@media (max-width: 860px) { .grid2, .grid3 { grid-template-columns: 1fr } }
+.kpis { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 1px; background: var(--line); border: 1px solid var(--line); border-radius: 12px; overflow: hidden }
+.kpi { background: var(--surface); padding: 16px 18px; display: flex; flex-direction: column; gap: 3px; min-width: 0 }
+.kpi b { font: 500 26px/1.05 var(--mono); font-variant-numeric: tabular-nums }
+.kpi span { color: var(--muted); font-size: 12.5px }
+.kpi.accent b { color: var(--accent) }
+table { width: 100%; border-collapse: collapse; font-size: 13.5px }
+th { text-align: left; font: 500 11px var(--mono); text-transform: uppercase; letter-spacing: .06em; color: var(--muted); padding: 7px 9px; border-bottom: 1px solid var(--line); white-space: nowrap; background: var(--surface) }
+td { padding: 8px 9px; border-bottom: 1px solid var(--soft); vertical-align: top }
+td.r, th.r { text-align: right; font-variant-numeric: tabular-nums }
+tr.hl td { background: color-mix(in oklab, var(--accent) 8%, var(--surface)) }
+.scroll { overflow-x: auto }
+.tag { display: inline-block; font: 500 11px var(--mono); border-radius: 999px; padding: 2px 8px; white-space: nowrap; border: 1px solid }
+.t-set { color: var(--accent); border-color: color-mix(in oklab, var(--accent) 45%, transparent) }
+.t-ass { color: var(--heavy); border-color: color-mix(in oklab, var(--heavy) 45%, transparent) }
+.t-open { color: var(--muted); border-color: var(--line) }
+.t-done { color: var(--fit); border-color: color-mix(in oklab, var(--fit) 45%, transparent) }
+.t-part { color: var(--heavy); border-color: color-mix(in oklab, var(--heavy) 45%, transparent) }
+details.more { background: var(--surface); border: 1px solid var(--line); border-radius: 12px }
+details.more > summary { list-style: none; cursor: pointer; padding: 13px 16px; display: flex; align-items: center; gap: 10px; font-weight: 500 }
+details.more > summary::-webkit-details-marker { display: none }
+details.more > summary::before { content: ""; width: 8px; height: 8px; border-right: 2px solid var(--muted); border-bottom: 2px solid var(--muted); transform: rotate(-45deg); transition: transform .15s; flex: none }
+details.more[open] > summary::before { transform: rotate(45deg) }
+details.more > summary .hint { color: var(--muted); font-size: 12.5px; font-weight: 400 }
+details.more > .in { padding: 0 16px 16px; display: flex; flex-direction: column; gap: 12px }
+details.more.fold { margin: 0 }
+details.more.fold + details.more.fold, section.block + details.more.fold, details.more.fold + section.block { margin-top: -10px }
+details.more.fold > .in > section.block { margin: 0 }
+details.more.fold > .in > section.block > .bh:first-child > h2 { display: none }
+details.more.fold > .in > section.block > .bh:first-child { margin-top: 0 }
+details.more.archive { border-style: dashed; opacity: .92 }
+
+details.note { font-size: 13px; color: var(--muted) }
+details.note > summary { cursor: pointer; color: var(--accent); font-size: 13px }
+details.note > div { margin-top: 8px; display: flex; flex-direction: column; gap: 6px }
+.feeds { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; gap: 18px; align-items: center; background: var(--surface); color: var(--ink); border: 1px solid color-mix(in oklab, var(--accent) 40%, var(--line)); border-radius: 12px; padding: 20px 22px }
+.feeds .label { color: var(--accent) }
+.feeds p { color: var(--muted); font-size: 14px; margin-top: 4px }
+.feeds .arrow { font: 500 28px var(--mono); color: var(--accent) }
+.feeds .btn { background: var(--accent); color: var(--on-accent); border-color: var(--accent) }
+@media (max-width: 700px) { .feeds { grid-template-columns: 1fr } }
+.flow { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 10px }
+@media (max-width: 980px) { .flow { grid-template-columns: repeat(2, minmax(0, 1fr)) } }
+.flow button { appearance: none; text-align: left; background: var(--surface); border: 1px solid var(--line); border-radius: 12px; padding: 14px; cursor: pointer; color: var(--ink); font: inherit; display: flex; flex-direction: column; gap: 6px; position: relative; min-height: 150px }
+.flow button:hover { border-color: var(--accent) }
+.flow button .n { font: 600 12px var(--mono); color: var(--accent) }
+.flow button h3 { font-size: 17px }
+.flow button p { color: var(--muted); font-size: 12.5px }
+.flow button .out { margin-top: auto; font: 500 12px var(--mono); color: var(--ink) }
+.goal { display: flex; flex-direction: column; gap: 10px }
+.goal .top { display: flex; justify-content: space-between; gap: 10px; align-items: baseline }
+.prog { height: 6px; background: var(--soft); border-radius: 99px; overflow: hidden }
+.prog i { display: block; height: 100%; background: var(--fit) }
+ul.check { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 5px; font-size: 13px }
+ul.check li { display: flex; gap: 8px; align-items: baseline }
+ul.check a { color: var(--ink); text-decoration: none; border-bottom: 1px dotted var(--muted) }
+ul.check a:hover { color: var(--accent) }
+.ctrl { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 14px 18px; align-items: end }
+.ctrl label { display: flex; flex-direction: column; gap: 5px; font-size: 13px }
+.ctrl output { font: 600 13px var(--mono); color: var(--accent) }
+input[type=range] { width: 100%; accent-color: var(--accent) }
+input[type=number], select { font: 14px var(--body); color: var(--ink); background: var(--bg); border: 1px solid var(--line); border-radius: 7px; padding: 6px 8px; width: 100% }
+.seg { display: inline-flex; border: 1px solid var(--line); border-radius: 8px; overflow: hidden }
+.seg button { appearance: none; border: 0; background: var(--surface); color: var(--muted); font: 500 13px var(--body); padding: 6px 11px; cursor: pointer }
+.seg button[aria-pressed="true"] { background: var(--accent); color: var(--surface) }
+svg text { font-family: var(--body) }
+.chart { width: 100%; height: auto; display: block }
+.legend { display: flex; flex-wrap: wrap; gap: 6px 16px; font-size: 12.5px; color: var(--muted) }
+.legend i { display: inline-block; width: 10px; height: 10px; border-radius: 2px; margin-right: 6px; vertical-align: -1px }
+.callout { border-radius: 10px; padding: 12px 14px; background: color-mix(in oklab, var(--accent) 9%, var(--surface)); border: 1px solid color-mix(in oklab, var(--accent) 30%, var(--line)); font-size: 14px }
+.tool { width: 100%; height: 900px; border: 1px solid var(--line); border-radius: 10px; background: var(--bg) }
+.pill { display: inline-flex; gap: 6px; align-items: center; font-size: 12.5px; color: var(--muted) }
+.poc-hero { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px }
+@media (max-width: 860px) { .poc-hero { grid-template-columns: 1fr } }
+.poc-card { border-radius: 14px; padding: 20px; border: 1px solid var(--line); background: var(--surface); display: flex; flex-direction: column; gap: 10px }
+.poc-card.main { border: 2px solid var(--accent) }
+.poc-card .price { font: 500 38px/1 var(--mono); color: var(--accent) }
+.poc-card dl { display: grid; grid-template-columns: auto 1fr; gap: 4px 14px; margin: 0; font-size: 13.5px }
+.poc-card dt { color: var(--muted) }
+.poc-card dd { margin: 0; text-align: right; font-variant-numeric: tabular-nums }
+.swapsvg svg { width: 100%; height: auto }
+footer { max-width: 1240px; margin: 0 auto; padding: 20px; color: var(--muted); font-size: 12.5px; border-top: 1px solid var(--line) }
+.tip { position: fixed; pointer-events: none; z-index: 99; background: var(--ink); color: var(--surface); font-size: 12px; padding: 6px 9px; border-radius: 7px; max-width: 280px; display: none }
+/* ===== theme v2: graphite instrument panel (5 Dec 2026) ===== */
+body { background: var(--bg); font-size: 15px; -webkit-font-smoothing: antialiased; font-feature-settings: "ss02" }
+a { color: var(--accent); text-decoration-color: color-mix(in oklab, var(--accent) 40%, transparent); text-underline-offset: 3px }
+::selection { background: var(--accent); color: var(--on-accent) }
+h1 { font-size: clamp(30px, 3.6vw, 44px); line-height: 1.06; letter-spacing: -.015em; text-wrap: balance }
+h2 { font-size: clamp(19px, 1.9vw, 22px); letter-spacing: -.005em; text-wrap: balance }
+h3 { text-wrap: balance }
+p, li, td, dd, .sub, .kpi span { text-wrap: pretty }
+.label { font-size: 10.5px; letter-spacing: .12em; color: var(--dim) }
+.sub { color: var(--muted) }
+.num, .kpi b, td.r, th.r, output, .poc-card .price, .poc-card dd { font-variant-numeric: tabular-nums }
+
+/* nav: underline indicator, no filled pills */
+header.nav { background: color-mix(in oklab, var(--bg) 88%, transparent); border-bottom: 1px solid var(--line) }
+header.nav::after { content: ""; position: absolute; left: 0; right: 0; bottom: -1px; height: 1px; background: linear-gradient(90deg, transparent, color-mix(in oklab, var(--accent) 35%, transparent) 30%, transparent 70%) ; pointer-events: none }
+.nav-in { height: 58px }
+.brand { font: 600 15px var(--display); letter-spacing: .01em }
+.brand i { border-radius: 3px; border-color: color-mix(in oklab, var(--accent) 70%, var(--line)); background: color-mix(in oklab, var(--accent) 8%, transparent); font-size: 12px }
+.tabs { align-self: stretch; gap: 0 }
+.tab { border-radius: 0; padding: 0 13px; height: 100%; font-size: 13.5px; color: var(--muted); position: relative }
+.tab b { font-size: 10.5px; color: var(--dim); opacity: 1 }
+.tab:hover { background: none; color: var(--ink) }
+.tab[aria-selected="true"] { background: none; color: var(--ink); box-shadow: inset 0 -2px 0 var(--accent) }
+.tab[aria-selected="true"] b { color: var(--accent) }
+
+/* buttons: outline, accent on hover */
+.btn { border-radius: 4px; background: transparent; border-color: var(--line); color: var(--ink); font-size: 12.5px; padding: 6px 12px; transition: border-color .15s, color .15s, background .15s }
+.btn:hover { border-color: var(--accent); color: var(--accent) }
+.btn.primary { background: color-mix(in oklab, var(--accent) 12%, transparent); border-color: color-mix(in oklab, var(--accent) 65%, transparent); color: var(--accent) }
+.btn.primary:hover { background: var(--accent); color: var(--on-accent) }
+.btn.skip { border-color: color-mix(in oklab, var(--big) 60%, transparent); color: var(--big); background: transparent }
+.btn.skip:hover { background: color-mix(in oklab, var(--big) 14%, transparent) }
+button:focus-visible, select:focus-visible, input:focus-visible, summary:focus-visible, a:focus-visible { outline: 1px solid var(--accent); outline-offset: 2px }
+
+/* surfaces */
+.card, details.more, .smart, .poc-card, .feeds, .kpis, .callout, .flow button, .tool { border-radius: var(--r) }
+.card { background: var(--surface); border-color: var(--line); padding: 20px }
+.kpis { background: var(--line); border-color: var(--line) }
+.kpi { background: var(--surface); padding: 16px 18px 15px; gap: 6px; justify-content: space-between }
+.kpi b { font: 500 clamp(21px, 2vw, 26px)/1.05 var(--mono); white-space: nowrap; letter-spacing: -.01em }
+.kpi span { font-size: 12px; line-height: 1.35; color: var(--muted) }
+.kpi.accent b { color: var(--accent) }
+.kpi.accent { background: linear-gradient(180deg, color-mix(in oklab, var(--accent) 6%, var(--surface)), var(--surface)) }
+
+/* HUD corner brackets on key readouts */
+.callout, .poc-card.main, .feeds, .kpis, .smart {
+  --bk: color-mix(in oklab, var(--accent) 75%, transparent);
+  background-image:
+    linear-gradient(var(--bk), var(--bk)), linear-gradient(var(--bk), var(--bk)),
+    linear-gradient(var(--bk), var(--bk)), linear-gradient(var(--bk), var(--bk)),
+    linear-gradient(var(--bk), var(--bk)), linear-gradient(var(--bk), var(--bk)),
+    linear-gradient(var(--bk), var(--bk)), linear-gradient(var(--bk), var(--bk));
+  background-repeat: no-repeat;
+  background-size: 10px 1px, 1px 10px, 10px 1px, 1px 10px, 10px 1px, 1px 10px, 10px 1px, 1px 10px;
+  background-position: 0 0, 0 0, 100% 0, 100% 0, 0 100%, 0 100%, 100% 100%, 100% 100%;
+}
+.callout { background-color: color-mix(in oklab, var(--accent) 5%, var(--surface)); border: 1px solid var(--line); font-size: 14px; line-height: 1.55; padding: 16px 18px }
+.callout b { color: var(--ink) }
+.smart { background-color: var(--surface); border: 1px solid var(--line); border-left-width: 1px; padding: 16px 18px }
+.smart .label { color: var(--accent) }
+.feeds { background-color: var(--surface); border: 1px solid var(--line); padding: 20px 22px }
+.feeds .label { color: var(--accent) }
+.feeds .arrow { font-size: 22px; width: 40px; height: 40px; display: grid; place-items: center; border: 1px solid color-mix(in oklab, var(--accent) 45%, var(--line)); border-radius: 50%; color: var(--accent) }
+.feeds .btn { background: color-mix(in oklab, var(--accent) 12%, transparent); color: var(--accent); border-color: color-mix(in oklab, var(--accent) 65%, transparent) }
+.feeds .btn:hover { background: var(--accent); color: var(--on-accent) }
+.kpis { background-color: var(--line) }
+
+/* hero: the one textured area */
+.hero { padding: 30px 0 8px }
+.hero::before { inset: -30px -20px -10px; background-image:
+    radial-gradient(color-mix(in oklab, var(--ink) 13%, transparent) 1px, transparent 1.3px),
+    repeating-linear-gradient(0deg, color-mix(in oklab, var(--ink) 3%, transparent) 0 1px, transparent 1px 4px);
+  background-size: 20px 20px, auto; opacity: .6 }
+.hero .kicker { gap: 12px; margin-bottom: 14px }
+.step-no { font: 500 11px var(--mono); background: transparent; color: var(--accent) !important; border: 1px solid color-mix(in oklab, var(--accent) 60%, transparent); border-radius: 3px; padding: 2px 7px; letter-spacing: .06em }
+.hero p.lede { color: var(--muted); font-size: clamp(15px, 1.3vw, 16.5px); line-height: 1.6; max-width: 62ch }
+
+/* section heads */
+section.block { gap: 16px }
+.bh { align-items: flex-end; border-bottom: 1px solid var(--line); padding-bottom: 10px }
+.bh h2 { display: flex; align-items: center; gap: 10px }
+.bh h2::before { content: ""; width: 6px; height: 6px; background: var(--accent); flex: none; transform: rotate(45deg); opacity: .85 }
+.bh { flex-direction: column; align-items: flex-start; gap: 4px }
+.bh p { font-size: 13.5px; max-width: 80ch; text-align: left; color: var(--muted); padding-left: 16px }
+
+/* tables */
+table { font-size: 13.5px }
+th { font-size: 10.5px; letter-spacing: .1em; color: var(--dim); background: var(--surface); padding: 8px 10px; border-bottom: 1px solid var(--line) }
+td { padding: 9px 10px; border-bottom: 1px solid color-mix(in oklab, var(--line) 70%, transparent) }
+td.r { font-family: var(--mono); font-size: 12.5px; white-space: nowrap }
+tbody tr:hover td { background: color-mix(in oklab, var(--ink) 3%, transparent) }
+tr.hl td { background: color-mix(in oklab, var(--accent) 6%, var(--surface)) }
+
+/* HUD tags */
+.tag { border-radius: 2px; font: 500 10px/1.5 var(--mono); letter-spacing: .08em; text-transform: uppercase; padding: 1px 7px }
+.t-set { color: var(--accent); background: color-mix(in oklab, var(--accent) 8%, transparent) }
+.t-ass { color: var(--heavy); background: color-mix(in oklab, var(--heavy) 8%, transparent) }
+.t-done { color: var(--fit); background: color-mix(in oklab, var(--fit) 8%, transparent) }
+.t-part { color: var(--heavy); background: color-mix(in oklab, var(--heavy) 8%, transparent) }
+
+/* collapsibles */
+details.more { background: var(--surface); border-color: var(--line) }
+details.more > summary { padding: 13px 16px; font-size: 14px; gap: 12px; flex-wrap: wrap }
+details.more > summary::before { width: 7px; height: 7px; border-width: 0 1.5px 1.5px 0; border-color: var(--accent) }
+details.more[open] > summary { border-bottom: 1px solid var(--line); margin-bottom: 14px }
+details.more > summary .hint { font-family: var(--mono); font-size: 11px; color: var(--dim); letter-spacing: .02em }
+details.note > summary { color: var(--accent); font-family: var(--mono); font-size: 11.5px; letter-spacing: .02em }
+
+/* workflow + goals */
+.flow { gap: 0; border: 1px solid var(--line); border-radius: var(--r); overflow: hidden; background: var(--line); grid-gap: 1px }
+.flow button { border: 0; border-radius: 0; background: var(--surface); min-height: 156px; padding: 16px }
+.flow button:hover { background: var(--raised) }
+.flow button:hover h3 { color: var(--accent) }
+.flow button .n { font-weight: 500; font-size: 11px; letter-spacing: .08em }
+.flow button .out { color: var(--accent); font-size: 11.5px }
+.prog { height: 3px; border-radius: 0; background: var(--line) }
+.prog i { background: var(--accent) }
+ul.check a { border-bottom-color: var(--dim) }
+
+/* controls */
+.ctrl output { color: var(--accent); font-weight: 500 }
+input[type=range] { accent-color: var(--accent); height: 18px }
+input[type=number], select { background: var(--bg); border-color: var(--line); border-radius: 4px; font-family: var(--mono); font-size: 13px }
+.seg { border-radius: 4px; border-color: var(--line) }
+.seg button { background: transparent; font-size: 12.5px; padding: 6px 12px; white-space: nowrap }
+.seg button[aria-pressed="true"] { background: color-mix(in oklab, var(--accent) 16%, transparent); color: var(--accent); box-shadow: inset 0 0 0 1px color-mix(in oklab, var(--accent) 55%, transparent) }
+
+/* POC */
+.poc-card { background: var(--surface); padding: 22px }
+.poc-card.main { border: 1px solid color-mix(in oklab, var(--accent) 45%, var(--line)); background-color: color-mix(in oklab, var(--accent) 4%, var(--surface)) }
+.poc-card .price { font: 500 clamp(30px, 3.2vw, 38px)/1 var(--mono); letter-spacing: -.02em }
+.poc-card dl { gap: 6px 16px }
+.poc-card dd { font-family: var(--mono); font-size: 12.5px }
+
+/* tooltips, legend, charts */
+.tip { background: var(--raised); color: var(--ink); border: 1px solid var(--line); border-radius: 4px; font-family: var(--mono); font-size: 11.5px; box-shadow: 0 8px 24px rgba(0,0,0,.5) }
+.legend { font-size: 12px; gap: 6px 18px }
+.legend i { border-radius: 1px }
+svg text { font-family: var(--body) }
+.tool { border-color: var(--line); background: var(--bg) }
+footer { color: var(--dim); font-size: 12px }
+
+/* tutorial */
+.tour-spot { border-radius: 4px; box-shadow: 0 0 0 9999px rgba(6, 7, 9, .82), 0 0 0 1px var(--accent), 0 0 0 5px color-mix(in oklab, var(--accent) 14%, transparent) }
+.tour-card { border-radius: var(--r); border: 1px solid color-mix(in oklab, var(--accent) 55%, var(--line)); background-color: var(--surface); padding: 18px; gap: 10px; box-shadow: 0 16px 50px rgba(0,0,0,.65);
+  --bk: var(--accent);
+  background-image: linear-gradient(var(--bk), var(--bk)), linear-gradient(var(--bk), var(--bk)), linear-gradient(var(--bk), var(--bk)), linear-gradient(var(--bk), var(--bk));
+  background-repeat: no-repeat; background-size: 12px 2px, 2px 12px, 12px 2px, 2px 12px; background-position: 0 0, 0 0, 100% 100%, 100% 100% }
+.tour-row .cnt { font-size: 11px; letter-spacing: .1em; color: var(--accent) }
+.tour-card p { line-height: 1.55 }
+
+/* text-fit hardening */
+.kpi b.txt { font-size: clamp(16px, 1.5vw, 19px); white-space: normal; font-weight: 500 }
+.kpis { grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)) }
+.card, .kpi, .poc-card, .smart, .callout, .feeds > div, .flow button, details.more > summary, td, th { min-width: 0 }
+dd, .callout, .smart p, .feeds p { overflow-wrap: break-word }
+td.r, th.r, .tag, .btn, .kpi b, output { overflow-wrap: normal }
+@media (max-width: 1100px) { .nav-in { gap: 12px } .tab { padding: 0 9px } .brand span.full { display: none } }
+@media (max-width: 760px) {
+  .nav-in { height: auto; flex-wrap: wrap; padding: 8px 14px 0; gap: 6px 10px }
+  .tabs { order: 3; flex-basis: 100%; height: 40px }
+  .nav-tools { margin-left: auto }
+  main { padding: 0 14px 60px }
+  .page { gap: 26px; padding-top: 18px }
+  .card { padding: 16px }
+  .kpis { grid-template-columns: repeat(2, minmax(0, 1fr)) }
+  .kpi { padding: 13px 14px }
+  .flow { grid-template-columns: 1fr 1fr }
+  .feeds { padding: 16px; gap: 12px }
+}
+
+.kpis > .kpi:last-child:nth-child(odd) { grid-column: auto }
+@media (max-width: 760px) {
+  .kpis > .kpi:last-child:nth-child(odd) { grid-column: span 2 }
+  .scroll, .card:has(> table) { overflow-x: auto; -webkit-overflow-scrolling: touch }
+  table:has(th:nth-child(4)) { min-width: 640px }
+  .card:has(> #funnel), .card:has(> #scatter), .card:has(> #deltaChart), .card:has(> #multi), .card:has(> #payChart), .card:has(> #costChart) { overflow-x: auto }
+  #funnel, #scatter, #deltaChart, #multi, #payChart, #costChart { min-width: 720px }
+  .tabs { -webkit-mask-image: linear-gradient(90deg, #000 85%, transparent); mask-image: linear-gradient(90deg, #000 85%, transparent) }
+}
+
+.poc-card dl { grid-template-columns: minmax(130px, 1fr) minmax(0, max-content) }
+.poc-card dd { white-space: normal; text-wrap: balance }
+@media (max-width: 760px) {
+  #specTable tr { display: grid; grid-template-columns: 1fr; padding: 8px 0; border-bottom: 1px solid color-mix(in oklab, var(--line) 70%, transparent) }
+  #specTable td, #specTable th { border: 0; padding: 2px 4px }
+  #specTable tr > :first-child { color: var(--accent); font-family: var(--mono); font-size: 11px; letter-spacing: .06em; text-transform: uppercase }
+  .swapsvg { overflow-x: auto } .swapsvg svg { min-width: 520px }
+  .poc-card dl { font-size: 13px }
+}
+@media (prefers-reduced-motion: reduce) { * { transition: none !important; scroll-behavior: auto !important } }
+/* ---------- round 2 (7 Dec 2026) ---------- */
+.hidden { display: none !important }
+ul.tidy { margin: 8px 0 0; padding-left: 18px; display: flex; flex-direction: column; gap: 6px }
+ul.tidy b { color: var(--ink) }
+.ctrl select, .ctrl input[type=search] { font: 13px var(--body); color: var(--ink); background: var(--bg); border: 1px solid var(--line); border-radius: 4px; padding: 6px 8px; min-width: 0; width: 100% }
+.ctrl-btns { display: flex; align-items: flex-end }
+details.more.old > summary { color: var(--muted) }
+.dgrid { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 16px }
+.dcard { border: 1px solid var(--line); border-radius: var(--r); background: var(--surface); padding: 18px; display: flex; flex-direction: column; gap: 10px; min-width: 0; position: relative }
+.dcard.best { border: 1px solid color-mix(in oklab, var(--accent) 70%, transparent); background: linear-gradient(180deg, color-mix(in oklab, var(--accent) 6%, var(--surface)), var(--surface)) }
+.dcard .badge { position: absolute; top: 14px; right: 14px }
+.dcard h3 { margin: 0; font-size: 16px; line-height: 1.3; padding-right: 70px }
+.dcard .role { color: var(--muted); font-size: 12.5px; line-height: 1.45; margin: 0 }
+.dcard .price { font: 500 32px/1 var(--mono); color: var(--accent); font-variant-numeric: tabular-nums }
+.dcard .price small { font: 400 11.5px var(--mono); color: var(--muted); margin-left: 6px }
+.dcard .bases { font: 12px var(--mono); color: var(--muted); display: flex; gap: 12px; flex-wrap: wrap }
+.dcard .cond { margin: 8px 0 2px; padding: 8px 10px; border: 1px solid color-mix(in oklab, var(--heavy) 45%, transparent); border-radius: 6px; font-size: 13px; line-height: 1.45; overflow-wrap: anywhere }
+.dcard .cond .sub { display: block; margin-top: 3px; font-size: 12px }
+.case-card.excluded { opacity: .62 }
+.dcard dl { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 5px 12px; margin: 0; font-size: 13px }
+.dcard dt { color: var(--muted); min-width: 0 }
+.dcard dd { margin: 0; text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap }
+.dcard .reqs { font-size: 12.5px; color: var(--muted); border-top: 1px solid var(--line); padding-top: 9px }
+.dcard .reqs b { color: var(--ink) }
+.dcard .reqs ul { margin: 4px 0 0; padding-left: 16px }
+.btnrow { display: flex; gap: 8px; flex-wrap: wrap; margin-top: auto; padding-top: 4px }
+.tag.t-amber { color: var(--heavy); border-color: color-mix(in oklab, var(--heavy) 60%, transparent) }
+.tag.t-mint { color: var(--accent); border-color: color-mix(in oklab, var(--accent) 60%, transparent) }
+.tag.t-coral { color: var(--big); border-color: color-mix(in oklab, var(--big) 60%, transparent) }
+.tag.t-grey { color: var(--muted); border-color: var(--line) }
+.mback { position: fixed; inset: 0; background: rgba(5, 6, 8, .72); z-index: 9000; display: flex; align-items: center; justify-content: center; padding: 20px }
+.mback[hidden] { display: none }
+.modal { background: var(--surface); border: 1px solid var(--line); border-radius: var(--r); width: min(1100px, 100%); max-height: calc(100vh - 40px); display: flex; flex-direction: column; overflow: hidden }
+.mhead { display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; padding: 14px 18px; border-bottom: 1px solid var(--line) }
+.mhead h3 { margin: 4px 0 0; font-size: 17px }
+.mbody { padding: 16px 18px; overflow: auto; display: flex; flex-direction: column; gap: 12px }
+.v3d { position: relative; width: 100%; height: min(62vh, 560px); background: radial-gradient(ellipse at 50% 40%, #171a1f, #0d0f12 70%); border: 1px solid var(--line); border-radius: 6px; overflow: hidden; touch-action: none; cursor: grab }
+.v3d canvas { display: block; width: 100% !important; height: 100% !important }
+.v3d .ov { position: absolute; left: 12px; bottom: 10px; font: 11.5px var(--mono); color: var(--muted); pointer-events: none }
+.v3d .ld { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; font: 12px var(--mono); color: var(--muted) }
+.vbar { display: flex; gap: 8px; flex-wrap: wrap; align-items: center }
+.vbar .sub { margin-left: auto }
+.svgviews { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px }
+.svgviews svg { width: 100%; height: auto; background: #0f1114; border: 1px solid var(--line); border-radius: 6px }
+@media (max-width: 760px) { .svgviews { grid-template-columns: 1fr } .v3d { height: 52vh } }
+table.parts td, table.parts th { padding: 7px 8px; vertical-align: top }
+table.parts td.nm { min-width: 220px }
+table.parts a { color: var(--accent); text-decoration: none; border-bottom: 1px dotted color-mix(in oklab, var(--accent) 60%, transparent) }
+table.parts tfoot td { border-top: 1px solid var(--line); font-weight: 500 }
+.totals { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 1px; background: var(--line); border: 1px solid var(--line); border-radius: 6px; overflow: hidden }
+.totals div { background: var(--surface); padding: 10px 12px; display: flex; flex-direction: column; gap: 2px }
+.totals b { font: 500 18px var(--mono); font-variant-numeric: tabular-nums }
+.totals span { font-size: 11.5px; color: var(--muted) }
+.totals .acc b { color: var(--accent) }
+.case-card .num-big { font: 500 28px/1 var(--mono); color: var(--accent) }
+.case-card .num-big.over { color: var(--big) }
+.req-list { display: flex; flex-direction: column; gap: 10px }
+.mbody > * { flex-shrink: 0 }
+.dcard dl { grid-template-columns: minmax(96px, 42%) minmax(0, 1fr) }
+.dcard dd { white-space: normal; overflow-wrap: anywhere; min-width: 0 }
+@media (min-width: 1100px) { .flow { grid-template-columns: repeat(7, minmax(0, 1fr)) } }
+table.v1cmp td, table.v1cmp th { white-space: normal; vertical-align: top }
+table.v1cmp td:first-child { min-width: 130px; white-space: nowrap }
+table.v1cmp td:not(:first-child) { min-width: 120px; max-width: 220px }
+@media (max-width: 700px) {
+  #m2PayChart, #m2Funnel, #p2CostChart, #v1Chart, #r2BudgetBar { min-width: 680px }
+  :has(> #m2PayChart), :has(> #m2Funnel), :has(> #p2CostChart), :has(> #v1Chart), :has(> #r2BudgetBar) { overflow-x: auto }
+}
+
+.route{display:flex;align-items:stretch;gap:8px;flex-wrap:wrap}.rstep{flex:1 1 180px;min-width:170px;background:var(--soft);border:1px solid var(--line);border-radius:6px;padding:12px}.rstep h4{margin:6px 0 4px;font-size:14px}.rstep p{margin:0;font-size:12.5px}.rarrow{align-self:center;color:var(--accent);font-family:var(--mono,monospace)}
+@media(max-width:760px){.rarrow{display:none}}
+.lane{margin-top:12px}.lane>.label{display:block;margin-bottom:6px}tr.hl>td{background:color-mix(in srgb,var(--accent) 8%,transparent)}
+/*RD-CSS-START*/
+/* ===== REDESIGN 7 Dec 2026 (e): product-page layer — progressive disclosure, big numbers, sheets ===== */
+:root { --dim: #8a919b; --ease: cubic-bezier(.2,.8,.2,1); --rr: 18px }
+body { font-size: 16px; line-height: 1.55 }
+main, .wrap { overflow-x: clip }
+:root { --pg: clamp(44px, 6vw, 84px) }
+.page { gap: var(--pg); padding-top: clamp(26px, 4vw, 56px); padding-bottom: 40px }
+
+/* --- type scale --- */
+h1 { font-size: clamp(34px, 5.2vw, 60px); line-height: 1.02; letter-spacing: -.022em; max-width: 20ch }
+h2 { font-size: clamp(24px, 3vw, 34px); line-height: 1.1; letter-spacing: -.012em }
+h3 { font-size: clamp(16px, 1.4vw, 19px) }
+.label, .rd-eyebrow { font: 500 12px/1.2 var(--mono); letter-spacing: .08em; text-transform: uppercase; color: var(--accent) }
+
+/* --- hero: eyebrow, one-line headline, one sentence --- */
+.hero { grid-template-columns: 1fr; gap: 20px; padding: clamp(18px, 4vw, 48px) 0 4px; align-items: start }
+.hero::before { opacity: .35 }
+.hero p.lede { font-size: clamp(17px, 1.6vw, 21px); line-height: 1.45; color: var(--muted); max-width: 58ch; margin-top: 16px }
+.hero .callout, .hero .smart { max-width: 760px; border: 0; background: var(--soft); border-radius: var(--rr); padding: 18px 22px }
+.hero .smart p, .hero .callout { font-size: 15px }
+.rd-clamp { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden }
+.rd-more { appearance: none; background: none; border: 0; padding: 6px 0; margin-top: 4px; color: var(--accent); font: 500 14px var(--body); cursor: pointer; display: inline-flex; align-items: center; gap: 6px; min-height: 32px }
+.rd-more::after { content: "+"; display: inline-grid; place-items: center; width: 20px; height: 20px; border-radius: 50%; border: 1.5px solid currentColor; font: 500 14px/1 var(--body); transition: transform .3s var(--ease) }
+.rd-more:hover::after { transform: rotate(90deg) }
+.rd-more:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; border-radius: 6px }
+
+/* --- section headers --- */
+section.block { gap: 20px }
+.bh { flex-direction: column; align-items: flex-start; gap: 10px; border: 0 !important; padding-bottom: 0 !important }
+.bh h2::before { display: none !important }
+.bh p { padding-left: 0 !important; font-size: 16px !important; max-width: 64ch !important }
+.bh p { font-size: 16px; max-width: 64ch }
+
+/* --- stat tiles: fewer borders, bigger numbers --- */
+.kpis { background: none !important; border: 0 !important; gap: 12px; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); border-radius: 0; overflow: visible }
+.kpi { background: var(--surface) !important; border-radius: var(--rr); padding: 22px 22px 20px; gap: 8px; transition: transform .35s var(--ease) }
+.kpi b { font: 500 clamp(26px, 2.6vw, 36px)/1 var(--mono) !important; letter-spacing: -.02em; white-space: nowrap }
+.kpi b.rd-long { font-size: clamp(20px, 1.9vw, 28px) !important }
+.kpi span { font-size: 13.5px !important; line-height: 1.4 }
+.kpi.accent { background: linear-gradient(160deg, color-mix(in oklab, var(--accent) 13%, var(--surface)), var(--surface) 70%) !important }
+.kpis:not(.rd-all) > .kpi:nth-child(n+5) { display: none }
+.rd-kmore { align-self: flex-start; margin-top: -8px }
+@media (hover: hover) { .kpi:hover, .rd-card:hover, .card:hover { transform: translateY(-3px) } }
+
+/* --- cards: no hard borders, soft surfaces --- */
+.card { border: 0 !important; border-radius: var(--rr); background: var(--surface); padding: 22px; transition: transform .35s var(--ease) }
+.grid2, .grid3 { gap: 14px }
+.feeds { border: 0; border-radius: var(--rr); background: var(--soft); padding: 20px 22px }
+.flow button { border-radius: 14px }
+li.rd-x { display: none }
+ul.rd-open li.rd-x { display: list-item }
+ul.check.rd-open li.rd-x { display: flex }
+
+/* --- "+" disclosure rows (details.more) --- */
+details.more { background: none; border: 0; border-top: 1px solid var(--line); border-radius: 0 }
+details.more.archive { border-style: solid; opacity: 1 }
+details.more:last-of-type { border-bottom: 1px solid var(--line) }
+details.more > summary { padding: 20px 2px; gap: 16px; font: 500 clamp(17px, 1.6vw, 20px)/1.3 var(--body); justify-content: space-between; min-height: 56px; border-radius: 4px }
+details.more > summary::before { display: none }
+details.more > summary::after { content: ""; flex: none; order: 2; width: 34px; height: 34px; border-radius: 50%; background: var(--soft) center/14px 14px no-repeat url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 14 14'%3E%3Cpath d='M7 1v12M1 7h12' stroke='%238fd4b4' stroke-width='1.8' stroke-linecap='round'/%3E%3C/svg%3E"); transition: transform .35s var(--ease), background-color .2s }
+details.more[open] > summary::after { transform: rotate(45deg) }
+details.more > summary:hover::after { background-color: color-mix(in oklab, var(--accent) 16%, var(--soft)) }
+details.more > summary .hint { display: block; font: 400 14px/1.4 var(--body); color: var(--muted); margin-top: 3px }
+details.more > summary { flex-wrap: nowrap !important }
+details.more > summary > .rd-sum { display: flex; flex-direction: column; min-width: 0; flex: 1 1 auto }
+details.more > .in { padding: 0 0 28px; gap: 18px }
+details.more.fold + details.more.fold, section.block + details.more.fold, details.more.fold + section.block { margin-top: 0 }
+details.more + details.more { margin-top: -1px }
+.page > details.more + details.more { margin-top: calc(-1 * var(--pg) - 1px) !important }
+details.more[open] > .in { animation: rdIn .5s var(--ease) both }
+details.more details.more > summary { font-size: 16px; padding: 14px 2px; min-height: 48px }
+details.more details.more > summary::after { width: 28px; height: 28px; background-size: 12px 12px }
+.page > section.block + details.more { margin-top: calc(-1 * var(--pg) + 28px) !important }
+.page > .rd-kmore { margin-top: calc(-1 * var(--pg) + 12px) }
+.hero .callout.rd-clamp3 { padding-block: 0 !important; border-block: 18px solid var(--soft) !important; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 3; overflow: hidden }
+tr.rd-x { display: none } table.rd-open tr.rd-x { display: table-row }
+.rd-tmore { margin-top: -6px }
+@media (max-width: 1520px) { .brand { font-size: 0 !important; gap: 0 !important } .brand i { font-size: 13px } .tab { padding: 0 11px } }
+.rd-adj[hidden] { display: none !important }
+
+/* --- details.note → "Learn more" link that opens a sheet --- */
+details.note > summary { list-style: none; display: inline-flex; align-items: center; gap: 6px; color: var(--accent); font: 500 14px var(--body); min-height: 32px }
+details.note > summary::-webkit-details-marker { display: none }
+details.note > summary::after { content: "+"; display: inline-grid; place-items: center; width: 18px; height: 18px; border-radius: 50%; border: 1.5px solid currentColor; font-size: 13px; line-height: 1 }
+details.note[open] > summary::after { content: "−" }
+
+/* --- design cards: ≤3 hero stats, actions open sheets --- */
+.dgrid { gap: 16px }
+.rd-card { border: 0 !important; border-radius: 22px !important; padding: 26px !important; gap: 18px !important; background: var(--surface) !important; transition: transform .35s var(--ease) }
+.rd-card.best { background: linear-gradient(165deg, color-mix(in oklab, var(--accent) 16%, var(--surface)), var(--surface) 62%) !important; box-shadow: inset 0 0 0 1px color-mix(in oklab, var(--accent) 35%, transparent) }
+.rd-card header { display: flex; flex-direction: column; gap: 8px }
+.rd-card .rd-eyebrow { display: flex; align-items: center; gap: 10px; flex-wrap: wrap }
+.rd-card h3 { font-size: clamp(20px, 2vw, 24px); line-height: 1.15; padding: 0; letter-spacing: -.01em }
+.rd-badge { font: 500 11px/1 var(--body); letter-spacing: .02em; text-transform: none; padding: 5px 9px; border-radius: 999px }
+.rd-badge.mint { background: var(--accent); color: var(--on-accent) }
+.rd-badge.amber { background: color-mix(in oklab, var(--heavy) 22%, transparent); color: #f0c98a }
+.rd-badge.coral { background: color-mix(in oklab, var(--big) 22%, transparent); color: #f2a99e }
+.rd-price b { display: block; font: 500 clamp(38px, 4vw, 52px)/1 var(--mono); letter-spacing: -.03em; color: var(--ink) }
+.rd-card.best .rd-price b { color: var(--accent) }
+.rd-price span { display: block; margin-top: 8px; color: var(--muted); font-size: 14px }
+.rd-stats { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; padding-top: 18px; border-top: 1px solid var(--line) }
+.rd-stats b { display: block; font: 500 clamp(20px, 2vw, 26px)/1.05 var(--mono); letter-spacing: -.02em }
+.rd-stats small { font-size: .55em; color: var(--muted); margin-left: 3px; letter-spacing: 0 }
+.rd-stats span { display: block; color: var(--muted); font-size: 12.5px; line-height: 1.3; margin-top: 5px }
+.rd-actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: auto }
+.rd-pill { appearance: none; border: 0; cursor: pointer; background: var(--soft); color: var(--ink); font: 500 14px var(--body); padding: 10px 16px; min-height: 40px; border-radius: 999px; transition: transform .2s var(--ease), background-color .2s }
+.rd-pill:hover { background: color-mix(in oklab, var(--accent) 14%, var(--soft)) }
+.rd-pill:active { transform: scale(.97) }
+.rd-pill.primary { background: var(--accent); color: var(--on-accent) }
+.rd-pill:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px }
+
+/* --- sheets (modal): centred on desktop, bottom sheet on mobile --- */
+.mback { background: rgba(5, 6, 8, .62); backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px); opacity: 0; transition: opacity .28s var(--ease); padding: 24px }
+.mback.in { opacity: 1 }
+.modal { border: 0; border-radius: 24px; box-shadow: 0 30px 80px rgba(0,0,0,.55), inset 0 0 0 1px var(--line); width: min(1040px, 100%); transform: translateY(18px) scale(.975); opacity: 0; transition: transform .42s var(--ease), opacity .3s var(--ease) }
+.mback.in .modal { transform: none; opacity: 1 }
+.mhead { border: 0; padding: 22px 26px 8px; align-items: center }
+.mhead h3 { font-size: clamp(19px, 2vw, 24px); margin-top: 6px }
+#mClose { border-radius: 999px; min-height: 40px; padding: 0 16px }
+.mbody { padding: 12px 26px 26px; gap: 16px }
+.rd-lead { font-size: 16px; color: var(--muted); margin: 0; max-width: 70ch }
+.rd-callout { padding: 12px 14px; border-radius: 12px; font-size: 14px; background: var(--soft) }
+.rd-callout.warn { background: color-mix(in oklab, var(--heavy) 12%, var(--soft)) }
+.rd-specs { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 12px }
+.rd-specs section { background: var(--soft); border-radius: 16px; padding: 16px 18px }
+.rd-specs h4 { margin: 0 0 10px; font: 500 12px var(--mono); letter-spacing: .08em; text-transform: uppercase; color: var(--accent) }
+.rd-specs dl { display: grid; grid-template-columns: minmax(42%, 1fr) minmax(0, 1.3fr); gap: 8px 14px; margin: 0; font-size: 14px }
+.rd-specs dt { color: var(--muted) } .rd-specs dd { margin: 0; text-align: right; overflow-wrap: anywhere; font-variant-numeric: tabular-nums }
+.rd-specs p { margin: 0 0 6px } .rd-specs ul { margin: 0 }
+table.rd-cmp { width: 100%; border-collapse: collapse; font-size: 14px }
+table.rd-cmp th, table.rd-cmp td { padding: 9px 10px; border-bottom: 1px solid var(--line); text-align: left }
+table.rd-cmp .r { text-align: right; font-variant-numeric: tabular-nums }
+table.rd-cmp tr.g th { padding-top: 18px; font: 500 12px var(--mono); letter-spacing: .08em; text-transform: uppercase; color: var(--accent); border-bottom: 0 }
+.rd-sheet-text p { font-size: 16px; line-height: 1.6; margin: 0 0 10px; max-width: 70ch }
+@media (max-width: 640px) {
+  html { scroll-padding-top: 112px }
+  .mback { align-items: flex-end; padding: 0 }
+  .modal { width: 100%; max-height: 90vh; border-radius: 22px 22px 0 0; transform: translateY(100%); opacity: 1 }
+  .modal::before { content: ""; width: 40px; height: 5px; border-radius: 3px; background: var(--line); margin: 10px auto 0; flex: none }
+  .mhead { padding: 10px 18px 4px } .mbody { padding: 10px 18px 28px }
+  .rd-card { padding: 22px !important }
+  .rd-stats b { font-size: 20px }
+  .kpis { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px }
+  .kpi { padding: 16px 16px 15px }
+  .kpi b { font-size: 24px !important }
+  .kpi b.rd-long { font-size: 17px !important }
+  details.more > summary { padding: 18px 0 }
+}
+
+/* --- motion: scroll reveal + tab cross-fade (transform/opacity only) --- */
+@keyframes rdIn { from { opacity: 0; transform: translateY(14px) } to { opacity: 1; transform: none } }
+.rd-rv { opacity: 0; transform: translateY(26px); transition: opacity .6s var(--ease), transform .6s var(--ease) }
+.rd-rv.on { opacity: 1; transform: none }
+.page.rd-enter { animation: rdIn .5s var(--ease) both }
+@media (prefers-reduced-motion: reduce) {
+  .rd-rv { opacity: 1 !important; transform: none !important; transition: none !important }
+  .page.rd-enter, details.more[open] > .in { animation: none !important }
+  .mback, .modal, .kpi, .card, .rd-card, .rd-pill, details.more > summary::after, .rd-more::after { transition: none !important }
+  .modal { transform: none !important; opacity: 1 !important } .mback { opacity: 1 !important }
+}
+
+table.rd-terse td > .sub { display: none }
+
+.rd-inline { margin: 14px 0; padding: 14px 18px; border-radius: 14px; background: var(--surface) }
+.rd-inline-t { font-weight: 600; margin-bottom: 6px; color: var(--ink) }
+.rd-inline p:last-child, .rd-inline ul:last-child { margin-bottom: 0 }
+
+.kpis.rd-all { grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)) !important }
+@media (max-width: 760px) { .kpis.rd-all { grid-template-columns: repeat(2, minmax(0, 1fr)) !important } }
+.kpis.rd-all .kpi b.rd-long { font-size: clamp(18px, 1.6vw, 25px) !important }
+/* r4: export bar in the parts sheet */
+.rd-exbar { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; margin: 0 0 14px; padding: 10px 14px; border-radius: 14px; background: var(--surface) }
+.rd-exbar span { flex: 1 1 200px; color: var(--muted); font-size: 13px }
+
+/*RD-CSS-END*/
+</style></head>
+<body>
+<header class="nav"><div class="nav-in">
+  <div class="brand"><i>C</i>Cascabel · ABC drone</div>
+  <nav class="tabs" role="tablist" aria-label="Sections">
+    <button class="tab" role="tab" data-tab="overview"><b>00</b>Overview</button>
+    <button class="tab" role="tab" data-tab="market"><b>01</b>Market</button>
+    <button class="tab" role="tab" data-tab="requirements"><b>02</b>Requirements</button>
+    <button class="tab" role="tab" data-tab="concepts"><b>03</b>Concepts</button>
+    <button class="tab" role="tab" data-tab="sensitivity"><b>04</b>Sensitivity</button>
+    <button class="tab" role="tab" data-tab="poc"><b>05</b>POC</button>
+    <button class="tab" role="tab" data-tab="v1"><b>06</b>V1</button>
+  </nav>
+  <div class="nav-tools"><span class="wn-wrap up-wrap"><button class="btn up-btn" id="upBtn" type="button" aria-expanded="false" aria-controls="upPanel" title="Check GitHub for a newer version of this site">Update<i class="wn-dot" id="upDot" hidden></i></button><div class="wn-panel up-panel" id="upPanel" role="dialog" aria-label="Site updates" hidden></div></span><span class="wn-wrap"><button class="btn" id="wnBtn" type="button" aria-expanded="false" aria-controls="wnPanel">What's new<i class="wn-dot" id="wnDot" hidden></i></button><div class="wn-panel" id="wnPanel" role="dialog" aria-label="Recent changes" hidden></div></span><button class="btn" id="toggleAll" type="button">Expand all</button><button class="btn primary" id="tourBtn" type="button">Tutorial</button></div>
+</div></header>
+
+<main>
+<!-- ============ OVERVIEW ============ -->
+<div class="page" data-page="overview">
+  <div class="hero">
+    <div>
+      <div class="kicker"><span class="step-no">00</span><span class="label">Overview · 7 Dec 2026</span></div>
+      <h1>From island shopping data to a drone built in the Netherlands, sold as a subscription</h1>
+      <p class="lede">Cascabel wants to deliver store orders by drone on Aruba, Curaçao and Bonaire. Businesses pay a one-time startup fee and a monthly subscription instead of running a scooter and courier. This site follows one chain: what stores sell → what a drone must carry → which designs fit the hard €2,500 budget once parts are shipped to the Netherlands, assembled in a week and sent on to Aruba → the POC we build first → the V1 we sell.</p>
+    </div>
+    <div class="callout"><b>Answer in one line.</b> <span id="ovAnswer"></span></div>
+  </div>
+  <div class="kpis" id="ovKpis"></div>
+  <section class="block">
+    <div class="bh"><h2>The workflow</h2><p>Each step feeds the next. Click a step to open it.</p></div>
+    <div class="flow" id="flow"></div>
+  </section>
+  <section class="block">
+    <div class="bh"><h2>SMART goals</h2><p>Five goals frame the work. Every required result links to the section that delivers it.</p></div>
+    <div class="grid2" id="goalCards"></div>
+  </section>
+  <div class="feeds"><span class="arrow">→</span><div><span class="label">Feeds into 01 · Market</span><p>Start with the products: what is sold, how heavy and big it is, and how much delivery demand it creates.</p></div><button class="btn" data-goto="market">Go to Market</button></div>
+</div>
+
+<!-- ============ MARKET ============ -->
+<div class="page" data-page="market" hidden>
+  <div class="hero">
+    <div>
+      <div class="kicker"><span class="step-no">01</span><span class="label">Market analysis &amp; commercial opportunity</span></div>
+      <h1>What can a drone deliver, and who pays for it?</h1>
+      <p class="lede"><span class="num" id="m2N"></span> verified products from <span class="num" id="m2S"></span> island stores are weighed, sized and tested against the drone box. Cascabel sells the drone as a service: a one-time startup fee plus a monthly subscription, priced just below what a scooter and courier cost today. <span class="hidden" id="mkN"></span></p>
+    </div>
+    <div class="smart"><span class="label">SMART goal 01</span><p>Build a verified product catalogue (weight, size, value, demand), decide which products fit drone delivery, size TAM / SAM / SOM in subscriptions, and name the most attractive customer segments.</p></div>
+  </div>
+
+    <section class="block" id="m2-fit">
+    <div class="bh"><h2 id="m2FitH">Most of what islands buy fits the drone box</h2><p>Verified store catalogues (6 Dec 2026). Fit = packed size within 40 × 30 × 25 cm and weight within the limit; "by purchases" weights each product by how often households buy its segment.</p></div>
+    <div class="kpis" id="m2Kpis"></div>
+    <div class="grid2">
+      <div class="card"><h3>Fit by segment</h3><p class="sub" style="margin:4px 0 10px">Share of purchases that fit at 2.5 kg, and products per segment.</p><svg class="chart" id="m2SegChart" viewBox="0 0 560 560"></svg></div>
+      <div class="card"><h3>About the new dataset</h3><ul class="sub tidy" id="m2About"></ul>
+        <details class="note" style="margin-top:10px"><summary>Data quality and changes vs the 3 Dec dataset</summary><div id="m2Quality"></div></details>
+      </div>
+    </div>
+  </section>
+
+  <section class="block" id="m2-model">
+    <div class="bh"><h2>Business model: a drone subscription</h2><p>A business pays a one-time startup fee and a monthly fee, and gets a drone (V1: a drone and a dock, two subscriptions) with unlimited deliveries within its capacity. Prices sit just below what a scooter and courier cost today.</p></div>
+    <div class="card ctrl" id="m2Ctrl">
+      <label>Startup fee, POC <output id="o2SuP"></output><input type="range" id="i2SuP" min="0" max="6000" step="50"></label>
+      <label>Monthly fee, POC drone <output id="o2FeP"></output><input type="range" id="i2FeP" min="300" max="3000" step="25"></label>
+      <label>Startup fee, V1 (drone + dock) <output id="o2SuV"></output><input type="range" id="i2SuV" min="0" max="6000" step="50"></label>
+      <label>Monthly fee, V1 drone <output id="o2FeVd"></output><input type="range" id="i2FeVd" min="200" max="3000" step="25"></label>
+      <label>Monthly fee, V1 dock <output id="o2FeVk"></output><input type="range" id="i2FeVk" min="0" max="2000" step="25"></label>
+      <label>Drone hardware, POC <output id="o2HwP"></output><input type="range" id="i2HwP" min="1000" max="5000" step="50"></label>
+      <label>Drone hardware, V1 <output id="o2HwV"></output><input type="range" id="i2HwV" min="2000" max="8000" step="100"></label>
+      <label>Dock hardware, V1 <output id="o2HwK"></output><input type="range" id="i2HwK" min="0" max="8000" step="100"></label>
+      <label>Market share (SOM) <output id="o2Sh"></output><input type="range" id="i2Sh" min="1" max="10" step="0.5" value="3"></label>
+      <div class="ctrl-btns"><button class="btn" type="button" id="b2Reset">Reset to defaults</button></div>
+    </div>
+    <div class="grid2">
+      <div class="card"><h3>Drone vs today's delivery options</h3><p class="sub" style="margin:4px 0 8px">One-time startup cost and monthly cost on Aruba. Drone bars move with the sliders.</p><svg class="chart" id="m2Bench" viewBox="0 0 560 470"></svg></div>
+      <div class="card"><h3>Why a business switches</h3><div id="m2Save"></div>
+        <details class="note" style="margin-top:10px"><summary>How the default prices are set</summary><div id="m2PriceHow"></div></details>
+      </div>
+    </div>
+  </section>
+
+  <section class="block" id="m2-payback">
+    <div class="bh"><h2>Payback by segment</h2><p>Months until a subscriber's fees repay the drone hardware (after the startup fee), POC and V1 side by side, with the monthly margin per subscriber. Recomputes live with the sliders above.</p></div>
+    <div class="card"><svg class="chart" id="m2PayChart" viewBox="0 0 1000 420"></svg><div class="legend" id="m2PayLegend"></div></div>
+    <div class="callout" id="m2Breakeven"></div>
+    <details class="more" id="m2-econ"><summary>Per-segment economics table <span class="hint">· orders, running cost, margin, payback, break-even fee</span></summary><div class="in scroll"><table id="m2EconTable"></table><p class="sub" id="m2EconNote"></p></div></details>
+  </section>
+
+  <details class="more fold" id="m2-size-fold"><summary>Market size in subscriptions <span class="hint">· TAM, SAM and SOM, POC vs V1 pricing, years 1–3 limited by onboarding</span></summary><div class="in"><section class="block" id="m2-size">
+    <div class="bh"><h2>Market size in subscriptions</h2><p>TAM = all delivery-relevant businesses × fee. SAM = businesses on Aruba and Curaçao whose purchases are ≥ 90% drone-compatible. SOM = the lower of a market-share view and how many subscribers the team can onboard. Startup fees are counted separately from recurring fees.</p></div>
+    <div class="seg" id="seg2Phase" style="margin-bottom:10px"><button type="button" data-v="poc" aria-pressed="true">POC pricing (1 drone)</button><button type="button" data-v="v1">V1 pricing (drone + dock)</button></div>
+    <div class="card"><svg class="chart" id="m2Funnel" viewBox="0 0 1000 260"></svg></div>
+    <div class="grid2">
+      <div class="card"><h3>Years 1–3: limited by onboarding</h3><div class="scroll"><table id="m2Years"></table></div></div>
+      <div class="card"><h3>Headline</h3><p id="m2SomHead" style="margin-top:6px"></p></div>
+    </div>
+    <details class="note"><summary>How the market numbers are made</summary><div id="m2SizeHow"></div></details>
+  </section></div></details>
+
+  <details class="more fold" id="m2-seg-fold"><summary>Who subscribes first <span class="hint">· top 15 businesses (all 50 on request), by segment and by island</span></summary><div class="in"><section class="block" id="m2-seg">
+    <div class="bh"><h2>Who subscribes first</h2><p>Businesses ranked by demand (Google reviews), segment order volume and how much of what they sell fits the drone.</p></div>
+    <div class="card scroll"><table id="m2Top"></table></div>
+    <button class="btn" type="button" id="b2TopAll" style="align-self:flex-start">Show all 50</button>
+    <div class="grid2">
+      <details class="more"><summary>By segment <span class="hint">· businesses, SAM, compatibility</span></summary><div class="in scroll"><table id="m2SegTable"></table></div></details>
+      <details class="more"><summary>By island <span class="hint">· businesses and SAM</span></summary><div class="in scroll"><table id="m2IslTable"></table></div></details>
+    </div>
+  </section></div></details>
+
+  <details class="more" id="m2-cat"><summary>Open the verified product catalogue <span class="hint">· 51,653 products · search, filter, fit check</span></summary><div class="in">
+    <div class="ctrl">
+      <label>Search <input type="search" id="c2Q" placeholder="product or store"></label>
+      <label>Island <select id="c2I"></select></label>
+      <label>Segment <select id="c2S"></select></label>
+      <label>Fit <select id="c2F"><option value="">All</option><option value="1">Fits the box at 2.5 kg</option><option value="0">Does not fit</option></select></label>
+      <label>Weight source <select id="c2T"><option value="">All</option><option value="m">Measured (A / A2 / B)</option><option value="r">Reference (C1)</option></select></label>
+    </div>
+    <p class="sub" id="c2Sum"></p>
+    <div class="scroll"><table id="c2Table"></table></div>
+  </div></details>
+
+  <details class="more old" id="m-old"><summary>Archive: earlier analyses <span class="hint">· previous dataset (3 Dec) and delivery-fee model: 53,202 scraped products, 97 families, revenue per delivery — kept for reference</span></summary><div class="in">
+<section class="block" id="m-fit">
+    <div class="bh"><h2>Most of what islands buy fits a 2.25 kg, 40 × 30 × 25 cm box</h2><p>Share of units sold per day by packed weight and size. Green shades fit at the 2.25 kg design payload; amber flies as overload up to 2.5 kg.</p></div>
+    <div class="kpis" id="fitKpis"></div>
+    <div class="card"><svg class="chart" id="bandChart" viewBox="0 0 1000 136"></svg><div class="legend" id="bandLegend"></div></div>
+    <div class="grid2">
+      <div class="card"><h3>Fit by product group</h3><p class="sub" style="margin:4px 0 10px">Share of each group's units that fits the box at 2.5 kg.</p><svg class="chart" id="groupChart" viewBox="0 0 560 420"></svg></div>
+      <div class="card"><h3>How products were catalogued</h3>
+        <ul class="sub" style="margin:8px 0 0;padding-left:18px;display:flex;flex-direction:column;gap:6px">
+          <li><b style="color:var(--ink)">Catalogue:</b> <span id="catN"></span> products scraped from 19 stores (Leo's dataset), all three islands.</li>
+          <li><b style="color:var(--ink)">Categories:</b> 97 product families in 17 groups, assigned by name rules, then checked.</li>
+          <li><b style="color:var(--ink)">Weight &amp; size:</b> read from the product name where possible, otherwise the family's typical packed size; implausible values corrected.</li>
+          <li><b style="color:var(--ink)">Value:</b> shelf price per product (converted at 1 US$ = €0.87).</li>
+          <li><b style="color:var(--ink)">Demand:</b> modelled units sold per day per product (not measured sales).</li>
+        </ul>
+        <details class="note" style="margin-top:10px"><summary>Category definitions, handling classes and data checks</summary><div><p>Each family has a rule, a typical packed size and weight and a plausible weight range. Products failing the range or density check (0.02–1.6 g/cm³) were corrected. Handling classes: boxed, flat, bulky, liquid, chilled, frozen, hot, fragile, flammable, oversize, high value. Full definitions and ticks for which families to include are in the catalogue tool below.</p></div></details>
+      </div>
+    </div>
+  </section>
+
+  <section class="block" id="m-size">
+    <div class="bh"><h2>Market size: delivery revenue</h2><p>TAM = all modelled orders of the catalogued stores × delivery fee. SAM = orders that fit in one flight. SOM = what Cascabel can realistically serve — the lower of a market-share view and a fleet-capacity view.</p></div>
+    <div class="card ctrl" id="mControls">
+      <label>Delivery fee per order <output id="oFee"></output><input type="range" id="iFee" min="1" max="15" step="0.5" value="5"></label>
+      <label>Items per order <output id="oK"></output><input type="range" id="iK" min="1" max="4" step="1" value="2"></label>
+      <label>Weight limit for SAM<span class="seg" id="segLim"><button type="button" data-v="2250">2.25 kg design</button><button type="button" data-v="2500" aria-pressed="true">2.5 kg max</button></span></label>
+      <label>Market share (SOM view a) <output id="oShare"></output><input type="range" id="iShare" min="1" max="5" step="0.5" value="3"></label>
+      <label>Drones per island (SOM view b) <output id="oDr"></output><input type="range" id="iDr" min="1" max="10" step="1" value="3"></label>
+      <label>Operating hours per day <output id="oH"></output><input type="range" id="iH" min="4" max="16" step="1" value="10"></label>
+      <label>Battery swap<span class="seg" id="segSwap"><button type="button" data-v="manual" aria-pressed="true">Manual (POC)</button><button type="button" data-v="auto">Automatic</button></span></label>
+    </div>
+    <div class="card"><svg class="chart" id="funnel" viewBox="0 0 1000 250"></svg></div>
+    <div class="grid2">
+      <div class="card"><h3>SOM view b · fleet capacity</h3><p class="sub" id="fleetNote" style="margin-top:6px"></p></div>
+      <div class="card"><h3>Headline</h3><p id="somHead" style="margin-top:6px"></p></div>
+    </div>
+    <details class="note"><summary>How the market numbers are made</summary><div>
+      <p>Orders per day = modelled units sold per day ÷ items per order. Order fit = share of 3,000 simulated orders per store (items drawn by how often they sell) whose items each fit 40 × 30 × 25 cm, fill at most 80% of the box and weigh at most the limit together.</p>
+      <p>Fleet view: a drone flies to a customer at half the delivery radius at the average order (O001: <span id="fnR"></span> km), cruises 60 km/h, spends 3 min on take-off, landing and hand-over and <span id="fnSw"></span> on the battery swap; deliveries per day = operating minutes ÷ cycle time. Three islands with stores in the data.</p>
+      <p>Caveats: demand is modelled from listings, not measured; units per day per store are uneven (one supermarket dominates); fees are an assumption to vary.</p>
+    </div></details>
+  </section>
+
+  <section class="block" id="m-seg">
+    <div class="bh"><h2>Most attractive customers</h2><p>Stores ranked by drone-compatible delivery revenue (SAM) at the settings above.</p></div>
+    <div class="card scroll"><table id="segTable"></table></div>
+    <div class="grid2">
+      <details class="more"><summary>By island <span class="hint">· TAM and SAM per island</span></summary><div class="in scroll"><table id="islTable"></table></div></details>
+      <details class="more"><summary>By product group <span class="hint">· units and fit share</span></summary><div class="in scroll"><table id="grpTable"></table></div></details>
+    </div>
+  </section>
+
+  <details class="more" id="d-catalogue" data-tool="boxfit"><summary>Open the full product catalogue &amp; fit tool <span class="hint">· 53,202 products, categories, include-in-transport ticks, explorer</span></summary><div class="in"><p class="sub">The original research tool. Change the box, the weight limits, tick families to include, search single products and export CSV.</p><div class="toolslot"></div></div></details>
+
+  </div></details>
+  <div class="feeds"><span class="arrow">→</span><div><span class="label">Feeds into 02 · Requirements</span><p>The 40 × 30 × 25 cm box and 2.25 kg design / 2.5 kg max come from here (<span class="f2fit"></span> of purchases fit). The subscription price sets the €2,500 hard budget per POC drone.</p></div><button class="btn" data-goto="requirements">Go to Requirements</button></div>
+</div>
+
+<!-- ============ REQUIREMENTS ============ -->
+<div class="page" data-page="requirements" hidden>
+  <div class="hero">
+    <div>
+      <div class="kicker"><span class="step-no">02</span><span class="label">Product definition &amp; technical requirements</span></div>
+      <h1>What exactly are we building?</h1>
+      <p class="lede">A battery multirotor that carries one store order in a 40 × 30 × 25 cm box, lands at the customer and returns empty — under 1.4 m. For the POC: <b>2.0 kg design (2.5 kg max), ≥ 25 min and ≥ 5 km</b>, no insulated box, no parachute or redundancy rule, and a <b>hard €2,500</b> per drone landed on Aruba. V1 goes back to 2.25 kg, ≥ 10 km and motor-out redundancy.</p>
+    </div>
+    <div class="smart"><span class="label">SMART goal 02</span><p>Turn the market findings into a measurable product definition and technical specification — payload, box, range, endurance, speed, operations, cargo and market coverage — that engineering can design against.</p></div>
+  </div>
+
+  <section class="block" id="r-def">
+    <div class="grid3">
+      <div class="card"><span class="label">Product</span><h3 style="margin-top:6px">Last-mile delivery drone</h3><p class="sub" style="margin-top:6px">Battery multirotor, one insulated 30 L box, lands on a pad or the customer's spot, battery swapped between flights.</p></div>
+      <div class="card"><span class="label">Application</span><h3 style="margin-top:6px">Store → home in under 20 minutes</h3><p class="sub" style="margin-top:6px">Single small orders that today need a car trip through island traffic: groceries, pharmacy and cosmetics, books, stationery, meals.</p></div>
+      <div class="card"><span class="label">Target customers</span><h3 style="margin-top:6px">Businesses subscribe monthly</h3><p class="sub" style="margin-top:6px">Restaurants, pharmacies, grocery and retail pay a startup fee plus a monthly fee for a drone (V1: drone + dock), with unlimited deliveries within capacity.</p></div>
+    </div>
+  </section>
+
+    <section class="block" id="r2-budget">
+    <div class="bh"><h2>Hard budget: €2,500 per POC drone, landed on Aruba by route L2</h2><p>Drone only (no dock). Chosen route L2 (7 Dec): parts → Netherlands → assembled and test-flown with a one-off test pack → drone posted to Aruba without battery; the flight battery comes from a US shop through a Miami dangerous-goods forwarder. On Aruba the team only plugs in the battery and does a hover check. Dutch VAT is paid (no VAT registration). V1 drones may cost up to €5,000, as little as possible.</p></div>
+    <div class="card" id="r3Levels"><h3>POC requirement levels (7 Dec)</h3><div class="scroll"><table><thead><tr><th>Requirement</th><th>POC</th><th>V1</th></tr></thead><tbody>
+      <tr><td><b>R-01 Payload</b></td><td>2.0 kg design · 2.5 kg max</td><td>2.25 kg design · 2.5 kg max</td></tr>
+      <tr><td><b>R-04 Flight time</b></td><td>≥ 25 min target at 2.0 kg (no "20-minute" drones)</td><td>≥ 30 min wanted</td></tr>
+      <tr><td><b>R-06 Delivery radius</b></td><td>≥ 5 km at 2.0 kg, 27 km/h (7.5 m/s) wind</td><td>≥ 10 km</td></tr>
+      <tr><td><b>R-16 Temperature hold</b></td><td>No insulated box (ambient goods)</td><td>Insulated box</td></tr>
+      <tr><td><b>R-19 Motor/power failure</b></td><td>Not required (no parachute, no redundancy rule) · mitigations below</td><td>Motor-out redundancy recommended</td></tr>
+      <tr><td><b>Budget</b></td><td>Hard €2,500 landed on route L2</td><td>≤ €5,000, as little as possible</td></tr>
+      <tr><td><b>Sourcing</b></td><td colspan="2">Only parts that can reach Aruba: shops ship to NL; the flight battery comes from a US shop via a Miami forwarder. No DIY packs.</td></tr></tbody></table></div></div>
+    <div class="card"><h3>What the €2,500 is spent on (P2, route L2)</h3><svg class="chart" id="r2BudgetBar" viewBox="0 0 1000 96"></svg><div class="legend" id="r2BudgetLegend"></div><p class="sub" id="r2BudgetNote"></p></div>
+    <details class="more" id="routeLegendFold"><summary>The four shipping routes (L1–L4) <span class="hint">what L1, L2, L3 and L4 mean and why L2 is chosen</span></summary><div class="in">
+    <div class="card" id="routeLegend"><h3>The four shipping routes (L1–L4)</h3><div class="scroll"><table><thead><tr><th>Route</th><th>How the drone gets to Aruba</th><th>Status</th></tr></thead><tbody>
+      <tr><td><b>L1</b></td><td>Parts → Netherlands, assembled and test-flown with the flight battery, then the complete drone <i>with</i> battery flown to Aruba as dangerous goods (DHL).</td><td>Allowed · most expensive</td></tr>
+      <tr><td><b>L2</b></td><td>Parts → Netherlands, assembled and test-flown with a cheap test battery that stays in NL; drone posted to Aruba <i>without</i> battery (PostNL); flight battery bought from a US shop and flown to Aruba via a Miami forwarder (Amerijet). On Aruba: plug in battery, hover check.</td><td><b>Chosen</b> · cheapest allowed</td></tr>
+      <tr><td><b>L3</b></td><td>Parts → Netherlands, assembled and test-flown with the real flight battery; drone posted without battery, the flight battery shipped separately from NL as dangerous goods (DHL).</td><td>Allowed · middle cost</td></tr>
+      <tr><td><b>L4</b></td><td>All parts shipped straight to Aruba and assembled there.</td><td>Reference only · no tools or test infrastructure on Aruba</td></tr>
+    </tbody></table></div></div></div></details>
+    <details class="more fold" id="r2-route-fold"><summary>Route L2 step by step and the cost bases <span class="hint">· both legs of the route (drone and battery) and how L2, L3, L1 and cheapest-source prices are built</span></summary><div class="in"><div class="card" id="r2Route"></div><div class="grid2" id="r2Bases"></div></div></details>
+    
+    
+    
+    
+    
+  </section>
+  <details class="more fold" id="r3-scen-fold"><summary>Four routes compared <span class="hint">· minimum budget per route for ≥ 25 min and ≥ 5 km at 2.0 kg, plus which shops can ship to Aruba</span></summary><div class="in"><section class="block" id="r3-scen">
+    <div class="bh"><h2>Four routes compared: minimum budget for ≥ 25 min and ≥ 5 km at 2.0 kg</h2><p>Cheapest design per route from the full rerun, with and without an insulated box and with motor-out redundancy forced. Mint = under €2,500. L4 (everything shipped straight to Aruba) is a reference only: we can't assemble or test-fly there.</p></div>
+    <div class="card scroll"><table id="r3Scen"></table></div>
+    <details class="more" id="r3-supp"><summary>Ships to Aruba? <span class="hint">· which shops and carriers can get the parts and the battery there, with evidence</span></summary><div class="in scroll"><table id="r3Supp"></table></div></details>
+  </section></div></details>
+  <details class="more fold" id="r2-changes-fold"><summary>Requirement changes per POC concept <span class="hint">· the POC-only relaxations for P2 and P1, with the reasoning</span></summary><div class="in"><section class="block" id="r2-changes">
+    <div class="bh"><h2>Requirement changes per POC concept</h2><p>P2 (the POC) and P1 (second option) use the same four POC-only changes: 2.0 kg design load, ≥ 5 km, no insulated box, and no parachute/redundancy rule. Open one for the justification.</p></div>
+    <div id="r2Changes"></div>
+  </section></div></details>
+
+  <details class="more fold" id="r-spec-fold"><summary>Technical specification sheet <span class="hint">· the consolidated preliminary requirements</span></summary><div class="in"><section class="block" id="r-spec">
+    <div class="bh"><h2>Technical specification sheet</h2><p>The consolidated preliminary requirements engineering designs against.</p></div>
+    <div class="card scroll"><table id="specTable"></table></div>
+  </section></div></details>
+
+  <details class="more fold" id="r-trace-fold"><summary>Where every requirement comes from <span class="hint">· 25 requirements traced to evidence, marked Set, Assumed or Open</span></summary><div class="in"><section class="block" id="r-trace">
+    <div class="bh"><h2>Where every requirement comes from</h2><p>Each requirement is traced to its evidence. Set = team decision, Assumed = working value to confirm, Open = not yet assessed.</p></div>
+    <div class="legend"><span><span class="tag t-set">Set</span></span><span><span class="tag t-ass">Assumed</span></span><span><span class="tag t-open">Open</span></span><span id="reqCount"></span></div>
+    <div class="card scroll"><table id="traceTable"></table></div>
+  </section></div></details>
+
+  <details class="more fold" id="r-calc-fold"><summary>Flight time → delivery radius calculator <span class="hint">· move flight time, reserve, cruise and wind to see the radius</span></summary><div class="in"><section class="block" id="r-calc">
+    <div class="bh"><h2>Flight time → delivery radius</h2><p>How far a customer can be: loaded out, empty back, wind along the route (worst direction).</p></div>
+    <div class="card ctrl">
+      <label>Flight time at 2.25 kg, min <output id="oCE"></output><input type="range" id="cE" min="15" max="50" step="0.5" value="27.6"></label>
+      <label>Flight time empty, min <output id="oCE0"></output><input type="range" id="cE0" min="15" max="60" step="0.5" value="35.2"></label>
+      <label>Reserve <output id="oCR"></output><input type="range" id="cR" min="0" max="35" step="1" value="20"></label>
+      <label>Take-off, landing, hand-over (min) <output id="oCO"></output><input type="range" id="cO" min="0" max="8" step="0.5" value="3"></label>
+      <label>Cruise <output id="oCV"></output><input type="range" id="cV" min="40" max="100" step="5" value="60"></label>
+      <label>Wind <output id="oCW"></output><input type="range" id="cW" min="0" max="45" step="1" value="27"></label>
+    </div>
+    <div class="kpis" id="calcOut"></div>
+  </section></div></details>
+
+  <details class="more" id="r-log"><summary>Change log <span class="hint">· how the requirements evolved, 3–7 Dec 2026</span></summary><div class="in scroll"><table id="logTable"></table></div></details>
+  <details class="more"><summary>Island conditions and sources <span class="hint">· wind, climate, distances, rules</span></summary><div class="in">
+    <ul class="sub" style="margin:0;padding-left:18px;display:flex;flex-direction:column;gap:5px">
+      <li>Mean wind at 10 m: Curaçao 22 km/h (6.1 m/s), Bonaire 24 km/h (6.6 m/s), Aruba 27 km/h (7.5 m/s); typical daily max about 40 km/h (11.1 m/s); record gusts 89–104 km/h (24.7–28.9 m/s). Source: Meteo Curaçao climate summaries.</li>
+      <li>Temperature: mean 28 °C, mean daily max 31 °C, record about 37 °C. Rain 400–600 mm/yr, mostly Oct–Dec; Saharan dust Jan–Apr; salt spray all year.</li>
+      <li>Distances (straight line): Kralendijk–Rincon about 12 km, Oranjestad–San Nicolaas about 16 km, Willemstad–Westpunt about 37 km.</li>
+      <li>Rules: 120 m ceiling and airport zones reported for Curaçao; no published delivery or beyond-line-of-sight rules found for any island (open).</li>
+    </ul></div></details>
+
+  <div class="feeds"><span class="arrow">→</span><div><span class="label">Feeds into 03 · Concepts</span><p>25 requirements plus the hard €2,500 POC budget (strict landed basis) become the gate every concept must pass.</p></div><button class="btn" data-goto="concepts">Go to Concepts</button></div>
+</div>
+
+<!-- ============ CONCEPTS ============ -->
+<div class="page" data-page="concepts" hidden>
+  <div class="hero">
+    <div>
+      <div class="kicker"><span class="step-no">03</span><span class="label">Concept generation &amp; selection</span></div>
+      <h1>Real parts, real prices: one POC that fits, three V1 hexacopters</h1>
+      <p class="lede">Every concept is built from real, linked parts and costed on four shipping routes; the chosen route L2 builds and test-flies the drone in the Netherlands, posts it without battery and flies the battery in from the US through a Miami forwarder. All builds use commercial (UN38.3-certified) batteries from shops that can reach Aruba. The 7 Dec rerun drops the parachute rule for the POC and tests every concept at the POC levels.</p>
+    </div>
+    <div class="smart"><span class="label">SMART goal 03</span><p>Generate and screen drone configurations with real component prices against all requirements and the hard €2,500 POC budget (€5,000 for V1), and rank a robust shortlist.</p></div>
+  </div>
+    <div class="kpis" id="c3Kpis"></div>
+  <section class="block" id="c3-rerun">
+    <div class="bh"><h2>Full rerun, 7 Dec: parachute rule removed, four shipping routes</h2><p>Every concept was re-costed on routes L1–L4 at the POC levels (2.0 kg design, ≥ 25 min, ≥ 5 km, no box). Under €2,500 on L2 only one build is strong: P2. Everything else under the cap flies less than 22 minutes at 2.0 kg.</p></div>
+    <div class="card scroll"><table id="c3Best"></table></div>
+    <details class="more" id="c3-pareto"><summary>Cheapest design per requirement level on L2 <span class="hint">· design load, flight time and radius against cost</span></summary><div class="in scroll"><table id="c3Pareto"></table></div></details>
+  </section>
+  <section class="block" id="c2-short">
+    <div class="bh"><h2>Shortlists with real prices</h2><p>The POC (P2), the second option (P1) and V1 top 3 (≤ €5,000), landed on routes L2 (the cap applies), L3 and L1.</p></div>
+    <div class="card scroll"><table id="c2Short"></table></div>
+    <details class="more" id="c2-x650"><summary>The team's Holybro X650 <span class="hint">· evaluated as a concept: a test bed, not a POC</span></summary><div class="in"><p class="sub" id="c2X650Note"></p><div class="scroll"><table id="c2X650"></table></div></div></details>
+    <details class="note"><summary>How concepts are sized and costed</summary><div id="c2How"></div></details>
+  </section>
+  <details class="more fold archive" id="c-archive"><summary>Archive: earlier analyses <span class="hint">· before the 7 Dec rerun, and the 5 Dec estimated-price model with the full concept explorer</span></summary><div class="in"><details class="more old" id="c2-before"><summary>Before the rerun (7 Dec morning) <span class="hint">· the three design cases at the full current requirements</span></summary><div class="in">
+    <div class="kpis" id="c2Kpis"></div>
+  <section class="block" id="c2-cases">
+    <div class="bh"><h2>Three design cases</h2><p>Kept separate on purpose. Cheapest design that meets every current requirement on the NL route (strict basis), and how many designs fit €2,500. At current requirements none do.</p></div>
+    <div class="grid3" id="c2Cases"></div>
+  </section>
+  
+  </div></details>
+
+  <details class="more old" id="c-old"><summary>Earlier model (estimated prices, 5 Dec) <span class="hint">· 931 concepts, O001 shortlist, full concept explorer</span></summary><div class="in">
+<div class="kpis" id="cKpis"></div>
+  <section class="block" id="c-scatter">
+    <div class="bh"><h2>Only compact hexacopters pass near the budget</h2><p>Every sampled concept: cost against flight time at 2.25 kg. Filled = meets all requirements (except budget). Dashed = €2,500 target and 25 min minimum.</p></div>
+    <div class="card"><svg class="chart" id="scatter" viewBox="0 0 1000 440"></svg><div class="legend" id="scLegend"></div></div>
+  </section>
+  <section class="block" id="c-air">
+    <div class="bh"><h2>Design space and what survived</h2><p>Why most airframe types drop out.</p></div>
+    <div class="card scroll"><table id="airTable"></table></div>
+  </section>
+  <section class="block" id="c-short">
+    <div class="bh"><h2>Shortlist at the 2.25 kg design</h2><p>Grid search over every prop size, battery, cruise speed and option within 1.4 m; ranked on cost 30%, size 20%, radius 15%, flight-time margin 15%, mass 10%, other 10%.</p></div>
+    <div class="card scroll"><table id="shortTable"></table></div>
+    <details class="note"><summary>Ranking method and robustness</summary><div id="rankNote"></div></details>
+  </section>
+  <details class="more" data-tool="concepts"><summary>Open the full concept explorer <span class="hint">· filters, relax-a-requirement, failure reasons, every concept's details</span></summary><div class="in"><div class="toolslot"></div></div></details>
+  </div></details></div></details>
+  <div class="feeds"><span class="arrow">→</span><div><span class="label">Feeds into 04 · Sensitivity</span><p>At the POC levels P2 fits at €2,421 on L2. Next: what each route, the box and redundancy do to the minimum budget.</p></div><button class="btn" data-goto="sensitivity">Go to Sensitivity</button></div>
+</div>
+
+<!-- ============ SENSITIVITY ============ -->
+<div class="page" data-page="sensitivity" hidden>
+  <div class="hero">
+    <div>
+      <div class="kicker"><span class="step-no">04</span><span class="label">How requirements drive the design</span></div>
+      <h1>What moves a drone toward €2,500: route, box and redundancy</h1>
+      <p class="lede">Each requirement and design choice was changed one at a time and re-optimised with real prices. The cheapest compliant drone and the number of designs under €2,500 show what binds.</p>
+    </div>
+    <div class="callout"><b>Takeaway.</b> For ≥ 25 min and ≥ 5 km at 2.0 kg, the route decides whether the budget fits: €2,421 on L2, €2,633 on L3 and €2,889 on L1 (L4, unbuildable for us, €1,687). Requiring motor-out redundancy adds about €320 on L2 (€2,740); an insulated box about €175. At the full current requirements a parachute/redundancy rule adds €250–375 on every route — on top of designs that already cost €3,000+.</div>
+  </div>
+    <section class="block" id="s3-rerun">
+    <div class="bh"><h2>Minimum budget per route — ≥ 25 min and ≥ 5 km at 2.0 kg</h2><p>Full rerun, 7 Dec. Each cell is the cheapest design that meets the POC levels; mint = under €2,500.</p></div>
+    <div class="card scroll"><table id="s3Scen"></table></div>
+    <details class="more fold" id="s3-chute-fold"><summary>What a parachute or redundancy rule costs <span class="hint">· cheapest design with and without the rule at the full requirements</span></summary><div class="in"><div class="bh" style="margin-top:14px"><h2>What a parachute or redundancy rule costs</h2><p>At the full current requirements (2.25 kg, ≥ 25 min, ≥ 8 km): cheapest design without the rule against the cheapest with motor-out redundancy or a certified chute.</p></div>
+    <div class="card scroll"><table id="s3Chute"></table></div></div></details>
+  </section>
+  <details class="more fold archive" id="s-archive"><summary>Archive: earlier analyses <span class="hint">· the one-change-at-a-time sweep before the rerun, and the 5 Dec 48-scenario model with the requirement explorer</span></summary><div class="in"><details class="more old" id="s2-before"><summary>Before the rerun (7 Dec morning) <span class="hint">· one-requirement-at-a-time sweep with the parachute rule still in</span></summary><div class="in">
+    <section class="block" id="s2-sens">
+    <div class="bh"><h2>Cheapest drone against each requirement — real prices</h2><p>One change at a time from the current requirements. Line = cheapest compliant drone (strict landed cost); coloured dots = each design case; the number above each setting = designs under €2,500. Dashed line = €2,500 hard cap; ringed = current setting.</p></div>
+    <div class="card"><svg class="chart" id="s2Multi" viewBox="0 0 1000 1000"></svg><div class="legend" id="s2Legend"></div></div>
+    <details class="more" id="s2-all"><summary>All sensitivity points <span class="hint">· cheapest per case and best design per setting</span></summary><div class="in scroll"><table id="s2Table"></table></div></details>
+  </section>
+  </div></details>
+
+  <details class="more old" id="s-old"><summary>Earlier model (estimated prices, 5 Dec) <span class="hint">· 48 scenarios, cost deltas, O001 payload curves, requirement explorer</span></summary><div class="in">
+<section class="block" id="s-delta">
+    <div class="bh"><h2>What each change does to the cheapest drone</h2><p>One change at a time, against the 2.0 kg-design baseline (€2,812). At the chosen 2.25 kg design the manual swap saves €130.</p></div>
+    <div class="card"><svg class="chart" id="deltaChart" viewBox="0 0 1000 560"></svg></div>
+  </section>
+  <section class="block" id="s-curves">
+    <div class="bh"><h2>Cost against each setting</h2><p>Green = current choice. Dashed = €2,500 target.</p></div>
+    <div class="card"><svg class="chart" id="multi" viewBox="0 0 1000 520"></svg></div>
+  </section>
+  <section class="block" id="s-payload">
+    <div class="bh"><h2>Payload effect on O001</h2><p>Each extra kilogram costs about 3.3 min of flight and 0.85 km of radius. Shaded = overload band.</p></div>
+    <div class="card"><svg class="chart" id="payChart" viewBox="0 0 1000 380"></svg></div>
+  </section>
+  <details class="more"><summary>All 48 scenarios <span class="hint">· best design per scenario</span></summary><div class="in scroll"><table id="scenTable"></table></div></details>
+  <details class="more" data-tool="explorer"><summary>Open the requirement explorer <span class="hint">· sortable scenarios, Pareto designs, near-misses</span></summary><div class="in"><div class="toolslot"></div></div></details>
+  </div></details></div></details>
+  <div class="feeds"><span class="arrow">→</span><div><span class="label">Feeds into 05 · POC</span><p>Route L2 and no parachute rule leave one strong build under the cap: P2 becomes the POC, with P1 as the second option if the forwarder quote is low enough.</p></div><button class="btn" data-goto="poc">Go to POC</button></div>
+</div>
+
+<!-- ============ POC ============ -->
+<div class="page" data-page="poc" hidden>
+  <div class="hero">
+    <div>
+      <div class="kicker"><span class="step-no">05</span><span class="label">Proof of concept</span></div>
+      <h1>P2: an 18″ quadcopter for €2,421 that flies 26 minutes with 2 kg</h1>
+      <p class="lede">The POC is P2: cut-carbon 18″ quad, T-Motor MN5008 motors, two CNHL 6S 12 Ah LiPo packs, H7 avionics. It flies 26.4 min and 5.7 km at 2.0 kg (33.9 min with an average order) and lands on Aruba for €2,421 by route L2 — built and test-flown in the Netherlands, posted without battery, the battery flown in from the US through a Miami forwarder. P1, a 20″ quad, flies a bit longer (28.0 min) but is €44 over the cap unless the forwarder quotes ≤ ~€255. Click a card for its 3D model and parts list.</p>
+    </div>
+    <div class="smart"><span class="label">SMART goal 04</span><p>Define a buildable proof of concept from the top-ranked design — parts list, cost, performance at the design payload and coverage on Aruba — and the tests that validate it.</p></div>
+  </div>
+    <section class="block" id="p2-cards">
+    <div class="bh"><h2>The POC and the second option · route L2</h2><p>P2 is the POC: under the cap with no conditions. P1 is the second option: it fits only if the Miami forwarder quotes ≤ ~€255 for its heavier battery leg. Each card opens the 3D model or the parts list with shop and shipping lines.</p></div>
+    <div class="kpis" id="p3Kpis"></div>
+    <div class="dgrid" id="p2Cards"></div>
+  </section>
+  <section class="block" id="p-next">
+    <div class="bh"><h2>Next steps</h2><p>What must be true before the POC flies deliveries.</p></div>
+    <div class="grid3">
+      <div class="card"><span class="label">Build (route L2)</span><ul class="sub tidy"><li>Order P2's parts to the Netherlands (see the parts list) plus a ~€135 test pack</li><li>Assemble and test-fly in NL; ship the drone without battery by PostNL</li><li>Order 2× CNHL 6S 12 Ah from the US warehouse to the Miami forwarder → Amerijet DG to Aruba</li><li>On Aruba: plug in the pack, hover check, then the validation flights</li><li>Keep the X650 as test bed for software and swap trials</li></ul></div>
+      <div class="card"><span class="label">Validate</span><ul class="sub tidy"><li>Flight time at 0, 0.54, 2.0 and 2.5 kg</li><li>Wind tests at 27 and 40 km/h (7.5 / 11.1 m/s)</li><li>Heat soak at 35–45 °C, salt exposure</li><li>Manual swap time and pack temperature after a cycle</li><li>Motor-cut termination and return-home drills</li></ul></div>
+      <div class="card"><span class="label">Open items</span><ul class="check" style="margin:0">
+        <li><span class="tag t-open">open</span>Written Miami forwarder quote for the battery leg (estimate €300 ±80; P1 fits at ≤ ~€255)</li>
+        <li><span class="tag t-open">open</span>CNHL 6S 12 Ah stock at the US warehouse</li>
+        <li><span class="tag t-open">open</span>Tattu semi-solid availability from US shops (V1 packs)</li>
+        <li><span class="tag t-open">open</span>Measured thrust data for MN5008 on 18″ props at 6S</li>
+        <li><span class="tag t-open">open</span>Aruba HS duty lines for the drone and for lithium batteries</li>
+        <li><span class="tag t-open">open</span>Aruba DCA stance on flying a quad without parachute or redundancy</li>
+        <li><span class="tag t-open">open</span>Delivery and beyond-line-of-sight permits; first 3 POC subscribers</li></ul></div>
+    </div>
+  </section>
+  <details class="more fold" id="p2-paths-fold"><summary>Why only P2 qualifies <span class="hint">· every design under €2,500 on L2, the no-redundancy trade-off and mitigations, earlier candidates</span></summary><div class="in"><section class="block" id="p2-paths">
+    <div class="bh"><h2>Why only P2 qualifies</h2><p>Every design under €2,500 on route L2 from the full rerun. Only P2 reaches ≥ 25 min and ≥ 5 km at 2.0 kg; the others fly under 22 minutes — too short for real test flights.</p></div>
+    <div class="card scroll"><table id="p3Why"></table></div>
+    <div class="grid2">
+      <div class="card"><span class="label">Trade-off</span><h3 style="margin-top:6px">No motor-out redundancy on the POC</h3><p class="sub" style="margin-top:6px">P2 is a quad: if a motor or ESC fails it comes down. The cheapest redundant hexa with the same flight time costs €2,740 on L2, and a certified parachute €1,070–1,300. For a test POC the team accepted the risk (7 Dec); V1 keeps redundancy.</p></div>
+      <div class="card"><span class="label">Mitigations</span><ul class="sub tidy"><li>Test routes over open ground and water, away from crowds and roads</li><li>Geofence and fixed corridors; 120 m ceiling</li><li>ESC telemetry and motor-temperature alarms; pre-flight motor and prop checks</li><li>Motor-cut flight termination and return-home on link loss</li><li>Fly first at 0–1 kg and build up to 2.0 kg</li></ul></div>
+    </div>
+    <details class="more" id="p2-earlier"><summary>Earlier candidates <span class="hint">· the 6–7 Dec POC picks, paths to the budget and the excluded DIY-battery design</span></summary><div class="in">
+      <div class="scroll"><table id="p2Paths"></table></div>
+      <details class="more" id="p2-diy"><summary>Excluded: the DIY-battery design <span class="hint">· user decision 7 Dec — self-built packs aren't reliable enough</span></summary><div class="in" id="p2Diy"></div></details>
+      <details class="more" id="p2-prev"><summary>The 6 Dec picks re-costed on the NL route <span class="hint">· previously €2,390–2,490 shipped straight to Aruba</span></summary><div class="in scroll"><table id="p2Prev"></table></div></details>
+    </div></details>
+  </section></div></details>
+  <details class="more fold" id="p2-cost-fold"><summary>Landed cost against the hard cap <span class="hint">· P2 and P1 on routes L2, L3 and L1</span></summary><div class="in"><section class="block" id="p2-cost">
+    <div class="bh"><h2>Landed cost against the hard cap</h2><p>Route L2: parts incl. Dutch VAT, shipping to NL, assembly packing, the drone by PostNL and the battery by Miami forwarder + Amerijet, and Aruba duty on both. Thin marks show the same drone on L3 and L1.</p></div>
+    <div class="card"><svg class="chart" id="p2CostChart" viewBox="0 0 1000 230"></svg><div class="legend" id="p2CostLegend"></div></div>
+  </section></div></details>
+  <details class="more fold" id="p2-x650-fold"><summary>The team's Holybro X650 <span class="hint">· why it is a test bed, not the POC</span></summary><div class="in"><section class="block" id="p2-x650">
+    <div class="callout" id="p2X650"></div>
+  </section></div></details>
+  <details class="more old" id="p-old"><summary>Archive: earlier analyses <span class="hint">· earlier POC O001 (estimated prices, 5 Dec): €2,692 manual / €2,822 automatic — superseded by real prices</span></summary><div class="in">
+<section class="block" id="p-cards"><div class="poc-hero" id="pocCards"></div></section>
+  <section class="block" id="p-cost">
+    <div class="bh"><h2>Where the money goes</h2><p>Battery and propulsion are 60% of the cost; the swap hardware is the only difference.</p></div>
+    <div class="card"><svg class="chart" id="costChart" viewBox="0 0 1000 300"></svg></div>
+  </section>
+  </div></details>
+
+  
+  <details class="more fold" id="p-map-fold"><summary>Coverage map — open <span class="hint">· range from one hub on Aruba by payload and wind; drag the hub</span></summary><div class="in"><section class="block" id="p-map">
+    <div class="bh"><h2>Coverage from one hub on Aruba</h2><p>Hub near Savaneta (illustrative). Opens on P2 at its 2.0 kg design load; the concept list also holds P1 and the V1 designs. Choose payload, wind and mode; drag or click to move the hub.</p></div>
+    <div class="card" style="padding:0;overflow:hidden"><iframe class="tool" id="mapFrame" title="Coverage map" style="border:0;height:1120px"></iframe></div>
+  </section></div></details>
+  <details class="more fold" id="p-swap-fold"><summary>Battery swap: manual now, automatic later <span class="hint">· swap mechanism sketch, current check, ground station</span></summary><div class="in"><section class="block" id="p-swap">
+    <div class="bh"><h2>Battery swap: manual now, automatic later</h2><p>Same pack and mount; the cassette, rails and blind-mate connector come with the ground station.</p></div>
+    <div class="grid2"><div class="card swapsvg" id="swapSvg"></div>
+      <div class="card"><ul class="sub" style="margin:0;padding-left:18px;display:flex;flex-direction:column;gap:6px">
+        <li><b style="color:var(--ink)">POC (manual):</b> pack on a quick-release latch with a keyed high-current plug, swapped by hand in about 3 min.</li>
+        <li><b style="color:var(--ink)">Production (automatic):</b> cassette slides out sideways on rails; blind-mate power connector (120 A continuous, 180 A peak) and pogo-pin data block; landing cones centre to ±1–2 cm.</li>
+        <li><b style="color:var(--ink)">Current check:</b> <span id="curNote"></span></li>
+        <li><b style="color:var(--ink)">Ground station:</b> about €3,000–6,000 DIY, outside the per-drone budget; in V1 it becomes the dock with its own subscription.</li>
+      </ul></div></div>
+  </section></div></details>
+  
+
+  <div class="feeds"><span class="arrow">→</span><div><span class="label">Feeds into 06 · V1</span><p>POC flights validate flight time, range and swap. V1 then adds the dock, automatic swap and production-grade avionics, up to €5,000 per drone.</p></div><button class="btn" data-goto="v1">Go to V1</button></div>
+</div>
+<!-- ============ V1 ============ -->
+<div class="page" data-page="v1" hidden>
+  <div class="hero">
+    <div>
+      <div class="kicker"><span class="step-no">06</span><span class="label">Version 1 · first production drones</span></div>
+      <h1>V1: longer range, a dock and automatic battery swap</h1>
+      <p class="lede">V1 is the drone Cascabel puts out after the POC: up to €5,000 per drone (as little as possible), compact under 1.4 m, designed for 2.25 kg (2.5 kg max), six motors for motor-out redundancy, Tattu semi-solid packs, Pixhawk-class avionics, carbon props and an automatic swap cassette for the dock. Customers pay two subscriptions: drone and dock.</p>
+    </div>
+    <div class="smart"><span class="label">SMART goal 05</span><p>Select the V1 production drone from all research: maximise range and flight time at 2.0–2.25 kg within €5,000 and 1.4 m, define its dock and subscription, and plan the path from POC to V1.</p></div>
+  </div>
+  <div class="kpis" id="v1Kpis"></div>
+  <section class="block" id="v1-cards">
+    <div class="bh"><h2>V1 top 3: hexacopters on Tattu semi-solid packs</h2><p>All keep motor-out redundancy (six motors) and fly 34–38 min and 10–12 km at 2.25 kg, landed on route L2 for €3,951–4,068. Each card has a 3D model and a parts list with shop and shipping lines.</p></div>
+    <div class="dgrid" id="v1Cards"></div>
+  </section>
+  <section class="block" id="v1-compare">
+    <div class="bh"><h2>From POC to V1</h2><p>What the extra budget buys.</p></div>
+    <div class="card scroll"><table id="v1Compare"></table></div>
+    <details class="more fold" id="v1-chart-fold"><summary>Flight time against payload <span class="hint">· chart of the V1 designs vs P2</span></summary><div class="in"><div class="card"><svg class="chart" id="v1Chart" viewBox="0 0 1000 300"></svg></div></div></details>
+  </section>
+  <details class="more fold" id="v1-econ-fold"><summary>V1 subscription: drone + dock <span class="hint">· startup and monthly fees for the two subscriptions; payback is on the Market tab</span></summary><div class="in"><section class="block" id="v1-econ">
+    <div class="bh"><h2>V1 subscription: drone + dock</h2><p>Two subscriptions with their own startup and monthly fees. Payback per segment is on the Market tab and moves with the same sliders.</p></div>
+    <div class="kpis" id="v1Econ"></div>
+    <div class="feeds" style="margin-top:0"><span class="arrow">↗</span><div><span class="label">See also</span><p>Payback by segment, POC and V1 side by side, with the grocery break-even fee.</p></div><button class="btn" data-goto="market" data-anchor="m2-payback">Payback by segment</button></div>
+  </section></div></details>
+  <details class="more fold" id="v1-next-fold"><summary>Next research for V1 <span class="hint">· dock with swappable batteries, air corridors, energy and a typical flight day</span></summary><div class="in"><section class="block" id="v1-next">
+    <div class="bh"><h2>Next research for V1</h2><p>Saved for the next round.</p></div>
+    <div class="grid3">
+      <div class="card"><span class="label">Dock</span><h3 style="margin-top:6px">Docking bay with swappable batteries</h3><p class="sub" style="margin-top:6px">Landing cones, slide-out cassette, magazine of 2–4 packs, chargers and weather enclosure that work with the POC airframe.</p></div>
+      <div class="card"><span class="label">Air corridors</span><h3 style="margin-top:6px">Drone highways for reliability</h3><p class="sub" style="margin-top:6px">Fixed routes and altitudes between hubs and customer zones, clear of the airport and crowds, for predictable permits and LTE coverage.</p></div>
+      <div class="card"><span class="label">Operations</span><h3 style="margin-top:6px">Energy cost and a typical flight day</h3><p class="sub" style="margin-top:6px">Energy, battery wear and staff time per day per drone to make recurring costs and profit per subscriber exact.</p></div>
+    </div>
+  </section></div></details>
+  <div class="feeds"><span class="arrow">↺</span><div><span class="label">Back to the start</span><p>POC and V1 test data (real flight time, real orders) feed back into the market model and the requirements.</p></div><button class="btn" data-goto="overview">Back to Overview</button></div>
+</div>
+
+</main>
+<footer>Cascabel Industries · ABC drone delivery research · 7 Dec 2026. Drone costs are real component prices on route L2 (parts to NL incl. Dutch VAT, assembled and test-flown there, drone posted without battery; battery from a US shop via a Miami forwarder; Aruba duty on both), one-off builds without labour or certification. Product demand is modelled. Earlier pages are kept in the backup folder. <span id="buildInfo" class="num"></span></footer>
+<div class="tip" id="tip"></div>
+<div class="mback" id="mBack" hidden><div class="modal" role="dialog" aria-modal="true" aria-labelledby="mTitle"><div class="mhead"><div><span class="label" id="mKick"></span><h3 id="mTitle"></h3></div><button class="btn" type="button" id="mClose">Close ✕</button></div><div class="mbody" id="mBody"></div></div></div>
+
+
+<script>window.__SITE__=/*__SITE__*/null;</script>
+<!--__TOOLS__-->
+<!--__EXPORTS__-->
+<script>
+"use strict";
+const S = window.__SITE__;
+const $ = id => document.getElementById(id);
+const esc = s => String(s ?? "").replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+const eur = v => "€" + Math.round(v).toLocaleString("en-US");
+const eurM = v => v >= 1e6 ? "€" + (v / 1e6).toFixed(v >= 1e7 ? 1 : 2) + "M" : v >= 1e3 ? "€" + Math.round(v / 1e3).toLocaleString("en-US") + "k" : eur(v);
+const pct = (v, d = 1) => (v * 100).toFixed(d) + "%";
+const n0 = v => Math.round(v).toLocaleString("en-US");
+const ms = k => (k / 3.6).toFixed(1);
+const wind = k => `${k} km/h (${ms(k)} m/s)`;
+const store = { get(k, d) { try { const v = localStorage.getItem(k); return v === null ? d : JSON.parse(v); } catch (e) { return d; } }, set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} } };
+const tip = $("tip");
+document.addEventListener("mousemove", e => { if (tip.style.display === "block") { tip.style.left = Math.min(e.clientX + 14, innerWidth - 290) + "px"; tip.style.top = e.clientY + 14 + "px"; } });
+document.addEventListener("mouseover", e => { const t = e.target.closest("[data-tip]"); if (t) { tip.textContent = t.getAttribute("data-tip"); tip.style.display = "block"; } else tip.style.display = "none"; });
+
+/* ---------- tabs ---------- */
+const TABS = ["overview", "market", "requirements", "concepts", "sensitivity", "poc"];
+function openTo(el) { for (let d = el; d; d = d.parentElement) if (d.tagName === "DETAILS") d.open = true; }
+function show(tab, anchor) {
+  if (!TABS.includes(tab)) tab = "overview";
+  document.querySelectorAll(".page").forEach(p => p.hidden = p.dataset.page !== tab);
+  document.querySelectorAll(".tab").forEach(b => b.setAttribute("aria-selected", b.dataset.tab === tab));
+  store.set("abcSiteTab", tab);
+  if (tab === "poc" && $("p-map-fold") && $("p-map-fold").open) loadMap();
+  if (anchor) { const el = $(anchor); if (el) { openTo(el); setTimeout(() => el.scrollIntoView({ behavior: "smooth", block: "start" }), 30); } }
+  else window.scrollTo({ top: 0 });
+  if (history.replaceState) history.replaceState(null, "", "#" + tab + (anchor ? "/" + anchor : ""));
+}
+document.querySelectorAll(".tab").forEach(b => b.addEventListener("click", () => show(b.dataset.tab)));
+// ---- Update: checks GitHub Pages for a newer build; one click gets it ----
+const BUILD = /*__BUILD__*/{ "version": "dev", "built": "" };
+const PAGES_URL = "https://cwalle123.github.io/cascabel-research-site/";
+(function initUpdate() {
+  const btn = $("upBtn"), panel = $("upPanel"), dot = $("upDot"); if (!btn || !panel) return;
+  const info = $("buildInfo"); if (info) info.textContent = `Version ${BUILD.version}${BUILD.built ? " · built " + BUILD.built.replace("T", " ").replace(/:\d\dZ$/, " UTC") : ""}.`;
+  const onPages = /github\.io$/.test(location.hostname);
+  const base = onPages ? new URL(".", location.href).href : PAGES_URL;
+  const esc2 = v => String(v).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+  let remote = null, busy = false, okTimer = 0;
+  const newer = r => !!(r && r.built && BUILD.built && r.built > BUILD.built && r.version !== BUILD.version);
+  const close = () => { panel.hidden = true; btn.setAttribute("aria-expanded", "false"); };
+  const open = () => { panel.hidden = false; btn.setAttribute("aria-expanded", "true"); };
+  function mark() { const has = newer(remote); dot.hidden = !has; btn.classList.toggle("up-has", has); btn.textContent = has ? "Update available" : "Update"; btn.appendChild(dot); }
+  function render(state) {
+    clearTimeout(okTimer);
+    if (state === "checking") panel.innerHTML = `<h4>Updates</h4><p class="sub">Checking GitHub for a newer version…</p>`;
+    else if (state === "available") panel.innerHTML = `<h4>Update available</h4><p><b>${esc2(remote.version)}</b> · built ${esc2((remote.built || "").replace("T", " ").replace(/:\d\dZ$/, " UTC"))}</p>` +
+      ((remote.notes || []).length ? `<ul>${remote.notes.slice(0, 5).map(n => `<li>${esc2(n)}</li>`).join("")}</ul>` : "") +
+      `<p class="sub">You have ${esc2(BUILD.version)}.</p><div class="btnrow">` + (onPages ? `<button class="btn primary" type="button" data-up="reload">Get the update</button>` :
+      `<button class="btn primary" type="button" data-up="online">Open latest online</button><button class="btn" type="button" data-up="download">Download latest HTML</button>`) + `</div>`;
+    else if (state === "ok") { panel.innerHTML = `<h4>Updates</h4><p class="up-ok"><b>Up to date ✓</b></p><p class="sub">Version ${esc2(BUILD.version)}</p>`; okTimer = setTimeout(close, 2600); }
+    else panel.innerHTML = `<h4>Updates</h4><p>Couldn't reach GitHub right now.</p><p class="sub">You have version ${esc2(BUILD.version)}. Check your connection, or open the online version.</p><div class="btnrow"><button class="btn" type="button" data-up="online">Open online version</button></div>`;
+  }
+  async function check(manual) {
+    if (busy) return; busy = true; if (manual) { render("checking"); open(); }
+    try { const r = await fetch(base + "version.json?t=" + Date.now(), { cache: "no-store" }); if (!r.ok) throw new Error(r.status); remote = await r.json(); }
+    catch (e) { busy = false; if (manual) render("offline"); return; }
+    busy = false; mark(); if (manual) render(newer(remote) ? "available" : "ok");
+  }
+  btn.addEventListener("click", e => { e.stopPropagation(); if (!panel.hidden) { close(); return; } if (newer(remote)) { render("available"); open(); } else check(true); });
+  panel.addEventListener("click", async e => {
+    const b = e.target.closest("[data-up]"); if (!b) return; const act = b.dataset.up;
+    if (act === "reload") { location.replace(base + "?v=" + encodeURIComponent(remote.version) + location.hash); return; }
+    if (act === "online") { window.open(base + "?v=" + Date.now(), "_blank", "noopener"); close(); return; }
+    if (act === "download") { b.disabled = true; b.textContent = "Downloading…";
+      try { const r = await fetch(base + "index.html?t=" + Date.now(), { cache: "no-store" }); if (!r.ok) throw new Error(r.status); const blob = await r.blob();
+        const a = document.createElement("a"); a.href = URL.createObjectURL(blob); a.download = "ABC_Drone_Box_Fit_Research.html"; document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 4000);
+        b.textContent = "Downloaded ✓ — open the new file"; }
+      catch (err) { b.disabled = false; b.textContent = "Download failed — open online instead"; b.dataset.up = "online"; } }
+  });
+  document.addEventListener("click", e => { if (!panel.hidden && !panel.contains(e.target) && e.target !== btn) close(); });
+  document.addEventListener("keydown", e => { if (e.key === "Escape" && !panel.hidden) close(); });
+  setTimeout(() => check(false), 1500);
+  document.addEventListener("visibilitychange", () => { if (document.visibilityState === "visible") check(false); });
+})();
+// ---- What's new: recent changes with jump links ----
+const WN_VERSION = "2026-12-07f";
+const WHATS_NEW = [
+  { d: "7 Dec 2026", t: "Export a parts and build pack (Word + PDF)", x: "P2, P1 and the V1 top 3: drone image, specs, full parts list with buy links, costs, route L2 steps, requirement levels, risks and sources. Export sits on each card and in the parts list.", tab: "poc", a: "p2-cards" },
+  { d: "7 Dec 2026", t: "Update button and version number", x: "The site lives on GitHub; Update (top right) checks for a newer version and gets it in one click. Version and build date are in the footer.", tab: "overview", a: "upBtn" },
+  { d: "7 Dec 2026", t: "Key context always visible again", x: "The Overview intro and 'Answer in one line', each tab's decision text, the budget result, the route legend, best-designs and V1 comparison tables and next steps are no longer folded away.", tab: "overview", a: "ovAnswer" },
+  { d: "7 Dec 2026", t: "Redesign: simpler, product-page style", x: "Drone cards show price and three numbers; Specs, 3D, Parts and Compare open in sheets. Extra numbers, long lists, tables and sliders open on tap. Tutorial rebuilt.", tab: "poc", a: "p2-cards" },
+  { d: "7 Dec 2026", t: "Cleaner layout: details moved into dropdowns", x: "Each tab now shows only its key numbers and visuals; everything else opens on click, older analyses sit in an Archive box.", tab: "requirements", a: "r3Levels" },
+  { d: "7 Dec 2026", t: "Shipping routes L1–L4 explained", x: "What each route means and which one is chosen (L2).", tab: "requirements", a: "routeLegend" },
+  { d: "7 Dec 2026", t: "POC chosen: P2, an 18″ quad for €2,421", x: "P1 listed as second option (€44 over cap unless the forwarder quote is low).", tab: "poc", a: "p2-cards" },
+  { d: "7 Dec 2026", t: "Route L2 and the €2,500 budget breakdown", x: "Assemble and test in NL, drone posted without battery, battery via a Miami forwarder; ships-to-Aruba evidence.", tab: "requirements", a: "r2-budget" },
+  { d: "7 Dec 2026", t: "POC requirement levels; parachute rule removed", x: "2.0 kg design, ≥ 25 min, ≥ 5 km, no insulated box, no parachute for the POC.", tab: "requirements", a: "r3Levels" },
+  { d: "7 Dec 2026", t: "Why only P2 fits, and paths to €2,500", x: "Every design under the cap compared; DIY batteries excluded.", tab: "poc", a: "p2-paths" },
+  { d: "7 Dec 2026", t: "Full rerun: 24,476 concepts, minimum budget per route", x: "What routes, insulation and redundancy do to the cost.", tab: "sensitivity", a: "s3-rerun" },
+  { d: "7 Dec 2026", t: "New V1 top 3 (Tattu semi-solid, €3,951–4,068)", x: "34–38 min, 10–12 km, motor redundancy kept.", tab: "v1", a: "v1-cards" },
+  { d: "7 Dec 2026", t: "Subscription model: startup fee + monthly fee", x: "Priced just below a scooter or car with a courier; sliders.", tab: "market", a: "m2-model" },
+  { d: "7 Dec 2026", t: "Payback by segment", x: "How fast a drone pays back per type of business, POC vs V1.", tab: "market", a: "m2-payback" },
+  { d: "7 Dec 2026", t: "New verified market data (51,653 products)", x: "Fit by weight and segment from the 6 Dec master workbook.", tab: "market", a: "m2-fit" }
+];
+(function initWhatsNew() {
+  const btn = $("wnBtn"), panel = $("wnPanel"), dot = $("wnDot");
+  if (!btn || !panel) return;
+  let seen = ""; try { seen = localStorage.getItem("abcWhatsNewSeen") || ""; } catch (e) {}
+  if (seen !== WN_VERSION) dot.hidden = false;
+  panel.innerHTML = "<h4>Recent changes · click to jump</h4>" + WHATS_NEW.map((c, i) =>
+    `<button class="wn-item" type="button" data-i="${i}"><b>${c.t}</b>${c.x}<br><small>${c.d} · ${c.tab}${seen !== WN_VERSION ? '<span class="wn-new">new</span>' : ""}</small></button>`).join("");
+  const close = () => { panel.hidden = true; btn.setAttribute("aria-expanded", "false"); };
+  btn.addEventListener("click", e => {
+    e.stopPropagation(); const open = panel.hidden; panel.hidden = !open; btn.setAttribute("aria-expanded", String(open));
+    if (open) { dot.hidden = true; try { localStorage.setItem("abcWhatsNewSeen", WN_VERSION); } catch (e2) {} }
+  });
+  panel.addEventListener("click", e => {
+    const it = e.target.closest(".wn-item"); if (!it) return; const c = WHATS_NEW[+it.dataset.i]; close();
+    show(c.tab, c.a);
+    setTimeout(() => { const el = $(c.a); if (!el) return; el.classList.add("wn-flash"); setTimeout(() => el.classList.add("wn-fade"), 900); setTimeout(() => el.classList.remove("wn-flash", "wn-fade"), 2700); }, 450);
+  });
+  document.addEventListener("click", e => { if (!panel.hidden && !panel.contains(e.target) && e.target !== btn) close(); });
+  document.addEventListener("keydown", e => { if (e.key === "Escape" && !panel.hidden) close(); });
+})();
+
+document.addEventListener("click", e => { const g = e.target.closest("[data-goto]"); if (g) { e.preventDefault(); show(g.dataset.goto, g.dataset.anchor); } });
+
+/* ---------- details memory + tools ---------- */
+const openState = store.get("abcSiteOpen2", {});
+document.querySelectorAll("details").forEach((d, i) => {
+  const key = d.id || d.dataset.tool || ("d" + i);
+  if (openState[key]) d.open = true;
+  d.addEventListener("toggle", () => { openState[key] = d.open; store.set("abcSiteOpen2", openState); if (d.open && d.dataset.tool) loadTool(d); });
+  if (d.open && d.dataset.tool) setTimeout(() => loadTool(d), 0);
+});
+{ const mf = $("p-map-fold"); if (mf) mf.addEventListener("toggle", () => { if (mf.open) loadMap(); }); }
+let allOpen = false;
+$("toggleAll").addEventListener("click", () => {
+  allOpen = !allOpen;
+  document.querySelectorAll(".page:not([hidden]) details:not([data-tool])").forEach(d => d.open = allOpen);
+  $("toggleAll").textContent = allOpen ? "Collapse all" : "Expand all";
+});
+const TOOL_THEME = ".tab[aria-selected=\"true\"],.chip[aria-pressed=\"true\"],.seg button[aria-pressed=\"true\"]{color:#0c1a14!important}.card,.kpi,.panel,details{border-radius:6px}td.r,th.r,.kpi b,.num{font-variant-numeric:tabular-nums}::selection{background:#8fd4b4;color:#0c1a14}";
+const DARK = ":root{--bg:#0b0c0e!important;--surface:#121418!important;--ink:#e3e6ea!important;--muted:#9aa1ab!important;--line:#262a31!important;--soft:#1b1f25!important;--accent:#8fd4b4!important;--fit:#8fd4b4!important;--big:#d97a6c!important;--heavy:#d9a75b!important;--no:#3a4049!important;--c1:#8fd4b4!important;--c2:#d9a75b!important;--c3:#8b93c9!important;--c4:#d97a6c!important;--c5:#6fb0bd!important;--c6:#5c9a80!important;--c7:#c8b98c!important;--c8:#8a9099!important;--c9:#a9bb72!important;--c10:#b48fae!important;color-scheme:dark!important}body{background:#0b0c0e!important}.leaflet-tile{filter:brightness(1.05) saturate(.6)}.leaflet-container{background:#0b0c0e!important}" + TOOL_THEME;
+const TOOL_HIDE = {
+  boxfit: ".tab[data-tab=requirements],.tab[data-tab=roadmap]{display:none!important}",
+  concepts: "",
+  explorer: "",
+  map: "#mTowns td:first-child{white-space:nowrap}header,.wrap>h1,.wrap>.lede,.tabs,.toolbar,#detailSec,.grid>.spec{display:none!important}.grid{grid-template-columns:minmax(0,1fr)!important;margin-top:0!important}.wrap{padding-top:12px!important}"
+};
+function toolHtml(name) { const el = document.getElementById("tool-" + name); return el ? JSON.parse(el.textContent) : null; }
+function mountTool(slot, name, height, after) {
+  const html = toolHtml(name);
+  if (!html) { slot.innerHTML = '<p class="sub">Tool not embedded in this build.</p>'; return; }
+  const f = document.createElement("iframe"); f.className = "tool"; f.title = name; if (height) f.style.height = height + "px";
+  f.addEventListener("load", () => { try { const doc = f.contentDocument; const st = doc.createElement("style"); st.textContent = DARK + (TOOL_HIDE[name] || ""); doc.head.appendChild(st); if (after) after(doc); } catch (e) {} });
+  f.srcdoc = html; slot.innerHTML = ""; slot.appendChild(f);
+}
+function loadTool(d) { const slot = d.querySelector(".toolslot"); if (!slot || slot.dataset.done) return; slot.dataset.done = 1; mountTool(slot, d.dataset.tool); }
+let mapDone = false;
+function loadMap() {
+  if (mapDone) return; mapDone = true;
+  const f = $("mapFrame"); const html = toolHtml("concepts"); if (!html) return;
+  f.addEventListener("load", () => { try { const doc = f.contentDocument; const st = doc.createElement("style"); st.textContent = DARK + TOOL_HIDE.map; doc.head.appendChild(st); const b = doc.querySelector('[data-tab="map"]'); if (b) b.click(); doc.querySelectorAll("#mapSec details").forEach(d => d.open = false); } catch (e) {} });
+  f.srcdoc = html;
+}
+
+/* ---------- shared svg helpers ---------- */
+const svgText = (x, y, t, o = {}) => `<text x="${x}" y="${y}" font-size="${o.fs || 12}" fill="${o.fill || "var(--muted)"}" text-anchor="${o.a || "start"}"${o.w ? ` font-weight="${o.w}"` : ""}>${esc(t)}</text>`;
+
+/* ---------- market model ---------- */
+const MK = S.market; const ISL = [...new Set(MK.stores.map(s => s.island))];
+const mst = { fee: 5, k: 2, lim: 2500, share: 3, dr: 3, h: 10, swap: "manual" };
+function seg(id, key, cast) { $(id).querySelectorAll("button").forEach(b => b.addEventListener("click", () => { mst[key] = cast(b.dataset.v); $(id).querySelectorAll("button").forEach(x => x.setAttribute("aria-pressed", x === b)); renderMarket(); })); }
+seg("segLim", "lim", Number); seg("segSwap", "swap", String);
+[["iFee", "fee", "oFee", v => "€" + v], ["iK", "k", "oK", v => v], ["iShare", "share", "oShare", v => v + "%"], ["iDr", "dr", "oDr", v => v], ["iH", "h", "oH", v => v + " h"]].forEach(([i, k, o, f]) => {
+  const el = $(i); const up = () => { mst[k] = +el.value; $(o).textContent = f(el.value); renderMarket(); }; el.addEventListener("input", up); $(o).textContent = f(el.value);
+});
+function marketCalc() {
+  const k = mst.k, key = `${k}_${mst.lim}`;
+  let tam = 0, sam = 0; const rows = [], isl = {};
+  MK.stores.forEach(s => { const o = s.units / k, f = s.compat[key]; tam += o; sam += o * f; rows.push({ s, o, so: o * f, f });
+    const I = isl[s.island] || (isl[s.island] = { o: 0, so: 0, n: 0 }); I.o += o; I.so += o * f; I.n++; });
+  const A = mst.swap === "auto" ? S.o1auto : S.o1manual;
+  const d = A.rmean / 2, cyc = 2 * d / 60 * 60 + 3 + (mst.swap === "auto" ? 5 : 3);
+  const perDrone = mst.h * 60 / cyc, fleet = Math.min(sam, mst.dr * ISL.length * perDrone), shareO = sam * mst.share / 100;
+  const year = o => o * mst.fee * 365;
+  return { tam, sam, shareO, fleet, perDrone, cyc, d, rows, isl, year, som: Math.min(shareO, fleet), A };
+}
+function renderMarket() {
+  const m = marketCalc();
+  const bars = [["TAM", "All modelled orders", m.tam, "color-mix(in oklab, var(--accent) 30%, var(--surface))"], ["SAM", `Orders that fit one flight (≤ ${mst.lim / 1000} kg)`, m.sam, "color-mix(in oklab, var(--accent) 58%, var(--surface))"], ["SOM a", `${mst.share}% market share`, m.shareO, "var(--c1)"], ["SOM b", `${mst.dr} drones × ${ISL.length} islands`, m.fleet, "var(--c1)"]];
+  const W = 1000, L = 210, R = 230, max = m.tam;
+  let g = "";
+  bars.forEach(([k, lab, o, c], i) => {
+    const y = 18 + i * 56, w = Math.max(2, (W - L - R) * o / max), head = m.som === o && k.startsWith("SOM");
+    g += svgText(0, y + 17, k, { fs: 15, fill: "var(--ink)", w: 600 }) + svgText(0, y + 35, lab, { fs: 12 });
+    g += `<rect x="${L}" y="${y + 4}" width="${w}" height="32" rx="2" fill="${c}" opacity="${k.startsWith("SOM") && !head ? 0.45 : 0.9}"><title>${k}: ${n0(o)} orders/day</title></rect>`;
+    g += svgText(L + w + 10, y + 18, eurM(m.year(o)) + " / year", { fs: 15, fill: "var(--ink)", w: 600 }) + svgText(L + w + 10, y + 35, `${n0(o)} orders/day${head ? " · headline SOM" : ""}`, { fs: 12, fill: head ? "var(--accent)" : "var(--muted)" });
+  });
+  $("funnel").innerHTML = g;
+  $("fleetNote").innerHTML = `Cycle ${m.cyc.toFixed(1)} min (≈ ${m.d.toFixed(1)} km each way at 60 km/h, 3 min ops, ${mst.swap === "auto" ? 5 : 3} min swap) → <b>${m.perDrone.toFixed(0)} deliveries per drone per day</b> over ${mst.h} h. ${mst.dr * ISL.length} drones carry ${n0(m.fleet)} orders/day = ${pct(m.fleet / m.sam)} of SAM.`;
+  const lim = m.som === m.fleet ? "fleet capacity" : "market share";
+  $("somHead").innerHTML = `<b style="font:500 30px var(--mono);color:var(--accent);letter-spacing:-.02em">${eurM(m.year(m.som))}</b> <span class="sub">/ year obtainable</span><br><span class="sub">${n0(m.som)} orders/day at ${eur(mst.fee)} per delivery, limited by ${lim}. SAM is ${pct(m.sam / m.tam)} of TAM.</span>`;
+  $("fnR").textContent = m.A.rmean; $("fnSw").textContent = mst.swap === "auto" ? "5 min" : "3 min";
+  const rows = m.rows.slice().sort((a, b) => b.so - a.so);
+  $("segTable").innerHTML = `<thead><tr><th>#</th><th>Store</th><th>Island</th><th class="r">Units/day</th><th class="r">Orders fit</th><th class="r">SAM orders/day</th><th class="r">SAM €/year</th><th class="r">Goods value/day</th></tr></thead><tbody>` +
+    rows.map((r, i) => `<tr class="${i < 3 ? "hl" : ""}"${i >= 8 ? ' data-more="seg" hidden' : ""}><td>${i + 1}</td><td>${esc(r.s.name)}</td><td>${r.s.island}</td><td class="r">${n0(r.s.units)}</td><td class="r">${pct(r.f, 0)}</td><td class="r">${n0(r.so)}</td><td class="r">${eurM(m.year(r.so))}</td><td class="r">${eurM(r.s.goods_eur_day)}</td></tr>`).join("") +
+    `<tr><td colspan="8"><button class="btn" type="button" id="segMore">Show all ${rows.length} stores</button></td></tr></tbody>`;
+  $("segMore").onclick = () => { const h = document.querySelectorAll('[data-more="seg"]'); const on = h[0] && h[0].hidden; h.forEach(x => x.hidden = !on); $("segMore").textContent = on ? "Show top 8" : `Show all ${rows.length} stores`; };
+  $("islTable").innerHTML = `<thead><tr><th>Island</th><th class="r">Stores</th><th class="r">TAM orders/day</th><th class="r">SAM orders/day</th><th class="r">SAM €/year</th></tr></thead><tbody>` +
+    Object.entries(m.isl).sort((a, b) => b[1].so - a[1].so).map(([k, v]) => `<tr><td>${k}</td><td class="r">${v.n}</td><td class="r">${n0(v.o)}</td><td class="r">${n0(v.so)}</td><td class="r">${eurM(m.year(v.so))}</td></tr>`).join("") + "</tbody>";
+  return m;
+}
+function renderFitStatic() {
+  const F = S.fit; $("mkN").textContent = S.nStores; $("catN").textContent = n0(S.nProducts);
+  $("fitKpis").innerHTML = [[n0(S.nProducts), "products catalogued"], [pct(F["2250"].products_share), "of products fit at 2.25 kg"], [pct(F["2250"].units_share), "of units sold fit at 2.25 kg"], [pct(F["2500"].units_share), "fit with 2.5 kg overload"], [pct(F["2500"].spend_share), "of shopping spend fits"]]
+    .map(([b, s], i) => `<div class="kpi${i === 2 ? " accent" : ""}"><b>${b}</b><span>${s}</span></div>`).join("");
+  const cols = ["var(--accent)", "color-mix(in oklab, var(--accent) 72%, var(--surface))", "color-mix(in oklab, var(--accent) 46%, var(--surface))", "var(--heavy)", "var(--big)", "var(--no)"];
+  const tot = S.bands.reduce((a, b) => a + b[1], 0); let x = 0, g = "";
+  S.bands.forEach(([k, v], i) => { const w = v / tot * 1000; g += `<rect x="${x}" y="20" width="${w}" height="56" fill="${cols[i]}" data-tip="${k}: ${pct(v / tot)} of units"/>`; if (w > 60) g += svgText(x + 10, 54, pct(v / tot, 0), { fs: 15, fill: i < 2 ? "var(--on-accent)" : "var(--ink)", w: 500 }); x += w; });
+  const fitW = (S.bands[0][1] + S.bands[1][1] + S.bands[2][1]) / tot * 1000;
+  g += `<line x1="${fitW}" x2="${fitW}" y1="10" y2="90" stroke="var(--ink)" stroke-width="2"/>` + svgText(fitW - 6, 108, "← fits at 2.25 kg design", { a: "end", fill: "var(--ink)" }) + svgText(1000, 128, "overload / no fit →", { a: "end" });
+  $("bandChart").innerHTML = g;
+  $("bandLegend").innerHTML = S.bands.map(([k], i) => `<span><i style="background:${cols[i]}"></i>${esc(k)}</span>`).join("");
+  const G = MK.groups.slice().sort((a, b) => b.units - a.units); const H = 18 + G.length * 23;
+  $("groupChart").setAttribute("viewBox", `0 0 560 ${H}`);
+  $("groupChart").innerHTML = G.map((r, i) => { const y = 8 + i * 23, s = r.units ? r.fit25 / r.units : 0, w = 260 * s;
+    return svgText(170, y + 13, r.label, { a: "end", fill: "var(--ink)" }) + `<rect x="180" y="${y}" width="260" height="16" rx="3" fill="var(--soft)"/><rect x="180" y="${y}" width="${w}" height="16" rx="3" fill="${s > 0.9 ? "var(--c1)" : s > 0.5 ? "var(--heavy)" : "var(--big)"}" data-tip="${r.label}: ${pct(s)} of ${n0(r.units)} units/day fit"/>` + svgText(448, y + 13, `${pct(s, 0)} · ${n0(r.units)}/day`, {}); }).join("");
+  $("grpTable").innerHTML = `<thead><tr><th>Group</th><th class="r">Units/day</th><th class="r">Fit 2.25 kg</th><th class="r">Fit 2.5 kg</th><th class="r">Goods €/day</th></tr></thead><tbody>` + G.map(r => `<tr><td>${esc(r.label)}</td><td class="r">${n0(r.units)}</td><td class="r">${pct(r.fit225 / r.units)}</td><td class="r">${pct(r.fit25 / r.units)}</td><td class="r">${eurM(r.goods_eur_day)}</td></tr>`).join("") + "</tbody>";
+}
+
+/* ---------- requirements ---------- */
+const TRACE = [
+  ["R-01", "Payload", "2.25 kg design · 2.5 kg max (overload) · POC: 2.0 kg design, 2.5 kg max", "Market: 95.5% of units ≤ 2.25 kg, 95.8% ≤ 2.5 kg; 2.25 kg design costs +€10 over 2.0 kg", "Set", "m-fit"],
+  ["R-02", "Box inside", "40 × 30 × 25 cm (30 L)", "Market: box sweep — 30×20×20 covers 80.7% of units, 40×30×25 95.8%, larger adds < 0.5 pt", "Set", "m-fit"],
+  ["R-03", "Box mass", "≤ 0.6 kg", "Engineering estimate for an insulated EPS box", "Assumed", ""],
+  ["R-04", "Flight time", "≥ 25 min at the design load (POC 2.0 kg, V1 2.25 kg); ≥ 30 wanted; 2.5 kg still ≥ 5 km", "Team decision; sensitivity: 30 min +€233, 35 min +€591", "Set", "s-curves"],
+  ["R-05", "Landing reserve", "≥ 20% energy", "Common aviation practice", "Assumed", ""],
+  ["R-06", "Delivery radius", "POC ≥ 5 km; V1 ≥ 8 km accepted, 10 km target (loaded out, empty back, 27 km/h wind)", "Island distances 12–16 km per hub; sensitivity: 10 km floor +€233", "Assumed", "s-curves"],
+  ["R-07", "Cruise speed", "60–80 km/h (16.7–22.2 m/s)", "≥ 2 × mean trade wind; 80 km/h fixed +€290", "Assumed", "s-curves"],
+  ["R-08/09", "Wind", "Sustained 40 km/h (11.1 m/s), gusts 55 km/h (15.3 m/s)", "Meteo Curaçao: mean 22–27 km/h (6.1–7.5 m/s), daily max ≈ 40 km/h", "Assumed", ""],
+  ["R-10", "Temperature", "20–45 °C", "Mean daily max 31 °C, record ≈ 37 °C, sun-heated parts", "Assumed", ""],
+  ["R-11", "Weather", "IP43-class, no flights in rain/heavy dust", "Rain 400–600 mm/yr; IP55 would add €138", "Assumed", "s-delta"],
+  ["R-12", "Flight height", "≤ 120 m", "Reported Curaçao rule", "Open", ""],
+  ["R-13", "Beyond line of sight", "Capable; permit route per island", "No published delivery rules found", "Open", ""],
+  ["R-14", "Take-off mass", "≤ 25 kg", "Common small-drone category boundary", "Assumed", ""],
+  ["R-15", "Hand-over", "Land on a pad, ≤ 2 min", "Liquids 26% of sales, fragile 1.8%; winch +€450", "Assumed", "s-delta"],
+  ["R-16", "Temperature hold", "POC: no insulated box (ambient goods); V1: chilled ≥ 45 min (frozen not required)", "Chilled/frozen/hot ≈ 26% of sales; frozen +€192", "Assumed", "s-delta"],
+  ["R-17", "Load balance", "0–2.5 kg anywhere in box", "Average item fills 9% of the box", "Assumed", ""],
+  ["R-18", "Turnaround", "≤ 5 min", "Fleet throughput (Market SOM view b)", "Assumed", "m-size"],
+  ["R-19", "Motor/power failure", "POC: not required (routes away from crowds, geofence, ESC telemetry, pre-flight checks, motor-cut termination); V1: motor-out redundancy recommended", "User decision 7 Dec: a certified chute costs €1,070–1,300; redundancy adds ~€320 at the same flight time (L2)", "Set", "s3-rerun"],
+  ["R-20", "Noise", "As quiet as practical", "Residential acceptance; not modelled", "Open", ""],
+  ["R-21", "Excluded goods", "No flammables, alcohol, high value for now", "Flammable 1.6%, high value 0.6% of sales", "Open", ""],
+  ["R-22", "Size", "≤ 1.4 × 1.4 m incl. props; ideal 1 × 1 m", "Team: storage in small spaces; 1.0 m would add ≈ €700", "Set", "s-curves"],
+  ["R-23", "Parts", "Off the shelf, bolt-on / plug-in", "Team decision", "Set", ""],
+  ["R-24", "Battery swap", "Automatic cassette (production); manual quick-release for POC", "Team; manual saves €130", "Set", "p-swap"],
+  ["R-25", "Overload handling", "At 2.5 kg: thrust/weight ≥ 1.7, wind ≥ 40 km/h", "Follows from R-01", "Set", ""],
+  ["Budget", "Cost per drone", "POC: hard €2,500 landed on route L2; V1 ≤ €5,000", "P2 €2,421 (26.4 min, 5.7 km at 2.0 kg); V1 from €3,951", "Set", "p2-cards"]];
+const SPEC = [
+  ["Mission", "One store order per flight, delivered and flown back empty"],
+  ["Payload", "V1 2.25 kg design, 2.5 kg max · POC 2.0 kg design, 2.5 kg max"],
+  ["Cargo box", "40 × 30 × 25 cm inside (30 L), ≤ 0.6 kg; insulated (chilled 45 min) on V1, plain box on the POC"],
+  ["Cargo categories", "72–74 of 97 product families: groceries, drinks (single), pantry, personal care, books, stationery, toys, small electronics, meals"],
+  ["Flight endurance", "≥ 25 min at the design load, 20% reserve on landing (POC P2: 26.4 min at 2.0 kg; V1: 34–38 min at 2.25 kg)"],
+  ["Delivery range", "POC ≥ 5 km (P2: 5.7 km at 2.0 kg); V1 ≥ 8 km accepted, 10 km target (10.3–11.6 km) in 27 km/h (7.5 m/s) wind"],
+  ["Speed", "Cruise 60 km/h (16.7 m/s), capable of 80 km/h (22.2 m/s)"],
+  ["Environment", "Wind 40 km/h (11.1 m/s) sustained, gusts 55 km/h (15.3 m/s); 20–45 °C; IP43-class, salt and UV resistant"],
+  ["Size & mass", "≤ 1.4 × 1.4 m incl. props; take-off ≤ 25 kg (POC 11.4 kg)"],
+  ["Operations", "Take-off and landing on a pad; hand-over ≤ 2 min; turnaround ≤ 5 min via battery swap; LTE link, return home on link loss"],
+  ["Safety", "V1: motor-out redundancy (hexacopter). POC quad: no parachute; routes away from crowds, geofencing, ESC telemetry, pre-flight checks, motor-cut termination. Flights ≤ 120 m; no flammables, alcohol or high-value goods"],
+  ["Build", "Off-the-shelf and cut-carbon parts, assembled and test-flown in NL; only parts that ship to Aruba; commercial batteries only; hard €2,500 per POC drone on route L2"],
+  ["Market coverage", "SAM ≈ 89% of modelled orders (2 items/order, 2.5 kg) · see Market"]];
+const LOG = [["7 Dec 2026", "Route L2 chosen: assemble + test-fly in NL, drone by PostNL without battery, battery US → Miami forwarder → Amerijet DG", "P2 €2,421 landed"], ["7 Dec 2026", "R-19 parachute/redundancy rule removed for the POC (kept as a V1 recommendation); full rerun of 24,476 concepts", "a chute/redundancy rule costs €250–375 extra"], ["7 Dec 2026", "POC levels: 2.0 kg design (2.5 max), ≥ 25 min, ≥ 5 km, no insulated box; no DIY packs; no VAT registration", "P2 is the POC, P1 second option (€2,544)"], ["5 Dec 2026", "Design payload 2.0 → 2.25 kg; POC with manual battery swap", "+€10; manual −€130"], ["4 Dec 2026", "Size cap 1.6 → 1.4 m, ideal 1 m", "+€20"], ["4 Dec 2026", "IP55 → IP43; cheaper H7 electronics", "−€357"], ["4 Dec 2026", "2.0 kg design / 2.5 kg max; deliveries return empty; R-25 added", "−€126"], ["4 Dec 2026", "Flight time 30 → 25 min; LiPo allowed", "−€126"], ["3 Dec 2026", "Off-the-shelf parts (R-23) and automatic swap (R-24)", "+€570"], ["3 Dec 2026", "Size cap added (2 m → 1.5 m); €2,500 target", "Winged types out"], ["3 Dec 2026", "First requirement set R-01…R-21 from market and island data", "—"]];
+function renderReq() {
+  const cls = { Set: "t-set", Assumed: "t-ass", Open: "t-open" };
+  $("traceTable").innerHTML = `<thead><tr><th>ID</th><th>Requirement</th><th>Value</th><th>Derived from</th><th>Basis</th></tr></thead><tbody>` +
+    TRACE.slice().sort((a, b) => ["Set", "Assumed", "Open"].indexOf(a[4]) - ["Set", "Assumed", "Open"].indexOf(b[4])).map(r => `<tr${r[4] !== "Set" ? ' data-more="tr" hidden' : ""}><td class="mono" style="white-space:nowrap">${r[0]}</td><td><b>${esc(r[1])}</b></td><td>${esc(r[2])}</td><td class="sub">${esc(r[3])}${r[5] ? ` <a href="#" data-goto="${{ m: "market", s: "sensitivity", c: "concepts", p: "poc" }[r[5][0]]}" data-anchor="${r[5]}">→ evidence</a>` : ""}</td><td><span class="tag ${cls[r[4]]}">${r[4]}</span></td></tr>`).join("") + `<tr><td colspan="5"><button class="btn" type="button" id="trMore">Show assumed and open requirements (${TRACE.filter(r => r[4] !== "Set").length})</button></td></tr></tbody>`;
+  $("trMore").onclick = () => { const h = document.querySelectorAll('[data-more="tr"]'); const on = h[0] && h[0].hidden; h.forEach(x => x.hidden = !on); $("trMore").textContent = on ? "Show set requirements only" : "Show assumed and open requirements"; };
+  const c = k => TRACE.filter(r => r[4] === k).length;
+  $("reqCount").textContent = `${TRACE.length} items · ${c("Set")} set · ${c("Assumed")} assumed · ${c("Open")} open`;
+  $("specTable").innerHTML = `<tbody>${SPEC.map(r => `<tr><td style="width:190px"><b>${r[0]}</b></td><td>${esc(r[1])}</td></tr>`).join("")}</tbody>`;
+  $("logTable").innerHTML = `<thead><tr><th>Date</th><th>Change</th><th>Effect on cheapest design</th></tr></thead><tbody>${LOG.map(r => `<tr><td class="mono" style="white-space:nowrap">${r[0]}</td><td>${esc(r[1])}</td><td>${esc(r[2])}</td></tr>`).join("")}</tbody>`;
+}
+function renderCalc() {
+  const v = id => +$(id).value;
+  const E = v("cE"), E0 = v("cE0"), R = v("cR") / 100, O = v("cO"), V = v("cV"), W = v("cW");
+  $("oCE").textContent = E + " min"; $("oCE0").textContent = E0 + " min"; $("oCR").textContent = Math.round(R * 100) + "%"; $("oCO").textContent = O + " min"; $("oCV").textContent = wind(V); $("oCW").textContent = wind(W);
+  // usable time fractions: loaded leg drains at 1/E, empty leg at 1/E0
+  const useFrac = Math.max(0, 1 - R - O / ((E + E0) / 2));
+  const rad = (gOut, gBack) => gOut <= 0 || gBack <= 0 ? 0 : useFrac / ((1 / gOut) / (E / 60) + (1 / gBack) / (E0 / 60));
+  const worst = W >= V ? 0 : Math.min(rad(V - W, V + W), rad(V + W, V - W)), calm = rad(V, V);
+  const loaded = W >= V ? 0 : (E * (1 - R) - O) / 60 * (V * V - W * W) / (2 * V);
+  $("calcOut").innerHTML = [[worst.toFixed(1) + " km", "delivery radius, worst wind direction", true], [calm.toFixed(1) + " km", "delivery radius, no wind"], [Math.max(0, loaded).toFixed(1) + " km", "radius if loaded both ways"], [(worst >= 10 ? "meets 10 km" : worst >= 8 ? "meets 8 km" : "below 8 km"), "against R-06"]]
+    .map(([b, s, a]) => `<div class="kpi${a ? " accent" : ""}"><b${s === "against R-06" ? ' class="txt"' : ""}>${b}</b><span>${s}</span></div>`).join("");
+}
+["cE", "cE0", "cR", "cO", "cV", "cW"].forEach(id => $(id).addEventListener("input", renderCalc));
+
+/* ---------- concepts ---------- */
+const AFC = { "Hexacopter": "var(--c1)", "Quadcopter": "var(--c2)", "Octocopter (flat)": "var(--c3)", "X8 coaxial quad": "var(--c4)", "Y6 coaxial tri": "var(--c5)", "VTOL quadplane": "var(--c10)", "Tilt-rotor": "var(--c7)", "Tail-sitter": "var(--c9)", "Tandem helicopter": "var(--c8)" };
+const AFWHY = { "Hexacopter": "Six-motor redundancy without a parachute; compact at 14–16″ props. Winner.", "Quadcopter": "Cheapest airframe, but needs a parachute (≈ €540) for motor failure.", "Octocopter (flat)": "Passes, but more motors and arms cost more.", "X8 coaxial quad": "Passes; coaxial losses need a bigger battery.", "Y6 coaxial tri": "Coaxial losses; rarely reaches 25 min within 1.4 m.", "VTOL quadplane": "Needs 2.2 m+ wingspan; custom airframe (R-22, R-23).", "Tilt-rotor": "Over 2 m and custom; > €3,000.", "Tail-sitter": "Over 1.8 m span, poor in gusts.", "Tandem helicopter": "Custom rotor heads, > €4,000." };
+function renderConcepts() {
+  const CS = S.concepts, M = S.conceptsMeta, SH = S.shortlist;
+  const comp = CS.filter(c => c[7]).length;
+  $("cKpis").innerHTML = [[n0(M.n), "concepts sampled and sized"], [n0(comp), "meet every requirement (any cost)"], [eur(SH[0].cost), "cheapest compliant (O001, auto swap)"], [eur(M.budget5), "budget for 5 distinct designs"], ["0", "designs under €2,500"]]
+    .map(([b, s], i) => `<div class="kpi${i === 2 ? " accent" : ""}"><b>${b}</b><span>${s}</span></div>`).join("");
+  const W = 1000, H = 440, L = 70, R = 20, T = 20, B = 50, x0 = 1500, x1 = 8000, y0 = 0, y1 = 60;
+  const lx = v => L + Math.log(v / x0) / Math.log(x1 / x0) * (W - L - R), ly = v => H - B - (v - y0) / (y1 - y0) * (H - T - B);
+  let g = "";
+  [2000, 2500, 3000, 4000, 6000, 8000].forEach(t => { g += `<line x1="${lx(t)}" x2="${lx(t)}" y1="${T}" y2="${H - B}" stroke="var(--soft)"/>` + svgText(lx(t), H - B + 18, "€" + t.toLocaleString("en-US"), { a: "middle", fs: 11 }); });
+  [0, 10, 20, 30, 40, 50, 60].forEach(t => { g += `<line x1="${L}" x2="${W - R}" y1="${ly(t)}" y2="${ly(t)}" stroke="var(--soft)"/>` + svgText(L - 8, ly(t) + 4, t, { a: "end", fs: 11 }); });
+  g += `<line x1="${lx(2500)}" x2="${lx(2500)}" y1="${T}" y2="${H - B}" stroke="var(--dim)" stroke-dasharray="4 4"/><line x1="${L}" x2="${W - R}" y1="${ly(25)}" y2="${ly(25)}" stroke="var(--dim)" stroke-dasharray="4 4"/>`;
+  g += svgText(lx(2500) + 4, T + 12, "€2,500 target", { fill: "var(--ink)" }) + svgText(W - R, ly(25) - 6, "25 min minimum", { a: "end", fill: "var(--ink)" });
+  CS.filter(c => c[3] != null && c[2] >= x0 && c[2] <= x1).forEach(c => { const col = AFC[c[1]] || "var(--no)";
+    g += `<circle cx="${lx(c[2])}" cy="${ly(Math.min(c[3], y1))}" r="${c[7] ? 4 : 3}" fill="${c[7] ? col : "none"}" stroke="${col}" stroke-width="1.2" opacity="${c[7] ? 0.95 : 0.45}" data-tip="${c[0]} · ${c[1]} · ${eur(c[2])} · ${c[3]} min · ${c[4] ?? "–"} km${c[7] ? " · compliant" : ""}"/>`; });
+  const capped = CS.filter(c => c[3] > y1 && c[2] >= x0 && c[2] <= x1).length; if (capped) g += svgText(W - R, 11, `▲ ${capped} concepts fly over 60 min (drawn at the top edge)`, { a: "end", fs: 11 });
+  const o = SH[0]; g += `<circle cx="${lx(o.cost)}" cy="${ly(o.e_d)}" r="9" fill="none" stroke="var(--ink)" stroke-width="2"/>` + svgText(lx(o.cost) + 12, ly(o.e_d) - 10, "O001", { fill: "var(--ink)", w: 600, fs: 13 });
+  g += svgText(L + (W - L - R) / 2, H - 10, "Cost per drone (log scale)", { a: "middle" }) + `<text transform="translate(16 ${H / 2}) rotate(-90)" text-anchor="middle" font-size="12" fill="var(--muted)">Flight time at 2.25 kg (min)</text>`;
+  $("scatter").innerHTML = g;
+  $("scLegend").innerHTML = Object.entries(AFC).map(([k, c]) => `<span><i style="background:${c}"></i>${k}</span>`).join("");
+  const AF = S.airframes;
+  $("airTable").innerHTML = `<thead><tr><th>Airframe</th><th class="r">Concepts</th><th class="r">Compliant</th><th class="r">Cheapest compliant</th><th>Verdict</th></tr></thead><tbody>` +
+    Object.entries(AF).sort((a, b) => (a[1].cheapest || 1e9) - (b[1].cheapest || 1e9)).map(([k, v]) => `<tr class="${k === "Hexacopter" ? "hl" : ""}"><td><i style="display:inline-block;width:9px;height:9px;border-radius:2px;background:${AFC[k] || "var(--no)"};margin-right:7px"></i>${k}</td><td class="r">${v.n}</td><td class="r">${v.comp}</td><td class="r">${v.cheapest ? eur(v.cheapest) : "–"}</td><td class="sub">${esc(AFWHY[k] || "")}</td></tr>`).join("") + "</tbody>";
+  $("shortTable").innerHTML = `<thead><tr><th>#</th><th>Concept</th><th>Battery</th><th class="r">Auto swap</th><th class="r">Manual swap</th><th class="r">Flight 0.54 / 2.25 / 2.5 kg</th><th class="r">Radius 2.25 / 2.5 kg</th><th class="r">Size</th><th class="r">Mass</th><th class="r">Score</th></tr></thead><tbody>` +
+    SH.map((s, i) => `<tr class="${i === 0 ? "hl" : ""}"><td>${i + 1}</td><td style="white-space:nowrap"><b>${s.id}</b> <span class="sub">${esc(s.name.split(" · ")[0])} · ${s.cruise} km/h</span></td><td class="sub">${esc(s.name.split(" · ")[1])}</td><td class="r">${eur(s.cost)}</td><td class="r">${s.cost_manual ? eur(s.cost_manual) : "–"}</td><td class="r">${s.e_mean.toFixed(1)} / ${s.e_d.toFixed(1)} / ${s.e_o.toFixed(1)} min</td><td class="r">${s.r_d.toFixed(1)} / ${s.r_o.toFixed(1)} km</td><td class="r">${s.fp[0]} m</td><td class="r">${s.mtow.toFixed(1)} kg</td><td class="r">${s.score}</td></tr>`).join("") + "</tbody>";
+  const sens = M.sens || []; const same = sens.filter(x => x.same).length;
+  $("rankNote").innerHTML = `<p>${esc(M.method)}</p><p>Weights: ${Object.entries(M.weights).map(([k, v]) => `${k} ${Math.round(v * 100)}%`).join(", ")}.</p><p>Robustness: O001 stays first in ${same} of ${sens.length} weight variations; size-heavy weightings pick the 1.17–1.26 m designs.</p>`;
+}
+
+/* ---------- sensitivity ---------- */
+function renderSens() {
+  const pick = ["r04_35", "v90", "r06_12_15", "ho_winch", "v80", "r04_30", "r06_10_12", "frozen", "ip55", "pl_d25", "pl_d225", "res15", "ops2", "r06_7_10", "ambient", "r04_225", "r04_20", "swap_manual", "fts"];
+  const LAB = { r04_35: "Flight time ≥ 35 min", v90: "Cruise fixed at 90 km/h", r06_12_15: "Radius ≥ 12 km", ho_winch: "Winch hand-over", v80: "Cruise fixed at 80 km/h", r04_30: "Flight time ≥ 30 min", r06_10_12: "Radius ≥ 10 km", frozen: "Frozen goods held", ip55: "IP55 sealing", pl_d25: "Design payload 2.5 kg", pl_d225: "Design payload 2.25 kg (chosen)", res15: "Reserve 15%", ops2: "Hand-over 2 min", r06_7_10: "Radius ≥ 7 km", ambient: "No insulated box", r04_225: "Flight time ≥ 22.5 min", r04_20: "Flight time ≥ 20 min", swap_manual: "Manual battery swap (POC)", fts: "Quads: flight termination, no parachute" };
+  const rows = pick.map(k => S.scen.find(s => s.name === k)).filter(Boolean).map(s => ({ ...s, lab: LAB[s.name] }));
+  const x0 = 520, k = 0.68, bh = 20, gp = 7, y0 = 10;
+  let g = `<line x1="${x0}" x2="${x0}" y1="0" y2="${y0 + rows.length * (bh + gp)}" stroke="var(--line)"/>`;
+  rows.forEach((r, i) => { const y = y0 + i * (bh + gp), d = r.delta, w = Math.max(1.5, Math.abs(d) * k), up = d > 0, chosen = r.name === "pl_d225" || r.name === "swap_manual";
+    g += svgText(up || d === 0 ? x0 - 10 : x0 - w - 10, y + 14, r.lab, { a: "end", fill: "var(--ink)", w: chosen ? 600 : 400 });
+    g += `<rect x="${up ? x0 : x0 - w}" y="${y}" width="${w}" height="${bh}" rx="3" fill="${up ? "var(--big)" : "var(--fit)"}" opacity="${chosen ? 0.95 : 0.6}" data-tip="${r.lab}: cheapest ${eur(r.cheapest)}; best ${r.best ? r.best.name : "–"}"/>`;
+    g += svgText(up ? x0 + w + 8 : x0 + 8, y + 14, (d > 0 ? "+" : "−") + "€" + Math.abs(d), {}); });
+  $("deltaChart").setAttribute("viewBox", `0 0 1000 ${y0 + rows.length * (bh + gp) + 10}`); $("deltaChart").innerHTML = g;
+  // small multiples
+  const cs = S.conceptsMeta.capscan.filter(c => Math.round(c.cap * 100) % 10 === 0);
+  const P = [
+    ["Minimum flight time", [["20 min", "r04_20"], ["22.5", "r04_225"], ["25", "base", 1], ["27.5", "r04_275"], ["30", "r04_30"], ["35", "r04_35"]]],
+    ["Radius floor", [["7 km", "r06_7_10"], ["8", "base", 1], ["10", "r06_10_12"], ["12", "r06_12_15"]]],
+    ["Size cap (2.25 kg design)", cs.map(c => [c.cap.toFixed(1) + (c.cap === 1.0 ? " m" : ""), null, c.cap === 1.4 ? 1 : 0, c.cheapest])],
+    ["Design payload", [["2.0 kg", "base"], ["2.25", "pl_d225", 1], ["2.5", "pl_d25"]]],
+    ["Fixed cruise speed", [["60 km/h", "v60", 1], ["70", "v70"], ["80", "v80"], ["90", "v90"]]],
+    ["Battery swap", [["Auto", "pl_d225"], ["Manual", null, 1, S.o1manual.cost]]]];
+  const pw = 240, ph = 150; let m = "";
+  P.forEach(([title, pts], i) => { const px = 70 + (i % 3) * 320, py = 50 + Math.floor(i / 3) * 250;
+    const vals = pts.map(p => p[3] ?? (S.scen.find(s => s.name === p[1]) || {}).cheapest);
+    const yv = v => py + ph - (v - 2400) / 1300 * ph, xs = j => px + (pts.length === 1 ? 0 : j / (pts.length - 1) * pw);
+    m += svgText(px, py - 22, title, { fill: "var(--ink)", fs: 14, w: 600 });
+    [2500, 3000, 3500].forEach(t => { m += `<line x1="${px}" x2="${px + pw}" y1="${yv(t)}" y2="${yv(t)}" stroke="${t === 2500 ? "var(--dim)" : "var(--soft)"}"${t === 2500 ? ' stroke-dasharray="4 4"' : ""}/>` + svgText(px - 6, yv(t) + 4, "€" + (t / 1000).toFixed(1) + "k", { a: "end", fs: 10 }); });
+    m += `<polyline points="${vals.map((v, j) => `${xs(j)},${yv(v)}`).join(" ")}" fill="none" stroke="var(--dim)" stroke-width="1.5"/>`;
+    pts.forEach((p, j) => { const v = vals[j]; m += `<circle cx="${xs(j)}" cy="${yv(v)}" r="${p[2] ? 6 : 3.5}" fill="${p[2] ? "var(--accent)" : "var(--dim)"}" data-tip="${title} ${p[0]}: ${eur(v)}"/>` + svgText(xs(j), py + ph + 18, p[0], { a: "middle", fs: 11 });
+      if (p[2]) m += svgText(j === 0 ? xs(j) + 10 : j === pts.length - 1 ? xs(j) - 4 : xs(j), yv(v) - 12, eur(v), { a: j === 0 ? "start" : j === pts.length - 1 ? "end" : "middle", fill: "var(--accent)", w: 600 }); });
+  });
+  $("multi").innerHTML = m;
+  // payload chart
+  const A = S.perfAuto, Mn = S.perfManual;
+  const panel = (L, key, lo, hi, step, title, refs) => { const w = 380, T = 64, h = 250; const xx = kg => L + kg / 2.5 * w, yy = v => T + h - (v - lo) / (hi - lo) * h;
+    let s = svgText(L, T - 14, title, { fill: "var(--ink)", fs: 14, w: 600 }) + `<rect x="${xx(2.25)}" y="${T}" width="${xx(2.5) - xx(2.25)}" height="${h}" fill="var(--soft)"/>`;
+    for (let t = lo; t <= hi + 1e-9; t += step) s += `<line x1="${L}" x2="${L + w}" y1="${yy(t)}" y2="${yy(t)}" stroke="var(--soft)"/>` + svgText(L - 8, yy(t) + 4, +t.toFixed(1), { a: "end", fs: 11 });
+    refs.forEach(([v, lab, pos]) => { s += `<line x1="${L}" x2="${L + w}" y1="${yy(v)}" y2="${yy(v)}" stroke="var(--dim)" stroke-dasharray="4 4"/>` + (pos === "r" ? svgText(L + w - 4, yy(v) + 15, lab, { fs: 11, a: "end" }) : svgText(L + 4, yy(v) + 15, lab, { fs: 11 })); });
+    [[Mn, "var(--violet)", "Manual swap"], [A, "var(--accent)", "Automatic swap"]].forEach(([arr, c, n]) => { s += `<polyline points="${arr.map(p => `${xx(p.kg)},${yy(p[key])}`).join(" ")}" fill="none" stroke="${c}" stroke-width="2.5"/>` + arr.map(p => `<circle cx="${xx(p.kg)}" cy="${yy(p[key])}" r="3.5" fill="${c}" data-tip="${n}, ${p.kg} kg: ${p[key]}${key === "e" ? " min" : " km"}"/>`).join(""); });
+    [0, 0.5, 1, 1.5, 2, 2.5].forEach(t => { s += svgText(xx(t), T + h + 18, t, { a: "middle", fs: 11 }); });
+    return s + svgText(L + w / 2, T + h + 38, "Package weight (kg)", { a: "middle" }); };
+  $("payChart").innerHTML = panel(60, "e", 20, 40, 5, "Flight time (min)", [[25, "25 min minimum"]]) + panel(570, "r", 6, 11, 1, "Delivery radius, 27 km/h (7.5 m/s) wind (km)", [[8, "8 km accepted"], [10, "10 km target", "r"]]) +
+    `<g><rect x="60" y="8" width="12" height="4" fill="var(--accent)"/>${svgText(78, 14, "Automatic swap €" + S.o1auto.cost.toLocaleString("en-US"), { fs: 11, fill: "var(--ink)" })}<rect x="260" y="8" width="12" height="4" fill="var(--violet)"/>${svgText(278, 14, "Manual swap €" + S.o1manual.cost.toLocaleString("en-US") + " (POC)", { fs: 11, fill: "var(--ink)" })}</g>`;
+  $("scenTable").innerHTML = `<thead><tr><th>Group</th><th>Scenario</th><th class="r">Cheapest</th><th class="r">Δ</th><th class="r">Budget for 5</th><th>Best design</th><th class="r">Flight</th><th class="r">Radius</th><th class="r">Size</th></tr></thead><tbody>` +
+    S.scen.map(s => `<tr><td class="sub">${esc(s.group)}</td><td>${esc(s.label)}</td><td class="r">${s.cheapest ? eur(s.cheapest) : "–"}</td><td class="r" style="color:${s.delta > 0 ? "var(--big)" : s.delta < 0 ? "var(--fit)" : "var(--muted)"}">${s.delta == null ? "–" : (s.delta > 0 ? "+" : s.delta < 0 ? "−" : "") + "€" + Math.abs(s.delta)}</td><td class="r">${s.b5 ? eur(s.b5) : "–"}</td><td class="sub">${s.best ? esc(s.best.name) : "–"}</td><td class="r">${s.best ? s.best.e + " min" : "–"}</td><td class="r">${s.best ? s.best.r + " km" : "–"}</td><td class="r">${s.best ? s.best.size + " m" : "–"}</td></tr>`).join("") + "</tbody>";
+}
+
+/* ---------- POC ---------- */
+function renderPoc() {
+  const a = S.o1auto, m = S.o1manual;
+  const card = (main, title, sub, price, rows) => `<div class="poc-card${main ? " main" : ""}"><span class="label">${title}</span><div class="price">${eur(price)}</div><p class="sub">${sub}</p><dl>${rows.map(r => `<dt>${r[0]}</dt><dd>${r[1]}</dd>`).join("")}</dl></div>`;
+  $("pocCards").innerHTML = card(true, "POC · manual battery swap", "Build first. Same airframe and pack; battery on a quick-release latch.", m.cost, [["Flight time, 2.25 kg", m.e + " min"], ["Flight time, average order", m.emean + " min"], ["Delivery radius, 2.25 kg", m.r + " km"], ["Delivery radius, average order", m.rmean + " km"], ["Take-off mass", m.mtow.toFixed(1) + " kg"], ["Battery swap", "by hand, ≈ 3 min"]]) +
+    card(false, "Production target · automatic swap", "Adds the swap cassette, rails and blind-mate connector for the ground station.", a.cost, [["Flight time, 2.25 / 2.5 kg", a.e + " / " + a.eo + " min"], ["Flight time, average order", a.emean + " min"], ["Delivery radius, 2.25 / 2.5 kg", a.r + " / " + a.ro + " km"], ["Delivery radius, average order", a.rmean + " km"], ["Take-off mass", a.mtow.toFixed(1) + " kg"], ["Battery swap", "automatic, ≤ 5 min turnaround"]]) +
+    `<div class="card" style="grid-column:1/-1"><div class="grid3" style="gap:10px 24px">${[["Frame", a.kit], ["Size", a.fp.join(" × ") + " m"], ["Props / motors", "16″, six-motor redundancy"], ["Battery", a.pack + ", " + a.wh + " Wh, " + a.bkg + " kg"], ["Electronics", "H7 flight controller (ArduPilot), M10 GNSS, LTE + Remote ID"], ["Cruise", wind(a.cruise)], ["At 2.5 kg", "thrust/weight " + a.tw + ", wind ≈ " + wind(a.wind)], ["Box", "40 × 30 × 25 cm, passive EPS, underslung pod"], ["Weather", "IP43-class, conformal coating"]].map(r => `<div><span class="label">${r[0]}</span><p style="margin-top:3px">${esc(r[1])}</p></div>`).join("")}</div></div>`;
+  const P = [["Battery", "battery"], ["Motors, ESCs, props", "propulsion"], ["Frame", "frame"], ["Flight controller + GNSS", "avionics"], ["Battery swap hardware", "swap"], ["Wiring, gear, other", "other"], ["LTE + Remote ID", "comms"], ["Weather protection", "weatherproofing"], ["Insulated box", "payload"]];
+  const max = Math.max(...P.map(p => a.parts[p[1]])); let g = svgText(250, 14, "Manual (POC)", { fill: "var(--accent)", w: 600 }) + svgText(620, 14, "Automatic", { fill: "var(--muted)", w: 600 });
+  P.forEach(([lab, k], i) => { const y = 26 + i * 30, wm = m.parts[k] / max * 300, wa = a.parts[k] / max * 300;
+    g += svgText(240, y + 14, lab, { a: "end", fill: "var(--ink)" }) + `<rect x="250" y="${y}" width="${wm}" height="18" rx="3" fill="var(--accent)" data-tip="${lab}, manual: ${eur(m.parts[k])}"/>` + svgText(256 + wm, y + 14, eur(m.parts[k]), {}) +
+      `<rect x="620" y="${y}" width="${wa}" height="18" rx="3" fill="var(--no)" data-tip="${lab}, automatic: ${eur(a.parts[k])}"/>` + svgText(626 + wa, y + 14, eur(a.parts[k]), {}); });
+  $("costChart").innerHTML = g;
+  $("swapSvg").innerHTML = S.swapSvg;
+  $("curNote").textContent = a.current ? `hover ≈ ${a.current.hover} A, peak ≈ ${a.current.peak} A — within the 120 A connector rating.` : "within the connector rating.";
+}
+
+/* ---------- overview ---------- */
+const GOALS = [
+  { n: "01", t: "Market analysis & commercial opportunity", s: "Identify and quantify which products can be delivered by drone, their weight, size, value and demand, and size TAM / SAM / SOM in delivery revenue.", items: [["Catalogue of deliverable products", "done", "market", "m-fit"], ["Categorisation by industry and product type", "done", "market", "m-fit"], ["Weight per product", "done", "market", "m-fit"], ["Dimensions per product", "done", "market", "m-fit"], ["Average commercial value per product", "done", "market", "m-seg"], ["Delivery frequency and demand", "partial", "market", "m-size", "modelled, not measured"], ["Drone-compatible products", "done", "market", "m-fit"], ["TAM, SAM and SOM", "done", "market", "m-size"], ["Most attractive customer segments", "done", "market", "m-seg"], ["Realistic serviceable market", "partial", "market", "m-size", "depends on fee and fleet assumptions"]] },
+  { n: "02", t: "Product definition & technical requirements", s: "Translate the market findings into a measurable product definition and specification engineering can design against.", items: [["Product definition", "done", "requirements", "r-def"], ["Intended application", "done", "requirements", "r-def"], ["Target customers", "done", "requirements", "r-def"], ["Payload capacity", "done", "requirements", "r-spec"], ["Cargo dimensions", "done", "requirements", "r-spec"], ["Flight range", "done", "requirements", "r-calc"], ["Flight endurance", "done", "requirements", "r-spec"], ["Cruise and maximum speed", "done", "requirements", "r-spec"], ["Cargo compatibility", "done", "requirements", "r-spec"], ["Operational capabilities", "partial", "requirements", "r-trace", "permits open"], ["Market coverage", "done", "market", "m-size"], ["Technical specification sheet", "done", "requirements", "r-spec"]] },
+  { n: "03", t: "Concept generation & selection", s: "Generate and screen a wide range of configurations against all requirements and the €2,500 budget, and rank a robust shortlist.", items: [["Design space and airframe types", "done", "concepts", "c-air"], ["Sized and costed concept set", "done", "concepts", "c-scatter"], ["Requirement check per concept", "done", "concepts", "c-scatter"], ["Ranked shortlist with robustness check", "done", "concepts", "c-short"], ["Requirement sensitivity", "done", "sensitivity", "s-delta"], ["Concept within €2,500", "partial", "sensitivity", "s-delta", "best €2,692"]] },
+  { n: "04", t: "Proof of concept definition", s: "Define a buildable POC from the top design: parts, cost, performance at the design payload, coverage and validation tests.", items: [["POC configuration and parts", "done", "poc", "p-cards"], ["Cost breakdown", "done", "poc", "p-cost"], ["Performance vs payload", "done", "sensitivity", "s-payload"], ["Coverage on Aruba", "done", "poc", "p-map"], ["Battery swap concept", "done", "poc", "p-swap"], ["Validation and permit plan", "partial", "poc", "p-next", "tests not yet run"]] }];
+function renderOverview(mm) {
+  const a = S.o1auto, m = S.o1manual;
+  $("ovAnswer").innerHTML = `Drones can serve <b>${pct(S.fit["2500"].units_share)}</b> of what island stores sell; the best design, <b>O001</b>, a 1.34 m hexacopter, flies ${m.e} min with 2.25 kg and costs <b>${eur(m.cost)}</b> as a POC (${eur(a.cost)} with automatic battery swap) — about €200 above the €2,500 target.`;
+  $("ovKpis").innerHTML = [[pct(S.fit["2250"].units_share), "of units sold fit the design"], [eurM(mm.year(mm.tam)), "TAM · delivery revenue / yr"], [eurM(mm.year(mm.sam)), "SAM · fits one flight"], [eurM(mm.year(mm.som)), "SOM · obtainable / yr"], ["25", "requirements + budget"], [n0(S.conceptsMeta.n), "concepts evaluated"], [eur(m.cost), "POC cost (O001)"]]
+    .map(([b, s], i) => `<div class="kpi${i === 6 ? " accent" : ""}"><b>${b}</b><span>${s}</span></div>`).join("");
+  const steps = [["00", "Overview", "overview", "The chain from data to POC.", "4 SMART goals"], ["01", "Market", "market", "Products, fit, demand, TAM/SAM/SOM, segments.", pct(S.fit["2500"].units_share) + " of units fit"], ["02", "Requirements", "requirements", "Spec sheet and where each requirement comes from.", "25 + budget"], ["03", "Concepts", "concepts", "Sized, costed, checked, ranked.", n0(S.conceptsMeta.n) + " concepts"], ["04", "Sensitivity", "sensitivity", "Which requirements drive cost.", "48 scenarios"], ["05", "POC", "poc", "O001 hexacopter, build and test plan.", eur(m.cost)]];
+  $("flow").innerHTML = steps.map(s => `<button type="button" data-goto="${s[2]}"><span class="n">${s[0]}</span><h3>${s[1]}</h3><p>${s[3]}</p><span class="out">→ ${s[4]}</span></button>`).join("");
+  $("goalCards").innerHTML = GOALS.map(G => { const done = G.items.filter(x => x[1] === "done").length, part = G.items.filter(x => x[1] === "partial").length;
+    return `<div class="card goal"><div class="top"><div><span class="label">SMART goal ${G.n}</span><h3 style="margin-top:4px">${G.t}</h3></div><b class="num">${done}/${G.items.length}</b></div><p class="sub">${G.s}</p><div class="prog"><i style="width:${(done + part * 0.5) / G.items.length * 100}%"></i></div>
+    <details class="note"><summary>Required results</summary><div><ul class="check">${G.items.map(x => `<li><span class="tag ${x[1] === "done" ? "t-done" : x[1] === "partial" ? "t-part" : "t-open"}">${x[1]}</span><a href="#" data-goto="${x[2]}" data-anchor="${x[3]}">${esc(x[0])}</a>${x[4] ? `<span class="sub">· ${esc(x[4])}</span>` : ""}</li>`).join("")}</ul></div></details></div>`; }).join("");
+}
+
+
+/* ---------- guided tour ---------- */
+const TOUR = [
+  { tab: "overview", sel: ".tabs", t: "Six tabs, one story", p: "The site reads left to right: Overview → Market → Requirements → Concepts → Sensitivity → POC. Each tab ends with a card that hands its result to the next." },
+  { tab: "overview", sel: "#ovKpis", t: "The answer at a glance", p: "Headline numbers from every step: product fit, market size, requirements, concepts and the POC cost." },
+  { tab: "overview", sel: "#goalCards", t: "SMART goals", p: "Each goal shows progress. Open 'Required results' and click any item to jump to the section that delivers it." },
+  { tab: "market", sel: "#m-fit", t: "What fits the drone", p: "Share of units sold by weight and size. The line marks what fits the 2.25 kg design; amber is the 2.5 kg overload band." },
+  { tab: "market", sel: "#mControls", t: "TAM / SAM / SOM sliders", p: "Change the delivery fee, items per order, market share and fleet. The market chart and the Overview numbers update live." },
+  { tab: "market", sel: "#d-catalogue", t: "Hidden, not removed", p: "Collapsed panels hold the full data. This one opens the product catalogue tool with the include-in-transport ticks per product family." },
+  { tab: "requirements", sel: "#r-trace", t: "Where requirements come from", p: "Every requirement is traced to its evidence and marked Set, Assumed or Open. '→ evidence' links jump to the proof." },
+  { tab: "requirements", sel: "#r-calc", t: "Range calculator", p: "Move flight time, reserve, cruise and wind to see the delivery radius against the 8–10 km requirement." },
+  { tab: "concepts", sel: "#c-scatter", t: "931 concepts", p: "Every sampled design by cost and flight time. Hover a dot for details; the full explorer with filters sits in the panel below the shortlist." },
+  { tab: "concepts", sel: "#c-short", t: "The shortlist", p: "Top designs from the grid search, with automatic and manual battery swap costs side by side." },
+  { tab: "sensitivity", sel: "#s-delta", t: "What drives cost", p: "Each bar shows how one requirement change moves the cheapest compliant drone. Green saves, red costs." },
+  { tab: "poc", sel: "#p-cards", t: "The proof of concept", p: "O001 with a manual battery swap is the POC; the automatic-swap version is the production target." },
+  { tab: "poc", sel: "#p-map", t: "Coverage on Aruba", p: "Choose payload and wind; drag or click to move the hub. Without internet an offline island outline is shown." },
+  { tab: "overview", sel: "#tourBtn", t: "Replay any time", p: "Use 'Expand all' to open every explanation on a tab, and this button to replay the tour." }];
+let tourI = -1, tourEls = null;
+function tourEnd() { if (!tourEls) return; tourEls.forEach(e => e.remove()); tourEls = null; tourI = -1; document.removeEventListener("keydown", tourKey); window.removeEventListener("resize", tourPlace); window.removeEventListener("scroll", tourPlace, true); }
+function tourKey(e) { if (e.key === "Escape") { e.preventDefault(); tourEnd(); } else if (e.key === "ArrowRight") tourGo(tourI + 1); else if (e.key === "ArrowLeft") tourGo(tourI - 1); }
+function tourPlace() {
+  if (!tourEls) return; const [blk, spot, card] = tourEls; const s = TOUR[tourI]; const el = document.querySelector(s.sel);
+  if (!el || !el.getClientRects().length) { spot.style.cssText += ";left:50%;top:40%;width:0;height:0"; card.style.left = Math.max(12, innerWidth / 2 - 180) + "px"; card.style.top = innerHeight / 2 - 80 + "px"; return; }
+  const r = el.getBoundingClientRect(), pad = 8, top = Math.max(r.top - pad, 4), bottom = Math.min(r.bottom + pad, innerHeight - 8);
+  Object.assign(spot.style, { left: r.left - pad + "px", top: top + "px", width: r.width + pad * 2 + "px", height: Math.max(20, bottom - top) + "px" });
+  const cw = card.offsetWidth, ch = card.offsetHeight;
+  if (bottom - top > innerHeight * 0.55) { card.style.left = innerWidth - cw - 20 + "px"; card.style.top = innerHeight - ch - 20 + "px"; return; }
+  let cy = bottom + 12; if (cy + ch > innerHeight - 8) cy = top - ch - 12; if (cy < 8) cy = Math.min(innerHeight - ch - 12, Math.max(8, top + 20));
+  card.style.left = Math.min(innerWidth - cw - 12, Math.max(12, r.left)) + "px"; card.style.top = cy + "px";
+}
+function tourGo(i) {
+  if (i < 0) return; if (i >= TOUR.length) { tourEnd(); return; }
+  tourI = i; const s = TOUR[i];
+  if (!document.querySelector(`.page[data-page="${s.tab}"]:not([hidden])`)) show(s.tab);
+  const el = document.querySelector(s.sel);
+  if (el) openTo(el);
+  if (el && s.sel !== ".tabs" && s.sel !== "#tourBtn") el.scrollIntoView({ block: "center", behavior: "instant" in document.documentElement.style ? "instant" : "auto" });
+  const card = tourEls[2];
+  card.innerHTML = `<div class="tour-row"><span class="cnt">STEP ${i + 1} / ${TOUR.length}</span><button class="btn skip" type="button" data-t="skip">Skip tutorial</button></div><h3 id="tourT">${esc(s.t)}</h3><p>${esc(s.p)}${el ? "" : " (This part is not shown in the current view.)"}</p><div class="tour-row"><label><input type="checkbox" data-t="off"${store.get("abcTourOff", false) ? " checked" : ""}> Don't show on open</label><span style="display:flex;gap:6px"><button class="btn" type="button" data-t="back"${i ? "" : " disabled"}>Back</button><button class="btn primary" type="button" data-t="next">${i === TOUR.length - 1 ? "Finish" : "Next"}</button></span></div>`;
+  card.querySelector('[data-t="off"]').addEventListener("change", e => store.set("abcTourOff", e.target.checked));
+  card.querySelector('[data-t="skip"]').onclick = tourEnd; card.querySelector('[data-t="back"]').onclick = () => tourGo(tourI - 1); card.querySelector('[data-t="next"]').onclick = () => tourGo(tourI + 1);
+  requestAnimationFrame(() => { tourPlace(); card.querySelector('[data-t="next"]').focus({ preventScroll: true }); });
+}
+function tourStart() {
+  tourEnd(); const blk = document.createElement("div"); blk.className = "tour-block"; const spot = document.createElement("div"); spot.className = "tour-spot";
+  const card = document.createElement("div"); card.className = "tour-card"; card.setAttribute("role", "dialog"); card.setAttribute("aria-modal", "true"); card.setAttribute("aria-labelledby", "tourT");
+  document.body.append(blk, spot, card); tourEls = [blk, spot, card];
+  document.addEventListener("keydown", tourKey); window.addEventListener("resize", tourPlace); window.addEventListener("scroll", tourPlace, true); tourGo(0);
+}
+$("tourBtn").addEventListener("click", tourStart);
+if (!store.get("abcTourOff", false)) setTimeout(tourStart, 400);
+
+/* ---------- boot ---------- */
+renderFitStatic(); const mm = renderMarket(); renderReq(); renderCalc(); renderConcepts(); renderSens(); renderPoc(); renderOverview(mm);
+["iFee", "iK", "iShare", "iDr", "iH"].forEach(id => $(id).addEventListener("input", () => renderOverview(marketCalc())));
+document.querySelectorAll("#segLim button, #segSwap button").forEach(b => b.addEventListener("click", () => renderOverview(marketCalc())));
+const h = (location.hash || "").slice(1).split("/");
+show(TABS.includes(h[0]) ? h[0] : store.get("abcSiteTab", "overview"), h[1]);
+</script>
+<script>window.__R2__=/*__R2__*/null;</script>
+<script>/*__R2JS__*/</script>
+<!--RD-JS-START--><script>
+/* ===== REDESIGN 7 Dec 2026 (e): progressive disclosure + motion layer ===== */
+(function () {
+"use strict";
+const RM = () => matchMedia("(prefers-reduced-motion: reduce)").matches;
+const $$ = (s, r) => [...(r || document).querySelectorAll(s)];
+const sheet = (k, t, h, c) => window.rdSheet && window.rdSheet(k, t, h, c);
+const escH = s => String(s).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+const inFold = el => !!el.closest("details, .mback, .wn-panel, .tour-pop");
+/* 0 · importance allowlist (r4): these state a tab's purpose, its key result/decision, or feed the next step.
+   They are never clamped, whatever their length. Folds listed in KEEP_OPEN start open. See site/r4_progress.md. */
+const KEEP = [
+  '[data-page="overview"] .hero p.lede', '[data-page="overview"] .hero .callout', '#ovKpis', '#goalCards ul',
+  '[data-page="requirements"] .hero p.lede', '#r2-budget .bh > p',
+  '[data-page="concepts"] .hero p.lede', '#c3Best',
+  '[data-page="poc"] .hero p.lede', '#p-next ul',
+  '[data-page="v1"] .hero p.lede', '#v1Compare'
+];
+const KEEP_OPEN = ['#routeLegendFold', '#p2-cost-fold'];
+const kept = el => !!el.closest("[data-rd-keep]");
+function markKeep() {
+  KEEP.forEach(sel => $$(sel).forEach(el => { el.dataset.rdKeep = 1; if (el.classList.contains("kpis")) el.classList.add("rd-all"); }));
+  KEEP_OPEN.forEach(sel => $$(sel).forEach(d => { if (d.dataset.rdKo) return; d.dataset.rdKo = 1; d.open = true; }));
+}
+
+/* 1 · one-line explanations: long section intros clamp to 2 lines, "Learn more" opens a sheet */
+function clampText() {
+  $$(".page .bh > p, .page .hero p.lede").forEach(p => {
+    if (p.dataset.rdc || kept(p) || p.textContent.trim().length < 320) return; /* only hide when a real chunk (≈40%+) would be hidden */
+    p.dataset.rdc = 1; p.classList.add("rd-clamp");
+    const b = document.createElement("button"); b.type = "button"; b.className = "rd-more"; b.textContent = "Learn more";
+    const host = p.closest(".bh, .hero > div") || p.parentElement;
+    const h = host.querySelector("h1, h2") || p.closest(".page").querySelector("h1");
+    b.setAttribute("aria-haspopup", "dialog");
+    b.addEventListener("click", () => { const k = p.closest(".page").querySelector(".kicker .label"); sheet(k ? k.textContent : "Learn more", h ? h.textContent : "", `<div class="rd-sheet-text"><p>${p.innerHTML}</p></div>`); });
+    p.after(b);
+  });
+}
+
+function clampCallout() {
+  $$(".page .hero .callout").forEach(c => { if (c.dataset.rdc || kept(c) || c.textContent.length < 480) return; c.dataset.rdc = 1; c.classList.add("rd-clamp3");
+    const b = document.createElement("button"); b.type = "button"; b.className = "rd-more"; b.textContent = "Read the full answer"; b.setAttribute("aria-haspopup", "dialog");
+    b.addEventListener("click", () => sheet("Overview", "Answer in one line", `<div class="rd-sheet-text"><p>${c.innerHTML}</p></div>`)); c.after(b); });
+}
+
+/* 2 · long bullet lists show 3 items, the rest behind "+ N more" */
+function clampLists() {
+  $$(".page ul.tidy, .page ul.check").forEach(ul => {
+    if (ul.dataset.rdl || kept(ul) || inFold(ul)) return;
+    const li = [...ul.children].filter(x => x.tagName === "LI"); if (li.length < 7) return; /* hide only if ≥4 items (≥40%) would be hidden */
+    ul.dataset.rdl = 1; li.slice(3).forEach(x => x.classList.add("rd-x"));
+    const b = document.createElement("button"); b.type = "button"; b.className = "rd-more"; const lab = () => ul.classList.contains("rd-open") ? "Show less" : `${li.length - 3} more`;
+    b.textContent = lab(); b.setAttribute("aria-expanded", "false");
+    b.addEventListener("click", () => { ul.classList.toggle("rd-open"); b.textContent = lab(); b.setAttribute("aria-expanded", ul.classList.contains("rd-open")); });
+    ul.after(b);
+  });
+}
+
+/* 2b · long tables show 6 rows, the rest behind "Show all N rows" */
+function clampTables() {
+  $$(".page table").forEach(tb => {
+    if (tb.dataset.rdt || kept(tb) || inFold(tb) || tb.closest(".rd-noclamp")) return;
+    const rows = $$(":scope > tbody > tr", tb); if (rows.length < 11) return; /* hide only if ≥5 rows (≥40%) would be hidden */
+    tb.dataset.rdt = 1; const mark = () => $$(":scope > tbody > tr", tb).slice(6).forEach(r => r.classList.add("rd-x")); mark();
+    new MutationObserver(() => { if (!$$(":scope > tbody > tr.rd-x", tb).length) mark(); }).observe(tb, { childList: true, subtree: true });
+    const b = document.createElement("button"); b.type = "button"; b.className = "rd-more rd-tmore";
+    const lab = () => tb.classList.contains("rd-open") ? "Show fewer rows" : `Show all ${rows.length} rows`;
+    b.textContent = lab(); b.setAttribute("aria-expanded", "false");
+    b.addEventListener("click", () => { tb.classList.toggle("rd-open"); b.textContent = lab(); b.setAttribute("aria-expanded", tb.classList.contains("rd-open")); });
+    (tb.closest(".scroll, .card") || tb).after(b);
+  });
+}
+
+/* 2c · controls on demand: the price sliders open from one button */
+function adjustables() {
+  [["s3Scen", "Show the design behind each price"]].forEach(([id, lab]) => {
+    const tb = document.getElementById(id); if (!tb || tb.dataset.rdz) return; tb.dataset.rdz = 1; tb.classList.add("rd-terse");
+    const b = document.createElement("button"); b.type = "button"; b.className = "rd-more"; b.textContent = lab; b.setAttribute("aria-expanded", "false");
+    b.addEventListener("click", () => { const on = tb.classList.toggle("rd-terse"); b.textContent = on ? lab : "Hide designs"; b.setAttribute("aria-expanded", !on); });
+    (tb.closest(".scroll, .card") || tb).after(b);
+  });
+  [["m2Ctrl", "Adjust prices and hardware"]].forEach(([id, lab]) => {
+    const c = document.getElementById(id); if (!c || c.dataset.rda) return; c.dataset.rda = 1; c.classList.add("rd-adj"); c.hidden = true;
+    const b = document.createElement("button"); b.type = "button"; b.className = "rd-more"; b.id = id + "Btn"; b.textContent = lab; b.setAttribute("aria-expanded", "false"); b.setAttribute("aria-controls", id);
+    b.addEventListener("click", () => { c.hidden = !c.hidden; b.setAttribute("aria-expanded", !c.hidden); b.textContent = c.hidden ? lab : "Hide controls"; if (!c.hidden) c.querySelector("input") && c.querySelector("input").focus({ preventScroll: true }); });
+    c.before(b);
+  });
+}
+
+/* 3 · stat strips show 4 tiles, the rest behind "More numbers" */
+function capKpis() {
+  $$(".kpis").forEach(k => {
+    if (k.dataset.rdk || kept(k)) return; k.dataset.rdk = 1;
+    const b = document.createElement("button"); b.type = "button"; b.className = "rd-more rd-kmore";
+    const upd = () => { const n = k.children.length; if (n <= 6) k.classList.add("rd-all"); b.hidden = n <= 6; b.textContent = k.classList.contains("rd-all") ? "Fewer numbers" : `${n - 4} more number${n - 4 === 1 ? "" : "s"}`; b.setAttribute("aria-expanded", k.classList.contains("rd-all")); };
+    b.addEventListener("click", () => { k.classList.toggle("rd-all"); upd(); });
+    const lng = () => $$(".kpi > b", k).forEach(x => x.classList.toggle("rd-long", x.textContent.trim().length > 7));
+    k.after(b); upd(); lng(); new MutationObserver(() => { upd(); lng(); }).observe(k, { childList: true });
+  });
+}
+
+/* 4 · "+" rows: wrap summary text so title and hint stack; notes open as sheets */
+function plusRows() {
+  /* small folds (a few lines of plain text) are not worth a click: show them inline */
+  $$("details.more, details.note").forEach(d => {
+    if (d.dataset.rdi) return; d.dataset.rdi = 1;
+    const sum = d.querySelector(":scope > summary"); if (!sum) return;
+    const kids = [...d.children].filter(x => x !== sum);
+    const txt = kids.map(x => x.textContent).join(" ").replace(/\s+/g, " ").trim();
+    const heavy = kids.some(x => x.matches("table,svg,canvas,iframe,details,input,select") || x.querySelector("table,svg,canvas,iframe,details,input,select,button,[id]:empty"));
+    if (heavy || txt.length < 20 || txt.length > 360) return;
+    const box = document.createElement("div"); box.className = "rd-inline"; if (d.id) box.id = d.id;
+    const t = document.createElement("div"); t.className = "rd-inline-t"; const hint = sum.querySelector(".hint"); if (hint) hint.remove();
+    t.textContent = sum.textContent.replace(/\s+/g, " ").trim(); box.appendChild(t); kids.forEach(x => box.appendChild(x));
+    d.replaceWith(box);
+  });
+  $$("details.more > summary").forEach(s => {
+    if (s.querySelector(".rd-sum")) return;
+    const h = s.querySelector(".hint"); if (h && h.firstChild && h.firstChild.nodeType === 3) h.firstChild.textContent = h.firstChild.textContent.replace(/^\s*·\s*/, ""); const w = document.createElement("span"); w.className = "rd-sum"; while (s.firstChild) w.appendChild(s.firstChild); s.appendChild(w);
+  });
+  $$("details.note > summary").forEach(s => {
+    if (s.dataset.rds) return; s.dataset.rds = 1;
+    s.setAttribute("aria-haspopup", "dialog");
+    s.addEventListener("click", e => {
+      const d = s.parentElement, body = d.querySelector(":scope > div"); if (!body || d.closest(".mback")) return;
+      e.preventDefault(); const ph = document.createComment("rd"); body.before(ph);
+      const wrap = document.createElement("div"); wrap.className = "rd-sheet-text";
+      sheet("Learn more", s.textContent.trim(), "", () => { ph.replaceWith(body); });
+      const mb = document.getElementById("mBody"); mb.appendChild(wrap); wrap.appendChild(body);
+    });
+  });
+}
+
+/* 5 · count-up numbers (once) */
+const counted = new WeakSet();
+function countUp(el) {
+  if (counted.has(el)) return; counted.add(el); if (RM()) return;
+  const t = el.textContent, m = t.match(/^([^\d]*?)(\d[\d,]*(?:\.\d+)?)([^\d]*)$/); if (!m) return;
+  const target = parseFloat(m[2].replace(/,/g, "")); if (!isFinite(target) || target === 0) return;
+  const dec = (m[2].split(".")[1] || "").length, comma = m[2].includes(","), t0 = performance.now(), D = 900;
+  const fmt = v => { let s = v.toFixed(dec); if (comma) { const [i, f] = s.split("."); s = i.replace(/\B(?=(\d{3})+(?!\d))/g, ",") + (f ? "." + f : ""); } return m[1] + s + m[3]; };
+  const step = now => { if (!el.isConnected) return; const p = Math.min(1, (now - t0) / D), e = 1 - Math.pow(1 - p, 3); el.textContent = fmt(target * e); if (p < 1) requestAnimationFrame(step); else el.textContent = t; };
+  el.textContent = fmt(0); requestAnimationFrame(step);
+}
+
+/* 6 · scroll reveal (IntersectionObserver), 500–600 ms, cubic-bezier(.2,.8,.2,1) */
+let io = null;
+function reveal() {
+  if (RM() || !("IntersectionObserver" in window)) return;
+  if (!io) io = new IntersectionObserver(es => es.forEach(e => { if (!e.isIntersecting) return; const el = e.target; el.classList.add("on"); io.unobserve(el); $$(".kpi b, .rd-price b", el).forEach(countUp); }), { rootMargin: "0px 0px -8% 0px", threshold: 0.08 });
+  $$(".page > section.block, .page > .kpis, .page > .feeds, .page > details.more, .page > section.block .rd-card, .page > section.block > .kpis").forEach((el, i) => {
+    if (el.dataset.rdr) return; el.dataset.rdr = 1;
+    const r = el.getBoundingClientRect(), page = el.closest(".page");
+    if (page && !page.hidden && r.top < innerHeight && r.bottom > 0) { $$(".kpi b, .rd-price b", el).forEach(countUp); return; }
+    el.classList.add("rd-rv"); if (el.classList.contains("rd-card")) el.style.transitionDelay = ([...el.parentElement.children].indexOf(el) % 3) * 80 + "ms";
+    io.observe(el);
+  });
+}
+
+/* 7 · tab cross-fade */
+function hookShow() {
+  if (typeof window.show !== "function" || window.show.rd) return;
+  const orig = window.show;
+  const wrapped = function (tab, anchor) { const r = orig.apply(this, arguments); const pg = document.querySelector(".page:not([hidden])");
+    if (pg && !RM()) { pg.classList.remove("rd-enter"); void pg.offsetWidth; pg.classList.add("rd-enter"); }
+    if (pg && anchor) { const el = document.querySelector(anchor.startsWith("#") ? anchor : "#" + anchor); if (el) { let d = el.parentElement && el.closest("details"); while (d) { d.open = true; d = d.parentElement && d.parentElement.closest("details"); } const adj = el.closest(".rd-adj"); if (adj && adj.hidden) { const b = document.getElementById(adj.id + "Btn"); b ? b.click() : (adj.hidden = false); } el.classList.add("on"); el.closest(".rd-rv") && el.closest(".rd-rv").classList.add("on"); } }
+    setTimeout(run, 40); return r; };
+  wrapped.rd = 1; try { show = wrapped; } catch (e) {} window.show = wrapped;
+}
+
+function run() { markKeep(); adjustables(); clampText(); clampCallout(); clampLists(); clampTables(); capKpis(); plusRows(); reveal(); }
+const ta = document.getElementById("toggleAll"); if (ta) { ta.textContent = "Show all details"; new MutationObserver(() => { const t = ta.textContent; if (t === "Expand all") ta.textContent = "Show all details"; else if (t === "Collapse all") ta.textContent = "Hide details"; }).observe(ta, { childList: true, characterData: true, subtree: true }); }
+hookShow(); run();
+window.addEventListener("load", run);
+})();
+
+</script><!--RD-JS-END-->
+</body></html>

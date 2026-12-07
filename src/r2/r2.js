@@ -1,0 +1,602 @@
+"use strict";
+(function () {
+const R = window.__R2__; if (!R) return;
+const D = R.design, MK2 = R.market, SUB = MK2.sub, MKT = MK2.market;
+const f1 = v => (Math.round(v * 10) / 10).toFixed(1);
+const eur0 = v => (v < 0 ? "−" : "") + "€" + Math.abs(Math.round(v)).toLocaleString("en-US");
+const DESIGNS = [...D.poc_top3, ...D.v1_top3, ...(D.v1_alternatives || [])];
+const BY = new Map(DESIGNS.map(d => [d.id, d]));
+const BP = (d, kg) => d.specs.by_payload[kg] || {};
+const CASECOL = { A: "var(--c3)", B1: "var(--c2)", B2: "var(--accent)" };
+const CASELAB = { A: "Off-the-shelf", B1: "Partly manufactured (cut carbon frame)", B2: "Partly manufactured + DIY Li-ion pack (excluded)" };
+if (!TABS.includes("v1")) TABS.push("v1");
+document.querySelectorAll('.tab[data-tab="v1"]').forEach(b => b.addEventListener("click", () => show("v1")));
+
+/* ================= MARKET ================= */
+const DEF = { suP: SUB.startup_fee_poc, feP: SUB.fee_poc, suV: SUB.startup_fee_v1_total, feVd: SUB.fee_v1_drone, feVk: SUB.fee_v1_dock, hwP: 2421, hwV: 4000, hwK: 3000, sh: 3 };
+const q = Object.assign({}, DEF, store.get("abcR3Sub", {}));
+let phase = "poc";
+const SL = [["i2SuP", "o2SuP", "suP", eur], ["i2FeP", "o2FeP", "feP", v => eur(v) + "/mo"], ["i2SuV", "o2SuV", "suV", eur], ["i2FeVd", "o2FeVd", "feVd", v => eur(v) + "/mo"], ["i2FeVk", "o2FeVk", "feVk", v => eur(v) + "/mo"], ["i2HwP", "o2HwP", "hwP", eur], ["i2HwV", "o2HwV", "hwV", eur], ["i2HwK", "o2HwK", "hwK", eur], ["i2Sh", "o2Sh", "sh", v => v + "%"]];
+function syncSliders() { SL.forEach(([i, o, k, f]) => { $(i).value = q[k]; $(o).textContent = f(q[k]); }); }
+SL.forEach(([i, o, k, f]) => $(i).addEventListener("input", () => { q[k] = +$(i).value; $(o).textContent = f(q[k]); store.set("abcR3Sub", q); renderSub(); }));
+$("b2Reset").addEventListener("click", () => { Object.assign(q, DEF); store.set("abcR3Sub", q); syncSliders(); renderSub(); });
+$("seg2Phase").querySelectorAll("button").forEach(b => b.addEventListener("click", () => { phase = b.dataset.v; $("seg2Phase").querySelectorAll("button").forEach(x => x.setAttribute("aria-pressed", x === b)); renderSize(); }));
+
+const vSplit = () => { const d = Math.round(q.suV * SUB.startup_fee_v1_drone / SUB.startup_fee_v1_total / 5) * 5; return [d, q.suV - d]; };
+const PERDEL = SUB.per_delivery.total_eur, FIXED = 100; // LTE €25 + insurance €75 per month
+function econ(seg, v1) {
+  const hw = v1 ? q.hwV + q.hwK : q.hwP, fee = v1 ? q.feVd + q.feVk : q.feP, su = v1 ? q.suV : q.suP;
+  const dm = seg.orders_day * 30, run = dm * PERDEL + hw * 0.015 + FIXED, margin = fee - run;
+  const net = Math.max(0, hw - su), pay = margin > 0 ? net / margin : null;
+  return { hw, fee, su, dm, run, margin, pay, be: run, be3: run + net / 3 };
+}
+const SEGS = SUB.economics_by_segment.map(s => ({ segment: s.segment, orders_day: s.orders_day }));
+const B = SUB.benchmarks;
+
+function renderFit() {
+  const o = MK2.fit.overall;
+  $("m2N").textContent = n0(o.skus); $("m2S").textContent = MK2.stores.length;
+  document.querySelectorAll(".f2fit").forEach(e => e.textContent = f1(o["purch_fit_2.5"]) + "%");
+  $("m2FitH").textContent = `${f1(o["purch_fit_2.5"])}% of island purchases fit the drone box at 2.5 kg`;
+  $("m2Kpis").innerHTML = [[f1(o["purch_fit_2.5"]) + "%", "of purchases fit at 2.5 kg"], [f1(o["purch_fit_2.25"]) + "%", "of purchases fit at the 2.25 kg design"], [f1(o["sku_fit_2.5"]) + "%", "of products fit at 2.5 kg"], [n0(o.skus), "verified products"], [MK2.stores.length, "stores with catalogues"], [f1(o.measured_share) + "%", "with a measured weight"]]
+    .map(([b, s], i) => `<div class="kpi${i === 0 ? " accent" : ""}"><b>${b}</b><span>${s}</span></div>`).join("");
+  const segs = MK2.segments.slice().sort((a, b) => b["purch_fit_2.5"] - a["purch_fit_2.5"] || b.skus - a.skus);
+  const W = 560, L = 200, bw = 250, rh = 25, T = 8;
+  let g = "";
+  segs.forEach((s, i) => { const y = T + i * rh, v = s["purch_fit_2.5"], w = v / 100 * bw, col = v >= 90 ? "var(--accent)" : v >= 50 ? "var(--heavy)" : "var(--big)";
+    g += svgText(L - 8, y + 13, s.name.length > 30 ? s.name.slice(0, 29) + "…" : s.name, { a: "end", fill: "var(--ink)", fs: 11.5 }) + `<rect x="${L}" y="${y + 2}" width="${bw}" height="15" rx="2" fill="var(--soft)"/><rect x="${L}" y="${y + 2}" width="${w}" height="15" rx="2" fill="${col}" fill-opacity=".85" data-tip="${esc(s.name)}: ${f1(v)}% of purchases fit · ${n0(s.skus)} products · bought ${esc(s.freq)}"/>` + svgText(L + bw + 8, y + 13, `${f1(v)}% · ${n0(s.skus)}`, { fs: 11 }); });
+  $("m2SegChart").setAttribute("viewBox", `0 0 ${W} ${T + segs.length * rh + 6}`); $("m2SegChart").innerHTML = g;
+  const ov = MK2.old_vs_new, qu = MK2.quality, isl = MK2.fit.by_island;
+  $("m2About").innerHTML = [
+    `<b>Source:</b> ${esc(MK2.source)} — every row checked against the store's live catalogue on 6 Dec 2026.`,
+    `<b>Islands:</b> ${Object.entries(isl).map(([k, v]) => `${esc(k)} ${n0(v.skus)} products (${f1(v["purch_fit_2.5"])}% of purchases fit)`).join(" · ")}.`,
+    `<b>Segments:</b> ${MK2.segments.length} segments from the workbook (replacing the 97 name-rule families); demand = household buying frequency per segment.`,
+    `<b>Weights:</b> ${f1(MK2.fit.overall.measured_share)}% measured (tiers A, A2, B); the rest use published reference weights per product type (C1). Measured-only fit: ${f1(MK2.fit.measured_only["purch_fit_2.5"])}% of purchases.`,
+    `<b>Prices:</b> shelf prices in € (${n0(qu.no_price)} products without a price).`].map(x => `<li>${x}</li>`).join("");
+  $("m2Quality").innerHTML = `<p>Products: ${n0(ov.old_items)} (3 Dec, scraped) → ${n0(ov.new_items)} (6 Dec, verified). Fit at 2.5 kg by products: ${ov.old_fit_2_5_sku}% → ${ov.new_fit_2_5_sku}%. Weight tiers: ${Object.entries(qu.tiers).map(([k, v]) => `${k} ${n0(v)}`).join(", ")}.</p><div class="scroll"><table><thead><tr><th>Store</th><th class="r">3 Dec</th><th class="r">6 Dec</th><th class="r">Change</th></tr></thead><tbody>${ov.by_store.slice(0, 20).map(s => `<tr><td>${esc(s.store)}</td><td class="r">${n0(s.old)}</td><td class="r">${n0(s.new)}</td><td class="r" style="color:${s.delta < 0 ? "var(--big)" : "var(--accent)"}">${s.delta > 0 ? "+" : ""}${n0(s.delta)}</td></tr>`).join("")}</tbody></table></div>`;
+}
+
+function renderBench() {
+  const st = [["Scooter (financed)", B.scooter.startup_financed, 0], ["Small car (financed)", B.car.startup_financed, 0], ["Drone POC (startup fee)", q.suP, 1], ["Drone V1 (drone + dock)", q.suV, 2]];
+  const mo = [["Scooter only", B.monthly.scooter_vehicle_only, 0], ["Car only", B.monthly.car_vehicle_only, 0], ["Scooter + part-time courier", B.monthly.scooter_plus_parttime_driver, 0], ["Scooter + full-time courier", B.monthly.scooter_plus_fulltime_driver, 0], ["Car + full-time courier", B.monthly.car_plus_fulltime_driver, 0], ["Drone POC subscription", q.feP, 1], ["Drone V1 (drone + dock)", q.feVd + q.feVk, 2]];
+  const L = 190, bw = 270, rh = 25;
+  const col = k => k === 1 ? "var(--accent)" : k === 2 ? "var(--violet)" : "var(--no)";
+  const block = (y0, title, rows) => { const max = Math.max(...rows.map(r => r[1])) || 1; let s = svgText(0, y0, title, { fill: "var(--ink)", w: 600, fs: 12.5 });
+    rows.forEach((r, i) => { const y = y0 + 10 + i * rh, w = Math.max(2, r[1] / max * bw); s += svgText(L - 8, y + 13, r[0], { a: "end", fs: 11.5, fill: r[2] ? "var(--ink)" : "var(--muted)" }) + `<rect x="${L}" y="${y + 2}" width="${w}" height="15" rx="2" fill="${col(r[2])}" fill-opacity="${r[2] ? 0.9 : 1}"/>` + svgText(L + w + 7, y + 13, eur(r[1]), { fs: 11.5, fill: r[2] ? "var(--ink)" : "var(--muted)" }); });
+    return s; };
+  const y2 = 22 + st.length * rh + 34;
+  $("m2Bench").setAttribute("viewBox", `0 0 560 ${y2 + 10 + mo.length * rh + 8}`);
+  $("m2Bench").innerHTML = block(14, "One-time startup cost", st) + block(y2, "Monthly cost", mo);
+  const svSt = B.scooter.startup_financed - q.suP, svMo = B.monthly.scooter_plus_parttime_driver - q.feP, svMoV = B.monthly.scooter_plus_fulltime_driver - (q.feVd + q.feVk);
+  $("m2Save").innerHTML = `<ul class="sub tidy">
+    <li><b>POC:</b> startup ${eur(q.suP)} vs ${eur(B.scooter.startup_financed)} to start with a financed scooter (${svSt >= 0 ? eur(svSt) + " cheaper" : eur(-svSt) + " dearer"}); monthly ${eur(q.feP)} vs ${eur(B.monthly.scooter_plus_parttime_driver)} for a scooter and a part-time courier (${svMo >= 0 ? eur(svMo) + " a month less" : eur(-svMo) + " a month more"}).</li>
+    <li><b>V1:</b> startup ${eur(q.suV)} (drone ${eur(vSplit()[0])} + dock ${eur(vSplit()[1])}); monthly ${eur(q.feVd)} + ${eur(q.feVk)} = ${eur(q.feVd + q.feVk)} vs ${eur(B.monthly.scooter_plus_fulltime_driver)} for a scooter and a full-time courier (${svMoV >= 0 ? eur(svMoV) + " less" : eur(-svMoV) + " more"}).</li>
+    <li><b>Unlimited deliveries</b> within capacity: about ${Math.round(SUB.cap_per_drone_day)} deliveries per drone per 10-hour day, against 3–20 orders a day for a typical subscriber.</li>
+    <li><b>Delivery apps</b> charge ${B.platforms.commission_pct_range[0]}–${B.platforms.commission_pct_range[1]}% commission per order; the subscription is a flat fee.</li></ul>`;
+  const dr = SUB.defaults_rule;
+  $("m2PriceHow").innerHTML = `<p>Startup fee = ${dr.startup_discount_pct}% below ${esc(dr.startup_reference)}. POC monthly fee = ${dr.monthly_discount_pct}% below ${esc(dr.poc_monthly_reference)}; V1 = ${dr.monthly_discount_pct}% below ${esc(dr.v1_monthly_reference)}, ${esc(dr.v1_split)}.</p><p>${esc(dr.why)}</p><p>Scooter: landed ${eur(B.scooter.vehicle_landed.landed)} (incl. 32% vehicle duty and 7% BBO), ${B.loan.down_pct}% down, ${B.loan.months} months at ${B.loan.apr_pct}% APR; monthly ${Object.entries(B.scooter.monthly_items).filter(e => e[1]).map(([k, v]) => `${k.replace(/_/g, " ")} ${eur(v)}`).join(", ")}. Courier: Aruba minimum wage AWG ${B.driver.min_wage_awg_hour}/h + ${B.driver.employer_burden_pct}% employer cost = ${eur(B.driver.parttime_20h_month)} part-time, ${eur(B.driver.fulltime_40h_month)} full-time. Replaced default (car fuel + hardware ÷ 3 months): POC ${eur(SUB.previous_fuel_based.fee_poc)}, V1 ${eur(SUB.previous_fuel_based.fee_v1_total)}.</p><p class="sub">Aruban dealers and insurers do not publish prices; vehicle prices are list price + import duty, insurance is estimated.</p>`;
+}
+
+function renderPayback() {
+  const rows = SEGS.map(s => ({ s, p: econ(s, false), v: econ(s, true) }));
+  const L = 220, W = 1000, cap = 36, bw = 560, rh = 46, T = 30;
+  const x = m => L + Math.min(m, cap) / cap * bw;
+  let g = "";
+  [0, 6, 12, 18, 24, 30, 36].forEach(m => { g += `<line x1="${x(m)}" x2="${x(m)}" y1="${T - 6}" y2="${T + rows.length * rh}" stroke="var(--line)"/>` + svgText(x(m), T - 12, m === 36 ? "36+ mo" : m + " mo", { a: "middle", fs: 10.5 }); });
+  const bar = (y, e, col, lab) => {
+    if (e.pay == null) return `<rect x="${L}" y="${y}" width="${bw}" height="14" rx="2" fill="var(--big)" fill-opacity=".14" stroke="var(--big)" stroke-opacity=".5" stroke-dasharray="3 3"/>` + svgText(L + 8, y + 11, `${lab}: never pays back · margin ${eur0(e.margin)}/mo · needs ≥ ${eur(e.be)}/mo`, { fs: 11, fill: "var(--big)" });
+    const w = Math.max(3, x(e.pay) - L), over = e.pay > cap;
+    return `<rect x="${L}" y="${y}" width="${w}" height="14" rx="2" fill="${col}" fill-opacity=".9" data-tip="${lab}: payback ${f1(e.pay)} months, margin ${eur0(e.margin)}/month (fee ${eur(e.fee)} − running ${eur(e.run)})"/>` + svgText(Math.min(L + w + 7, W - 230), y + 11, `${over ? "> 36" : f1(e.pay)} mo · ${eur0(e.margin)}/mo`, { fs: 11, fill: "var(--ink)" }); };
+  rows.forEach((r, i) => { const y = T + i * rh;
+    g += svgText(L - 10, y + 13, r.s.segment, { a: "end", fill: "var(--ink)", fs: 12 }) + svgText(L - 10, y + 28, `${r.s.orders_day} orders/day`, { a: "end", fs: 10.5 }) + bar(y + 2, r.p, "var(--accent)", "POC") + bar(y + 20, r.v, "var(--violet)", "V1"); });
+  $("m2PayChart").setAttribute("viewBox", `0 0 ${W} ${T + rows.length * rh + 6}`); $("m2PayChart").innerHTML = g;
+  $("m2PayLegend").innerHTML = `<span><i style="background:var(--accent)"></i>POC: ${eur(q.feP)}/mo, startup ${eur(q.suP)}, drone ${eur(q.hwP)}</span><span><i style="background:var(--violet)"></i>V1: ${eur(q.feVd + q.feVk)}/mo, startup ${eur(q.suV)}, drone + dock ${eur(q.hwV + q.hwK)}</span><span>Running cost = €${PERDEL}/delivery + 1.5% of hardware/month + €${FIXED} LTE & insurance</span>`;
+  const gro = rows.find(r => /Grocery/.test(r.s.segment)) || rows[0];
+  const neg = rows.filter(r => r.p.margin <= 0).map(r => r.s.segment);
+  const fast = rows.filter(r => r.p.pay != null).sort((a, b) => a.p.pay - b.p.pay)[0];
+  $("m2Breakeven").innerHTML = `<b>Grocery break-even.</b> At ${gro.s.orders_day} orders a day a grocery subscriber costs ${eur(gro.p.run)}/month to serve, so the POC fee must be at least <b>${eur(gro.p.be)}</b> (${eur(gro.p.be3)} for a 3-month payback); now ${eur(q.feP)} → ${gro.p.margin > 0 ? "margin " + eur0(gro.p.margin) + "/month" : "loss " + eur0(gro.p.margin) + "/month"}. V1 needs ≥ ${eur(gro.v.be)} (now ${eur(q.feVd + q.feVk)}). ${neg.length ? "Segments losing money at this POC fee: " + neg.join(", ") + ". A volume tier or fair-use cap fixes this." : "Every segment covers its running cost at this POC fee."} ${fast ? "Fastest POC payback: " + fast.s.segment + " (" + f1(fast.p.pay) + " months)." : ""}`;
+  $("m2EconTable").innerHTML = `<thead><tr><th>Segment</th><th class="r">Orders/day</th><th class="r">Deliveries/mo</th><th class="r">POC running</th><th class="r">POC margin</th><th class="r">POC payback</th><th class="r">POC break-even fee</th><th class="r">V1 running</th><th class="r">V1 margin</th><th class="r">V1 payback</th><th class="r">V1 break-even</th></tr></thead><tbody>` +
+    rows.map(r => `<tr><td>${esc(r.s.segment)}</td><td class="r">${r.s.orders_day}</td><td class="r">${n0(r.p.dm)}</td><td class="r">${eur(r.p.run)}</td><td class="r" style="color:${r.p.margin > 0 ? "var(--accent)" : "var(--big)"}">${eur0(r.p.margin)}</td><td class="r">${r.p.pay == null ? "never" : f1(r.p.pay) + " mo"}</td><td class="r">${eur(r.p.be)}</td><td class="r">${eur(r.v.run)}</td><td class="r" style="color:${r.v.margin > 0 ? "var(--accent)" : "var(--big)"}">${eur0(r.v.margin)}</td><td class="r">${r.v.pay == null ? "never" : f1(r.v.pay) + " mo"}</td><td class="r">${eur(r.v.be)}</td></tr>`).join("") + "</tbody>";
+  $("m2EconNote").textContent = `Per delivery: battery wear €${SUB.per_delivery.battery_eur}, electricity €${SUB.per_delivery.energy_eur} (${SUB.per_delivery.energy_kwh} kWh at €${SUB.elec_eur_kwh}/kWh), maintenance €${SUB.per_delivery.maint_eur}. Orders per day per segment are assumptions; payback = (hardware − startup fee) ÷ monthly margin.`;
+  return rows;
+}
+
+function sizing(ph) {
+  const fee = ph === "v1" ? q.feVd + q.feVk : q.feP, su = ph === "v1" ? q.suV : q.suP, cap = MKT.onboarding_capacity;
+  const shareN = MKT.sam_n * q.sh / 100;
+  const yrs = ["y1", "y2", "y3"].map((y, i, a) => { const subs = Math.min(cap[y], shareN), prev = i ? Math.min(cap[a[i - 1]], shareN) : 0, nw = Math.max(0, subs - prev);
+    return { y: i + 1, subs, nw, rec: subs * fee * 12, st: nw * su }; });
+  return { fee, su, tam: { n: MKT.tam_n, rec: MKT.tam_n * fee * 12, st: MKT.tam_n * su }, sam: { n: MKT.sam_n, rec: MKT.sam_n * fee * 12, st: MKT.sam_n * su }, share: { n: shareN, rec: shareN * fee * 12, st: shareN * su }, yrs };
+}
+function renderSize() {
+  const s = sizing(phase), W = 1000, L = 230, bw = 530;
+  const rows = [["TAM", `${n0(s.tam.n)} delivery-relevant businesses`, s.tam], ["SAM", `${n0(s.sam.n)} on Aruba + Curaçao`, s.sam], [`SOM · ${q.sh}% share`, `${f1(s.share.n)} subscribers`, s.share], ["SOM · year 3", `${n0(s.yrs[2].subs)} subscribers (onboarding)`, { rec: s.yrs[2].rec, st: s.yrs[2].st }]];
+  const max = s.tam.rec + s.tam.st; let g = "";
+  rows.forEach((r, i) => { const y = 14 + i * 60, wr = Math.max(2, r[2].rec / max * bw), ws = r[2].st / max * bw;
+    g += svgText(0, y + 16, r[0], { fill: "var(--ink)", w: 600, fs: 14 }) + svgText(0, y + 34, r[1], { fs: 11.5 }) +
+      `<rect x="${L}" y="${y}" width="${wr}" height="30" rx="3" fill="var(--accent)" fill-opacity="${0.9 - i * 0.15}" data-tip="${r[0]}: ${eurM(r[2].rec)} recurring per year"/><rect x="${L + wr}" y="${y}" width="${ws}" height="30" fill="var(--heavy)" fill-opacity=".7" data-tip="${r[0]}: ${eurM(r[2].st)} one-time startup fees"/>` +
+      svgText(L + wr + ws + 10, y + 14, eurM(r[2].rec) + " / yr recurring", { fill: "var(--ink)", fs: 13 }) + svgText(L + wr + ws + 10, y + 30, "+ " + eurM(r[2].st) + " startup fees", { fs: 11.5 }); });
+  $("m2Funnel").innerHTML = g;
+  $("m2Years").innerHTML = `<thead><tr><th>Year</th><th class="r">Subscribers</th><th class="r">New</th><th class="r">Recurring</th><th class="r">Startup fees</th><th class="r">Total</th></tr></thead><tbody>${s.yrs.map(y => `<tr><td>Year ${y.y}</td><td class="r">${f1(y.subs).replace(".0", "")}</td><td class="r">${f1(y.nw).replace(".0", "")}</td><td class="r">${eurM(y.rec)}</td><td class="r">${eurM(y.st)}</td><td class="r"><b>${eurM(y.rec + y.st)}</b></td></tr>`).join("")}</tbody>`;
+  const y3 = s.yrs[2];
+  $("m2SomHead").innerHTML = `With ${phase === "v1" ? "V1 pricing (" + eur(s.fee) + "/month drone + dock)" : "POC pricing (" + eur(s.fee) + "/month)"} and a ${eur(s.su)} startup fee, Cascabel can realistically earn about <b>${eurM(y3.rec + y3.st)}</b> in year 3 with ${n0(y3.subs)} subscribers. The onboarding limit (${MKT.onboarding_capacity.y1} / ${MKT.onboarding_capacity.y2} / ${MKT.onboarding_capacity.y3} subscribers in years 1–3) binds before the ${q.sh}% market share (${f1(s.share.n)} subscribers).`;
+  $("m2SizeHow").innerHTML = `<p>TAM: ${n0(MKT.companies_total)} companies in the workbook, ${n0(MKT.relevant)} delivery-relevant. SAM: relevant businesses on ${MKT.serviceable_islands.join(" and ")}, not low-demand, with ≥ ${MKT.sam_threshold_pct}% of purchases drone-compatible (segment or own catalogue). A stricter SAM with ≥ 25 Google reviews has ${MKT.sam_strict_n} businesses (${esc(MKT.sam_strict_note)}).</p><p>Revenue = subscribers × monthly fee × 12, plus the startup fee once per new subscriber. Onboarding capacity per year and orders per day per segment are assumptions.</p>`;
+  return s;
+}
+
+let topAll = false;
+function renderTop() {
+  const L = MKT.top50.slice(0, topAll ? 50 : 15);
+  $("m2Top").innerHTML = `<thead><tr><th class="r">#</th><th>Business</th><th>Island</th><th>Segment</th><th class="r">Reviews</th><th class="r">Rating</th><th class="r">Fits drone</th><th class="r">Orders/day</th><th class="r">Score</th></tr></thead><tbody>` +
+    L.map((c, i) => `<tr><td class="r">${i + 1}</td><td>${c.website ? `<a href="${esc(c.website)}" target="_blank" rel="noopener">${esc(c.name)}</a>` : esc(c.name)}</td><td>${esc(c.island)}</td><td class="sub">${esc(c.segment)}</td><td class="r">${c.reviews == null ? "–" : n0(c.reviews)}</td><td class="r">${c.rating ?? "–"}</td><td class="r" data-tip="${esc(c.compat_basis || "")}">${f1(c.compat)}%</td><td class="r">${c.orders_day}</td><td class="r">${f1(c.score)}</td></tr>`).join("") + "</tbody>";
+  $("b2TopAll").textContent = topAll ? "Show top 15" : "Show all 50";
+}
+$("b2TopAll").addEventListener("click", () => { topAll = !topAll; renderTop(); });
+function renderSegIsl() {
+  $("m2SegTable").innerHTML = `<thead><tr><th>Segment</th><th class="r">Businesses</th><th class="r">SAM</th><th class="r">Fits drone</th><th class="r">Orders/day</th><th class="r">Aruba</th><th class="r">Curaçao</th><th class="r">Bonaire</th></tr></thead><tbody>${MKT.by_segment.map(s => `<tr><td>${esc(s.segment)}</td><td class="r">${n0(s.tam_n)}</td><td class="r">${n0(s.sam_n)}</td><td class="r">${f1(s.compat)}%</td><td class="r">${s.orders_day}</td><td class="r">${n0(s.aruba)}</td><td class="r">${n0(s.curacao)}</td><td class="r">${n0(s.bonaire)}</td></tr>`).join("")}</tbody>`;
+  $("m2IslTable").innerHTML = `<thead><tr><th>Island</th><th class="r">Companies</th><th class="r">Relevant</th><th class="r">SAM</th><th class="r">With reviews</th></tr></thead><tbody>${MKT.by_island.map(s => `<tr><td>${esc(s.island)}</td><td class="r">${n0(s.companies)}</td><td class="r">${n0(s.relevant)}</td><td class="r">${n0(s.sam)}</td><td class="r">${n0(s.with_reviews)}</td></tr>`).join("")}</tbody>`;
+}
+
+/* catalogue explorer (lazy) */
+let CAT = null;
+function catLoad() {
+  if (CAT) return; const el = document.getElementById("r2-products"); if (!el) return; CAT = JSON.parse(el.textContent);
+  const ix = n => CAT.cols.indexOf(n); CAT.ix = Object.fromEntries(CAT.cols.map(c => [c, ix(c)]));
+  $("c2I").innerHTML = `<option value="">All islands</option>` + CAT.islands.map((s, i) => `<option value="${i}">${esc(s)}</option>`).join("");
+  $("c2S").innerHTML = `<option value="">All segments</option>` + CAT.segments.map((s, i) => [s, i]).sort((a, b) => a[0].localeCompare(b[0])).map(([s, i]) => `<option value="${i}">${esc(s)}</option>`).join("");
+  ["c2Q", "c2I", "c2S", "c2F", "c2T"].forEach(id => $(id).addEventListener("input", catRender)); catRender();
+}
+function catRender() {
+  if (!CAT) return; const X = CAT.ix, qq = $("c2Q").value.trim().toLowerCase(), I = $("c2I").value, Sg = $("c2S").value, F = $("c2F").value, Tt = $("c2T").value;
+  const measured = new Set(["A", "A2", "B"].map(t => CAT.tiers.indexOf(t)));
+  const out = []; let n = 0, fit = 0;
+  for (const r of CAT.items) {
+    if (I !== "" && r[X.island] !== +I) continue; if (Sg !== "" && r[X.segment] !== +Sg) continue;
+    if (F !== "" && r[X.fits_box] !== +F) continue;
+    if (Tt === "m" && !measured.has(r[X.tier])) continue; if (Tt === "r" && measured.has(r[X.tier])) continue;
+    if (qq && !(String(r[X.title]).toLowerCase().includes(qq) || CAT.companies[r[X.company]].toLowerCase().includes(qq))) continue;
+    n++; if (r[X.fits_box]) fit++; if (out.length < 200) out.push(r); }
+  $("c2Sum").textContent = `${n0(n)} products match · ${n ? f1(fit / n * 100) : "0.0"}% fit the box at 2.5 kg · showing ${out.length}`;
+  $("c2Table").innerHTML = `<thead><tr><th>Product</th><th>Store</th><th>Island</th><th>Segment</th><th>Type</th><th class="r">Price</th><th class="r">kg</th><th class="r">L × W × H cm</th><th>Weight</th><th>Fit</th></tr></thead><tbody>` +
+    out.map(r => `<tr><td>${esc(r[X.title])}</td><td class="sub">${esc(CAT.companies[r[X.company]])}</td><td class="sub">${esc(CAT.islands[r[X.island]])}</td><td class="sub">${esc(CAT.segments[r[X.segment]])}</td><td class="sub">${esc(CAT.types[r[X.type]])}</td><td class="r">${r[X.price_eur] == null ? "–" : "€" + (+r[X.price_eur]).toFixed(2)}</td><td class="r">${r[X.kg] == null ? "–" : (+r[X.kg]).toFixed(2)}</td><td class="r">${[r[X.L], r[X.W], r[X.H]].map(v => v == null ? "–" : Math.round(v)).join(" × ")}</td><td>${measured.has(r[X.tier]) ? '<span class="tag t-mint">measured</span>' : '<span class="tag t-grey">reference</span>'}</td><td>${r[X.fits_box] ? '<span class="tag t-mint">fits</span>' : '<span class="tag t-coral">no</span>'}</td></tr>`).join("") + "</tbody>";
+}
+$("m2-cat").addEventListener("toggle", () => { if ($("m2-cat").open) setTimeout(catLoad, 10); });
+if ($("m2-cat").open) setTimeout(catLoad, 50);
+
+function renderSub() { renderBench(); renderPayback(); renderSize(); renderV1Econ(); renderOverview2(); }
+
+
+/* NL-assembly route cost breakdown (7 Dec 2026) */
+function RB(c, basis) { const b = (c.breakdown || {})[basis || "strict"] || {};
+  return [["Parts", b.goods, "var(--accent)"], ["Shipping to NL", (b.inbound_shipping || 0) + (b.nl_import_duty || 0) + (b.nl_import_vat || 0) + (b.nl_clearance || 0), "var(--violet)"],
+          ["Assembly & packing (NL)", b.consumables_packaging, "var(--c6, #6fb0bd)"], ["NL → Aruba", b.outbound, "var(--c5)"], ["Aruba duty + taxes", (b.aruba_duty_taxes || 0) + (b.aruba_clearance || 0), "var(--heavy)"]]; }
+/* ================= REQUIREMENTS ================= */
+function renderReq2() {
+  const cb = D.cost_bases, P1 = BY.get(D.poc_best);
+  $("r2Bases").innerHTML = [["Strict · the cap applies", cb.strict, "t-mint"], ["Export · if ordered without EU VAT", cb.export, "t-grey"], ["Cheapest · best real source", cb.cheapest, "t-grey"]]
+    .map(([t, d, c]) => `<div class="card"><span class="tag ${c}">${t.split(" · ")[0]}</span><h3 style="margin-top:8px">${t.split(" · ")[1]}</h3><p class="sub" style="margin-top:6px">${esc(d)}</p></div>`).join("");
+  const c = P1.cost, bs = c.breakdown.strict, vat = bs.goods - bs.goods / 1.21;
+  const parts = [["Parts ex VAT", bs.goods - vat, "var(--accent)", "Parts"], ["Dutch VAT 21%", vat, "var(--violet)", "VAT"], ["Shipping to NL + NL import", bs.inbound_shipping + bs.nl_import_duty + bs.nl_import_vat + bs.nl_clearance, "#6fb0bd", "To NL"],
+    ["Assembly & packing", bs.consumables_packaging, "#a9bb72", "Build"], ["NL → Aruba", bs.outbound, "var(--c5)", "Ship"], ["Aruba duty + taxes + clearance", bs.aruba_duty_taxes + bs.aruba_clearance, "var(--heavy)", "Duty"]];
+  const sc = 880 / Math.max(2700, c.landed_strict + 60); let x = 0, g = "";
+  parts.forEach(([l, v, col, sh]) => { const w = v * sc; g += `<rect x="${x}" y="22" width="${w}" height="34" fill="${col}" fill-opacity=".85" data-tip="${l}: ${eur(v)}"/>` + (w > 62 ? svgText(x + 6, 44, `${sh} ${eur(v)}`, { fs: 11, fill: "#0c1a14" }) : ""); x += w; });
+  g += `<line x1="${2500 * sc}" x2="${2500 * sc}" y1="12" y2="70" stroke="var(--big)" stroke-dasharray="4 3"/>` + svgText(2500 * sc - 4, 86, "€2,500 hard cap", { a: "end", fill: "var(--big)", fs: 11 }) + svgText(Math.min(x + 6, 900), 44, `= ${eur(c.landed_strict)}`, { fill: "var(--ink)", fs: 12.5, w: 600 });
+  g += svgText(0, 106, parts.map(p => `${p[0]} ${eur(p[1])}`).join(" · "), { fs: 10.5 });
+  $("r2BudgetBar").innerHTML = g;
+  $("r2BudgetNote").textContent = `About ${eur(c.landed_strict - (bs.goods - vat))} of P1's ${eur(c.landed_strict)} is VAT, shipping, assembly packing and duty. With Dutch VAT reclaimed on export it is ${eur(c.landed_export)}; with the cheapest real sources ${eur(c.landed_cheapest)}. Shipping the drone straight to Aruba (the 6 Dec costing) avoided the NL leg.`;
+  renderRoute(c);
+  $("r2Changes").innerHTML = `<div class="req-list">${D.poc_top3.map(d => { const ch = D.requirement_changes[d.id] || [];
+    return `<details class="more" id="r2ch-${d.id}"><summary>${esc(d.id)} · ${esc(CASELAB[d.case])} <span class="hint">· ${ch.length ? ch.length + " POC-only change" + (ch.length > 1 ? "s" : "") + ": " + ch.map(c => c.req.split(" ")[0]).join(", ") : "meets every current requirement"} · ${eur(d.cost.landed_strict)}</span></summary><div class="in">${ch.length ? `<div class="scroll"><table><thead><tr><th>Requirement</th><th>Current</th><th>POC value</th><th>Why</th></tr></thead><tbody>${ch.map(c => `<tr><td><b>${esc(c.req)}</b></td><td class="sub">${esc(c.current)}</td><td>${esc(c.proposed)}</td><td class="sub">${esc(c.why)}</td></tr>`).join("")}</tbody></table></div>` : `<p class="sub">No change needed: ${esc(d.role)}.</p>`}</div></details>`; }).join("")}</div>`;
+}
+
+
+function renderRoute(c) {
+  const el = $("r2Route"); if (!el) return; const R = D.route || {}, bs = c.breakdown.strict;
+  const st = [["1", "Shops → Netherlands", `EU, UK, US and China web shops ship parts to the team. ${eur(bs.inbound_shipping)} shipping + ${eur(bs.nl_import_duty + bs.nl_import_vat + bs.nl_clearance)} EU duty/VAT/clearance on non-EU orders.`],
+    ["2", "Assemble & test in NL · 1 week", `Team builds and flight-tests the drone. ${eur(bs.consumables_packaging)} consumables, export carton and UN battery box (labour not charged). One-off tools listed below.`],
+    ["3", "Netherlands → Aruba", `Drone without battery by PostNL parcel; battery by DHL Express as dangerous goods (44% fuel + €100 DG). ${eur(bs.outbound)} for P1 (all-in-one DHL alternative ${eur(c.outbound_route_B_dhl_complete)}).`],
+    ["4", "Aruba customs", `12% import duty + 7% BBO/BAVP/BAZV on goods + freight (CIF) = ${eur(bs.aruba_duty_taxes)}, plus ~${eur(bs.aruba_clearance)} clearance.`]];
+  el.innerHTML = `<div class="route">${st.map((s, i) => `<div class="rstep"><span class="step-no">${s[0]}</span><h4>${esc(s[1])}</h4><p class="sub">${esc(s[2])}</p></div>${i < st.length - 1 ? '<div class="rarrow">→</div>' : ""}`).join("")}</div>
+  <details class="note"><summary>Route assumptions, one-off tools and caveats</summary><div><ul class="sub tidy">${(R.caveats || []).map(x => `<li>${esc(x)}</li>`).join("")}<li>One-off tools (not per drone): ${(R.one_off_tools || []).map(t => esc(t.item) + " ~" + eur(t.eur)).join(" · ")}.</li></ul><p class="sub">Sources: ${(R.sources || []).map(s => `<a href="${esc(s[1])}" target="_blank" rel="noopener">${esc(s[0].split(" (")[0].split(":")[0])}</a>`).join(" · ")}</p></div></details>`;
+}
+/* ================= CONCEPTS ================= */
+function renderConcepts2() {
+  const sens = D.sensitivity, dc = sens.filter(s => s.variable === "Design case"), base = sens.find(s => s.variable === "Design payload (kg)" && s.setting === "2.25");
+  const all = [...D.poc_top3, ...D.v1_top3];
+  $("c2Kpis").innerHTML = [[eur(BY.get(D.poc_best).cost.landed_strict), "the POC (P2), landed on L2"], [String(base ? base.n_le_2500 : "–"), "designs ≤ €2,500 at current requirements"], [eur(Math.min(...D.v1_top3.map(d => d.cost.landed_strict))) + "–" + eur(Math.max(...D.v1_top3.map(d => d.cost.landed_strict))).slice(1), "V1 top 3"], [String(sens.length), "sensitivity points"], ["3", "design cases"]]
+    .map(([b, s], i) => `<div class="kpi${i === 0 ? " accent" : ""}"><b>${b}</b><span>${s}</span></div>`).join("");
+  const CD = { A: "Every part bought online and bolted together: kit frame, commercial battery packs, H7 or Pixhawk avionics.", B1: "Ordered CNC/laser-cut carbon centre plates and cut carbon-tube arms, non-structural 3D prints; everything else off the shelf.", B2: "As B1, plus a battery built from Molicel P45B cells. Excluded on 7 Dec: self-built packs are too hard to make reliable (and can't be air-shipped without a UN38.3 test), so only commercial packs are eligible. Shown for reference." };
+  $("c2Cases").innerHTML = ["A", "B1", "B2"].map(k => { const e = dc.find(s => s.by_case && s.by_case[k] != null) || {}; const v = e.by_case ? e.by_case[k] : null;
+    const best = all.filter(d => d.case === k).map(d => d.id);
+    return `<div class="card case-card${k === "B2" ? " excluded" : ""}"><span class="tag" style="color:${CASECOL[k]};border-color:${CASECOL[k]}">Case ${k}</span>${k === "B2" ? ' <span class="tag t-grey">Excluded · DIY pack</span>' : ""}<h3 style="margin-top:8px">${CASELAB[k]}</h3><p class="sub" style="margin:6px 0 10px">${CD[k]}</p><div class="num-big${v > 2500 ? " over" : ""}">${v ? eur(v) : "–"}</div><p class="sub">cheapest at current requirements · ${e.n_le_2500 || 0} designs ≤ €2,500</p>${best.length ? `<p class="sub" style="margin-top:6px">Shortlisted: ${best.join(", ")}</p>` : ""}</div>`; }).join("");
+  $("c2Short").innerHTML = `<thead><tr><th>ID</th><th>Role</th><th>Case</th><th class="r">L2 (cap)</th><th class="r">L3</th><th class="r">L1</th><th class="r">Flight at design</th><th class="r">Radius at design</th><th class="r">Size</th><th class="r">Take-off</th><th>Meets current reqs</th><th></th></tr></thead><tbody>` +
+    DESIGNS.map(d => { const s = d.specs, f = s.fails_against_current_requirements || [], v1 = d.id.startsWith("V1");
+      return `<tr><td><b>${esc(d.id)}</b></td><td class="sub">${esc(d.role)}</td><td><span class="tag" style="color:${CASECOL[d.case]};border-color:${CASECOL[d.case]}">${d.case}</span></td><td class="r"><b>${eur(d.cost.landed_strict)}</b></td><td class="r">${eur(d.cost.landed_L3)}</td><td class="r">${eur(d.cost.landed_L1)}</td><td class="r">${f1(s.endurance_design_min)} min</td><td class="r">${f1(s.delivery_radius_design_km)} km</td><td class="r">${s.footprint_m[0]} m</td><td class="r">${f1(s.mtow_kg_design)} kg</td><td>${f.length ? `<span class="tag t-amber" data-tip="${esc(f.join(" · "))}">${f.length} relaxed</span>` : '<span class="tag t-mint">yes</span>'}</td><td><button class="btn" type="button" data-goto="${v1 ? "v1" : "poc"}" data-anchor="${v1 ? "v1-cards" : "p2-cards"}">Open</button></td></tr>`; }).join("") + "</tbody>";
+  const X = D.x650_testbed || [];
+  $("c2X650Note").textContent = "The team's X650 (already owned) cannot lift the 2.25 kg design payload with a thrust-to-weight of 2: at most about 0.9 kg. It stays the test bed for software, landing and swap trials.";
+  $("c2X650").innerHTML = `<thead><tr><th>Battery</th><th class="r">Extra cost, landed</th><th class="r">Thrust/weight at 2.25 kg</th><th class="r">Max payload at T/W 2</th><th class="r">Flight at 0.54 kg</th><th class="r">Flight at 2.25 kg</th></tr></thead><tbody>${X.map(x => `<tr><td>${esc(x.battery)}</td><td class="r">${eur(x.marginal_cost_landed)}</td><td class="r">${x.tw_at_2_25}</td><td class="r">${x.max_payload_kg_at_tw2} kg</td><td class="r">${f1(x.endurance_at_0_54)} min</td><td class="r">${f1(x.endurance_at_2_25)} min</td></tr>`).join("")}</tbody>`;
+  $("c2How").innerHTML = `<ul class="sub tidy">${D.assumptions.map(a => `<li>${esc(a)}</li>`).join("")}</ul>`;
+}
+
+/* ================= SENSITIVITY ================= */
+const CURSET = { "Design payload (kg)": "2.25", "Flight time at design payload (min)": "25", "Delivery radius floor (km)": "8", "Landing reserve": "20%", "Size cap (m)": "1.4", "Cruise speed (km/h)": "60", "Voltage": "6S", "Battery chemistry": "Semi-solid", "Airframe": "Hexa", "Battery swap": "manual", "Avionics tier": "H7", "Design case": "Partly manufactured (cut carbon frame)" };
+function renderSens2() {
+  const sens = D.sensitivity, vars = [...new Set(sens.map(s => s.variable))];
+  const cols = 4, pw = 190, ph = 118, gx = 54, gy = 92, x0 = 52, y0 = 40, ymin = 2000, ymax = 5000;
+  const rows = Math.ceil(vars.length / cols), H = y0 + rows * (ph + gy) - 20;
+  const yv = (v, py) => py + ph - (Math.min(Math.max(v, ymin), ymax) - ymin) / (ymax - ymin) * ph;
+  let g = "";
+  vars.forEach((vn, k) => {
+    const px = x0 + (k % cols) * (pw + gx), py = y0 + Math.floor(k / cols) * (ph + gy), pts = sens.filter(s => s.variable === vn), n = pts.length;
+    const xs = j => n === 1 ? px + pw / 2 : px + 10 + j / (n - 1) * (pw - 20);
+    g += svgText(px, py - 22, vn, { fill: "var(--ink)", fs: 12, w: 600 });
+    [2500, 3500, 4500].forEach(v => { g += `<line x1="${px}" x2="${px + pw}" y1="${yv(v, py)}" y2="${yv(v, py)}" stroke="${v === 2500 ? "var(--big)" : "var(--line)"}"${v === 2500 ? ' stroke-dasharray="4 3"' : ""}/>`; if (k % cols === 0) g += svgText(px - 6, yv(v, py) + 4, "€" + (v / 1000).toFixed(1) + "k", { a: "end", fs: 10 }); });
+    const ok = pts.map((p, j) => p.cheapest ? `${xs(j)},${yv(p.cheapest, py)}` : null).filter(Boolean);
+    if (ok.length > 1) g += `<polyline points="${ok.join(" ")}" fill="none" stroke="var(--muted)" stroke-width="1.5"/>`;
+    pts.forEach((p, j) => {
+      ["A", "B1", "B2"].forEach(c => { const v = p.by_case && p.by_case[c]; if (v != null) g += `<circle cx="${xs(j) + (c === "A" ? -5 : c === "B1" ? 0 : 5)}" cy="${yv(v, py)}" r="2.6" fill="${CASECOL[c]}" fill-opacity=".85" data-tip="${esc(vn)} ${esc(p.setting)} · case ${c}: ${eur(v)}"/>`; });
+      const cur = CURSET[vn] === p.setting || /current/.test(p.setting);
+      if (p.cheapest) g += `<circle cx="${xs(j)}" cy="${yv(p.cheapest, py)}" r="${cur ? 6 : 4}" fill="${p.cheapest <= 2500 ? "var(--accent)" : "var(--big)"}" stroke="${cur ? "var(--ink)" : "none"}" stroke-width="1.5" data-tip="${esc(vn)} ${esc(p.setting)}: cheapest ${eur(p.cheapest)} · ${p.n_le_2500} designs ≤ €2,500 · ${esc(p.best_label || "")}"/>`;
+      else g += svgText(xs(j), py + 14, "none", { a: "middle", fs: 10, fill: "var(--big)" });
+      g += svgText(xs(j), py - 6, String(p.n_le_2500), { a: "middle", fs: 10.5, fill: p.n_le_2500 ? "var(--accent)" : "var(--dim)" });
+      const lab = String(p.setting).replace(" (current)", "").replace("Partly manufactured + DIY Li-ion pack (excluded 7 Dec)", "B2 excl.").replace("Partly manufactured + DIY Li-ion pack", "B2 excl.").replace("Partly manufactured (cut carbon frame)", "B1 cut frame").replace("Off-the-shelf", "A shelf").replace("certified chute only", "certified chute").replace("flight termination accepted", "flight term.").replace("no chute required", "no chute");
+      g += svgText(n > 1 && j === n - 1 ? px + pw : n > 1 && j === 0 ? px + 2 : xs(j), py + ph + 15 + (n > 4 && j % 2 ? 12 : 0), lab.length > 14 ? lab.slice(0, 13) + "…" : lab, { a: n > 1 && j === n - 1 ? "end" : n > 1 && j === 0 ? "start" : "middle", fs: 10 });
+    });
+  });
+  $("s2Multi").setAttribute("viewBox", `0 0 1000 ${H}`); $("s2Multi").innerHTML = g;
+  $("s2Legend").innerHTML = `<span><i style="background:var(--accent)"></i>cheapest ≤ €2,500</span><span><i style="background:var(--big)"></i>cheapest over €2,500</span>${["A", "B1", "B2"].map(c => `<span><i style="background:${CASECOL[c]};border-radius:50%"></i>Case ${c} · ${CASELAB[c]}</span>`).join("")}<span>Number above each point = designs ≤ €2,500</span>`;
+  $("s2Table").innerHTML = `<thead><tr><th>Variable</th><th>Setting</th><th class="r">Cheapest</th><th class="r">≤ €2,500</th><th class="r">Case A</th><th class="r">Case B1</th><th class="r">Case B2</th><th>Best design</th></tr></thead><tbody>${sens.map(s => `<tr><td class="sub">${esc(s.variable)}</td><td>${esc(s.setting)}</td><td class="r" style="color:${s.cheapest && s.cheapest <= 2500 ? "var(--accent)" : "var(--big)"}">${s.cheapest ? eur(s.cheapest) : "none"}</td><td class="r">${s.n_le_2500}</td>${["A", "B1", "B2"].map(c => `<td class="r">${s.by_case && s.by_case[c] != null ? eur(s.by_case[c]) : "–"}</td>`).join("")}<td class="sub">${esc(s.best_label || "")}</td></tr>`).join("")}</tbody>`;
+}
+
+/* ================= DESIGN CARDS (redesign: ≤3 hero stats, details in sheets) ================= */
+function cardRows(d) {
+  const s = d.specs, c = d.cost, dk = d.requirements_used && d.requirements_used.design_kg ? d.requirements_used.design_kg : 2.25;
+  return [["Performance", [[`Flight time at ${dk} kg`, f1(s.endurance_design_min) + " min"], ["Flight time, average sale", f1(BP(d, "0.54").endurance_min) + " min"], [`Delivery radius at ${dk} kg`, f1(s.delivery_radius_design_km) + " km"], ["Thrust/weight at 2.5 kg", String(s.thrust_to_weight.at_2_5)], ["Cruise", wind(s.cruise_kmh)]]],
+    ["Size and weight", [["Size (incl. props)", s.footprint_m.map(v => (+v).toFixed(2)).join(" × ") + " m"], ["Take-off mass", f1(s.mtow_kg_design) + " kg"], ["Case", CASELAB[d.case]]]],
+    ["Battery and safety", [["Battery", s.battery], ["Motor-out redundancy", s.redundant ? "yes (" + d.label.split(" ")[0].toLowerCase() + ")" : "no (quad) · mitigations on the POC tab"]]],
+    ["Cost", [["Landed on route L2", eur(c.landed_strict)], ["Landed on route L3", eur(c.landed_L3 || c.landed_export)], ["Landed on route L1", eur(c.landed_L1 || c.landed_export)], ["Cheapest basis", eur(c.landed_cheapest)], ["First unit incl. NL test pack", eur(c.first_unit_incl_test_pack || c.landed_strict)], ["Spare flight pack", c.spare_pack_eur ? eur(c.spare_pack_eur) : "–"]]]];
+}
+/* ---- Export: build-time Word + PDF packs (embedded as base64, see site/export/build_exports.py) ---- */
+let EXP = null;
+function expData() { if (EXP === null) { try { EXP = JSON.parse(document.getElementById("exports-data").textContent); } catch (e) { EXP = { items: {} }; } } return EXP; }
+function hasExport(id) { return !!document.getElementById("exports-data") && !!expData().items[id]; }
+const kb = b64 => Math.round(b64.length * 3 / 4 / 1024);
+function exportHtml(d) {
+  const it = expData().items[d.id];
+  return `<p class="rd-lead">A standalone pack for ${esc(d.id)} to share or edit: an image of the drone (3/4 and top view), key specs, the full parts list with buy links, cost totals, route L2 step by step, requirement levels, risks and sources. Made from the same data as this site.</p>
+  <div class="btnrow"><button class="btn primary" type="button" data-exp="${d.id}|docx">Word (.docx) · editable · ${kb(it.docx)} KB</button><button class="btn" type="button" data-exp="${d.id}|pdf">PDF · ${kb(it.pdf)} KB</button></div>
+  <p class="sub">The Word file also opens in Google Docs (Drive → New → File upload, then Open with Google Docs). Data version ${esc(expData().hash || "")}, ${esc(expData().date || "")}.</p>`;
+}
+function downloadExport(id, kind) {
+  const it = expData().items[id]; if (!it) return;
+  const bin = atob(it[kind]), u8 = new Uint8Array(bin.length); for (let i = 0; i < bin.length; i++) u8[i] = bin.charCodeAt(i);
+  const blob = new Blob([u8], { type: kind === "pdf" ? "application/pdf" : "application/vnd.openxmlformats-officedocument.wordprocessingml.document" });
+  const a = document.createElement("a"); a.href = URL.createObjectURL(blob); a.download = it.name + "." + kind; document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 4000);
+}
+document.addEventListener("click", e => {
+  const x = e.target.closest("[data-export]"); if (x) { const d = BY.get(x.dataset.export); modalOpen(`${d.id} · export`, "Export parts and build pack", exportHtml(d)); return; }
+  const y = e.target.closest("[data-exp]"); if (y) { const [id, kind] = y.dataset.exp.split("|"); downloadExport(id, kind); const t = y.textContent; y.textContent = "Downloaded ✓"; setTimeout(() => { if (y.isConnected) y.textContent = t; }, 1800); }
+});
+function specsHtml(d) {
+  const ch = D.requirement_changes[d.id] || d.requirement_changes || [], f = d.specs.fails_against_current_requirements || [], cap = d.id.startsWith("V1") ? 5000 : 2500;
+  return `<p class="rd-lead">${esc(d.role)}</p>${d.condition ? `<div class="rd-callout warn"><b>Condition:</b> ${esc(d.condition.lever)} → <b>${eur(d.condition.cost)}</b> (${d.condition.cost <= cap ? eur(cap - d.condition.cost) + " under the cap" : eur(d.condition.cost - cap) + " over"}). Needs ${esc(d.condition.needs)}.</div>` : ""}
+  <div class="rd-specs">${cardRows(d).map(([g, rows]) => `<section><h4>${g}</h4><dl>${rows.map(r => `<dt>${r[0]}</dt><dd>${esc(r[1])}</dd>`).join("")}</dl></section>`).join("")}
+  <section><h4>Requirements</h4>${ch.length ? `<p class="sub">POC-only requirement changes:</p><ul class="sub tidy">${ch.map(x => `<li>${esc(x.req)}: ${esc(x.proposed)}</li>`).join("")}</ul><p><a href="#" data-goto="requirements" data-anchor="r2ch-${d.id}">Why these changes →</a></p>` : f.length ? `<p class="sub"><b>Falls short:</b> ${esc(f.join("; "))}</p>` : `<p class="sub">Meets every current requirement.</p>`}</section>
+  <section><h4>Risks (${d.risks.length})</h4><ul class="sub tidy">${d.risks.map(r => `<li>${esc(r)}</li>`).join("")}</ul></section></div>
+  <div class="btnrow"><button class="btn primary" type="button" data-3d="${d.id}">View 3D model</button><button class="btn" type="button" data-parts="${d.id}">Parts list (${d.bom.length})</button></div>`;
+}
+function card(d, best, group) {
+  const s = d.specs, c = d.cost, dk = d.requirements_used && d.requirements_used.design_kg ? d.requirements_used.design_kg : 2.25;
+  const v1 = d.id.startsWith("V1"), cap = v1 ? 5000 : 2500;
+  const fwd = d.condition ? ((d.condition.lever.match(/€\s?([\d,]+)/) || [])[1] || "") : "";
+  const badge = best ? `<span class="rd-badge mint">${v1 ? "Recommended" : "The POC"}</span>` : (d.condition && d.condition.fits ? `<span class="rd-badge amber">Fits if forwarder ≤ €${fwd}</span>` : (c.landed_strict > cap ? '<span class="rd-badge coral">Over cap</span>' : ""));
+  const stats = [[f1(s.endurance_design_min), "min", `flight at ${dk} kg`], [f1(s.delivery_radius_design_km), "km", "delivery radius"], [(+s.footprint_m[0]).toFixed(2), "m", "size incl. props"]];
+  const name = d.label.split(" · ")[0];
+  return `<article class="dcard rd-card${best ? " best" : ""}" id="card-${d.id}">
+    <header><span class="rd-eyebrow">${esc(d.id)}${badge}</span><h3>${esc(name)}</h3></header>
+    <div class="rd-price"><b data-count>${eur(c.landed_strict)}</b><span>${c.landed_strict <= cap ? eur(cap - c.landed_strict) + " under the " + eur(cap) + " cap" : eur(c.landed_strict - cap) + " over the " + eur(cap) + " cap"}</span></div>
+    <div class="rd-stats">${stats.map(([v, u, l]) => `<div><b>${v}<small>${u}</small></b><span>${l}</span></div>`).join("")}</div>
+    <div class="rd-actions"><button class="rd-pill primary" type="button" data-specs="${d.id}" aria-haspopup="dialog">Specs</button><button class="rd-pill" type="button" data-3d="${d.id}" aria-haspopup="dialog">3D</button><button class="rd-pill" type="button" data-parts="${d.id}" aria-haspopup="dialog">Parts</button>${hasExport(d.id) ? `<button class="rd-pill" type="button" data-export="${d.id}" aria-haspopup="dialog">Export</button>` : ""}${group ? `<button class="rd-pill" type="button" data-compare="${group}" aria-haspopup="dialog">Compare</button>` : ""}</div>
+  </article>`;
+}
+function compareHtml(ids) {
+  const cols = ids.map(i => BY.get(i)).filter(Boolean);
+  const groups = cols.map(cardRows);
+  return `<div class="scroll"><table class="rd-cmp"><thead><tr><th></th>${cols.map(d => `<th class="r">${esc(d.id)}${d.id === D.poc_best ? " (POC)" : ""}</th>`).join("")}</tr></thead>${groups[0].map(([g, rows], gi) => `<tbody><tr class="g"><th colspan="${cols.length + 1}">${g}</th></tr>${rows.map((r, ri) => `<tr><td class="sub">${r[0].replace(/at [\d.]+ kg/, "at design load")}</td>${groups.map(G => `<td class="r">${esc(G[gi][1][ri][1])}</td>`).join("")}</tr>`).join("")}</tbody>`).join("")}</table></div>`;
+}
+const CMP = {};
+document.addEventListener("click", e => {
+  const sp = e.target.closest("[data-specs]"); if (sp) { const d = BY.get(sp.dataset.specs); modalOpen(`${d.id} · specs`, d.label.split(" · ")[0], `<p class="sub" style="margin:0">${esc(d.label)}</p>` + specsHtml(d)); return; }
+  const cp = e.target.closest("[data-compare]"); if (cp) { const ids = CMP[cp.dataset.compare] || []; modalOpen("Compare", ids.join(" · "), compareHtml(ids)); }
+});
+function renderPoc2() {
+  CMP.poc = D.poc_top3.map(d => d.id); $("p2Cards").innerHTML = D.poc_top3.map(d => card(d, d.id === D.poc_best, "poc")).join("");
+  const PT = D.paths_to_budget || [];
+  if ($("p2Paths")) $("p2Paths").innerHTML = `<thead><tr><th>Lever</th><th class="r">At current requirements</th><th class="r">Fits ≤ €2,500 at</th><th>Requirement impact</th><th class="r">Flight / radius at design</th><th>Realism</th></tr></thead><tbody>` +
+    PT.map(p => `<tr><td><b>${esc(p.lever)}</b><div class="sub">${esc(p.note || "")}</div></td><td class="r">${p.cost_current_requirements ? eur(p.cost_current_requirements) : "–"}</td><td class="r">${p.fits ? `<b>${eur(p.cost_fit)}</b> <span class="sub">case ${esc(p.case)}</span>` : '<span class="tag t-big">no</span>'}</td><td class="sub">${esc(p.requirement_impact || "")}</td><td class="r">${p.flight_min ? f1(p.flight_min) + " min · " + f1(p.radius_km) + " km" : "–"}</td><td class="sub">${esc(p.realism || "")}</td></tr>`).join("") + "</tbody>";
+  const XD = D.excluded_diy || [];
+  if ($("p2Diy")) $("p2Diy").innerHTML = XD.length ? XD.map(d => `<p><b>${esc(d.id.replace("X-", ""))} (before 7 Dec)</b> · ${esc(d.label)}</p><p class="sub">Landed ${eur(d.cost.landed_strict)} strict · ${eur(d.cost.landed_export)} export · ${eur(d.cost.landed_cheapest)} cheapest · ${f1(d.specs.endurance_design_min)} min and ${f1(d.specs.delivery_radius_design_km)} km at ${(d.requirements_used && d.requirements_used.design_kg) || 2.25} kg. ${esc(d.role)}.</p>`).join("") : '<p class="sub">None.</p>';
+  const L = 120, sc = 760 / 3500; let g = "";
+  [0, 500, 1000, 1500, 2000, 2500, 3000, 3500].forEach(v => { g += `<line x1="${L + v * sc}" x2="${L + v * sc}" y1="14" y2="${24 + D.poc_top3.length * 58}" stroke="${v === 2500 ? "var(--big)" : "var(--line)"}"${v === 2500 ? ' stroke-dasharray="4 3"' : ""}/>` + svgText(L + v * sc, 10, v === 2500 ? "€2,500 cap" : "€" + n0(v), { a: "middle", fs: 10.5, fill: v === 2500 ? "var(--big)" : "var(--muted)" }); });
+  D.poc_top3.forEach((d, i) => { const c = d.cost, y = 26 + i * 58; let x = L;
+    g += svgText(L - 10, y + 16, d.id, { a: "end", fill: "var(--ink)", w: 600, fs: 13 }) + svgText(L - 10, y + 31, d.id === D.poc_best ? "the POC" : "2nd option", { a: "end", fs: 10.5 });
+    RB(c).forEach(([l, v, col]) => { g += `<rect x="${x}" y="${y}" width="${v * sc}" height="24" fill="${col}" fill-opacity=".85" data-tip="${d.id} ${l}: ${eur(v)}"/>`; x += v * sc; });
+    g += svgText(x + 8, y + 16, eur(c.landed_strict), { fill: "var(--ink)", fs: 12.5, w: 600 });
+    [["L3", c.landed_L3], ["L1", c.landed_L1]].forEach(([l, v], k) => { g += `<line x1="${L + v * sc}" x2="${L + v * sc}" y1="${y + 27}" y2="${y + 36}" stroke="var(--ink)" stroke-opacity=".6"/>` + svgText(L + v * sc + (k ? 4 : -4), y + 46, `${l} ${eur(v)}`, { fs: 10, a: k ? "start" : "end" }); }); });
+  $("p2CostChart").setAttribute("viewBox", `0 0 1000 ${30 + D.poc_top3.length * 58}`); $("p2CostChart").innerHTML = g;
+  $("p2CostLegend").innerHTML = RB(D.poc_top3[0].cost).map(([l, v, col]) => `<span><i style="background:${col}"></i>${l}</span>`).join("");
+  const PV = D.previous_poc_recosted || [];
+  if ($("p2Prev")) $("p2Prev").innerHTML = `<thead><tr><th>Design (6 Dec pick)</th><th class="r">Was: direct to Aruba</th><th class="r">Now: strict</th><th class="r">Now: VAT reclaimed</th><th class="r">Now: cheapest</th></tr></thead><tbody>${PV.map(d => `<tr><td><b>${esc(d.id.replace("prev-", ""))}</b> <span class="sub">${esc(d.label)}</span></td><td class="r">${eur(d.previous_cost_direct_route.landed_strict)}</td><td class="r" style="color:var(--big)">${eur(d.cost.landed_strict)}</td><td class="r">${eur(d.cost.landed_export)}</td><td class="r">${eur(d.cost.landed_cheapest)}</td></tr>`).join("")}</tbody>`;
+  const X = D.x650_testbed || []; const best = X.slice().sort((a, b) => b.endurance_at_0_54 - a.endurance_at_0_54)[0];
+  $("p2X650").innerHTML = `<b>The team's Holybro X650.</b> Evaluated as a concept: at the 2.25 kg design payload its thrust-to-weight is only ${X.map(x => x.tw_at_2_25).join("–")} (2.0 needed), so it lifts about ${Math.max(...X.map(x => x.max_payload_kg_at_tw2))} kg safely. With ${best ? esc(best.battery) + " (+" + eur(best.marginal_cost_landed) + ") it flies about " + f1(best.endurance_at_0_54) + " min with an average 0.54 kg order" : "a bigger pack it flies short light-load hops"}. Keep it as the test bed for software, camera landing and swap trials, not as the POC.`;
+}
+
+/* ================= V1 ================= */
+function renderV1() {
+  const L = D.v1_top3, A = D.v1_alternatives || [], P1 = BY.get(D.poc_best);
+  CMP.v1 = [D.poc_best, ...L.map(d => d.id), ...A.map(d => d.id)]; $("v1Cards").innerHTML = [...L.map((d, i) => card(d, i === 0, "v1")), ...A.map(d => card(d, false, "v1"))].join("");
+  const bestR = L.slice().sort((a, b) => b.specs.delivery_radius_design_km - a.specs.delivery_radius_design_km)[0], bestE = L.slice().sort((a, b) => b.specs.endurance_design_min - a.specs.endurance_design_min)[0], cheap = L.slice().sort((a, b) => a.cost.landed_strict - b.cost.landed_strict)[0];
+  $("v1Kpis").innerHTML = [[eur(cheap.cost.landed_strict) + "–" + eur(Math.max(...L.map(d => d.cost.landed_strict))).slice(1), "V1 top 3, landed"], [f1(bestR.specs.delivery_radius_design_km) + " km", "longest delivery radius (" + bestR.id + ")"], [f1(bestE.specs.endurance_design_min) + " min", "longest flight at 2.25 kg (" + bestE.id + ")"], [Math.max(...L.map(d => d.specs.footprint_m[0])).toFixed(2) + " m", "largest size, under 1.4 m"], [eur(q.feVd + q.feVk) + "/mo", "drone + dock subscription"]]
+    .map(([b, s], i) => `<div class="kpi${i === 0 ? " accent" : ""}"><b>${b}</b><span>${s}</span></div>`).join("");
+  const cols = [P1, ...L, ...A];
+  const R = [["Role", d => esc(d.role)], ["Case", d => d.case], ["Landed cost (strict)", d => `<b>${eur(d.cost.landed_strict)}</b>`], ["Battery", d => esc(d.specs.battery)], ["Flight time at 2.25 kg", d => f1(d.specs.by_payload["2.25"].endurance_min) + " min"], ["Flight time, average sale", d => f1(BP(d, "0.54").endurance_min) + " min"], ["Delivery radius at 2.25 kg", d => f1(d.specs.by_payload["2.25"].radius_deliver_km_27) + " km"], ["Size", d => d.specs.footprint_m[0] + " m"], ["Take-off mass", d => f1(d.specs.mtow_kg_design) + " kg"], ["Cruise", d => wind(d.specs.cruise_kmh)], ["Avionics", d => /Pixhawk/.test(d.label) ? "Pixhawk 6C + SiK + LTE" : "H7 + LTE"], ["Battery swap", d => /auto/.test(d.label) ? "automatic cassette (dock)" : "manual quick-release"]];
+  $("v1Compare").classList.add("v1cmp"); $("v1Compare").innerHTML = `<thead><tr><th></th>${cols.map(d => `<th class="r">${esc(d.id)}${d.id === D.poc_best ? " (POC)" : ""}</th>`).join("")}</tr></thead><tbody>${R.map(([l, f]) => `<tr><td class="sub">${l}</td>${cols.map(d => `<td class="r">${f(d)}</td>`).join("")}</tr>`).join("")}</tbody>`;
+  // flight time vs payload chart
+  const W = 1000, H = 300, Lm = 60, Rm = 200, T = 20, Bm = 40, kgs = ["0.0", "0.54", "2.0", "2.25", "2.5"];
+  const sx = k => Lm + k / 2.5 * (W - Lm - Rm), sy = v => T + (1 - (v - 15) / 40) * (H - T - Bm);
+  const palette = ["var(--accent)", "var(--violet)", "var(--c5)", "var(--c3)", "var(--heavy)"];
+  let g = ""; [20, 30, 40, 50].forEach(v => { g += `<line x1="${Lm}" x2="${W - Rm}" y1="${sy(v)}" y2="${sy(v)}" stroke="var(--line)"/>` + svgText(Lm - 8, sy(v) + 4, v + " min", { a: "end", fs: 10.5 }); });
+  g += `<line x1="${Lm}" x2="${W - Rm}" y1="${sy(25)}" y2="${sy(25)}" stroke="var(--big)" stroke-dasharray="4 3"/>` + svgText(Lm + 6, sy(25) + 14, "25 min requirement", { fs: 10.5, fill: "var(--big)" });
+  [0, 0.5, 1, 1.5, 2, 2.5].forEach(k => { g += svgText(sx(k), H - Bm + 18, k + " kg", { a: "middle", fs: 10.5 }); });
+  const ly = cols.map((d, i) => [i, sy(d.specs.by_payload["2.5"].endurance_min) + 4]).sort((a, b) => a[1] - b[1]);
+  for (let k = 1; k < ly.length; k++) if (ly[k][1] - ly[k - 1][1] < 14) ly[k][1] = ly[k - 1][1] + 14;
+  const LY = Object.fromEntries(ly);
+  cols.forEach((d, i) => { const pts = kgs.map(k => [sx(+k), sy(d.specs.by_payload[k].endurance_min)]); const col = palette[i % palette.length];
+    g += `<polyline points="${pts.map(p => p.join(",")).join(" ")}" fill="none" stroke="${col}" stroke-width="${i === 0 ? 2.5 : 2}"${i === 0 ? ' stroke-dasharray="6 4"' : ""}/>` + pts.map((p, j) => `<circle cx="${p[0]}" cy="${p[1]}" r="3" fill="${col}" data-tip="${d.id} at ${kgs[j]} kg: ${f1(d.specs.by_payload[kgs[j]].endurance_min)} min, ${f1(d.specs.by_payload[kgs[j]].radius_deliver_km_27)} km"/>`).join("") +
+      svgText(W - Rm + 10, LY[i], `${d.id}${i === 0 ? " (POC)" : ""} · ${f1(d.specs.by_payload["2.5"].endurance_min)} min`, { fs: 11, fill: col }); });
+  g += svgText(Lm, 12, "Flight time against package weight", { fill: "var(--ink)", fs: 12, w: 600 });
+  $("v1Chart").innerHTML = g;
+}
+function renderV1Econ() {
+  const v = SEGS.map(s => ({ s, e: econ(s, true) })), ok = v.filter(x => x.e.pay != null).sort((a, b) => a.e.pay - b.e.pay);
+  $("v1Econ").innerHTML = [[eur(q.suV), `startup fee (drone ${eur(vSplit()[0])} + dock ${eur(vSplit()[1])})`], [eur(q.feVd) + "/mo", "drone subscription"], [eur(q.feVk) + "/mo", "dock subscription"], [eur(q.hwV + q.hwK), "drone + dock hardware to repay"], [ok.length ? f1(ok[0].e.pay) + " mo" : "–", "fastest payback (" + (ok.length ? ok[0].s.segment : "–") + ")"]]
+    .map(([b, s], i) => `<div class="kpi${i === 0 ? " accent" : ""}"><b>${b}</b><span>${s}</span></div>`).join("");
+}
+
+/* ================= MODALS: parts + 3D ================= */
+let mOpen = null;
+let mRet = null;
+function modalOpen(kick, title, html, onClose) { if ($("mBack").hidden) mRet = document.activeElement; if (mOpen) { const f = mOpen; mOpen = null; f(); } $("mKick").textContent = kick; $("mTitle").textContent = title; $("mBody").innerHTML = html; $("mBody").scrollTop = 0; $("mBack").hidden = false; $("mBack").classList.remove("in"); void $("mBack").offsetWidth; $("mBack").classList.add("in"); mOpen = onClose || null; document.body.style.overflow = "hidden"; setTimeout(() => $("mClose").focus(), 0); }
+window.rdSheet = (k, t, h, c) => modalOpen(k, t, h, c);
+window.rdClose = () => { if (!$("mBack").hidden) modalClose(); };
+$("mBack").addEventListener("click", e => { if (e.target.closest("[data-goto]")) modalClose(); });
+function modalClose() { $("mBack").classList.remove("in"); const done = () => { $("mBack").hidden = true; $("mBody").innerHTML = ""; document.body.style.overflow = ""; if (mRet && mRet.focus) { try { mRet.focus({ preventScroll: true }); } catch (e) {} } mRet = null; };
+  if (mOpen) { const f = mOpen; mOpen = null; f(); }
+  if (matchMedia("(prefers-reduced-motion: reduce)").matches) done(); else setTimeout(done, 220); }
+$("mBack").addEventListener("keydown", e => { if (e.key !== "Tab") return; const F = [...$("mBack").querySelectorAll('button,[href],input,select,textarea,summary,[tabindex]:not([tabindex="-1"])')].filter(x => x.offsetParent !== null); if (!F.length) return; const a = F[0], z = F[F.length - 1]; if (e.shiftKey && document.activeElement === a) { e.preventDefault(); z.focus(); } else if (!e.shiftKey && document.activeElement === z) { e.preventDefault(); a.focus(); } });
+$("mClose").addEventListener("click", modalClose);
+$("mBack").addEventListener("click", e => { if (e.target === $("mBack")) modalClose(); });
+document.addEventListener("keydown", e => { if (e.key === "Escape" && !$("mBack").hidden) modalClose(); });
+function partsHtml(d) {
+  const exb = hasExport(d.id) ? `<div class="rd-exbar"><span>Export this list as a standalone pack</span><button class="btn" type="button" data-exp="${d.id}|docx">Word (.docx)</button><button class="btn" type="button" data-exp="${d.id}|pdf">PDF</button></div>` : "";
+  const c = d.cost, tot = d.bom.reduce((a, b) => a + (b.total_eu || 0), 0), totc = d.bom.reduce((a, b) => a + (b.total_cheapest || 0), 0);
+  const bs = c.breakdown.strict;
+  const bsx = [["Shipping parts to NL + EU import", bs.inbound_shipping + bs.nl_import_duty + bs.nl_import_vat + bs.nl_clearance], ["Assembly consumables, carton, UN box (NL)", bs.consumables_packaging], ["Drone NL → Aruba by PostNL (no battery)", bs.outbound_drone], ["Battery US → Miami forwarder → Amerijet DG (estimate, quote pending)", bs.battery_freight], ["Aruba duty + taxes, drone (19.84% of goods + freight)", bs.drone_aruba_duty], ["Aruba duty + taxes, battery", bs.battery_aruba_duty], ["Aruba clearance, 2 imports", (bs.drone_aruba_clearance || 0) + (bs.battery_aruba_clearance || 0)]];
+  return exb + `<div class="totals"><div><b>${eur(bs.drone_goods)}</b><span>drone parts, EU incl. VAT</span></div><div><b>${eur(bs.battery_goods)}</b><span>flight battery, US ex VAT</span></div><div><b>${eur(bs.inbound_shipping + bs.nl_import_duty + bs.nl_import_vat + bs.nl_clearance + bs.consumables_packaging)}</b><span>to NL + assembly</span></div><div><b>${eur(bs.outbound_drone + bs.battery_freight)}</b><span>to Aruba (PostNL + DG cargo)</span></div><div><b>${eur(bs.aruba_duty_taxes + bs.aruba_clearance)}</b><span>Aruba duty, taxes, clearance</span></div><div class="acc"><b>${eur(c.landed_strict)}</b><span>landed on L2 · cap ${d.id.startsWith("V1") ? "€5,000" : "€2,500"}</span></div><div><b>${eur(c.first_unit_incl_test_pack)}</b><span>first unit incl. €135 test pack</span></div><div><b>${eur(c.landed_L3)} · ${eur(c.landed_L1)}</b><span>on L3 · on L1</span></div></div>
+  <div class="scroll"><table class="parts"><thead><tr><th>Part</th><th class="nm">Product</th><th class="r">Qty</th><th class="r">Unit €</th><th class="r">Total €</th><th class="r">Cheapest total</th><th>Shop</th><th>Status</th></tr></thead><tbody>${d.bom.map(b => `<tr><td>${esc(b.part)}</td><td class="nm">${esc(b.name)}${b.notes ? `<div class="sub">${esc(b.notes)}</div>` : ""}</td><td class="r">${+b.qty % 1 ? (+b.qty).toFixed(2) : b.qty}</td><td class="r">${(+b.unit_eu).toFixed(2)}</td><td class="r">${(+b.total_eu).toFixed(2)}</td><td class="r">${b.total_cheapest == null ? "–" : (+b.total_cheapest).toFixed(2)}</td><td>${b.url ? `<a href="${esc(b.url)}" target="_blank" rel="noopener">${esc(b.shop || "link")} ↗</a>` : esc(b.shop || "–")}</td><td>${b.estimate ? '<span class="tag t-amber" data-tip="no single product page; estimated">estimate</span>' : '<span class="tag t-mint" data-tip="' + esc(b.url_status || "") + '">verified</span>'}</td></tr>`).join("")}</tbody><tfoot><tr><td colspan="4">Parts total</td><td class="r">${tot.toFixed(2)}</td><td class="r">${totc.toFixed(2)}</td><td colspan="2" class="sub">EU retail incl. VAT · cheapest excl. VAT</td></tr></tfoot></table></div>
+  <h4 style="margin:14px 0 6px">Shipping, duty and clearance lines</h4><div class="scroll"><table class="parts"><thead><tr><th>Line</th><th class="r">€</th></tr></thead><tbody>${bsx.map(r => `<tr><td>${esc(r[0])}</td><td class="r">${eur(r[1] || 0)}</td></tr>`).join("")}<tr><td><b>Landed on route L2</b></td><td class="r"><b>${eur(c.landed_strict)}</b></td></tr><tr><td class="sub">One-off, stays in NL: test pack for the NL test flights</td><td class="r sub">${eur((c.first_unit_incl_test_pack || c.landed_strict) - c.landed_strict)}</td></tr><tr><td class="sub">Spare flight pack (optional, same route)</td><td class="r sub">${eur(c.spare_pack_eur || 0)}</td></tr></tbody></table></div>
+  <p class="sub">Route L2 (the cap applies): drone parts at EU retail incl. 21% Dutch VAT, shipped to the Netherlands, assembled and test-flown there with a test pack, then sent to Aruba by PostNL without battery; the flight battery is bought ex VAT from a US shop, sent by ground to a Miami dangerous-goods forwarder and flown to Aruba by Amerijet. Each import pays 19.84% Aruba duty + taxes on goods + freight and ~€30 clearance. Links open the shop in a new tab; prices checked 6–7 Dec 2026, freight estimated 7 Dec 2026.</p>`;
+}
+document.addEventListener("click", e => {
+  const p = e.target.closest("[data-parts]"); if (p) { const d = BY.get(p.dataset.parts); modalOpen(`${d.id} · parts list`, d.label, partsHtml(d)); return; }
+  const m = e.target.closest("[data-3d]"); if (m) { open3d(BY.get(m.dataset["3d"])); }
+});
+
+/* ---- 3D ---- */
+let THREEP = null;
+function loadThree() {
+  if (window.THREE) return Promise.resolve(window.THREE);
+  if (THREEP) return THREEP;
+  THREEP = new Promise((res, rej) => { const s = document.createElement("script"); s.src = "https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"; const to = setTimeout(() => rej(new Error("timeout")), 8000);
+    s.onload = () => { clearTimeout(to); window.THREE ? res(window.THREE) : rej(new Error("no THREE")); }; s.onerror = () => { clearTimeout(to); rej(new Error("load")); }; document.head.appendChild(s); });
+  THREEP.catch(() => { THREEP = null; });
+  return THREEP;
+}
+function svgViews(d) {
+  const g = d.geometry, pr = g.prop_diameter_mm / 2, bp = g.body_plate_mm, bx = g.box_mm, bc = g.battery_cassette_mm, M = g.motor_positions_m.map(p => [p[0] * 1000, p[1] * 1000]);
+  const ext = Math.max(...M.map(p => Math.hypot(p[0], p[1]))) + pr + 40, s = 300 / ext, cx = 320, cy = 320;
+  let top = `<svg viewBox="0 0 640 660" role="img" aria-label="Top view of ${esc(d.id)}">`;
+  top += svgText(16, 24, "TOP VIEW", { fs: 11, fill: "var(--accent)" });
+  M.forEach(p => { top += `<line x1="${cx}" y1="${cy}" x2="${cx + p[0] * s}" y2="${cy - p[1] * s}" stroke="#4a515c" stroke-width="${Math.max(2, g.arm_diameter_mm * s)}" stroke-linecap="round"/>`; });
+  M.forEach(p => { top += `<circle cx="${cx + p[0] * s}" cy="${cy - p[1] * s}" r="${pr * s}" fill="rgba(143,212,180,.07)" stroke="rgba(143,212,180,.55)" stroke-dasharray="4 3"/><circle cx="${cx + p[0] * s}" cy="${cy - p[1] * s}" r="${Math.max(5, 28 * s)}" fill="#9aa1ab"/>`; });
+  top += `<rect x="${cx - bx[0] / 2 * s}" y="${cy - bx[1] / 2 * s}" width="${bx[0] * s}" height="${bx[1] * s}" fill="none" stroke="#e3e6ea" stroke-opacity=".5" stroke-dasharray="6 4"/>`;
+  const hex = [...Array(6)].map((_, i) => { const a = Math.PI / 6 + i * Math.PI / 3, r = bp[0] / 2 * s; return `${cx + r * Math.cos(a)},${cy + r * Math.sin(a)}`; }).join(" ");
+  top += `<polygon points="${hex}" fill="#2b2f36" stroke="#8fd4b4" stroke-opacity=".5"/><rect x="${cx - bc[0] / 2 * s}" y="${cy - bc[1] / 2 * s}" width="${bc[0] * s}" height="${bc[1] * s}" fill="#d9a75b" fill-opacity=".85" rx="3"/>`;
+  const fx = d.specs.footprint_m[0] * 1000 * s;
+  top += `<line x1="${cx - fx / 2}" x2="${cx + fx / 2}" y1="645" y2="645" stroke="#9aa1ab"/><line x1="${cx - fx / 2}" x2="${cx - fx / 2}" y1="638" y2="652" stroke="#9aa1ab"/><line x1="${cx + fx / 2}" x2="${cx + fx / 2}" y1="638" y2="652" stroke="#9aa1ab"/>` + svgText(cx, 636, `${d.specs.footprint_m[0]} m incl. props`, { a: "middle", fs: 11, fill: "#e3e6ea" });
+  top += "</svg>";
+  const gh = g.landing_gear_height_mm, s2 = 300 / ext, base = 440, by = base - gh * s2;
+  let side = `<svg viewBox="0 0 640 660" role="img" aria-label="Side view of ${esc(d.id)}">` + svgText(16, 24, "SIDE VIEW", { fs: 11, fill: "var(--accent)" });
+  side += `<line x1="20" x2="620" y1="${base}" y2="${base}" stroke="#3a4049"/>`;
+  const xs = M.map(p => p[0]); const xmin = Math.min(...xs), xmax = Math.max(...xs);
+  side += `<rect x="${cx - bp[0] / 2 * s2}" y="${by - 40 * s2}" width="${bp[0] * s2}" height="${44 * s2}" fill="#2b2f36" stroke="#8fd4b4" stroke-opacity=".4"/>`;
+  side += `<rect x="${cx - bc[0] / 2 * s2}" y="${by - 40 * s2 - bc[2] * s2}" width="${bc[0] * s2}" height="${bc[2] * s2}" fill="#d9a75b" fill-opacity=".85" rx="2"/>`;
+  side += `<line x1="${cx + xmin * s2}" x2="${cx + xmax * s2}" y1="${by - 20 * s2}" y2="${by - 20 * s2}" stroke="#4a515c" stroke-width="${Math.max(2, g.arm_diameter_mm * s2)}"/>`;
+  [xmin, xmax, 0].forEach(x => { side += `<rect x="${cx + x * s2 - 14 * s2}" y="${by - 20 * s2 - 40 * s2}" width="${28 * s2}" height="${40 * s2}" fill="#9aa1ab"/><line x1="${cx + x * s2 - pr * s2}" x2="${cx + x * s2 + pr * s2}" y1="${by - 64 * s2}" y2="${by - 64 * s2}" stroke="rgba(143,212,180,.7)" stroke-width="2"/>`; });
+  side += `<rect x="${cx - bx[0] / 2 * s2}" y="${by + 30 * s2}" width="${bx[0] * s2}" height="${bx[2] * s2}" fill="#e3e6ea" fill-opacity=".14" stroke="#e3e6ea" stroke-opacity=".6"/>` + svgText(cx, by + 30 * s2 + bx[2] * s2 / 2 + 4, "box 40 × 30 × 25 cm", { a: "middle", fs: 11, fill: "#e3e6ea" });
+  [-1, 1].forEach(k => { side += `<line x1="${cx + k * 120 * s2}" y1="${by}" x2="${cx + k * 230 * s2}" y2="${base}" stroke="#6b727c" stroke-width="3"/>`; });
+  side += svgText(cx, base + 22, `gear ${gh} mm · rotor tips ${d.specs.footprint_m[0]} m`, { a: "middle", fs: 11 }) + "</svg>";
+  return `<div class="svgviews">${top}${side}</div>`;
+}
+function open3d(d) {
+  const g = d.geometry;
+  const html = `<div class="vbar"><button class="btn" type="button" id="v3Rot" aria-pressed="true">Auto-rotate: on</button><button class="btn" type="button" id="v3Reset">Reset view</button><button class="btn" type="button" id="v3Svg">Top / side drawing</button><span class="sub">Drag to orbit · scroll or pinch to zoom</span></div>
+    <div class="v3d" id="v3d"><div class="ld" id="v3Ld">Loading 3D viewer…</div><div class="ov">${esc(d.id)} · wheelbase ${g.wheelbase_mm} mm · ${g.arm_count} arms · ${g.prop_diameter_in}″ props · ${d.specs.footprint_m[0]} × ${d.specs.footprint_m[1]} m · ${f1(d.specs.mtow_kg_design)} kg</div></div>
+    <div id="v3SvgBox" hidden>${svgViews(d)}</div>
+    <p class="sub">Drawn to scale from the design geometry (mm). Battery: ${esc(d.specs.battery)} (${esc(g.battery_position)}). Box ${g.box_mm.join(" × ")} mm, ${esc(g.box_position)}.</p>`;
+  let stop = () => {};
+  modalOpen(`${d.id} · 3D model`, d.label, html, () => stop());
+  $("v3Svg").addEventListener("click", () => { const b = $("v3SvgBox"); b.hidden = !b.hidden; $("v3Svg").textContent = b.hidden ? "Top / side drawing" : "Hide drawing"; });
+  loadThree().then(T => { if ($("mBack").hidden || !$("v3d")) return; stop = build3d(T, d); }).catch(() => {
+    if (!$("v3d")) return; $("v3d").style.display = "none"; $("v3SvgBox").hidden = false; $("v3Svg").hidden = true; $("v3Rot").hidden = true; $("v3Reset").hidden = true;
+    $("v3SvgBox").insertAdjacentHTML("beforebegin", '<p class="sub" id="v3Off">The 3D viewer needs internet (three.js from cdnjs). Showing the scale drawing instead.</p>'); });
+}
+function build3d(T, d) {
+  const host = $("v3d"), ld = $("v3Ld"); if (ld) ld.remove();
+  const g = d.geometry, mm = v => v / 1000;
+  const W = () => host.clientWidth, H = () => host.clientHeight;
+  const ren = new T.WebGLRenderer({ antialias: true, alpha: true }); ren.setPixelRatio(Math.min(2, devicePixelRatio || 1)); ren.setSize(W(), H()); host.appendChild(ren.domElement);
+  const sc = new T.Scene(), cam = new T.PerspectiveCamera(35, W() / H(), 0.01, 50);
+  sc.add(new T.HemisphereLight(0xdfe6ee, 0x1a1d22, 0.85)); const dl = new T.DirectionalLight(0xffffff, 0.85); dl.position.set(2, 3, 1.5); sc.add(dl); const dl2 = new T.DirectionalLight(0x8fd4b4, 0.25); dl2.position.set(-2, 1, -2); sc.add(dl2);
+  const mat = (c, o = {}) => new T.MeshStandardMaterial(Object.assign({ color: c, roughness: 0.55, metalness: 0.25 }, o));
+  const carbon = mat(0x2b2f36, { roughness: 0.4 }), motorM = mat(0x9aa1ab, { metalness: 0.6, roughness: 0.35 }), propM = mat(0x3a3f47, { roughness: 0.5 }), accent = mat(0x8fd4b4, { emissive: 0x1c3a2f, roughness: 0.4 }), batt = mat(0xd9a75b, { roughness: 0.6 }), boxM = mat(0xe3e6ea, { roughness: 0.85, metalness: 0, transparent: true, opacity: 0.9 }), gearM = mat(0x6b727c);
+  const drone = new T.Group(); sc.add(drone);
+  const gh = mm(g.landing_gear_height_mm), bodyY = gh, plate = mm(g.body_plate_mm[0]) / 2, armY = bodyY + 0.03;
+  [0, 0.045].forEach(dy => { const p = new T.Mesh(new T.CylinderGeometry(plate, plate, 0.004, 6), carbon); p.position.y = bodyY + dy; p.rotation.y = Math.PI / 6; drone.add(p); });
+  for (let i = 0; i < 6; i++) { const a = i * Math.PI / 3, st = new T.Mesh(new T.CylinderGeometry(0.004, 0.004, 0.045, 8), motorM); st.position.set(Math.cos(a) * plate * 0.7, bodyY + 0.0225, Math.sin(a) * plate * 0.7); drone.add(st); }
+  const ring = new T.Mesh(new T.TorusGeometry(plate * 0.98, 0.003, 6, 6), accent); ring.rotation.x = Math.PI / 2; ring.rotation.z = Math.PI / 6; ring.position.y = bodyY + 0.047; drone.add(ring);
+  const bc = g.battery_cassette_mm.map(mm), bt = new T.Mesh(new T.BoxGeometry(bc[0], bc[2], bc[1]), batt); bt.position.y = bodyY + 0.047 + bc[2] / 2; drone.add(bt);
+  const ad = mm(g.arm_diameter_mm) / 2, pr = mm(g.prop_diameter_mm) / 2, props = [];
+  g.motor_positions_m.forEach(([x, y], i) => { const z = -y, len = Math.hypot(x, z), mid = new T.Vector3(x / 2, armY, z / 2);
+    const arm = new T.Mesh(new T.CylinderGeometry(ad, ad, len, 12), carbon); arm.position.copy(mid); arm.quaternion.setFromUnitVectors(new T.Vector3(0, 1, 0), new T.Vector3(x, 0, z).normalize()); drone.add(arm);
+    const mh = mm(g.motor_height_mm), mo = new T.Mesh(new T.CylinderGeometry(0.028, 0.03, mh, 20), motorM); mo.position.set(x, armY + ad + mh / 2, z); drone.add(mo);
+    const cap = new T.Mesh(new T.CylinderGeometry(0.012, 0.012, 0.012, 12), accent); cap.position.set(x, armY + ad + mh + 0.006, z); drone.add(cap);
+    const pg = new T.Group(); pg.position.set(x, armY + ad + mh + 0.014, z);
+    const blade = new T.Mesh(new T.BoxGeometry(pr * 2, 0.004, 0.032), propM); pg.add(blade); pg.rotation.y = i * 0.9; drone.add(pg); props.push({ pg, dir: i % 2 ? 1 : -1 });
+    const disc = new T.Mesh(new T.CircleGeometry(pr, 40), new T.MeshBasicMaterial({ color: 0x8fd4b4, transparent: true, opacity: 0.07, side: T.DoubleSide, depthWrite: false })); disc.rotation.x = -Math.PI / 2; disc.position.set(x, armY + ad + mh + 0.014, z); drone.add(disc);
+    const rim = new T.Mesh(new T.RingGeometry(pr - 0.003, pr, 48), new T.MeshBasicMaterial({ color: 0x8fd4b4, transparent: true, opacity: 0.35, side: T.DoubleSide })); rim.rotation.x = -Math.PI / 2; rim.position.copy(disc.position); drone.add(rim); });
+  const bx = g.box_mm.map(mm), box = new T.Mesh(new T.BoxGeometry(bx[0], bx[2], bx[1]), boxM); box.position.y = bodyY - 0.03 - bx[2] / 2; drone.add(box);
+  const edges = new T.LineSegments(new T.EdgesGeometry(new T.BoxGeometry(bx[0], bx[2], bx[1])), new T.LineBasicMaterial({ color: 0x8fd4b4, transparent: true, opacity: 0.6 })); edges.position.copy(box.position); drone.add(edges);
+  [-1, 1].forEach(k => { const z = k * (bx[1] / 2 + 0.05);
+    [-1, 1].forEach(j => { const top = new T.Vector3(j * 0.1, bodyY, z * 0.6), bot = new T.Vector3(j * 0.2, 0.01, z), len = top.distanceTo(bot), leg = new T.Mesh(new T.CylinderGeometry(0.008, 0.008, len, 10), gearM); leg.position.copy(top.clone().add(bot).multiplyScalar(0.5)); leg.quaternion.setFromUnitVectors(new T.Vector3(0, 1, 0), bot.clone().sub(top).normalize()); drone.add(leg); });
+    const skid = new T.Mesh(new T.CylinderGeometry(0.01, 0.01, 0.62, 12), gearM); skid.rotation.z = Math.PI / 2; skid.position.set(0, 0.01, z); drone.add(skid); });
+  const grid = new T.GridHelper(2, 20, 0x2a3038, 0x1b1f25); sc.add(grid);
+  const span = d.specs.footprint_m[0], dim = new T.Group(), lm = new T.LineBasicMaterial({ color: 0x9aa1ab });
+  const zf = mm(g.motor_positions_m.reduce((m, p) => Math.max(m, Math.abs(p[1])), 0) * 1000) + pr + 0.08;
+  dim.add(new T.Line(new T.BufferGeometry().setFromPoints([new T.Vector3(-span / 2, 0.002, zf), new T.Vector3(span / 2, 0.002, zf)]), lm)); sc.add(dim);
+  const target = new T.Vector3(0, gh * 0.75, 0); let th = 0.8, ph = 1.05, r = span * 1.9, auto = true;
+  const place = () => { cam.position.set(target.x + r * Math.sin(ph) * Math.cos(th), target.y + r * Math.cos(ph), target.z + r * Math.sin(ph) * Math.sin(th)); cam.lookAt(target); };
+  let drag = null; const pts = new Map();
+  const el = ren.domElement;
+  el.addEventListener("pointerdown", e => { el.setPointerCapture(e.pointerId); pts.set(e.pointerId, [e.clientX, e.clientY]); drag = [e.clientX, e.clientY]; host.style.cursor = "grabbing"; });
+  el.addEventListener("pointermove", e => { if (!pts.has(e.pointerId)) return; const prev = pts.get(e.pointerId); pts.set(e.pointerId, [e.clientX, e.clientY]);
+    if (pts.size === 2) { const [a, b] = [...pts.values()], dNow = Math.hypot(a[0] - b[0], a[1] - b[1]), o = [...pts.entries()].find(([k]) => k !== e.pointerId)[1], dPrev = Math.hypot(prev[0] - o[0], prev[1] - o[1]); r = Math.min(6, Math.max(0.6, r * dPrev / Math.max(1, dNow))); }
+    else { th += (e.clientX - prev[0]) * 0.008; ph = Math.min(1.5, Math.max(0.15, ph - (e.clientY - prev[1]) * 0.008)); } place(); });
+  const up = e => { pts.delete(e.pointerId); if (!pts.size) host.style.cursor = "grab"; };
+  el.addEventListener("pointerup", up); el.addEventListener("pointercancel", up);
+  el.addEventListener("wheel", e => { e.preventDefault(); r = Math.min(6, Math.max(0.6, r * (e.deltaY > 0 ? 1.08 : 0.92))); place(); }, { passive: false });
+  $("v3Rot").onclick = () => { auto = !auto; $("v3Rot").textContent = "Auto-rotate: " + (auto ? "on" : "off"); $("v3Rot").setAttribute("aria-pressed", auto); };
+  $("v3Reset").onclick = () => { th = 0.8; ph = 1.05; r = span * 1.9; place(); };
+  const onR = () => { cam.aspect = W() / Math.max(1, H()); cam.updateProjectionMatrix(); ren.setSize(W(), H()); }; window.addEventListener("resize", onR);
+  place(); let alive = true;
+  const loop = () => { if (!alive) return; if (auto && !pts.size) { th += 0.004; place(); } props.forEach(p => { p.pg.rotation.y += 0.35 * p.dir; }); ren.render(sc, cam); requestAnimationFrame(loop); }; loop();
+  return () => { alive = false; window.removeEventListener("resize", onR); ren.dispose(); };
+}
+
+/* ================= OVERVIEW + GOALS + TOUR ================= */
+GOALS.length = 0;
+GOALS.push(
+  { n: "01", t: "Market analysis & commercial opportunity", s: "Catalogue deliverable products (weight, size, value, demand), decide which fit drone delivery, size TAM / SAM / SOM in subscriptions and name the most attractive segments.", items: [["Catalogue of deliverable products", "done", "market", "m2-cat"], ["Categorisation by industry and product type", "done", "market", "m2-fit"], ["Weight per product", "done", "market", "m2-fit", "9% measured, rest reference weights"], ["Dimensions per product", "done", "market", "m2-cat"], ["Average commercial value per product", "done", "market", "m2-cat"], ["Delivery frequency and demand", "partial", "market", "m2-fit", "modelled from household buying, not sales"], ["Drone-compatible products", "done", "market", "m2-fit"], ["TAM, SAM and SOM", "done", "market", "m2-size"], ["Most attractive customer segments", "done", "market", "m2-payback"], ["Realistically serviceable market", "done", "market", "m2-size"]] },
+  { n: "02", t: "Product definition & technical requirements", s: "Translate the market findings into a measurable product definition, specification and the hard POC budget engineering designs against.", items: [["Product definition", "done", "requirements", "r-def"], ["Intended application", "done", "requirements", "r-def"], ["Target customers (subscribers)", "done", "requirements", "r-def"], ["Payload capacity", "done", "requirements", "r-spec"], ["Cargo dimensions", "done", "requirements", "r-spec"], ["Flight range", "done", "requirements", "r-calc"], ["Flight endurance", "done", "requirements", "r-spec"], ["Cruise and maximum speed", "done", "requirements", "r-spec"], ["Cargo compatibility", "done", "market", "m2-fit"], ["Operational capabilities", "done", "requirements", "r-trace"], ["Hard €2,500 budget and price basis", "done", "requirements", "r2-budget"], ["Technical specification sheet", "done", "requirements", "r-spec"]] },
+  { n: "03", t: "Concept generation & selection", s: "Generate configurations with real component prices, screen them against all requirements and the hard budget, and rank a robust shortlist.", items: [["Design cases: off-the-shelf vs partly manufactured", "done", "concepts", "c2-cases"], ["Real-price, itemised concept costing", "done", "concepts", "c2-short"], ["Requirement and route sensitivity with real prices", "done", "sensitivity", "s3-rerun"], ["Full rerun after the parachute rule was removed", "done", "concepts", "c3-rerun", n0((D.rerun || {}).n_concepts || 0) + " concepts"], ["Concept within €2,500 meeting the POC requirements", "done", "poc", "p2-cards", "P2 · ≥ 25 min, ≥ 5 km at 2.0 kg"], ["Team's X650 evaluated", "done", "concepts", "c2-x650"], ["Earlier 931-concept screen", "done", "concepts", "c-old"]] },
+  { n: "04", t: "Proof of concept definition", s: "Define the buildable POC drone under €2,500 landed (P2) and a second option (P1): parts with shop links, 3D models, cost, performance, coverage and validation.", items: [["POC (P2) and second option (P1) with justification", "done", "poc", "p2-cards"], ["Why only P2 qualifies", "done", "poc", "p2-paths"], ["Parts lists with shop links", "done", "poc", "p2-cards"], ["3D models", "done", "poc", "p2-cards"], ["Landed cost against the cap", "done", "poc", "p2-cost"], ["Coverage on Aruba", "done", "poc", "p-map"], ["Battery swap concept", "done", "poc", "p-swap"], ["Validation and permit plan", "partial", "poc", "p-next", "tests not yet run"], ["Open items: forwarder quote, stock, thrust data, duty lines, DCA stance", "open", "poc", "p-next"]] },
+  { n: "05", t: "V1 production drone", s: "Select the V1 drone within €5,000 and 1.4 m for maximum range and flight time at 2.0–2.25 kg, with dock and subscription.", items: [["V1 top 3 (Tattu semi-solid hexacopters)", "done", "v1", "v1-cards"], ["POC → V1 comparison", "done", "v1", "v1-compare"], ["Drone + dock subscription", "done", "v1", "v1-econ"], ["Dock with swappable batteries", "open", "v1", "v1-next"], ["Air corridors", "open", "v1", "v1-next"], ["Energy cost and flight-day model", "open", "v1", "v1-next"]] });
+function renderOverview2() {
+  const P1 = BY.get(D.poc_best), V = D.v1_top3, s = sizing("poc"), y3 = s.yrs[2], o = MK2.fit.overall;
+  $("ovAnswer").innerHTML = `Drones can carry <b>${f1(o["purch_fit_2.5"])}%</b> of what island households buy. The POC, <b>P2</b>, a ${P1.specs.footprint_m[0]} m quadcopter with two CNHL 6S 12 Ah packs, flies <b>${f1(P1.specs.endurance_design_min)} min</b> with 2.0 kg (${f1(P1.specs.delivery_radius_design_km)} km radius) and costs <b>${eur(P1.cost.landed_strict)}</b> landed on Aruba: built and test-flown in the Netherlands, shipped without battery, the battery flown in from the US through a Miami forwarder. P1 (20″, ${f1(BY.get("P1").specs.endurance_design_min)} min) is the second option at ${eur(BY.get("P1").cost.landed_strict)}, fitting the cap only if the forwarder quotes ≤ ~€255. Businesses subscribe for ${eur(q.suP)} up front and ${eur(q.feP)}/month, below a scooter and courier; V1 drones cost ${eur(Math.min(...V.map(d => d.cost.landed_strict)))}–${eur(Math.max(...V.map(d => d.cost.landed_strict))).slice(1)}.`;
+  $("ovKpis").innerHTML = [[f1(o["purch_fit_2.5"]) + "%", "of purchases fit the drone"], [n0(MKT.sam_n), "SAM · businesses that could subscribe"], [eurM(s.sam.rec), "SAM · subscriptions / yr"], [eurM(y3.rec + y3.st), "SOM · year 3 revenue"], [eur(q.feP) + "/mo", "POC subscription (+" + eur(q.suP) + " startup)"], [eur(P1.cost.landed_strict), "POC drone (P2), landed"], [eur(Math.min(...V.map(d => d.cost.landed_strict))).replace("€", "€"), "cheapest V1 drone"]]
+    .map(([b, t], i) => `<div class="kpi${i === 5 ? " accent" : ""}"><b>${b}</b><span>${t}</span></div>`).join("");
+  const steps = [["00", "Overview", "overview", "The chain from data to V1.", "5 SMART goals"], ["01", "Market", "market", "Products, fit, subscriptions, segments.", f1(o["purch_fit_2.5"]) + "% fit"], ["02", "Requirements", "requirements", "Spec sheet, hard €2,500 budget, traces.", "25 + budget"], ["03", "Concepts", "concepts", "Full rerun with real parts, no parachute rule.", n0(RR.n_concepts || 0) + " concepts"], ["04", "Sensitivity", "sensitivity", "Routes L1–L4, box, redundancy, parachute.", "4 routes"], ["05", "POC", "poc", "P2 (POC) + P1 with 3D and parts lists.", eur(P1.cost.landed_strict)], ["06", "V1", "v1", "Production drone, dock, subscription.", eur(Math.min(...V.map(d => d.cost.landed_strict))) + "+"]];
+  $("flow").innerHTML = steps.map(st => `<button type="button" data-goto="${st[2]}"><span class="n">${st[0]}</span><h3>${st[1]}</h3><p>${st[3]}</p><span class="out">→ ${st[4]}</span></button>`).join("");
+  $("goalCards").innerHTML = GOALS.map(G => { const done = G.items.filter(x => x[1] === "done").length, part = G.items.filter(x => x[1] === "partial").length;
+    return `<div class="card goal"><div class="top"><div><span class="label">SMART goal ${G.n}</span><h3 style="margin-top:4px">${G.t}</h3></div><b class="num">${done}/${G.items.length}</b></div><p class="sub">${G.s}</p><div class="prog"><i style="width:${(done + part * 0.5) / G.items.length * 100}%"></i></div>
+    <details class="note"><summary>Required results</summary><div><ul class="check">${G.items.map(x => `<li><span class="tag ${x[1] === "done" ? "t-done" : x[1] === "partial" ? "t-part" : "t-open"}">${x[1]}</span><a href="#" data-goto="${x[2]}" data-anchor="${x[3]}">${esc(x[0])}</a>${x[4] ? `<span class="sub">· ${esc(x[4])}</span>` : ""}</li>`).join("")}</ul></div></details></div>`; }).join("");
+}
+try { renderOverview = function () { renderOverview2(); }; } catch (e) {}
+TOUR.length = 0;
+TOUR.push(
+  { tab: "overview", sel: ".tabs", t: "Seven tabs, one story", p: "Overview → Market → Requirements → Concepts → Sensitivity → POC → V1. Each tab opens with one headline and a few big numbers." },
+  { tab: "overview", sel: "#ovKpis", t: "Key numbers first", p: "The intro, the one-line answer and these numbers always stay visible. On other strips, tap 'more numbers' to see the rest." },
+  { tab: "overview", sel: "#goalCards", t: "SMART goals", p: "Progress per goal. 'Required results' opens a sheet; each item links to the section that delivers it." },
+  { tab: "market", sel: "#m2-fit", t: "What fits the drone", p: "95.2% of island purchases fit the 2.5 kg box. 'Learn more' links open the full explanation in a sheet." },
+  { tab: "market", sel: "#m2CtrlBtn", t: "Controls on demand", p: "The subscription price and hardware sliders sit behind this button. Every chart and number updates live." },
+  { tab: "requirements", sel: "#r2-budget", t: "The hard €2,500", p: "What P2's €2,421 is spent on, landed on Aruba by route L2." },
+  { tab: "requirements", sel: "#r3-scen-fold", t: "Details behind “+”", p: "Rows with a + hold the deeper analyses: routes, traceability, the calculator, the change log. Nothing was removed." },
+  { tab: "concepts", sel: "#c3-rerun", t: "Full rerun", p: "Every concept re-costed on four routes. Long tables show the first rows; 'Show all rows' reveals the rest." },
+  { tab: "sensitivity", sel: "#s3-rerun", t: "What moves the price", p: "Minimum budget per route for ≥ 25 min and ≥ 5 km at 2.0 kg, with and without box or redundancy rules." },
+  { tab: "poc", sel: "#card-P2", t: "One card per drone", p: "Price and three key numbers. Specs, 3D and Parts open in a sheet; Export downloads a Word or PDF pack (image, parts with buy links, costs); Compare puts the options side by side." },
+  { tab: "v1", sel: "#v1-cards", t: "V1 production drones", p: "Same cards for the €5,000 V1 with dock and automatic battery swap. Compare includes the POC." },
+  { tab: "overview", sel: "#upBtn", t: "Always the newest version", p: "The site lives on GitHub. Update checks for a newer version and gets it in one click; the version and build date are in the footer." },
+  { tab: "overview", sel: "#tourBtn", t: "Replay any time", p: "'Show all details' opens every + row on a tab. Press Esc to close any sheet, and this button to replay the tour." });
+
+
+/* ================= ROUND 3 (7 Dec 2026, L2 route, P2 = POC) ================= */
+const RR = D.rerun || {};
+const LNAME = { L1: "L1 · complete drone with battery, DHL DG from NL", L2: "L2 · chosen: drone PostNL, battery US → Miami → Amerijet", L3: "L3 · battery via NL by DHL DG", L4: "L4 · reference: everything shipped straight to Aruba" };
+const shortLab = s => String(s || "").split(" · ").slice(0, 3).join(" · ");
+function renderReq2() {
+  const cb = D.cost_bases, P = BY.get(D.poc_best);
+  $("r2Bases").innerHTML = [["L2 · the cap applies", "Chosen route", cb.strict, "t-mint"], ["L3", "Battery via NL", cb.L3, "t-grey"], ["L1", "Complete drone as DG", cb.L1, "t-grey"], ["Cheapest", "Best real source", cb.cheapest, "t-grey"]]
+    .map(([t, h, d, c]) => `<div class="card"><span class="tag ${c}">${t}</span><h3 style="margin-top:8px">${h}</h3><p class="sub" style="margin-top:6px">${esc(d || "")}</p></div>`).join("");
+  const c = P.cost, b = c.breakdown.strict;
+  const parts = [["Drone parts ex VAT", b.drone_goods - b.drone_vat, "var(--accent)", "Parts"], ["Dutch VAT 21%", b.drone_vat, "var(--violet)", "VAT"], ["Shipping to NL + EU import", b.inbound_shipping + b.nl_import_duty + b.nl_import_vat + b.nl_clearance, "#6fb0bd", "To NL"],
+    ["Assembly & packing (NL)", b.consumables_packaging, "#a9bb72", "Build"], ["Drone NL → Aruba (PostNL, no battery)", b.outbound_drone, "var(--c5)", "Post"], ["Flight battery (US shop, ex VAT)", b.battery_goods, "#d4a35a", "Batt"],
+    ["Battery freight US → Miami → Aruba (DG)", b.battery_freight, "#c98a7a", "DG freight"], ["Aruba duty + taxes + clearance (2 imports)", b.drone_aruba_duty + b.battery_aruba_duty + b.drone_aruba_clearance + b.battery_aruba_clearance, "var(--heavy)", "Duty"]];
+  const sc = 880 / 2700; let x = 0, g = "";
+  parts.forEach(([l, v, col, sh]) => { const w = v * sc; g += `<rect x="${x}" y="22" width="${w}" height="34" fill="${col}" fill-opacity=".85" data-tip="${l}: ${eur(v)}"/>` + (w > (sh.length + 6) * 6.6 ? svgText(x + 5, 44, `${sh} ${eur(v)}`, { fs: 10.5, fill: "#0c1a14" }) : ""); x += w; });
+  g += `<line x1="${2500 * sc}" x2="${2500 * sc}" y1="12" y2="70" stroke="var(--big)" stroke-dasharray="4 3"/>` + svgText(2500 * sc - 4, 86, "€2,500 hard cap", { a: "end", fill: "var(--big)", fs: 11 }) + svgText(Math.min(x + 6, 900), 44, `= ${eur(c.landed_strict)}`, { fill: "var(--ink)", fs: 13, w: 600 });
+  $("r2BudgetBar").setAttribute("viewBox", "0 0 1000 96"); $("r2BudgetBar").innerHTML = g;
+  $("r2BudgetLegend").innerHTML = parts.map(p => `<span><i style="background:${p[2]}"></i>${esc(p[0])} ${eur(p[1])}</span>`).join("");
+  $("r2BudgetNote").textContent = `P2 lands at ${eur(c.landed_strict)} on route L2, ${eur(2500 - c.landed_strict)} under the cap. The drone leg costs ${eur(c.drone_via_nl)} and the battery leg ${eur(c.battery_leg)} (pack ${eur(b.battery_goods)} + freight ${eur(b.battery_freight)} + duty and clearance). The battery freight is an estimate of €300 ±80 until the Miami forwarder quotes. First unit incl. the one-off €135 NL test pack: ${eur(c.first_unit_incl_test_pack)}. Same drone on L3 ${eur(c.landed_L3)}, on L1 ${eur(c.landed_L1)}, cheapest sources ${eur(c.landed_cheapest)}.`;
+  renderRoute(c);
+  $("r2Changes").innerHTML = `<div class="req-list">${D.poc_top3.map(d => { const ch = D.requirement_changes[d.id] || [];
+    return `<details class="more" id="r2ch-${d.id}"><summary>${esc(d.id)} · ${esc(d.id === D.poc_best ? "the POC" : "second option")} <span class="hint">· ${ch.length} POC-only change${ch.length > 1 ? "s" : ""}: ${ch.map(c => c.req.split(" ")[0]).join(", ")} · ${eur(d.cost.landed_strict)}</span></summary><div class="in"><div class="scroll"><table><thead><tr><th>Requirement</th><th>Current</th><th>POC value</th><th>Why</th></tr></thead><tbody>${ch.map(c => `<tr><td><b>${esc(c.req)}</b></td><td class="sub">${esc(c.current)}</td><td>${esc(c.proposed)}</td><td class="sub">${esc(c.why)}</td></tr>`).join("")}</tbody></table></div></div></details>`; }).join("")}</div>`;
+  renderScen("r3Scen"); renderSupp();
+}
+function renderRoute(c) {
+  const el = $("r2Route"); if (!el) return; const b = c.breakdown.strict, F = RR.forwarder || {};
+  const lane = (title, steps) => `<div class="lane"><span class="label">${title}</span><div class="route">${steps.map((s, i) => `<div class="rstep"><span class="step-no">${s[0]}</span><h4>${esc(s[1])}</h4><p class="sub">${esc(s[2])}</p></div>${i < steps.length - 1 ? '<div class="rarrow">→</div>' : ""}`).join("")}</div></div>`;
+  el.innerHTML = `<h3>Route L2: two lanes, one drone</h3>` +
+    lane("Lane A · the drone (no flight battery)", [["1", "Shops → Netherlands", `EU, UK and US shops ship the parts to the team: ${eur(b.inbound_shipping)} shipping + ${eur(b.nl_import_duty + b.nl_import_vat + b.nl_clearance)} EU import on non-EU orders. Dutch VAT paid, no VAT registration.`],
+      ["2", "Assemble + test-fly in NL", `Built and flown in a week with a one-off ~€135 test pack that stays in NL. ${eur(b.consumables_packaging)} consumables and carton.`],
+      ["3", "PostNL → Aruba", `Drone shipped without battery as a normal parcel: ${eur(b.outbound_drone)}.`],
+      ["4", "Aruba customs", `19.84% duty + taxes on goods + freight: ${eur(b.drone_aruba_duty)}, plus ~${eur(b.drone_aruba_clearance)} clearance.`]]) +
+    lane("Lane B · the flight battery", [["1", "US shop", `Pack bought ex VAT (${eur(b.battery_goods)}) and sent by ground to Miami (~${eur(F.us_ground_to_miami || 20)}).`],
+      ["2", "Miami DG forwarder", `Checks, packs and documents the Class 9 shipment (~${eur(F.fwd_dg_handling_docs_packaging || 120)}).`],
+      ["3", "Amerijet air cargo → Aruba", `Dangerous-goods cargo (min ${eur(F.amerijet_min || 70)} or ${eur(F.amerijet_per_kg || 3.5)}/kg + ~${eur(F.carrier_dg_surcharge || 90)} DG fee). Leg total ${eur(b.battery_freight)} — estimate, quote pending.`],
+      ["4", "On Aruba", `Duty ${eur(b.battery_aruba_duty)} + ~${eur(b.battery_aruba_clearance)} clearance. Plug the pack in, hover check, fly. Nothing to assemble.`]]) +
+    `<details class="note"><summary>Why L2, and the other routes</summary><div><ul class="sub tidy">${["L1", "L2", "L3", "L4"].map(k => { const s = ((RR.logistics || {}).scenarios || {})[k] || {}; return `<li><b>${esc(LNAME[k])}</b>${s.label ? " — " + esc(s.label) : ""}${s.risk ? `. <span>Risk: ${esc(s.risk)}</span>` : ""}</li>`; }).join("")}<li>Test pack (~€135) is a one-off that stays in the Netherlands for future builds; it is not part of the per-drone landed cost.</li></ul></div></details>`;
+}
+function renderScen(id) {
+  const el = $(id); if (!el) return; const MB = RR.min_budget || {};
+  const cell = x => x ? `<b style="color:${x.cost <= 2500 ? "var(--accent)" : "var(--big)"}">${eur(x.cost)}</b><div class="sub">${esc(shortLab(x.label))} · ${f1(x.perf.e20)} min · ${f1(x.perf.r20)} km</div>` : "–";
+  el.innerHTML = `<thead><tr><th>Route</th><th>No box · any airframe</th><th>No box · motor-out redundant</th><th>Insulated box · any</th><th>Insulated box · redundant</th></tr></thead><tbody>${["L2", "L3", "L1", "L4"].map(k => { const m = MB[k] || {}, nb = m.no_box || {}, ib = m.insulated_box || {};
+    return `<tr${k === "L2" ? ' class="hl"' : ""}><td><b>${esc(LNAME[k])}</b></td><td>${cell(nb.any_airframe)}</td><td>${cell(nb.redundant_only)}</td><td>${cell(ib.any_airframe)}</td><td>${cell(ib.redundant_only)}</td></tr>`; }).join("")}</tbody>`;
+}
+function renderSupp() {
+  const el = $("r3Supp"); if (!el) return; const tg = v => `<span class="tag ${/^yes/.test(v) ? "t-mint" : /^likely/.test(v) ? "t-amber" : /^no/.test(v) ? "t-big" : "t-grey"}">${esc(v || "–")}</span>`;
+  el.innerHTML = `<thead><tr><th>Supplier / carrier</th><th>Direct to Aruba</th><th>Via forwarder</th><th>Evidence</th></tr></thead><tbody>${(RR.suppliers || []).map(s => `<tr><td><b>${esc(s.supplier)}</b></td><td>${tg(s.direct)}</td><td>${tg(s.via_forwarder)}</td><td class="sub">${esc(s.evidence)}${s.url ? ` · <a href="${esc(s.url)}" target="_blank" rel="noopener">source</a>` : ""}</td></tr>`).join("")}</tbody>`;
+}
+function renderRerun() {
+  const P = BY.get(D.poc_best), MB = RR.min_budget || {}, PE = RR.parachute_effect || {};
+  if ($("c3Kpis")) $("c3Kpis").innerHTML = [[n0(RR.n_concepts || 0), "concepts re-run (7 Dec, no parachute rule)"], [eur(P.cost.landed_strict), "P2 on L2 · the POC"], [eur(((MB.L2 || {}).no_box || {}).any_airframe ? MB.L2.no_box.any_airframe.cost : 0), "cheapest ≥ 25 min & ≥ 5 km at 2.0 kg (L2)"], [eur(((MB.L2 || {}).no_box || {}).redundant_only ? MB.L2.no_box.redundant_only.cost : 0), "same, with motor-out redundancy"]]
+    .map(([b, s], i) => `<div class="kpi${i === 1 ? " accent" : ""}"><b>${b}</b><span>${s}</span></div>`).join("");
+  const BL = RR.best_le_2500 || {};
+  if ($("c3Best")) $("c3Best").innerHTML = `<thead><tr><th>Route</th><th>Best designs ≤ €2,500 at 2.0 kg</th><th class="r">Landed</th><th class="r">Flight at 2.0 kg</th><th class="r">Radius at 2.0 kg</th><th>Verdict</th></tr></thead><tbody>${["L2", "L3", "L1"].map(k => (BL[k] || []).slice(0, 6).map((x, i) => `<tr${k === "L2" && i === 0 ? ' class="hl"' : ""}><td class="sub">${i === 0 ? esc(k) : ""}</td><td>${esc(shortLab(x.label))}${x.redundant ? ' <span class="tag t-grey">redundant</span>' : ""}</td><td class="r">${eur(x.cost)}</td><td class="r">${f1(x.perf.e20)} min</td><td class="r">${f1(x.perf.r20)} km</td><td>${x.perf.weak ? '<span class="tag t-big">weak · &lt; 22 min</span>' : '<span class="tag t-mint">strong</span>'}</td></tr>`).join("")).join("")}</tbody>`;
+  if ($("c3Pareto")) $("c3Pareto").innerHTML = `<thead><tr><th class="r">Design load</th><th class="r">Flight ≥</th><th class="r">Radius ≥</th><th class="r">Cheapest on L2</th><th>Design</th></tr></thead><tbody>${(RR.pareto_L2 || []).map(p => `<tr><td class="r">${p.level.design_kg} kg</td><td class="r">${p.level.endur_min} min</td><td class="r">${p.level.radius_km} km</td><td class="r"><b style="color:${p.cost <= 2500 ? "var(--accent)" : "var(--big)"}">${eur(p.cost)}</b></td><td class="sub">${esc(shortLab(p.label))}${p.redundant ? " · redundant" : ""}${p.insul ? " · insulated box" : ""}</td></tr>`).join("")}</tbody>`;
+  renderScen("s3Scen");
+  if ($("s3Chute")) $("s3Chute").innerHTML = `<thead><tr><th>Route</th><th class="r">No parachute rule</th><th class="r">Redundancy or certified chute required</th><th class="r">Effect</th></tr></thead><tbody>${["L2", "L3", "L1", "L4"].map(k => { const e = PE[k] || {}, a = e.no_parachute_rule, b = e.redundancy_or_certified_chute_required; return a && b ? `<tr><td><b>${esc(k)}</b></td><td class="r">${eur(a.cost)}<div class="sub">${esc(shortLab(a.label))}</div></td><td class="r">${eur(b.cost)}<div class="sub">${esc(shortLab(b.label))}</div></td><td class="r" style="color:var(--big)">+${eur(b.cost - a.cost)}</td></tr>` : ""; }).join("")}</tbody>`;
+}
+function renderPoc3() {
+  const P = BY.get(D.poc_best), O = (RR.best_le_2500 || {}).L2 || [];
+  if ($("p3Why")) $("p3Why").innerHTML = `<thead><tr><th>Design ≤ €2,500 on L2</th><th class="r">Landed</th><th class="r">Flight at 2.0 kg</th><th class="r">Average order</th><th class="r">Radius at 2.0 kg</th><th>Verdict</th></tr></thead><tbody>${O.map((x, i) => `<tr${i === 0 ? ' class="hl"' : ""}><td>${i === 0 ? "<b>P2</b> · " : ""}${esc(shortLab(x.label))}${x.redundant ? ' <span class="tag t-grey">redundant</span>' : ""}</td><td class="r">${eur(x.cost)}</td><td class="r">${f1(x.perf.e20)} min</td><td class="r">${f1(x.perf.e054)} min</td><td class="r">${f1(x.perf.r20)} km</td><td>${x.perf.weak ? '<span class="tag t-big">weak</span>' : '<span class="tag t-mint">qualifies</span>'}</td></tr>`).join("")}</tbody>`;
+  const P1 = BY.get("P1");
+  if ($("p3Kpis")) $("p3Kpis").innerHTML = [[eur(P.cost.landed_strict), "P2 landed on L2 · " + eur(2500 - P.cost.landed_strict) + " under the cap"], [f1(P.specs.endurance_design_min) + " min", "flight at 2.0 kg (" + f1(BP(P, "0.54").endurance_min) + " min average order)"], [f1(P.specs.delivery_radius_design_km) + " km", "delivery radius at 2.0 kg, 27 km/h wind"], [eur(P.cost.first_unit_incl_test_pack), "first unit incl. NL test pack"], [eur(P.cost.spare_pack_eur), "spare flight pack"], [P1 ? eur(P1.cost.landed_strict) : "–", "P1, second option"]]
+    .map(([b, s], i) => `<div class="kpi${i === 0 ? " accent" : ""}"><b>${b}</b><span>${s}</span></div>`).join("");
+}
+
+/* ================= boot ================= */
+syncSliders(); renderFit(); renderTop(); renderSegIsl(); renderReq2(); renderConcepts2(); renderSens2(); renderPoc2(); renderPoc3(); renderRerun(); renderV1(); renderSub();
+const hh = (location.hash || "").slice(1).split("/");
+if (hh[0] === "v1" || (!hh[0] && store.get("abcSiteTab", "") === "v1")) show("v1", hh[1]);
+})();

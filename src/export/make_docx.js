@@ -1,0 +1,61 @@
+// Builds one .docx per pack (A4, Arial, editable; opens in Word and Google Docs).
+const fs = require("fs"), path = require("path");
+const { Document, Packer, Paragraph, TextRun, ImageRun, Table, TableRow, TableCell, WidthType, ShadingType, BorderStyle,
+  HeadingLevel, ExternalHyperlink, LevelFormat, AlignmentType, Footer, PageNumber, TableLayoutType } = require("docx");
+const [, , src, outDir] = process.argv;
+const packs = JSON.parse(fs.readFileSync(src, "utf8"));
+const W = 9638; // A4 width 11906 - 2 × 1134 (2 cm margins)
+const INK = "1D2126", MUTED = "5B6470", ACC = "2F8F6B", HEAD = "EEF1F4", LINE = "C9CED6";
+const bd = { style: BorderStyle.SINGLE, size: 4, color: LINE }, borders = { top: bd, bottom: bd, left: bd, right: bd };
+const t = (text, o = {}) => new TextRun({ text: String(text), font: "Arial", size: o.size || 20, bold: o.bold, color: o.color || INK, italics: o.it });
+const P = (runs, o = {}) => new Paragraph({ children: Array.isArray(runs) ? runs : [t(runs, o)], spacing: { after: o.after ?? 100, before: o.before || 0 }, alignment: o.align, keepNext: o.keepNext });
+const H1 = s => new Paragraph({ heading: HeadingLevel.HEADING_1, children: [new TextRun({ text: s, font: "Arial" })] });
+const cell = (kids, w, o = {}) => new TableCell({ width: { size: w, type: WidthType.DXA }, borders, margins: { top: 50, bottom: 50, left: 90, right: 90 },
+  shading: o.head ? { fill: HEAD, type: ShadingType.CLEAR, color: "auto" } : o.fill ? { fill: o.fill, type: ShadingType.CLEAR, color: "auto" } : undefined,
+  children: (Array.isArray(kids) ? kids : [kids]).map(k => k instanceof Paragraph ? k : new Paragraph({ children: [k], alignment: o.right ? AlignmentType.RIGHT : undefined, spacing: { after: 0 } })) });
+const table = (cols, rows, opt = {}) => new Table({ width: { size: W, type: WidthType.DXA }, columnWidths: cols, layout: TableLayoutType.FIXED,
+  rows: rows.map((r, i) => new TableRow({ tableHeader: opt.header && i === 0, cantSplit: true, children: r.map((c, j) => cell(c, cols[j], { head: opt.header && i === 0, right: (opt.right || []).includes(j) && !(opt.header && i === 0), fill: (opt.bold || []).includes(i) ? "E3F2EC" : undefined })) })) });
+const link = (txt, url) => new ExternalHyperlink({ link: url, children: [new TextRun({ text: txt, font: "Arial", size: 17, style: "Hyperlink", color: "1F6FB2", underline: {} })] });
+const bullets = (items, ref) => items.map(s => new Paragraph({ numbering: { reference: ref, level: 0 }, spacing: { after: 60 }, children: [t(s, { size: 19 })] }));
+for (const p of packs) {
+  const img = fs.readFileSync(p.img);
+  const kids = [
+    new Paragraph({ heading: HeadingLevel.TITLE, children: [new TextRun({ text: p.title, font: "Arial" })] }),
+    P(p.subtitle, { color: MUTED, size: 19, after: 40 }), P(p.meta, { color: MUTED, size: 16, after: 200 }),
+    P(p.summary, { size: 21, after: 160 }),
+    new Paragraph({ alignment: AlignmentType.CENTER, spacing: { after: 60 }, children: [new ImageRun({ type: "png", data: img, transformation: { width: 640, height: 294 }, altText: { title: p.id + " drone", description: "3/4 view and top view of the " + p.id + " drone with props, arms, centre body, battery and payload box", name: p.id } })] }),
+    P("Rendered from the design geometry (arm positions, prop size, body, battery and box dimensions). Not a CAD drawing.", { color: MUTED, size: 16, align: AlignmentType.CENTER, after: 200 }),
+    H1("Key specifications"),
+    table([2600, W - 2600], p.specs.map(r => [t(r[0], { bold: true, size: 18 }), t(r[1], { size: 18 })])),
+    H1("Cost totals"),
+    table([W - 2000, 2000], p.totals.map(r => [t(r[0], { size: 18, bold: r[0].startsWith("Landed on Aruba") }), t(r[1], { size: 18, bold: r[0].startsWith("Landed on Aruba") })]), { right: [1], bold: [p.totals.findIndex(r => r[0].startsWith("Landed on Aruba"))] }),
+    P("Strict basis: Dutch VAT paid, no VAT registration; battery bought ex VAT in the US. Freight and duty lines marked estimate are pending written quotes.", { color: MUTED, size: 16, before: 60, after: 120 }),
+    H1("Parts list"),
+    table([1500, 3238, 560, 900, 900, 1640, 900], [
+      ["Part", "Product", "Qty", "Unit €", "Total €", "Shop / buy link", "Status"].map(h => t(h, { bold: true, size: 17 })),
+      ...p.parts.map(x => [t(x.part, { size: 17 }), [new Paragraph({ spacing: { after: 0 }, children: [t(x.name, { size: 17 })] }), ...(x.notes ? [new Paragraph({ spacing: { after: 0 }, children: [t(x.notes, { size: 14, color: MUTED })] })] : [])],
+        t(x.qty, { size: 17 }), t(x.unit, { size: 17 }), t(x.total, { size: 17 }), x.url ? link(x.shop || "link", x.url) : t(x.shop || "–", { size: 17 }), t(x.status, { size: 17, color: x.status === "verified" ? ACC : "9A6A1E" })]),
+      [t("Parts total (EU retail incl. VAT)", { bold: true, size: 17 }), t("", {}), t("", {}), t("", {}), t(p.ptot, { bold: true, size: 17 }), t("", {}), t("", {})]
+    ], { header: true, right: [2, 3, 4] }),
+    P("Click a shop name to open the product page. 'verified' = product page checked 6–7 Dec 2026; 'estimate' = no single product page, price estimated.", { color: MUTED, size: 16, before: 60, after: 120 }),
+    H1("Logistics: route L2 step by step"),
+    ...p.route.map(s => new Paragraph({ numbering: { reference: "steps", level: 0 }, spacing: { after: 60 }, children: [t(s, { size: 19 })] })),
+    H1("Requirement levels"), ...bullets(p.req, "dots"),
+    H1("Risks and open items"), ...bullets(p.risks, "dots"),
+    H1("Sources"),
+    ...p.sources.map(([txt, url]) => new Paragraph({ numbering: { reference: "dots", level: 0 }, spacing: { after: 40 }, children: [t(txt + " — ", { size: 16, color: MUTED }), link(url.length > 90 ? url.slice(0, 87) + "…" : url, url)] })),
+  ];
+  const doc = new Document({
+    creator: "Cascabel", title: p.title, description: p.summary,
+    styles: { default: { document: { run: { font: "Arial", size: 20 } } },
+      paragraphStyles: [
+        { id: "Title", name: "Title", basedOn: "Normal", run: { font: "Arial", size: 36, bold: true, color: INK }, paragraph: { spacing: { before: 0, after: 80 }, keepNext: true } },
+        { id: "Heading1", name: "Heading 1", basedOn: "Normal", next: "Normal", quickFormat: true, run: { font: "Arial", size: 26, bold: true, color: INK }, paragraph: { spacing: { before: 280, after: 120 }, keepNext: true, outlineLevel: 0 } }] },
+    numbering: { config: [
+      { reference: "dots", levels: [{ level: 0, format: LevelFormat.BULLET, text: "•", alignment: AlignmentType.LEFT, style: { paragraph: { indent: { left: 360, hanging: 240 } } } }] },
+      { reference: "steps", levels: [{ level: 0, format: LevelFormat.DECIMAL, text: "%1.", alignment: AlignmentType.LEFT, style: { paragraph: { indent: { left: 360, hanging: 300 } } } }] }] },
+    sections: [{ properties: { page: { size: { width: 11906, height: 16838 }, margin: { top: 1134, bottom: 1134, left: 1134, right: 1134 } } },
+      footers: { default: new Footer({ children: [new Paragraph({ alignment: AlignmentType.RIGHT, children: [t(`Cascabel · ${p.id} parts and build pack · page `, { size: 15, color: MUTED }), new TextRun({ children: [PageNumber.CURRENT], font: "Arial", size: 15, color: MUTED })] })] }) },
+      children: kids }] });
+  Packer.toBuffer(doc).then(b => { fs.writeFileSync(path.join(outDir, p.file + ".docx"), b); console.log("docx", p.file, b.length); });
+}
