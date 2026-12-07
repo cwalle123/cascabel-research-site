@@ -50,6 +50,28 @@ def render(d):
         ax.plot([0, 0], [sy * bp[1] / 2 * 0.8, y], [arm_z - body_h/2 + 0.01] * 2, color="#3a4049", lw=4, solid_capstyle="butt", zorder=4)   # gear tab
         ax.plot([0, 0], [y, y], [arm_z - body_h/2 + 0.01, 0.008], color=MID, lw=2.4, zorder=2 if sy < 0 else 6)
         ax.plot([-skid/2, skid/2], [y, y], [0.008, 0.008], color=MID, lw=2.6, solid_capstyle="round", zorder=0 if sy > 0 else 0)
+    # 8 Dec 2026: POC delivery hardware (same dimensions as r2.js deliveryHw): servo release recessed through the bottom plate,
+    # 2 Kevlar straps crossed under the box with a top loop on the release pin, PETG guides on the skids. Visible faces only (+x, -y, top).
+    DH = any("box release" in b["part"].lower() for b in d["bom"]) and bool(g.get("gear"))
+    if DH:
+        KEV, PETG = "#c9a227", "#3f9e78"
+        lid = gh - gap * mm; bot = lid - box[2]; hl, hw = box[0] / 2, box[1] / 2; so, st, sw = 0.001, 0.0015, 0.02
+        y0 = lid + 0.010; pinz = y0 + 0.006
+        c = Poly3DCollection(cuboid((0, 0, y0 + 0.012 + 0.0105), (0.054, 0.040, 0.021)), facecolor="#2a2e34", edgecolor=INK, lw=0.5); c.set_zorder(3.5); ax.add_collection3d(c)
+        for k in (-1, 1):
+            c = Poly3DCollection(cuboid((0, k * 0.0125, y0 + 0.006), (0.054, 0.015, 0.012)), facecolor="#b9c0c8", edgecolor=INK, lw=0.4); c.set_zorder(3.6 if k < 0 else 3.4); ax.add_collection3d(c)
+        ax.plot([-0.0045, -0.0045], [0, 0], [lid + so, pinz], color=KEV, lw=1.4, zorder=3.55); ax.plot([0.0045, 0.0045], [0, 0], [lid + so, pinz], color=KEV, lw=1.4, zorder=3.55)
+        xa, zb = hl + so + st, hw + so + st
+        ax.plot([0.0067, xa, xa], [0, 0, 0], [lid + so, lid + so, bot - so], color=KEV, lw=2.2, zorder=1.6)                 # strap A: lid -> +x end face
+        ax.plot([-0.0067, -xa], [0, 0], [lid + so, lid + so], color=KEV, lw=2.2, zorder=1.6)
+        ax.plot([0, 0, 0], [-0.01, -zb, -zb], [lid + so + st, lid + so + st, bot - so], color=KEV, lw=2.2, zorder=1.6)        # strap B: lid -> -y side
+        ax.plot([0, 0], [0.01, zb], [lid + so + st, lid + so + st], color=KEV, lw=2.2, zorder=1.6)
+        for x in (-0.15, 0.15):
+            for k in (-1, 1):
+                zo = 6 if k < 0 else 0.5; yi = k * (hw + 0.005)
+                for cc, dd in (((x, k * track / 2, 0.019), (0.03, 0.02, 0.006)), ((x, k * (hw + 0.010 + track / 2 - 0.010) / 2, 0.019), (0.03, track / 2 - 0.010 - hw - 0.010, 0.006)),
+                               ((x, yi + k * 0.0025, 0.068), (0.03, 0.005, 0.104))):
+                    c = Poly3DCollection(cuboid(cc, dd), facecolor=PETG, edgecolor=INK, lw=0.3); c.set_zorder(zo); ax.add_collection3d(c)
     ext = max(max(abs(v) for p in M for v in p) + R, 0.5)
     ax.set_xlim(-ext, ext); ax.set_ylim(-ext, ext); ax.set_zlim(0, 2*ext * 0.5)
     ax.set_box_aspect((1, 1, 0.5), zoom=1.08); ax.view_init(elev=24, azim=-58); ax.set_axis_off()
@@ -68,7 +90,15 @@ def render(d):
         r = bp[0] / 2; a2.add_patch(Polygon([(r*math.cos(k*math.pi/3), r*math.sin(k*math.pi/3)) for k in range(6)], facecolor="#3a4049", edgecolor=INK, zorder=3))
     else:
         a2.add_patch(Rectangle((-bp[0]/2, -bp[1]/2), bp[0], bp[1], facecolor="#3a4049", edgecolor=INK, zorder=3))
+    if DH:
+        a2.add_patch(Rectangle((-hl - 0.0025, -sw / 2), 2 * hl + 0.005, sw, facecolor=KEV, alpha=0.6, edgecolor="none", zorder=2.5))
+        a2.add_patch(Rectangle((-sw / 2, -hw - 0.004), sw, 2 * hw + 0.008, facecolor=KEV, alpha=0.6, edgecolor="none", zorder=2.5))
+        for x in (-0.15, 0.15):
+            for k in (-1, 1):
+                z0, z1 = hw + 0.005, track / 2 + 0.010
+                a2.add_patch(Rectangle((x - 0.015, z0 if k > 0 else -z1), 0.03, z1 - z0, facecolor=PETG, edgecolor=INK, lw=0.3, zorder=2.6))
     a2.add_patch(Rectangle((-bat[0]/2, -bat[1]/2), bat[0], bat[1], facecolor=ACC, edgecolor=INK, zorder=4))
+    if DH: a2.add_patch(Rectangle((-0.027, -0.020), 0.054, 0.040, fill=False, ls=":", edgecolor="#ffffff", lw=0.8, zorder=5))
     a2.set_xlim(-ext, ext); a2.set_ylim(-ext - 0.12, ext)
     y0 = -ext - 0.06; a2.plot([-ext, -ext + 0.5], [y0, y0], color=INK, lw=2); [a2.plot([v, v], [y0 - 0.015, y0 + 0.015], color=INK, lw=1.5) for v in (-ext, -ext + 0.5)]
     a2.text(-ext + 0.25, y0 + 0.03, "0.5 m", ha="center", fontsize=9, color=INK)
@@ -76,9 +106,11 @@ def render(d):
     fig.text(0.6, 0.93, "Top view", fontsize=10, color=MID)
     # legend
     items = [(INK, "arms + motors"), (LIGHT, f'{g["prop_diameter_in"]}" props'), ("#3a4049", "centre body"), (ACC, "battery"), (BOX, "40×30×25 cm box"), (MID, "skid gear")]
+    if DH: items += [(KEV, "straps + release"), (PETG, "PETG guides")]
+    dx = 0.162 if len(items) <= 6 else 0.121
     for i, (c, t) in enumerate(items):
-        fig.patches.append(Rectangle((0.02 + i*0.162, 0.035), 0.012, 0.03, transform=fig.transFigure, facecolor=c, edgecolor=INK, lw=0.4))
-        fig.text(0.036 + i*0.162, 0.04, t, fontsize=8, color=INK)
+        fig.patches.append(Rectangle((0.02 + i*dx, 0.035), 0.012, 0.03, transform=fig.transFigure, facecolor=c, edgecolor=INK, lw=0.4))
+        fig.text(0.036 + i*dx, 0.04, t, fontsize=8 if len(items) <= 6 else 7.2, color=INK)
     p = OUT + d["id"] + ".png"; fig.savefig(p, dpi=110, facecolor="white"); plt.close(fig)
     return p
 

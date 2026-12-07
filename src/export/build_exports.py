@@ -13,7 +13,7 @@ D = json.load(open(SRC))["design"]
 DATE = "2026-12-07"
 eur = lambda v: "€" + f"{round(v):,}"
 L2 = ["Order all drone parts to a Dutch address (EU shops incl. 21% Dutch VAT; UK/US/CN parts imported into the EU).",
-      "Assemble and test-fly in the Netherlands within about a week, using a one-off test pack that stays in NL.",
+      "Assemble and test-fly in the Netherlands, using a one-off test pack that stays in NL (all parts are in stock; see the build guide for delivery times).",
       "Take props and arms off, nest the payload box and post the drone WITHOUT battery to Aruba by PostNL international parcel.",
       "Buy the flight battery from the US shop, ship it by ground to a Miami dangerous-goods forwarder; Amerijet flies it to Aruba as UN3480 cargo (about €300 ±80, written quote pending).",
       "Clear both imports on Aruba (duty and taxes ≈ 19.84% of goods + freight, plus clearance), plug in the battery and do a hover check."]
@@ -25,7 +25,10 @@ def asm(d):
             "differences": a["differences"], "steps": [[s["step"], f"{s['time_h']} h · {s['skill']}", s["how"]] for s in a["steps"]],
             "tools": [[t["item"], eur(t["eur"]) if t["eur"] else "—", t["status"]] for t in A.get("tools_one_time", [])] + [["TOTAL one-time tools (not in the per-drone landed cost)", eur(A.get("tools_total_eur", 0)), ""]],
             "routes": [f"{r['route']}: {r['verdict']}. {r['cost']}; {r['time']}. {r['why']}" for r in A.get("routes", [])],
-            "safety": A.get("safety", []), "qa": A.get("qa_before_shipping", [])}
+            "safety": A.get("safety", []), "qa": A.get("qa_before_shipping", []),
+            "order": ([f"Everything is in stock: order it all on one day; all parts arrive about {d['week']['complete_working_days']} working days later." if d.get("week") else ""]
+                      + [f"{x['when']}: {x['what']}. {x['also']}" for x in a.get("order_timeline", [])]
+                      + ([f"NL test pack: {a['test_pack']['name']} (€{a['test_pack']['eur']:.2f}, {a['test_pack']['stock']}, {a['test_pack']['delivery']})."] if a.get("test_pack") else [])) if a.get("order_timeline") else []}
 def pack(d):
     v1 = d["id"].startswith("V1"); s = d["specs"]; c = d["cost"]; b = c["breakdown"]["strict"]; g = d["geometry"]
     dk = (d.get("requirements_used") or {}).get("design_kg", 2.25); cap = 5000 if v1 else 2500
@@ -45,7 +48,7 @@ def pack(d):
              ["Battery", f"{s['battery']} · {s['battery_wh']} Wh"], ["Motor-out redundancy", "yes" if s["redundant"] else "no (quad)"],
              ["Payload box", f"{g['box_mm'][0]/10:.0f} × {g['box_mm'][1]/10:.0f} × {g['box_mm'][2]/10:.0f} cm, {'insulated' if g['box_insulated'] else 'not insulated'}, {g['box_position']}"],
              ["Landing gear", (g["gear"]["note"] if g.get("gear") else "Placeholder: the V1 box/dock interface is still open and will be designed together with the dock underneath.")]]
-    parts = [{"part": x["part"], "name": x["name"], "notes": x.get("notes") or "", "qty": (f"{x['qty']:.2f}" if float(x["qty"]) % 1 else str(int(x["qty"]))),
+    parts = [{"part": x["part"], "name": x["name"], "notes": (x.get("notes") or "") + (f" · Stock: {x['stock']} · Delivery to NL: {x['delivery']}" if x.get("delivery") else ""), "qty": (f"{x['qty']:.2f}" if float(x["qty"]) % 1 else str(int(x["qty"]))),
               "unit": f"{x['unit_eu']:.2f}", "total": f"{x['total_eu']:.2f}", "shop": x.get("shop") or "", "url": x.get("url") or "",
               "status": "estimate" if x.get("estimate") else "verified"} for x in d["bom"]]
     ptot = sum(x["total_eu"] for x in d["bom"])
@@ -76,7 +79,7 @@ def pack(d):
     return {"id": d["id"], "file": fn, "title": f"Cascabel {d['id']} — {'V1 option' if v1 else ('POC' if d['id'] == D['poc_best'] else 'POC second option')} parts and build pack",
             "subtitle": d["label"], "kind": kind, "summary": summary, "img": f"{OUT}/{d['id']}.png", "specs": specs, "parts": parts, "ptot": f"{ptot:.2f}",
             "totals": totals, "route": L2, "req": req, "risks": d["risks"], "sources": srcs, "assembly": asm(d),
-            "meta": f"{DATE} · data version {H} · generated from the Cascabel research site — prices re-checked 7 Dec 2026 (real shops, stock noted), estimates marked"}
+            "meta": f"{DATE} · data version {H} · generated from the Cascabel research site — prices re-checked 7 Dec 2026, stock and delivery to NL 8 Dec 2026, estimates marked"}
 designs = D["poc_top3"] + D["v1_top3"]
 packs = []
 for d in designs: render.render(d); packs.append(pack(d))

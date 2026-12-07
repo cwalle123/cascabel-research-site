@@ -37,12 +37,13 @@ for (const p of packs) {
         t(x.qty, { size: 17 }), t(x.unit, { size: 17 }), t(x.total, { size: 17 }), x.url ? link(x.shop || "link", x.url) : t(x.shop || "–", { size: 17 }), t(x.status, { size: 17, color: x.status === "verified" ? ACC : "9A6A1E" })]),
       [t("Parts total (EU retail incl. VAT)", { bold: true, size: 17 }), t("", {}), t("", {}), t("", {}), t(p.ptot, { bold: true, size: 17 }), t("", {}), t("", {})]
     ], { header: true, right: [2, 3, 4] }),
-    P("Click a shop name to open the product page. 'verified' = product page re-checked 7 Dec 2026; 'estimate' = no single product page, price estimated.", { color: MUTED, size: 16, before: 60, after: 120 }),
+    P("Click a shop name to open the product page. 'verified' = product page re-checked 7–8 Dec 2026 (stock and delivery to NL in the notes); 'estimate' = no single product page, price estimated.", { color: MUTED, size: 16, before: 60, after: 120 }),
     H1("Logistics: route L2 step by step"),
     ...p.route.map(s => new Paragraph({ numbering: { reference: "steps", level: 0 }, spacing: { after: 60 }, children: [t(s, { size: 19 })] })),
     ...(p.assembly ? [
       H1("Assembly in the Netherlands"),
       P(p.assembly.summary, { size: 19, after: 80 }), P("Build route: " + p.assembly.route, { size: 19, after: 80 }), P("Time: " + p.assembly.hours + ". Skill: " + p.assembly.skill, { size: 19, after: 120 }),
+      ...(p.assembly.order && p.assembly.order.length ? [P("Ordering and delivery", { bold: true, size: 19, after: 60, keepNext: true }), ...bullets(p.assembly.order, "dots")] : []),
       P("Build routes compared", { bold: true, size: 19, after: 60, keepNext: true }), ...bullets(p.assembly.routes, "dots"),
       P("Build order", { bold: true, size: 19, before: 120, after: 60, keepNext: true }),
       table([2300, 1300, W - 3600], [["Step", "Time · skill", "How"].map(h => t(h, { bold: true, size: 17 })), ...p.assembly.steps.map(r => [t(r[0], { size: 17, bold: true }), t(r[1], { size: 17 }), t(r[2], { size: 16 })])], { header: true }),
