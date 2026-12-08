@@ -555,7 +555,7 @@ function build3d(T, d, opt = {}) {
   const grid = new T.GridHelper(2, 20, 0x2a3038, 0x1b1f25); sc.add(grid);
   const span = d.specs.footprint_m[0], dim = new T.Group(), lm = new T.LineBasicMaterial({ color: 0x9aa1ab });
   const zf = mm(g.motor_positions_m.reduce((m, p) => Math.max(m, Math.abs(p[1])), 0) * 1000) + pr + 0.08;
-  dim.add(new T.Line(new T.BufferGeometry().setFromPoints([new T.Vector3(-span / 2, 0.002, zf), new T.Vector3(span / 2, 0.002, zf)]), lm)); sc.add(dim);
+  dim.add(new T.Line(new T.BufferGeometry().setFromPoints([new T.Vector3(-span / 2, 0.002, zf), new T.Vector3(span / 2, 0.002, zf)]), lm)); if (!mini) sc.add(dim);
   /* r8: frame the whole drone (props, gear, box) from its bounding sphere, so small and large designs fit the window the same way */
   const bs = new T.Box3().setFromObject(drone).getBoundingSphere(new T.Sphere());
   const fitR = () => { const vf = 35 * Math.PI / 360, hf = Math.atan(Math.tan(vf) * Math.max(0.5, W() / Math.max(1, H()))); return bs.radius / Math.sin(Math.min(vf, hf)) * (mini ? 0.9 : 0.78); };
@@ -574,14 +574,18 @@ function build3d(T, d, opt = {}) {
   $("v3Rot").onclick = () => { auto = !auto; $("v3Rot").textContent = "Auto-rotate: " + (auto ? "on" : "off"); $("v3Rot").setAttribute("aria-pressed", auto); };
   $("v3Reset").onclick = () => { th = 0.8; ph = 1.05; r = fitR(); place(); };
   }
-  const onR = () => { cam.aspect = W() / Math.max(1, H()); cam.updateProjectionMatrix(); ren.setSize(W(), H()); ren.render(sc, cam); }; window.addEventListener("resize", onR);
+  const onR = () => { if (!W() || !H()) return; cam.aspect = W() / Math.max(1, H()); cam.updateProjectionMatrix(); ren.setSize(W(), H()); ren.render(sc, cam); }; window.addEventListener("resize", onR);
+  /* r9: keep the canvas matched to its box (layout shifts, late fonts, tab switches), and recover a lost WebGL context */
+  let ro = null; if (window.ResizeObserver) { let lw = 0, lh = 0; ro = new ResizeObserver(() => { const w = W(), h = H(); if (w && h && (w !== lw || h !== lh)) { lw = w; lh = h; onR(); } }); ro.observe(host); }
+  el.addEventListener("webglcontextlost", e => { e.preventDefault(); }, false);
+  el.addEventListener("webglcontextrestored", () => { onR(); }, false);
   place(); let alive = true, running = false;
   const active = opt.active || (() => true);
   const loop = () => { if (!alive || !active()) { running = false; return; } running = true;
     if (auto && !pts.size) { th += 0.004; place(); } if (!opt.still) props.forEach(p => { p.pg.rotation.y += 0.35 * p.dir; }); ren.render(sc, cam);
     if (opt.still) { running = false; return; } requestAnimationFrame(loop); };
   ren.render(sc, cam); loop();
-  const stop = () => { alive = false; window.removeEventListener("resize", onR); ren.dispose(); };
+  const stop = () => { alive = false; window.removeEventListener("resize", onR); if (ro) ro.disconnect(); ren.dispose(); };
   stop.resume = () => { if (alive && !running) loop(); };
   return stop;
 }
