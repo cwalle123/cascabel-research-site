@@ -1,9 +1,9 @@
 {
- "version": "2026.12.08-0039-1a116e",
- "built": "2026-12-08T00:39:31Z",
+ "version": "2026.12.08-0057-141646",
+ "built": "2026-12-08T00:57:24Z",
  "notes": [
+  "Box-only drop; ordering guide without names",
   "Santanero Uno is the POC",
-  "Every POC part in stock, delivered in about 8 working days",
-  "POC back under the €2,500 cap"
+  "Every POC part in stock, delivered in about 8 working days"
  ]
 }

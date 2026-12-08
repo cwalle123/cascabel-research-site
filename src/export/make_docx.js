@@ -21,11 +21,11 @@ const bullets = (items, ref) => items.map(s => new Paragraph({ numbering: { refe
 const eur = v => "€" + Math.round(v).toLocaleString("en-US");
 const ogKids = p => { const G = p.og; if (!G) return [];
   const out = [H1("1. Before you order — check these"),
-    P(`Tick every line before paying for anything. Each check says what to confirm, how and where, and what to do if it fails. Stock and prices: ${G.checked}.`, { color: MUTED, size: 17, after: 100 }),
-    table([680, 5158, 3800], [["", "Check — how", "Who · where / if it fails"].map(h => t(h, { bold: true, size: 17 })),
+    P(`Tick every line before paying for anything. Each check says what to confirm, how and where (link), and what to do if it fails. Stock and prices: ${G.checked}.`, { color: MUTED, size: 17, after: 100 }),
+    table([680, 5158, 3800], [["", "Check — how", "Where / if it fails"].map(h => t(h, { bold: true, size: 17 })),
       ...G.checklist.map((c, i) => [t("☐ " + (i + 1), { size: 17, bold: true }),
         [new Paragraph({ spacing: { after: 40 }, children: [t(c.item, { size: 17, bold: true })] }), new Paragraph({ spacing: { after: 0 }, children: [t(c.how, { size: 15 })] })],
-        [new Paragraph({ spacing: { after: 40 }, children: [t(c.who, { size: 15 }), ...(c.link && c.link[1] ? [t(" · ", { size: 15 }), link(c.link[0], c.link[1])] : (c.link && c.link[0] ? [t(" · " + c.link[0], { size: 15, color: MUTED })] : []))] }),
+        [new Paragraph({ spacing: { after: 40 }, children: [...(c.link && c.link[1] ? [t("Link: ", { size: 15 }), link(c.link[0], c.link[1])] : (c.link && c.link[0] ? [t(c.link[0], { size: 15, color: MUTED })] : [t("–", { size: 15 })]))] }),
          new Paragraph({ spacing: { after: 0 }, children: [t("If it fails: ", { size: 15, bold: true }), t(c.fail, { size: 15 })] })]])], { header: true }),
     H1("2. Order list by shop"),
     P("Place the orders in this sequence: longest lead time and lowest stock first. Shipping is the cost model's per-order estimate; import charges apply to UK and other non-EU parcels (paid to the carrier on delivery).", { color: MUTED, size: 17, after: 100 }),
