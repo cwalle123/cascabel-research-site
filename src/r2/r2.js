@@ -7,6 +7,9 @@ const eur0 = v => (v < 0 ? "−" : "") + "€" + Math.abs(Math.round(v)).toLocal
 const DESIGNS = [...D.poc_top3, ...D.v1_top3, ...(D.v1_alternatives || [])];
 const BY = new Map(DESIGNS.map(d => [d.id, d]));
 const BP = (d, kg) => d.specs.by_payload[kg] || {};
+/* su (8 Dec 2026): display names. P1 = "Santanero Uno" (the POC); the design id stays visible in brackets */
+const NM = d => d ? (d.nick ? d.nick + " (" + d.id + ")" : d.id) : "–";
+const NMS = d => d ? (d.nick || d.id) : "–";
 const CASECOL = { A: "var(--c3)", B1: "var(--c2)", B2: "var(--accent)" };
 const CASELAB = { A: "Off-the-shelf", B1: "Partly manufactured (cut carbon frame)", B2: "Partly manufactured + DIY Li-ion pack (excluded)" };
 if (!TABS.includes("v1")) TABS.push("v1");
@@ -203,7 +206,7 @@ function renderRoute(c) {
 function renderConcepts2() {
   const sens = D.sensitivity, dc = sens.filter(s => s.variable === "Design case"), base = sens.find(s => s.variable === "Design payload (kg)" && s.setting === "2.25");
   const all = [...D.poc_top3, ...D.v1_top3];
-  $("c2Kpis").innerHTML = [[eur(BY.get(D.poc_best).cost.landed_strict), "the POC (P2), landed on L2"], [String(base ? base.n_le_2500 : "–"), "designs ≤ €2,500 at current requirements"], [eur(Math.min(...D.v1_top3.map(d => d.cost.landed_strict))) + "–" + eur(Math.max(...D.v1_top3.map(d => d.cost.landed_strict))).slice(1), "V1 top 3"], [String(sens.length), "sensitivity points"], ["3", "design cases"]]
+  $("c2Kpis").innerHTML = [[eur(BY.get(D.poc_best).cost.landed_strict), "the POC (" + NM(BY.get(D.poc_best)) + "), landed on L2"], [String(base ? base.n_le_2500 : "–"), "designs ≤ €2,500 at current requirements"], [eur(Math.min(...D.v1_top3.map(d => d.cost.landed_strict))) + "–" + eur(Math.max(...D.v1_top3.map(d => d.cost.landed_strict))).slice(1), "V1 top 3"], [String(sens.length), "sensitivity points"], ["3", "design cases"]]
     .map(([b, s], i) => `<div class="kpi${i === 0 ? " accent" : ""}"><b>${b}</b><span>${s}</span></div>`).join("");
   const CD = { A: "Every part bought online and bolted together: kit frame, commercial battery packs, H7 or Pixhawk avionics.", B1: "Ordered CNC/laser-cut carbon centre plates and cut carbon-tube arms, non-structural 3D prints; everything else off the shelf.", B2: "As B1, plus a battery built from Molicel P45B cells. Excluded on 7 Dec: self-built packs are too hard to make reliable (and can't be air-shipped without a UN38.3 test), so only commercial packs are eligible. Shown for reference." };
   $("c2Cases").innerHTML = ["A", "B1", "B2"].map(k => { const e = dc.find(s => s.by_case && s.by_case[k] != null) || {}; const v = e.by_case ? e.by_case[k] : null;
@@ -263,7 +266,7 @@ function hasExport(id) { return !!document.getElementById("exports-data") && !!e
 const kb = b64 => Math.round(b64.length * 3 / 4 / 1024);
 function exportHtml(d) {
   const it = expData().items[d.id];
-  return `<p class="rd-lead">A standalone pack for ${esc(d.id)} to share or edit: an image of the drone (3/4 and top view), key specs, the full parts list with buy links, cost totals, route L2 step by step, requirement levels, risks and sources. Made from the same data as this site.</p>
+  return `<p class="rd-lead">A standalone pack for ${esc(NM(d))} to share or edit. It opens with the ordering guide (before-you-order checklist, order list by shop with links, after ordering), then an image of the drone (3/4 and top view), key specs, the full parts list with buy links, cost totals, route L2 step by step, requirement levels, risks and sources. Made from the same data as this site.</p>
   <div class="btnrow"><button class="btn primary" type="button" data-exp="${d.id}|docx">Word (.docx) · editable · ${kb(it.docx)} KB</button><button class="btn" type="button" data-exp="${d.id}|pdf">PDF · ${kb(it.pdf)} KB</button></div>
   <p class="sub">The Word file also opens in Google Docs (Drive → New → File upload, then Open with Google Docs). Data version ${esc(expData().hash || "")}, ${esc(expData().date || "")}.</p>`;
 }
@@ -274,7 +277,7 @@ function downloadExport(id, kind) {
   const a = document.createElement("a"); a.href = URL.createObjectURL(blob); a.download = it.name + "." + kind; document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 4000);
 }
 document.addEventListener("click", e => {
-  const x = e.target.closest("[data-export]"); if (x) { const d = BY.get(x.dataset.export); modalOpen(`${d.id} · export`, "Export parts and build pack", exportHtml(d)); return; }
+  const x = e.target.closest("[data-export]"); if (x) { const d = BY.get(x.dataset.export); modalOpen(`${NM(d)} · export`, d.order_guide ? d.order_guide.title : "Export parts and build pack", exportHtml(d)); return; }
   const y = e.target.closest("[data-exp]"); if (y) { const [id, kind] = y.dataset.exp.split("|"); downloadExport(id, kind); const t = y.textContent; y.textContent = "Downloaded ✓"; setTimeout(() => { if (y.isConnected) y.textContent = t; }, 1800); }
 });
 function specsHtml(d) {
@@ -289,11 +292,11 @@ function card(d, best, group) {
   const s = d.specs, c = d.cost, dk = d.requirements_used && d.requirements_used.design_kg ? d.requirements_used.design_kg : 2.25;
   const v1 = d.id.startsWith("V1"), cap = v1 ? 5000 : 2500;
   const fwd = d.condition ? ((d.condition.lever.match(/€\s?([\d,]+)/) || [])[1] || "") : "";
-  const badge = best ? `<span class="rd-badge mint">${v1 ? "Recommended" : "The POC"}</span>` : (d.condition && d.condition.fits ? `<span class="rd-badge amber">Fits if forwarder ≤ €${fwd}</span>` : (c.landed_strict > cap ? '<span class="rd-badge coral">Over cap</span>' : ""));
+  const badge = best ? `<span class="rd-badge mint">${v1 ? "Recommended" : "The POC"}</span>` : (!v1 && d.id === D.poc_second && D.su ? `<span class="rd-badge amber">Fallback if quote &gt; €${D.su.quote_max[D.poc_best]}</span>` : (d.condition && d.condition.fits ? `<span class="rd-badge amber">Fits if forwarder ≤ €${fwd}</span>` : (c.landed_strict > cap ? '<span class="rd-badge coral">Over cap</span>' : "")));
   const stats = [[f1(s.endurance_design_min), "min", `flight at ${dk} kg`], [f1(s.delivery_radius_design_km), "km", "delivery radius"], [(+s.footprint_m[0]).toFixed(2), "m", "size incl. props"]];
   const name = d.label.split(" · ")[0];
   return `<article class="dcard rd-card${best ? " best" : ""}" id="card-${d.id}">
-    <header><span class="rd-eyebrow">${esc(d.id)}${badge}</span><h3>${esc(name)}</h3></header>
+    <header><span class="rd-eyebrow">${esc(d.id)}${d.nick ? " · " + esc(name) : ""}${badge}</span><h3>${esc(d.nick || name)}</h3></header>
     <div class="rd-price"><b data-count>${eur(c.landed_strict)}</b><span>${c.landed_strict <= cap ? eur(cap - c.landed_strict) + " under the " + eur(cap) + " cap" : eur(c.landed_strict - cap) + " over the " + eur(cap) + " cap"}</span></div>
     <div class="rd-stats">${stats.map(([v, u, l]) => `<div><b>${v}<small>${u}</small></b><span>${l}</span></div>`).join("")}</div>
     <div class="rd-actions"><button class="rd-pill primary" type="button" data-specs="${d.id}" aria-haspopup="dialog">Specs</button><button class="rd-pill" type="button" data-3d="${d.id}" aria-haspopup="dialog">3D</button><button class="rd-pill" type="button" data-parts="${d.id}" aria-haspopup="dialog">Parts</button>${d.assembly ? `<button class="rd-pill" type="button" data-build="${d.id}" aria-haspopup="dialog">Build</button>` : ""}${hasExport(d.id) ? `<button class="rd-pill" type="button" data-export="${d.id}" aria-haspopup="dialog">Export</button>` : ""}${group ? `<button class="rd-pill" type="button" data-compare="${group}" aria-haspopup="dialog">Compare</button>` : ""}</div>
@@ -302,11 +305,11 @@ function card(d, best, group) {
 function compareHtml(ids) {
   const cols = ids.map(i => BY.get(i)).filter(Boolean);
   const groups = cols.map(cardRows);
-  return `<div class="scroll"><table class="rd-cmp"><thead><tr><th></th>${cols.map(d => `<th class="r">${esc(d.id)}${d.id === D.poc_best ? " (POC)" : ""}</th>`).join("")}</tr></thead>${groups[0].map(([g, rows], gi) => `<tbody><tr class="g"><th colspan="${cols.length + 1}">${g}</th></tr>${rows.map((r, ri) => `<tr><td class="sub">${r[0].replace(/at [\d.]+ kg/, "at design load")}</td>${groups.map(G => `<td class="r">${esc(G[gi][1][ri][1])}</td>`).join("")}</tr>`).join("")}</tbody>`).join("")}</table></div>`;
+  return `<div class="scroll"><table class="rd-cmp"><thead><tr><th></th>${cols.map(d => `<th class="r">${esc(NM(d))}${d.id === D.poc_best ? " · POC" : ""}</th>`).join("")}</tr></thead>${groups[0].map(([g, rows], gi) => `<tbody><tr class="g"><th colspan="${cols.length + 1}">${g}</th></tr>${rows.map((r, ri) => `<tr><td class="sub">${r[0].replace(/at [\d.]+ kg/, "at design load")}</td>${groups.map(G => `<td class="r">${esc(G[gi][1][ri][1])}</td>`).join("")}</tr>`).join("")}</tbody>`).join("")}</table></div>`;
 }
 const CMP = {};
 document.addEventListener("click", e => {
-  const sp = e.target.closest("[data-specs]"); if (sp) { const d = BY.get(sp.dataset.specs); modalOpen(`${d.id} · specs`, d.label.split(" · ")[0], `<p class="sub" style="margin:0">${esc(d.label)}</p>` + specsHtml(d)); return; }
+  const sp = e.target.closest("[data-specs]"); if (sp) { const d = BY.get(sp.dataset.specs); modalOpen(`${NM(d)} · specs`, d.nick || d.label.split(" · ")[0], `<p class="sub" style="margin:0">${esc(d.label)}</p>` + specsHtml(d)); return; }
   const cp = e.target.closest("[data-compare]"); if (cp) { const ids = CMP[cp.dataset.compare] || []; modalOpen("Compare", ids.join(" · "), compareHtml(ids)); }
 });
 function renderPoc2() {
@@ -319,7 +322,7 @@ function renderPoc2() {
   const L = 120, sc = 760 / 3500; let g = "";
   [0, 500, 1000, 1500, 2000, 2500, 3000, 3500].forEach(v => { g += `<line x1="${L + v * sc}" x2="${L + v * sc}" y1="14" y2="${24 + D.poc_top3.length * 58}" stroke="${v === 2500 ? "var(--big)" : "var(--line)"}"${v === 2500 ? ' stroke-dasharray="4 3"' : ""}/>` + svgText(L + v * sc, 10, v === 2500 ? "€2,500 cap" : "€" + n0(v), { a: "middle", fs: 10.5, fill: v === 2500 ? "var(--big)" : "var(--muted)" }); });
   D.poc_top3.forEach((d, i) => { const c = d.cost, y = 26 + i * 58; let x = L;
-    g += svgText(L - 10, y + 16, d.id, { a: "end", fill: "var(--ink)", w: 600, fs: 13 }) + svgText(L - 10, y + 31, d.id === D.poc_best ? "the POC" : "2nd option", { a: "end", fs: 10.5 });
+    g += svgText(L - 10, y + 16, d.id + (d.id === D.poc_best ? " · POC" : ""), { a: "end", fill: "var(--ink)", w: 600, fs: 13 }) + svgText(L - 10, y + 31, d.nick || (d.id === D.poc_best ? "the POC" : "2nd option"), { a: "end", fs: 10.5 });
     RB(c).forEach(([l, v, col]) => { g += `<rect x="${x}" y="${y}" width="${v * sc}" height="24" fill="${col}" fill-opacity=".85" data-tip="${d.id} ${l}: ${eur(v)}"/>`; x += v * sc; });
     g += svgText(x + 8, y + 16, eur(c.landed_strict), { fill: "var(--ink)", fs: 12.5, w: 600 });
     [["L3", c.landed_L3], ["L1", c.landed_L1]].forEach(([l, v], k) => { g += `<line x1="${L + v * sc}" x2="${L + v * sc}" y1="${y + 27}" y2="${y + 36}" stroke="var(--ink)" stroke-opacity=".6"/>` + svgText(L + v * sc + (k ? 4 : -4), y + 46, `${l} ${eur(v)}`, { fs: 10, a: k ? "start" : "end" }); }); });
@@ -340,7 +343,7 @@ function renderV1() {
     .map(([b, s], i) => `<div class="kpi${i === 0 ? " accent" : ""}"><b>${b}</b><span>${s}</span></div>`).join("");
   const cols = [P1, ...L, ...A];
   const R = [["Role", d => esc(d.role)], ["Case", d => d.case], ["Landed cost (strict)", d => `<b>${eur(d.cost.landed_strict)}</b>`], ["Battery", d => esc(d.specs.battery)], ["Flight time at 2.25 kg", d => f1(d.specs.by_payload["2.25"].endurance_min) + " min"], ["Flight time, average sale", d => f1(BP(d, "0.54").endurance_min) + " min"], ["Delivery radius at 2.25 kg", d => f1(d.specs.by_payload["2.25"].radius_deliver_km_27) + " km"], ["Size", d => d.specs.footprint_m[0] + " m"], ["Take-off mass", d => f1(d.specs.mtow_kg_design) + " kg"], ["Cruise", d => wind(d.specs.cruise_kmh)], ["Avionics", d => /Pixhawk/.test(d.label) ? "Pixhawk 6C + SiK + LTE" : "H7 + LTE"], ["Battery swap", d => /auto/.test(d.label) ? "automatic cassette (dock)" : "manual quick-release"]];
-  $("v1Compare").classList.add("v1cmp"); $("v1Compare").innerHTML = `<thead><tr><th></th>${cols.map(d => `<th class="r">${esc(d.id)}${d.id === D.poc_best ? " (POC)" : ""}</th>`).join("")}</tr></thead><tbody>${R.map(([l, f]) => `<tr><td class="sub">${l}</td>${cols.map(d => `<td class="r">${f(d)}</td>`).join("")}</tr>`).join("")}</tbody>`;
+  $("v1Compare").classList.add("v1cmp"); $("v1Compare").innerHTML = `<thead><tr><th></th>${cols.map(d => `<th class="r">${esc(NM(d))}${d.id === D.poc_best ? " · POC" : ""}</th>`).join("")}</tr></thead><tbody>${R.map(([l, f]) => `<tr><td class="sub">${l}</td>${cols.map(d => `<td class="r">${f(d)}</td>`).join("")}</tr>`).join("")}</tbody>`;
   // flight time vs payload chart
   const W = 1000, H = 300, Lm = 60, Rm = 200, T = 20, Bm = 40, kgs = ["0.0", "0.54", "2.0", "2.25", "2.5"];
   const sx = k => Lm + k / 2.5 * (W - Lm - Rm), sy = v => T + (1 - (v - 15) / 40) * (H - T - Bm);
@@ -353,7 +356,7 @@ function renderV1() {
   const LY = Object.fromEntries(ly);
   cols.forEach((d, i) => { const pts = kgs.map(k => [sx(+k), sy(d.specs.by_payload[k].endurance_min)]); const col = palette[i % palette.length];
     g += `<polyline points="${pts.map(p => p.join(",")).join(" ")}" fill="none" stroke="${col}" stroke-width="${i === 0 ? 2.5 : 2}"${i === 0 ? ' stroke-dasharray="6 4"' : ""}/>` + pts.map((p, j) => `<circle cx="${p[0]}" cy="${p[1]}" r="3" fill="${col}" data-tip="${d.id} at ${kgs[j]} kg: ${f1(d.specs.by_payload[kgs[j]].endurance_min)} min, ${f1(d.specs.by_payload[kgs[j]].radius_deliver_km_27)} km"/>`).join("") +
-      svgText(W - Rm + 10, LY[i], `${d.id}${i === 0 ? " (POC)" : ""} · ${f1(d.specs.by_payload["2.5"].endurance_min)} min`, { fs: 11, fill: col }); });
+      svgText(W - Rm + 10, LY[i], `${i === 0 ? NMS(d) + " (POC)" : d.id} · ${f1(d.specs.by_payload["2.5"].endurance_min)} min`, { fs: 11, fill: col }); });
   g += svgText(Lm, 12, "Flight time against package weight", { fill: "var(--ink)", fs: 12, w: 600 });
   $("v1Chart").innerHTML = g;
 }
@@ -377,18 +380,44 @@ $("mBack").addEventListener("keydown", e => { if (e.key !== "Tab") return; const
 $("mClose").addEventListener("click", modalClose);
 $("mBack").addEventListener("click", e => { if (e.target === $("mBack")) modalClose(); });
 document.addEventListener("keydown", e => { if (e.key === "Escape" && !$("mBack").hidden) modalClose(); });
+/* su (8 Dec 2026): ordering guide = before-you-order checklist + order list by shop + after ordering (same data as the Word/PDF export) */
+function suCss() {
+  if (document.getElementById("suCss")) return; const st = document.createElement("style"); st.id = "suCss";
+  st.textContent = `.su-og { margin: 0 0 14px } .su-og > details { margin-top: 8px }
+.su-ol { margin: 4px 0 0; padding-left: 22px } .su-ol > li { margin: 0 0 10px } .su-ol > li > label { cursor: pointer } .su-ol input { margin: 0 6px 0 0; vertical-align: -1px; accent-color: var(--accent, #8fd4b4) }
+.su-ol > li.done > label b { text-decoration: line-through; opacity: .6 } .su-k { display: inline-block; min-width: 92px; margin-right: 6px; font-size: 10.5px; letter-spacing: .06em; text-transform: uppercase; color: var(--muted) }
+.su-shop { border-top: 1px solid var(--line); padding: 8px 0 } .su-shop:first-child { border-top: 0 } .su-shop ul { margin: 4px 0 0 } .su-shop .su-note { margin: 4px 0 0 }
+.v3d .v3labs { position: absolute; inset: 0; pointer-events: none; overflow: hidden } .v3d .v3labs svg { position: absolute; inset: 0; width: 100%; height: 100% }
+.v3lab { position: absolute; left: 0; top: 0; padding: 2px 7px; border-radius: 999px; font: 11px/1.35 var(--sans, system-ui); white-space: nowrap; color: #e9edf1; background: rgba(16,19,23,.86); border: 1px solid rgba(143,212,180,.45); transition: opacity .2s; will-change: transform }
+.v3lab.dim { opacity: .62; border-style: dashed; background: rgba(16,19,23,.7) } .v3cap { position: absolute; left: 50%; top: 10px; transform: translateX(-50%); padding: 4px 12px; border-radius: 999px; font: 600 12.5px/1.4 var(--sans, system-ui); color: #0c1a14; background: var(--accent, #8fd4b4); pointer-events: none; white-space: nowrap }
+.v3cap small { font-weight: 400; opacity: .75; margin-left: 6px }
+@media (max-width: 760px) { .v3lab { font-size: 10px; padding: 1px 5px } .v3cap { font-size: 11.5px } }`;
+  document.head.appendChild(st);
+}
+function orderGuideHtml(d) {
+  const G = d.order_guide; if (!G) return ""; suCss();
+  const st = store.get("suChecks", {}), lk = l => l && l[1] ? `<a href="${esc(l[1])}" target="_blank" rel="noopener">${esc(l[0])} ↗</a>` : (l && l[0] ? esc(l[0]) : "");
+  const done = G.checklist.filter(c => st[d.id + "|" + c.key]).length;
+  const ck = `<details class="more" id="suck-${d.id}"><summary>Before you order — ${G.checklist.length} checks <span class="hint">· <span data-sucount="${d.id}">${done}</span>/${G.checklist.length} done · what to confirm first, how, and what to do if it fails</span></summary><div class="in"><ol class="su-ol">${G.checklist.map(c => { const k = d.id + "|" + c.key; return `<li${st[k] ? ' class="done"' : ""}><label><input type="checkbox" data-suck="${esc(k)}"${st[k] ? " checked" : ""}><b>${esc(c.item)}</b></label><div class="sub">${esc(c.how)}</div><div class="sub"><span class="su-k">Who · where</span>${esc(c.who)}${c.link && c.link[0] ? " · " + lk(c.link) : ""}</div><div class="sub"><span class="su-k">If it fails</span>${esc(c.fail)}</div></li>`; }).join("")}</ol><p class="sub">Ticks are saved in this browser only.</p></div></details>`;
+  const tot = G.shops.reduce((a, g) => a + g.subtotal + g.shipping + g.imports, 0);
+  const sh = `<details class="more" id="sush-${d.id}"><summary>Order list by shop — ${G.shops.length} orders <span class="hint">· place them in this order: longest lead time and lowest stock first · ${eur(tot)} incl. shipping and import charges</span></summary><div class="in">${G.shops.map(g => `<div class="su-shop"><b>${g.step}. ${g.url ? `<a href="${esc(g.url)}" target="_blank" rel="noopener">${esc(g.name)} ↗</a>` : esc(g.name)}</b> <span class="sub">· ${eur(g.subtotal)} · shipping ${esc(g.ship_txt)} · ${esc(g.delivery)}</span><ul class="sub tidy">${g.items.map(x => `<li>${esc(x.qty)}× ${x.url ? `<a href="${esc(x.url)}" target="_blank" rel="noopener">${esc(x.name)}</a>` : esc(x.name)} — €${(+x.total).toFixed(2)} <span>· ${esc(x.stock)}</span></li>`).join("")}</ul>${g.notes ? `<p class="sub su-note">${esc(g.notes)}</p>` : ""}</div>`).join("")}
+  <h4 style="margin:10px 0 4px">After ordering</h4><ul class="sub tidy">${G.after.map(x => `<li>${esc(x)}</li>`).join("")}</ul></div></details>`;
+  return `<div class="su-og">${ck}${sh}</div>`;
+}
+document.addEventListener("change", e => { const x = e.target.closest && e.target.closest("[data-suck]"); if (!x) return; const st = store.get("suChecks", {}); if (x.checked) st[x.dataset.suck] = 1; else delete st[x.dataset.suck]; store.set("suChecks", st);
+  const li = x.closest("li"); if (li) li.classList.toggle("done", x.checked); const id = x.dataset.suck.split("|")[0], c = document.querySelector(`[data-sucount="${id}"]`); if (c) c.textContent = Object.keys(st).filter(k => k.startsWith(id + "|")).length; });
 function partsHtml(d) {
-  const exb = hasExport(d.id) ? `<div class="rd-exbar"><span>Export this list as a standalone pack</span><button class="btn" type="button" data-exp="${d.id}|docx">Word (.docx)</button><button class="btn" type="button" data-exp="${d.id}|pdf">PDF</button></div>` : "";
+  const exb = (hasExport(d.id) ? `<div class="rd-exbar"><span>${d.order_guide ? "Export the ordering guide &amp; build pack" : "Export this list as a standalone pack"}</span><button class="btn" type="button" data-exp="${d.id}|docx">Word (.docx)</button><button class="btn" type="button" data-exp="${d.id}|pdf">PDF</button></div>` : "") + orderGuideHtml(d);
   const c = d.cost, tot = d.bom.reduce((a, b) => a + (b.total_eu || 0), 0), totc = d.bom.reduce((a, b) => a + (b.total_cheapest || 0), 0);
   const bs = c.breakdown.strict, dl = d.bom.some(b => b.delivery);
   const bsx = [["Shipping parts to NL + EU import", bs.inbound_shipping + bs.nl_import_duty + bs.nl_import_vat + bs.nl_clearance], ["Assembly consumables, carton, UN box (NL)", bs.consumables_packaging], ["Drone NL → Aruba by PostNL (no battery)", bs.outbound_drone], ["Battery US → Miami forwarder → Amerijet DG (estimate, quote pending)", bs.battery_freight], ["Aruba duty + taxes, drone (19.84% of goods + freight)", bs.drone_aruba_duty], ["Aruba duty + taxes, battery", bs.battery_aruba_duty], ["Aruba clearance, 2 imports", (bs.drone_aruba_clearance || 0) + (bs.battery_aruba_clearance || 0)]];
-  return exb + `<div class="totals"><div><b>${eur(bs.drone_goods)}</b><span>drone parts, EU incl. VAT</span></div><div><b>${eur(bs.battery_goods)}</b><span>flight battery, US ex VAT</span></div><div><b>${eur(bs.inbound_shipping + bs.nl_import_duty + bs.nl_import_vat + bs.nl_clearance + bs.consumables_packaging)}</b><span>to NL + assembly</span></div><div><b>${eur(bs.outbound_drone + bs.battery_freight)}</b><span>to Aruba (PostNL + DG cargo)</span></div><div><b>${eur(bs.aruba_duty_taxes + bs.aruba_clearance)}</b><span>Aruba duty, taxes, clearance</span></div><div class="acc"><b>${eur(c.landed_strict)}</b><span>landed on L2 · cap ${d.id.startsWith("V1") ? "€5,000" : "€2,500"}</span></div><div><b>${eur(c.first_unit_incl_test_pack)}</b><span>first unit incl. €135 test pack</span></div><div><b>${eur(c.landed_L3)} · ${eur(c.landed_L1)}</b><span>on L3 · on L1</span></div></div>
+  return exb + `<div class="totals"><div><b>${eur(bs.drone_goods)}</b><span>drone parts, EU incl. VAT</span></div><div><b>${eur(bs.battery_goods)}</b><span>flight battery, US ex VAT</span></div><div><b>${eur(bs.inbound_shipping + bs.nl_import_duty + bs.nl_import_vat + bs.nl_clearance + bs.consumables_packaging)}</b><span>to NL + assembly</span></div><div><b>${eur(bs.outbound_drone + bs.battery_freight)}</b><span>to Aruba (PostNL + DG cargo)</span></div><div><b>${eur(bs.aruba_duty_taxes + bs.aruba_clearance)}</b><span>Aruba duty, taxes, clearance</span></div><div class="acc"><b>${eur(c.landed_strict)}</b><span>landed on L2 · cap ${d.id.startsWith("V1") ? "€5,000" : "€2,500"}</span></div><div><b>${eur(c.first_unit_incl_test_pack)}</b><span>first unit incl. €${Math.round((c.first_unit_incl_test_pack || c.landed_strict) - c.landed_strict)} test pack</span></div><div><b>${eur(c.landed_L3)} · ${eur(c.landed_L1)}</b><span>on L3 · on L1</span></div></div>
   <div class="scroll"><table class="parts"><thead><tr><th>Part</th><th class="nm">Product</th><th class="r">Qty</th><th class="r">Unit €</th><th class="r">Total €</th><th class="r">Cheapest total</th><th>Shop</th>${dl ? "<th>Stock · delivery to NL</th>" : ""}<th>Status</th></tr></thead><tbody>${d.bom.map(b => `<tr><td>${esc(b.part)}</td><td class="nm">${esc(b.name)}${b.notes ? `<div class="sub">${esc(b.notes)}</div>` : ""}</td><td class="r">${+b.qty % 1 ? (+b.qty).toFixed(2) : b.qty}</td><td class="r">${(+b.unit_eu).toFixed(2)}</td><td class="r">${(+b.total_eu).toFixed(2)}</td><td class="r">${b.total_cheapest == null ? "–" : (+b.total_cheapest).toFixed(2)}</td><td>${b.url ? `<a href="${esc(b.url)}" target="_blank" rel="noopener">${esc(b.shop || "link")} ↗</a>` : esc(b.shop || "–")}</td>${dl ? `<td><span class="sub">${esc(b.stock || "–")}</span><br><b>${esc(b.delivery || "–")}</b></td>` : ""}<td>${b.estimate ? '<span class="tag t-amber" data-tip="no single product page; estimated">estimate</span>' : '<span class="tag t-mint" data-tip="' + esc(b.url_status || "") + '">verified</span>'}</td></tr>`).join("")}</tbody><tfoot><tr><td colspan="4">Parts total</td><td class="r">${tot.toFixed(2)}</td><td class="r">${totc.toFixed(2)}</td><td colspan="${dl ? 3 : 2}" class="sub">EU retail incl. VAT · cheapest excl. VAT${dl && d.week ? ` · all parts in NL ~${d.week.complete_working_days} working days after ordering` : ""}</td></tr></tfoot></table></div>
   <h4 style="margin:14px 0 6px">Shipping, duty and clearance lines</h4><div class="scroll"><table class="parts"><thead><tr><th>Line</th><th class="r">€</th></tr></thead><tbody>${bsx.map(r => `<tr><td>${esc(r[0])}</td><td class="r">${eur(r[1] || 0)}</td></tr>`).join("")}<tr><td><b>Landed on route L2</b></td><td class="r"><b>${eur(c.landed_strict)}</b></td></tr><tr><td class="sub">One-off, stays in NL: test pack for the NL test flights</td><td class="r sub">${eur((c.first_unit_incl_test_pack || c.landed_strict) - c.landed_strict)}</td></tr><tr><td class="sub">Spare flight pack (optional, same route)</td><td class="r sub">${eur(c.spare_pack_eur || 0)}</td></tr></tbody></table></div>
   <p class="sub">Route L2 (the cap applies): drone parts at EU retail incl. 21% Dutch VAT, shipped to the Netherlands, assembled and test-flown there with a test pack, then sent to Aruba by PostNL without battery; the flight battery is bought ex VAT from a US shop, sent by ground to a Miami dangerous-goods forwarder and flown to Aruba by Amerijet. Each import pays 19.84% Aruba duty + taxes on goods + freight and ~€30 clearance. Links open the shop in a new tab; prices re-checked 7 Dec 2026, stock and delivery to NL 8 Dec 2026 (hover "verified" for details), freight estimated 7 Dec 2026. One-time build tools (~${eur((D.assembly || {}).tools_total_eur || 0)}) are not in this list: see the assembly guide.</p>${d.assembly ? `<div class="btnrow"><button class="btn" type="button" data-build="${d.id}">Assembly guide for ${esc(d.id)}</button></div>` : ""}`;
 }
 document.addEventListener("click", e => {
-  const p = e.target.closest("[data-parts]"); if (p) { const d = BY.get(p.dataset.parts); modalOpen(`${d.id} · parts list`, d.label, partsHtml(d)); return; }
+  const p = e.target.closest("[data-parts]"); if (p) { const d = BY.get(p.dataset.parts); modalOpen(`${NM(d)} · parts & ordering`, d.label, partsHtml(d)); return; }
   const m = e.target.closest("[data-3d]"); if (m) { open3d(BY.get(m.dataset["3d"])); }
 });
 
@@ -478,12 +507,13 @@ function svgViews(d) {
 }
 function open3d(d) {
   const g = d.geometry;
-  const html = `<div class="vbar"><button class="btn" type="button" id="v3Rot" aria-pressed="true">Auto-rotate: on</button><button class="btn" type="button" id="v3Reset">Reset view</button><button class="btn" type="button" id="v3Svg">Top / side drawing</button><span class="sub">Drag to orbit · scroll or pinch to zoom</span></div>
-    <div class="v3d" id="v3d"><div class="ld" id="v3Ld">Loading 3D viewer…</div><div class="ov">${esc(d.id)} · wheelbase ${g.wheelbase_mm} mm · ${g.arm_count} arms · ${g.prop_diameter_in}″ props · ${d.specs.footprint_m[0]} × ${d.specs.footprint_m[1]} m · ${f1(d.specs.mtow_kg_design)} kg</div></div>
+  suCss();
+  const html = `<div class="vbar"><button class="btn" type="button" id="v3Rot" aria-pressed="true">Auto-rotate: on</button><button class="btn" type="button" id="v3Reset">Reset view</button><button class="btn" type="button" id="v3Lab" aria-pressed="false" hidden>Show parts</button><button class="btn" type="button" id="v3Anim" hidden>Drop &amp; pick-up</button><button class="btn" type="button" id="v3Svg">Top / side drawing</button><span class="sub">Drag to orbit · scroll or pinch to zoom</span></div>
+    <div class="v3d" id="v3d"><div class="ld" id="v3Ld">Loading 3D viewer…</div><div class="v3labs" id="v3Labs" hidden></div><div class="v3cap" id="v3Cap" aria-live="polite" hidden></div><div class="ov">${esc(NM(d))} · wheelbase ${g.wheelbase_mm} mm · ${g.arm_count} arms · ${g.prop_diameter_in}″ props · ${d.specs.footprint_m[0]} × ${d.specs.footprint_m[1]} m · ${f1(d.specs.mtow_kg_design)} kg</div></div>
     <div id="v3SvgBox" hidden>${svgViews(d)}</div>
     <p class="sub">Drawn to scale from the design geometry (mm). Battery: ${esc(d.specs.battery)} (${esc(g.battery_position)}). Box ${g.box_mm.join(" × ")} mm, ${esc(g.box_position)}. ${g.gear ? "Landing gear: skids " + g.gear.track_mm / 10 + " cm apart, " + g.gear.height_mm + " mm tall; the box hangs between them." : "Landing gear drawn as a placeholder: the V1 box/dock interface is still open."}</p>`;
   let stop = () => {};
-  modalOpen(`${d.id} · 3D model`, d.label, html, () => stop());
+  modalOpen(`${NM(d)} · 3D model`, d.label, html, () => stop());
   $("v3Svg").addEventListener("click", () => { const b = $("v3SvgBox"); b.hidden = !b.hidden; $("v3Svg").textContent = b.hidden ? "Top / side drawing" : "Hide drawing"; });
   loadThree().then(T => { if ($("mBack").hidden || !$("v3d")) return; stop = build3d(T, d); }).catch(() => {
     if (!$("v3d")) return; $("v3d").style.display = "none"; $("v3SvgBox").hidden = false; $("v3Svg").hidden = true; $("v3Rot").hidden = true; $("v3Reset").hidden = true;
@@ -499,8 +529,9 @@ function build3d(T, d, opt = {}) {
   const mat = (c, o = {}) => new T.MeshStandardMaterial(Object.assign({ color: c, roughness: 0.55, metalness: 0.25 }, o));
   const carbon = mat(0x2b2f36, { roughness: 0.4 }), motorM = mat(0x9aa1ab, { metalness: 0.6, roughness: 0.35 }), propM = mat(0x3a3f47, { roughness: 0.5 }), accent = mat(0x8fd4b4, { emissive: 0x1c3a2f, roughness: 0.4 }), batt = mat(0xd9a75b, { roughness: 0.6 }), boxM = mat(0xe3e6ea, { roughness: 0.85, metalness: 0, transparent: true, opacity: 0.9 }), gearM = mat(0x6b727c);
   const drone = new T.Group(); sc.add(drone);
+  const boxG = new T.Group(); boxG.userData.k = "boxgroup"; drone.add(boxG); /* su: box, straps and loop move together in the drop & pick-up */
   const G = gearOf(g), gh = mm(G.h), bodyY = gh, plate = mm(g.body_plate_mm[0]) / 2, armY = bodyY + 0.03;
-  const DH = deliveryHw(d);
+  const DH = deliveryHw(d); let pinM = null;
   [0, 0.045].forEach(dy => { let p;
     if (DH && !dy) { const sh = new T.Shape(); for (let i = 0; i <= 6; i++) { const a = i * Math.PI / 3; i ? sh.lineTo(plate * Math.cos(a), plate * Math.sin(a)) : sh.moveTo(plate, 0); }
       const hx = mm(DH.hole[0]) / 2, hz = mm(DH.hole[1]) / 2, ho = new T.Path(); ho.moveTo(-hx, -hz); ho.lineTo(hx, -hz); ho.lineTo(hx, hz); ho.lineTo(-hx, hz); ho.lineTo(-hx, -hz); sh.holes.push(ho);
@@ -509,26 +540,37 @@ function build3d(T, d, opt = {}) {
     p.userData.k = "plate"; drone.add(p); });
   for (let i = 0; i < 6; i++) { const a = i * Math.PI / 3, st = new T.Mesh(new T.CylinderGeometry(0.004, 0.004, 0.045, 8), motorM); st.position.set(Math.cos(a) * plate * 0.7, bodyY + 0.0225, Math.sin(a) * plate * 0.7); drone.add(st); }
   const ring = new T.Mesh(new T.TorusGeometry(plate * 0.98, 0.003, 6, 6), accent); ring.rotation.x = Math.PI / 2; ring.rotation.z = Math.PI / 6; ring.position.y = bodyY + 0.047; drone.add(ring);
-  const bc = g.battery_cassette_mm.map(mm), bt = new T.Mesh(new T.BoxGeometry(bc[0], bc[2], bc[1]), batt); bt.position.y = bodyY + 0.047 + bc[2] / 2; drone.add(bt);
+  /* su: quick-release tray (3 mm) with the two flight packs side by side */
+  const bc = g.battery_cassette_mm.map(mm), trayT = 0.003, tray = new T.Mesh(new T.BoxGeometry(bc[0] + 0.01, trayT, bc[1] + 0.01), mat(0x3a3f47, { roughness: 0.75 })); tray.position.y = bodyY + 0.047 + trayT / 2; tray.userData.k = "tray"; drone.add(tray);
+  [-1, 1].forEach(k => { const p = new T.Mesh(new T.BoxGeometry(bc[0], bc[2], bc[1] / 2 - 0.002), batt); p.position.set(0, bodyY + 0.047 + trayT + bc[2] / 2, k * (bc[1] / 4 + 0.001)); p.userData.k = "battery"; drone.add(p); });
+  /* su: avionics between the plates (all below the arms, clear of the release cut-out and the standoffs), GPS mast on the top plate */
+  const av = (w, h, dd, x, y, z, c, k) => { const o = new T.Mesh(new T.BoxGeometry(w, h, dd), mat(c, { roughness: 0.6, metalness: 0.15 })); o.position.set(x, y, z); o.userData.k = k; drone.add(o); return o; };
+  const AV = { fc: [0.055, bodyY + 0.008, 0], pdb: [-0.058, bodyY + 0.006, 0], comp: [0, bodyY + 0.010, 0.07], lte: [0, bodyY + 0.0095, -0.062], rid: [-0.058, bodyY + 0.008, 0.055] };
+  av(0.036, 0.008, 0.036, ...AV.fc, 0x1f5a45, "fc"); av(0.046, 0.006, 0.036, ...AV.pdb, 0x2c3e6b, "pdb"); av(0.065, 0.012, 0.056, ...AV.comp, 0x2f7a3a, "comp"); av(0.088, 0.011, 0.028, ...AV.lte, 0xd9dde2, "lte"); av(0.025, 0.008, 0.020, ...AV.rid, 0x6b4fa0, "rid");
+  const mastH = 0.11, mast = new T.Mesh(new T.CylinderGeometry(0.005, 0.005, mastH, 10), mat(0x5fb894, { roughness: 0.7, metalness: 0 })); mast.position.set(0, bodyY + 0.047 + mastH / 2, 0.085); mast.userData.k = "mast"; drone.add(mast);
+  const gps = new T.Mesh(new T.CylinderGeometry(0.025, 0.025, 0.012, 24), mat(0x1d2126, { roughness: 0.5 })); gps.position.set(0, bodyY + 0.047 + mastH + 0.006, 0.085); gps.userData.k = "gps"; drone.add(gps);
+  const escs = [];
   const ad = mm(g.arm_diameter_mm) / 2, pr = mm(g.prop_diameter_mm) / 2, props = [];
   g.motor_positions_m.forEach(([x, y], i) => { const z = -y, len = Math.hypot(x, z), mid = new T.Vector3(x / 2, armY, z / 2);
     const arm = new T.Mesh(new T.CylinderGeometry(ad, ad, len, 12), carbon); arm.position.copy(mid); arm.quaternion.setFromUnitVectors(new T.Vector3(0, 1, 0), new T.Vector3(x, 0, z).normalize()); drone.add(arm);
+    { const ux = x / len, uz = z / len, rE = Math.abs(ux) < 0.3 ? mm(gearOf(g).track) / 2 + 0.065 : plate + 0.04, escM = new T.Mesh(new T.BoxGeometry(0.06, 0.012, 0.026), mat(0x26292e, { roughness: 0.6 })); /* su: ESC on top of each arm, outside the plates and the gear tabs */
+      escM.position.set(ux * rE, armY + ad + 0.0061, uz * rE); escM.rotation.y = Math.atan2(-uz, ux); escM.userData.k = "esc"; drone.add(escM); escs.push(escM); }
     const mh = mm(g.motor_height_mm), mo = new T.Mesh(new T.CylinderGeometry(0.028, 0.03, mh, 20), motorM); mo.position.set(x, armY + ad + mh / 2, z); drone.add(mo);
     const cap = new T.Mesh(new T.CylinderGeometry(0.012, 0.012, 0.012, 12), accent); cap.position.set(x, armY + ad + mh + 0.006, z); drone.add(cap);
     const pg = new T.Group(); pg.position.set(x, armY + ad + mh + 0.014, z);
     const blade = new T.Mesh(new T.BoxGeometry(pr * 2, 0.004, 0.032), propM); pg.add(blade); pg.rotation.y = i * 0.9; drone.add(pg); props.push({ pg, dir: i % 2 ? 1 : -1 });
     const disc = new T.Mesh(new T.CircleGeometry(pr, 40), new T.MeshBasicMaterial({ color: 0x8fd4b4, transparent: true, opacity: 0.07, side: T.DoubleSide, depthWrite: false })); disc.rotation.x = -Math.PI / 2; disc.position.set(x, armY + ad + mh + 0.014, z); drone.add(disc);
     const rim = new T.Mesh(new T.RingGeometry(pr - 0.003, pr, 48), new T.MeshBasicMaterial({ color: 0x8fd4b4, transparent: true, opacity: 0.35, side: T.DoubleSide })); rim.rotation.x = -Math.PI / 2; rim.position.copy(disc.position); drone.add(rim); });
-  const bx = g.box_mm.map(mm), box = new T.Mesh(new T.BoxGeometry(bx[0], bx[2], bx[1]), boxM); box.position.y = bodyY - 0.03 - bx[2] / 2; box.userData.k = "box"; drone.add(box);
-  const edges = new T.LineSegments(new T.EdgesGeometry(new T.BoxGeometry(bx[0], bx[2], bx[1])), new T.LineBasicMaterial({ color: 0x8fd4b4, transparent: true, opacity: 0.6 })); edges.position.copy(box.position); drone.add(edges);
+  const bx = g.box_mm.map(mm), box = new T.Mesh(new T.BoxGeometry(bx[0], bx[2], bx[1]), boxM); box.position.y = bodyY - 0.03 - bx[2] / 2; box.userData.k = "box"; boxG.add(box);
+  const edges = new T.LineSegments(new T.EdgesGeometry(new T.BoxGeometry(bx[0], bx[2], bx[1])), new T.LineBasicMaterial({ color: 0x8fd4b4, transparent: true, opacity: 0.6 })); edges.position.copy(box.position); boxG.add(edges);
   if (DH) { /* servo release, Kevlar harness, PETG skid guides (see deliveryHw) */
     const kev = mat(0xd8b84a, { roughness: 0.8, metalness: 0 }), alu = mat(0xb9c0c8, { metalness: 0.7, roughness: 0.3 }), servo = mat(0x1f2329, { roughness: 0.6 }), petg = mat(0x5fb894, { roughness: 0.7, metalness: 0 });
-    const put = (w, h, dd, x, y, z, m, k) => { const o = new T.Mesh(new T.BoxGeometry(mm(w), mm(h), mm(dd)), m); o.position.set(mm(x), mm(y), mm(z)); o.userData.k = k; drone.add(o); return o; };
+    const put = (w, h, dd, x, y, z, m, k) => { const o = new T.Mesh(new T.BoxGeometry(mm(w), mm(h), mm(dd)), m); o.position.set(mm(x), mm(y), mm(z)); o.userData.k = k; (/^(loop|strap)/.test(k) ? boxG : drone).add(o); return o; };
     const R = DH.rel, cw = (R.w - R.slot) / 2;
     put(R.l, R.h - R.cheek, R.w, 0, R.y0 + R.cheek + (R.h - R.cheek) / 2, 0, servo, "release");                        // servo + housing
     [-1, 1].forEach(k => put(R.l, R.cheek, cw, 0, R.y0 + R.cheek / 2, k * (R.slot / 2 + cw / 2), alu, "release"));      // slot cheeks
-    const pin = new T.Mesh(new T.CylinderGeometry(mm(DH.pinR), mm(DH.pinR), mm(R.w), 12), alu); pin.rotation.x = Math.PI / 2; pin.position.set(0, mm(DH.pinY), 0); pin.userData.k = "release"; drone.add(pin);
-    const loop = new T.Mesh(new T.TorusGeometry(mm(DH.loopR), mm(DH.loopT), 8, 28), kev); loop.position.set(0, mm(DH.pinY), 0); loop.userData.k = "loop"; drone.add(loop);
+    const pin = new T.Mesh(new T.CylinderGeometry(mm(DH.pinR), mm(DH.pinR), mm(R.w), 12), alu); pin.rotation.x = Math.PI / 2; pin.position.set(0, mm(DH.pinY), 0); pin.userData.k = "release"; drone.add(pin); pinM = pin;
+    const loop = new T.Mesh(new T.TorusGeometry(mm(DH.loopR), mm(DH.loopT), 8, 28), kev); loop.position.set(0, mm(DH.pinY), 0); loop.userData.k = "loop"; boxG.add(loop);
     const so = DH.so, st = DH.st, lid = DH.lid, bot = DH.bot, hl = DH.hl, hw = DH.hw, sw = DH.sw;
     [-1, 1].forEach(k => put(DH.loopT * 2, DH.pinY - (lid + so), DH.loopW, k * DH.loopR, (lid + so + DH.pinY) / 2, 0, kev, "loop"));   // loop legs, lid -> pin
     // strap A along x (under the box, up the 30 cm ends, over the lid to the loop)
@@ -546,9 +588,9 @@ function build3d(T, d, opt = {}) {
       const a0 = Gd.zIn + Gd.t, a1 = tzm - Gd.clipW / 2; put(Gd.w, Gd.clipT, a1 - a0, x, top + Gd.clipT / 2, k * (a0 + a1) / 2, petg, "guide");
       put(Gd.w, Gd.y1 - top, Gd.t, x, (Gd.y1 + top) / 2, k * (Gd.zIn + Gd.t / 2), petg, "guide"); }));
   }
-  const tz = mm(G.track) / 2, sr = mm(G.sd) / 2, dr = mm(G.dt) / 2, sl = mm(G.skid);
+  const tz = mm(G.track) / 2, sr = mm(G.sd) / 2, dr = mm(G.dt) / 2, sl = mm(G.skid); let tabL = 0;
   [-1, 1].forEach(k => { const z = k * tz;
-    const tl = tz - plate * 0.8 + 0.03, tab = new T.Mesh(new T.BoxGeometry(0.07, 0.049, tl), carbon); tab.position.set(0, bodyY + 0.0225, k * (plate * 0.8 + tl / 2)); tab.userData.k = "tab"; drone.add(tab);
+    const tl = tz - plate * 0.8 + 0.03; tabL = tl; const tab = new T.Mesh(new T.BoxGeometry(0.07, 0.049, tl), carbon); tab.position.set(0, bodyY + 0.0225, k * (plate * 0.8 + tl / 2)); tab.userData.k = "tab"; drone.add(tab);
     const dt = new T.Mesh(new T.CylinderGeometry(dr, dr, bodyY + 0.05 - sr, 14), gearM); dt.position.set(0, (bodyY + 0.05 + sr) / 2, z); dt.userData.k = "gear"; drone.add(dt);
     const tee = new T.Mesh(new T.BoxGeometry(0.045, 0.03, 0.032), motorM); tee.position.set(0, sr * 2 + 0.006, z); tee.userData.k = "gear"; drone.add(tee);
     const skid = new T.Mesh(new T.CylinderGeometry(sr, sr, sl, 12), gearM); skid.rotation.z = Math.PI / 2; skid.position.set(0, sr, z); skid.userData.k = "gear"; drone.add(skid); });
@@ -574,6 +616,93 @@ function build3d(T, d, opt = {}) {
   $("v3Rot").onclick = () => { auto = !auto; $("v3Rot").textContent = "Auto-rotate: " + (auto ? "on" : "off"); $("v3Rot").setAttribute("aria-pressed", auto); };
   $("v3Reset").onclick = () => { th = 0.8; ph = 1.05; r = fitR(); place(); };
   }
+
+  /* su (8 Dec 2026): 'Show parts' labels and the 'Drop & pick-up' animation - main viewer only (the hero minis stay plain previews) */
+  let animOn = false, tick = null, labTick = null, endAnim = () => {};
+  if (!mini) {
+    const bomName = (re, fb) => { const b = (d.bom || []).find(x => re.test(x.part)); return b ? [/^Companion/.test(b.part) ? "Companion computer" : b.part.replace(/\s*\(.*$/, ""), b.part + ": " + b.name] : [fb, fb]; };
+    const MP = g.motor_positions_m.map(([x, y]) => [x, -y]), mp = i => MP[i % MP.length];
+    const LB = [];
+    const lab = (re, fb, par, x, y, z) => { const [n, t] = re ? bomName(re, fb) : [fb, fb]; LB.push({ n, t, par, p: new T.Vector3(x, y, z) }); };
+    { const [x, z] = mp(1); lab(/^Arms/, "Arms", drone, x * 0.55, armY + ad, z * 0.55); }
+    { const [x, z] = mp(0); lab(/^Motors/, "Motors", drone, x, armY + ad + mm(g.motor_height_mm) * 0.6, z); }
+    { const [x, z] = mp(2), l = Math.hypot(x, z); lab(/^Propellers/, "Propellers", drone, x + x / l * pr * 0.7, armY + ad + mm(g.motor_height_mm) + 0.014, z + z / l * pr * 0.7); }
+    if (escs.length) { const e = escs[Math.min(3, escs.length - 1)]; lab(/^ESCs/, "ESCs", drone, e.position.x, e.position.y + 0.006, e.position.z); }
+    lab(/^Centre plates/, "Centre plates", drone, -0.115, bodyY + 0.047, -0.03);
+    lab(/^Flight controller/, "Flight controller", drone, AV.fc[0], AV.fc[1] + 0.004, AV.fc[2]);
+    lab(/^Power distribution/, "Power distribution & wiring", drone, AV.pdb[0], AV.pdb[1] + 0.003, AV.pdb[2]);
+    lab(/^Companion/, "Companion computer", drone, AV.comp[0], AV.comp[1] + 0.006, AV.comp[2]);
+    lab(/^LTE/, "LTE modem", drone, AV.lte[0] + 0.03, AV.lte[1] + 0.005, AV.lte[2]);
+    lab(/^Remote ID/, "Remote ID", drone, AV.rid[0], AV.rid[1] + 0.004, AV.rid[2]);
+    lab(/^GNSS/, "GNSS", drone, 0, bodyY + 0.047 + mastH + 0.012, 0.085 + 0.02);
+    lab(null, "3D prints (GPS mast)", drone, 0, bodyY + 0.047 + mastH * 0.45, 0.09);
+    lab(/^Battery pack/, "Battery pack", drone, bc[0] * 0.3, bodyY + 0.05 + bc[2], -bc[1] / 4);
+    lab(/battery tray|Battery swap cassette/i, "Battery tray", drone, -bc[0] / 2 - 0.004, bodyY + 0.0485, 0.03);
+    lab(/^Landing gear tabs/, "Landing gear tabs", drone, 0.035, bodyY + 0.0225, -(plate * 0.8 + tabL * 0.6));
+    lab(null, "Landing gear downtubes (arm tube)", drone, 0, (bodyY + 0.05 + sr) * 0.55, tz);
+    lab(/^Landing gear tees/, "Landing gear tees", drone, 0.0225, sr * 2 + 0.006, -tz);
+    lab(/^Landing gear skids|^Landing gear$/, "Landing gear skids", drone, -sl * 0.42, sr * 2, tz);
+    if (DH) {
+      lab(/box release/i, "Automatic box release", drone, 0, mm(DH.rel.y0 + DH.rel.h * 0.4), mm(DH.rel.w / 2));
+      lab(null, "Box harness: Kevlar straps + loop", boxG, mm(DH.hl + DH.so + DH.st), mm(DH.bot + (DH.lid - DH.bot) * 0.35), 0);
+      lab(null, "Box harness: PETG guides", drone, mm(DH.guide.xs[1]), mm(DH.guide.y1), -mm(DH.guide.zIn + DH.guide.t));
+    }
+    lab(/Insulated box/, "Payload box 40 × 30 × 25 cm", boxG, -bx[0] * 0.3, box.position.y + bx[2] / 2, bx[1] / 2);
+    const LH = $("v3Labs"), NS = "http://www.w3.org/2000/svg", svg = document.createElementNS(NS, "svg"); LH.appendChild(svg);
+    LB.forEach(it => { it.el = document.createElement("div"); it.el.className = "v3lab"; it.el.textContent = it.n; it.el.title = it.t; LH.appendChild(it.el);
+      it.ln = document.createElementNS(NS, "line"); it.ln.setAttribute("stroke", "rgba(143,212,180,.6)"); it.ln.setAttribute("stroke-width", "1"); svg.appendChild(it.ln);
+      it.dot = document.createElementNS(NS, "circle"); it.dot.setAttribute("r", "2.6"); it.dot.setAttribute("fill", "#8fd4b4"); svg.appendChild(it.dot); });
+    let labOn = false, fr = 0; const rc = new T.Raycaster(), occ = [];
+    drone.traverse(o => { if (o.isMesh && !o.material.isMeshBasicMaterial) occ.push(o); });
+    const v = new T.Vector3(), cv = new T.Vector3();
+    labTick = () => {
+      if (!labOn) return; const w = W(), h = H(); if (!w || !h) return; fr++;
+      cv.copy(target).project(cam); const c0 = [(cv.x + 1) / 2 * w, (1 - cv.y) / 2 * h];
+      LB.forEach(it => { it.par.localToWorld(v.copy(it.p)); const wp = v.clone(); v.project(cam); it.ax = (v.x + 1) / 2 * w; it.ay = (1 - v.y) / 2 * h; it.vis = v.z < 1 && it.ax > -30 && it.ax < w + 30 && it.ay > -30 && it.ay < h + 30;
+        if (fr % 8 === 1) { const dir = wp.clone().sub(cam.position), dist = dir.length(); rc.set(cam.position, dir.normalize()); rc.far = Math.max(0.01, dist - 0.03); it.hid = rc.intersectObjects(occ, false).length > 0; } });
+      const placed = [];
+      LB.filter(it => it.vis).sort((a, b) => a.ay - b.ay).forEach(it => {
+        if (!it.w) { it.w = it.el.offsetWidth; it.h = it.el.offsetHeight; }
+        let dx = it.ax - c0[0], dy = it.ay - c0[1]; const l = Math.hypot(dx, dy) || 1; dx /= l; dy /= l;
+        let x = it.ax + dx * 22 + (dx >= 0 ? 6 : -6 - it.w), y = it.ay + dy * 16 - it.h / 2;
+        x = Math.max(2, Math.min(w - it.w - 2, x)); y = Math.max(2, Math.min(h - it.h - 2, y));
+        for (let k = 0; k < 14; k++) { const hit = placed.find(p => x < p.x + p.w + 4 && x + it.w + 4 > p.x && y < p.y + p.h + 2 && y + it.h + 2 > p.y); if (!hit) break;
+          y = (dy >= 0 || hit.y + hit.h + it.h + 4 < h) ? hit.y + hit.h + 3 : hit.y - it.h - 3; if (y + it.h > h - 2) { y = Math.max(2, hit.y - it.h - 3); x += dx >= 0 ? 12 : -12; } }
+        placed.push({ x, y, w: it.w, h: it.h }); it.cx = x; it.cy = y; });
+      LB.forEach(it => { const on = it.vis; it.el.style.display = on ? "" : "none"; it.ln.style.display = it.dot.style.display = on ? "" : "none"; if (!on) return;
+        it.el.style.transform = `translate(${it.cx.toFixed(1)}px,${it.cy.toFixed(1)}px)`; it.el.classList.toggle("dim", !!it.hid);
+        const ex = Math.max(it.cx, Math.min(it.cx + it.w, it.ax)), ey = Math.max(it.cy, Math.min(it.cy + it.h, it.ay));
+        it.ln.setAttribute("x1", it.ax.toFixed(1)); it.ln.setAttribute("y1", it.ay.toFixed(1)); it.ln.setAttribute("x2", ex.toFixed(1)); it.ln.setAttribute("y2", ey.toFixed(1));
+        it.dot.setAttribute("cx", it.ax.toFixed(1)); it.dot.setAttribute("cy", it.ay.toFixed(1)); it.ln.style.opacity = it.dot.style.opacity = it.hid ? ".45" : "1"; });
+    };
+    const bl = $("v3Lab"); bl.hidden = false;
+    bl.onclick = () => { labOn = !labOn; LH.hidden = !labOn; bl.textContent = labOn ? "Hide parts" : "Show parts"; bl.setAttribute("aria-pressed", labOn); if (labOn) { LB.forEach(it => { it.w = 0; }); fr = 0; labTick(); } };
+    /* drop & pick-up: the box (with straps and loop) is boxG; while it sits on the ground boxG is offset against the drone's motion */
+    const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
+    const drop = DH ? mm(DH.bot - DH.so - 2 * DH.st) : mm(G.clr), UP = 0.6, AW = [1.3, 0.9], pinOut = DH ? mm(DH.rel.w / 2 + DH.rel.slot / 2 + 2) : 0, pinZ0 = pinM ? pinM.position.z : 0;
+    const io = t => t < 0.5 ? 2 * t * t : 1 - Math.pow(-2 * t + 2, 2) / 2, ein = t => t * t, eout = t => 1 - (1 - t) * (1 - t);
+    const S = { x: 0, y: 0, att: true, rel: 0, pin: 0 };
+    const apply = () => { drone.position.set(S.x, S.y, 0); if (S.att) boxG.position.set(0, S.rel, 0); else boxG.position.set(-S.x, -drop - S.y, 0); if (pinM) pinM.position.z = pinZ0 + S.pin * pinOut; };
+    const v1 = !DH;
+    const STEPS = [["Landing", 1.6, t => { S.att = true; S.rel = 0; S.pin = 0; S.x = 0; S.y = UP * (1 - eout(t)); }],
+      ["Release opens", 1.0, t => { S.y = 0; S.pin = io(t); }, v1 ? "V1 release still to be designed" : "PX4 gripper: servo pulls the pin"],
+      ["Box set down", 0.9, t => { S.rel = -drop * ein(t); }, "the last " + Math.round(drop * 1000) + " mm" + (v1 ? "" : "; straps and loop come free")],
+      ["Take off", 1.9, t => { S.att = false; S.x = AW[0] * ein(t); S.y = AW[1] * io(t); }, "without the box"],
+      ["Pick-up: land over the box", 2.0, t => { S.att = false; S.x = AW[0] * (1 - io(t)); S.y = AW[1] * (1 - io(t)); }],
+      [v1 ? "Box re-engages" : "Loop re-engages", 0.9, t => { S.x = 0; S.y = 0; S.att = true; S.rel = -drop * (1 - io(t)); }, v1 ? "V1 box mount still to be designed" : "loop back in the release slot"],
+      ["Pin closes", 0.8, t => { S.pin = 1 - io(t); }],
+      ["Take off with the box", 1.6, t => { S.y = UP * io(t); }],
+      ["Back to the normal view", 0.8, t => { S.y = UP * (1 - io(t)); }]];
+    const cap = $("v3Cap"), ba = $("v3Anim"); ba.hidden = false;
+    let t0 = 0, si = -1, autoWas = true;
+    const showCap = i => { const st = STEPS[i]; cap.hidden = false; cap.innerHTML = `${i + 1}/${STEPS.length} · ${esc(st[0])}${st[3] ? `<small>${esc(st[3])}</small>` : ""}`; };
+    endAnim = () => { if (!animOn) return; animOn = false; tick = null; S.x = S.y = S.rel = S.pin = 0; S.att = true; apply(); auto = autoWas; cap.hidden = true; ba.textContent = "Drop & pick-up"; ba.setAttribute("aria-pressed", "false"); };
+    tick = null;
+    const run = now => { const el = (now - t0) / 1000; let acc = 0;
+      for (let i = 0; i < STEPS.length; i++) { const dur = reduce ? 1.8 : STEPS[i][1]; if (el < acc + dur) { if (i !== si) { if (si >= 0) STEPS[si][2](1); si = i; showCap(i); } STEPS[i][2](reduce ? 1 : (el - acc) / dur); apply(); return; } acc += dur; }
+      STEPS[STEPS.length - 1][2](1); endAnim(); };
+    ba.onclick = () => { if (animOn) { endAnim(); return; } animOn = true; autoWas = auto; auto = false; si = -1; t0 = performance.now(); tick = run; ba.textContent = "Stop"; ba.setAttribute("aria-pressed", "true"); };
+  }
   const onR = () => { if (!W() || !H()) return; cam.aspect = W() / Math.max(1, H()); cam.updateProjectionMatrix(); ren.setSize(W(), H()); ren.render(sc, cam); }; window.addEventListener("resize", onR);
   /* r9: keep the canvas matched to its box (layout shifts, late fonts, tab switches), and recover a lost WebGL context */
   let ro = null; if (window.ResizeObserver) { let lw = 0, lh = 0; ro = new ResizeObserver(() => { const w = W(), h = H(); if (w && h && (w !== lw || h !== lh)) { lw = w; lh = h; onR(); } }); ro.observe(host); }
@@ -582,10 +711,10 @@ function build3d(T, d, opt = {}) {
   place(); let alive = true, running = false;
   const active = opt.active || (() => true);
   const loop = () => { if (!alive || !active()) { running = false; return; } running = true;
-    if (auto && !pts.size) { th += 0.004; place(); } if (!opt.still) props.forEach(p => { p.pg.rotation.y += 0.35 * p.dir; }); ren.render(sc, cam);
+    if (tick) tick(performance.now()); if (auto && !pts.size) { th += 0.004; place(); } if (!opt.still) props.forEach(p => { p.pg.rotation.y += 0.35 * p.dir; }); ren.render(sc, cam); if (labTick) labTick();
     if (opt.still) { running = false; return; } requestAnimationFrame(loop); };
   ren.render(sc, cam); loop();
-  const stop = () => { alive = false; window.removeEventListener("resize", onR); if (ro) ro.disconnect(); ren.dispose(); };
+  const stop = () => { endAnim(); alive = false; window.removeEventListener("resize", onR); if (ro) ro.disconnect(); ren.dispose(); };
   stop.resume = () => { if (alive && !running) loop(); };
   return stop;
 }
@@ -595,15 +724,16 @@ GOALS.length = 0;
 GOALS.push(
   { n: "01", t: "Market analysis & commercial opportunity", s: "Catalogue deliverable products (weight, size, value, demand), decide which fit drone delivery, size TAM / SAM / SOM in subscriptions and name the most attractive segments.", items: [["Catalogue of deliverable products", "done", "market", "m2-cat"], ["Categorisation by industry and product type", "done", "market", "m2-fit"], ["Weight per product", "done", "market", "m2-fit", "9% measured, rest reference weights"], ["Dimensions per product", "done", "market", "m2-cat"], ["Average commercial value per product", "done", "market", "m2-cat"], ["Delivery frequency and demand", "partial", "market", "m2-fit", "modelled from household buying, not sales"], ["Drone-compatible products", "done", "market", "m2-fit"], ["TAM, SAM and SOM", "done", "market", "m2-size"], ["Most attractive customer segments", "done", "market", "m2-payback"], ["Realistically serviceable market", "done", "market", "m2-size"]] },
   { n: "02", t: "Product definition & technical requirements", s: "Translate the market findings into a measurable product definition, specification and the hard POC budget engineering designs against.", items: [["Product definition", "done", "requirements", "r-def"], ["Intended application", "done", "requirements", "r-def"], ["Target customers (subscribers)", "done", "requirements", "r-def"], ["Payload capacity", "done", "requirements", "r-spec"], ["Cargo dimensions", "done", "requirements", "r-spec"], ["Flight range", "done", "requirements", "r-calc"], ["Flight endurance", "done", "requirements", "r-spec"], ["Cruise and maximum speed", "done", "requirements", "r-spec"], ["Cargo compatibility", "done", "market", "m2-fit"], ["Operational capabilities", "done", "requirements", "r-trace"], ["Hard €2,500 budget and price basis", "done", "requirements", "r2-budget"], ["Technical specification sheet", "done", "requirements", "r-spec"]] },
-  { n: "03", t: "Concept generation & selection", s: "Generate configurations with real component prices, screen them against all requirements and the hard budget, and rank a robust shortlist.", items: [["Design cases: off-the-shelf vs partly manufactured", "done", "concepts", "c2-cases"], ["Real-price, itemised concept costing", "done", "concepts", "c2-short"], ["Requirement and route sensitivity with real prices", "done", "sensitivity", "s3-rerun"], ["Full rerun after the parachute rule was removed", "done", "concepts", "c3-rerun", n0((D.rerun || {}).n_concepts || 0) + " concepts"], ["Concept within €2,500 meeting the POC requirements", "done", "poc", "p2-cards", "P2 · ≥ 25 min, ≥ 5 km at 2.0 kg"], ["Team's X650 evaluated", "done", "concepts", "c2-x650"], ["Earlier 931-concept screen", "done", "concepts", "c-old"]] },
-  { n: "04", t: "Proof of concept definition", s: "Define the buildable POC drone under €2,500 landed (P2) and a second option (P1): parts with shop links, 3D models, cost, performance, coverage and validation.", items: [["POC (P2) and second option (P1) with justification", "done", "poc", "p2-cards"], ["Why only P2 qualifies", "done", "poc", "p2-paths"], ["Parts lists with shop links", "done", "poc", "p2-cards"], ["3D models", "done", "poc", "p2-cards"], ["Landed cost against the cap", "done", "poc", "p2-cost"], ["Coverage on Aruba", "done", "poc", "p-map"], ["Battery swap concept", "done", "poc", "p-swap"], ["Validation and permit plan", "partial", "poc", "p-next", "tests not yet run"], ["Open items: forwarder quote, stock, thrust data, duty lines, DCA stance", "open", "poc", "p-next"]] },
+  { n: "03", t: "Concept generation & selection", s: "Generate configurations with real component prices, screen them against all requirements and the hard budget, and rank a robust shortlist.", items: [["Design cases: off-the-shelf vs partly manufactured", "done", "concepts", "c2-cases"], ["Real-price, itemised concept costing", "done", "concepts", "c2-short"], ["Requirement and route sensitivity with real prices", "done", "sensitivity", "s3-rerun"], ["Full rerun after the parachute rule was removed", "done", "concepts", "c3-rerun", n0((D.rerun || {}).n_concepts || 0) + " concepts"], ["Concept within €2,500 meeting the POC requirements", "done", "poc", "p2-cards", "Santanero Uno (P1) · ≥ 25 min, ≥ 5 km at 2.0 kg"], ["Team's X650 evaluated", "done", "concepts", "c2-x650"], ["Earlier 931-concept screen", "done", "concepts", "c-old"]] },
+  { n: "04", t: "Proof of concept definition", s: "Define the buildable POC drone under €2,500 landed (Santanero Uno, P1) and a second option (P2): parts with shop links, 3D models, cost, performance, coverage and validation.", items: [["POC (Santanero Uno, P1) and second option (P2) with justification", "done", "poc", "su-why-fold"], ["Why only the two big quads qualify", "done", "poc", "p2-paths"], ["Parts lists with shop links and ordering guides", "done", "poc", "p2-cards"], ["3D models", "done", "poc", "p2-cards"], ["Landed cost against the cap", "done", "poc", "p2-cost"], ["Coverage on Aruba", "done", "poc", "p-map"], ["Battery swap concept", "done", "poc", "p-swap"], ["Validation and permit plan", "partial", "poc", "p-next", "tests not yet run"], ["Open items: forwarder quote, stock, thrust data, duty lines, DCA stance", "open", "poc", "p-next"]] },
   { n: "05", t: "V1 production drone", s: "Select the V1 drone within €5,000 and 1.4 m for maximum range and flight time at 2.0–2.25 kg, with dock and subscription.", items: [["V1 top 3 (Tattu semi-solid hexacopters)", "done", "v1", "v1-cards"], ["POC → V1 comparison", "done", "v1", "v1-compare"], ["Drone + dock subscription", "done", "v1", "v1-econ"], ["Dock with swappable batteries", "open", "v1", "v1-next"], ["Air corridors", "open", "v1", "v1-next"], ["Energy cost and flight-day model", "open", "v1", "v1-next"]] });
 function renderOverview2() {
   const P1 = BY.get(D.poc_best), V = D.v1_top3, s = sizing("poc"), y3 = s.yrs[2], o = MK2.fit.overall;
-  $("ovAnswer").innerHTML = `Drones can carry <b>${f1(o["purch_fit_2.5"])}%</b> of what island households buy. The POC, <b>P2</b>, a ${P1.specs.footprint_m[0]} m quadcopter with two CNHL 6S 12 Ah packs, flies <b>${f1(P1.specs.endurance_design_min)} min</b> with 2.0 kg (${f1(P1.specs.delivery_radius_design_km)} km radius) and costs <b>${eur(P1.cost.landed_strict)}</b> landed on Aruba: built and test-flown in the Netherlands, shipped without battery, the battery flown in from the US through a Miami forwarder. P1 (20″, ${f1(BY.get("P1").specs.endurance_design_min)} min) is the second option at ${eur(BY.get("P1").cost.landed_strict)}, ${BY.get("P1").cost.landed_strict <= 2500 ? "also under the cap" : "over the cap until the forwarder quote is in"}. Businesses subscribe for ${eur(q.suP)} up front and ${eur(q.feP)}/month, below a scooter and courier; V1 drones cost ${eur(Math.min(...V.map(d => d.cost.landed_strict)))}–${eur(Math.max(...V.map(d => d.cost.landed_strict))).slice(1)}.`;
-  $("ovKpis").innerHTML = [[f1(o["purch_fit_2.5"]) + "%", "of purchases fit the drone"], [n0(MKT.sam_n), "SAM · businesses that could subscribe"], [eurM(s.sam.rec), "SAM · subscriptions / yr"], [eurM(y3.rec + y3.st), "SOM · year 3 revenue"], [eur(q.feP) + "/mo", "POC subscription (+" + eur(q.suP) + " startup)"], [eur(P1.cost.landed_strict), "POC drone (P2), landed"], [eur(Math.min(...V.map(d => d.cost.landed_strict))).replace("€", "€"), "cheapest V1 drone"]]
+  const P2s = BY.get(D.poc_second || "P2") || P1;
+  $("ovAnswer").innerHTML = `Drones can carry <b>${f1(o["purch_fit_2.5"])}%</b> of what island households buy. The POC, <b>${esc(NM(P1))}</b>, a ${(+P1.specs.footprint_m[0]).toFixed(2)} m quadcopter with ${esc(P1.specs.battery.replace(/ \(.*$/, "").replace("2x ", "two "))} packs, flies <b>${f1(P1.specs.endurance_design_min)} min</b> with 2.0 kg (${f1(P1.specs.delivery_radius_design_km)} km radius) and costs <b>${eur(P1.cost.landed_strict)}</b> landed on Aruba: built and test-flown in the Netherlands, shipped without battery, the battery flown in from the US through a Miami forwarder. ${esc(P2s.id)} (${P2s.geometry.prop_diameter_in}″, ${f1(P2s.specs.endurance_design_min)} min) is the second option at ${eur(P2s.cost.landed_strict)}, ${P2s.cost.landed_strict <= 2500 ? "also under the cap" : "over the cap until the forwarder quote is in"}${D.su ? `; it takes over if the battery forwarder quotes above ~€${D.su.quote_max[D.poc_best]}` : ""}. Businesses subscribe for ${eur(q.suP)} up front and ${eur(q.feP)}/month, below a scooter and courier; V1 drones cost ${eur(Math.min(...V.map(d => d.cost.landed_strict)))}–${eur(Math.max(...V.map(d => d.cost.landed_strict))).slice(1)}.`;
+  $("ovKpis").innerHTML = [[f1(o["purch_fit_2.5"]) + "%", "of purchases fit the drone"], [n0(MKT.sam_n), "SAM · businesses that could subscribe"], [eurM(s.sam.rec), "SAM · subscriptions / yr"], [eurM(y3.rec + y3.st), "SOM · year 3 revenue"], [eur(q.feP) + "/mo", "POC subscription (+" + eur(q.suP) + " startup)"], [eur(P1.cost.landed_strict), "POC drone (" + NMS(P1) + "), landed"], [eur(Math.min(...V.map(d => d.cost.landed_strict))).replace("€", "€"), "cheapest V1 drone"]]
     .map(([b, t], i) => `<div class="kpi${i === 5 ? " accent" : ""}"><b>${b}</b><span>${t}</span></div>`).join("");
-  const steps = [["00", "Overview", "overview", "The chain from data to V1.", "5 SMART goals"], ["01", "Market", "market", "Products, fit, subscriptions, segments.", f1(o["purch_fit_2.5"]) + "% fit"], ["02", "Requirements", "requirements", "Spec sheet, hard €2,500 budget, traces.", "25 + budget"], ["03", "Concepts", "concepts", "Full rerun with real parts, no parachute rule.", n0(RR.n_concepts || 0) + " concepts"], ["04", "Sensitivity", "sensitivity", "Routes L1–L4, box, redundancy, parachute.", "4 routes"], ["05", "POC", "poc", "P2 (POC) + P1 with 3D and parts lists.", eur(P1.cost.landed_strict)], ["06", "V1", "v1", "Production drone, dock, subscription.", eur(Math.min(...V.map(d => d.cost.landed_strict))) + "+"]];
+  const steps = [["00", "Overview", "overview", "The chain from data to V1.", "5 SMART goals"], ["01", "Market", "market", "Products, fit, subscriptions, segments.", f1(o["purch_fit_2.5"]) + "% fit"], ["02", "Requirements", "requirements", "Spec sheet, hard €2,500 budget, traces.", "25 + budget"], ["03", "Concepts", "concepts", "Full rerun with real parts, no parachute rule.", n0(RR.n_concepts || 0) + " concepts"], ["04", "Sensitivity", "sensitivity", "Routes L1–L4, box, redundancy, parachute.", "4 routes"], ["05", "POC", "poc", NMS(P1) + " (POC) + " + (D.poc_second || "P2") + " with 3D, parts and ordering guides.", eur(P1.cost.landed_strict)], ["06", "V1", "v1", "Production drone, dock, subscription.", eur(Math.min(...V.map(d => d.cost.landed_strict))) + "+"]];
   $("flow").innerHTML = steps.map(st => `<button type="button" data-goto="${st[2]}"><span class="n">${st[0]}</span><h3>${st[1]}</h3><p>${st[3]}</p><span class="out">→ ${st[4]}</span></button>`).join("");
   $("goalCards").innerHTML = GOALS.map(G => { const done = G.items.filter(x => x[1] === "done").length, part = G.items.filter(x => x[1] === "partial").length;
     return `<div class="card goal"><div class="top"><div><span class="label">SMART goal ${G.n}</span><h3 style="margin-top:4px">${G.t}</h3></div><b class="num">${done}/${G.items.length}</b></div><p class="sub">${G.s}</p><div class="prog"><i style="width:${(done + part * 0.5) / G.items.length * 100}%"></i></div>
@@ -617,11 +747,11 @@ TOUR.push(
   { tab: "overview", sel: "#goalCards", t: "SMART goals", p: "Progress per goal. 'Required results' opens a sheet; each item links to the section that delivers it." },
   { tab: "market", sel: "#m2-fit", t: "What fits the drone", p: "95.2% of island purchases fit the 2.5 kg box. 'Learn more' links open the full explanation in a sheet." },
   { tab: "market", sel: "#m2CtrlBtn", t: "Controls on demand", p: "The subscription price and hardware sliders sit behind this button. Every chart and number updates live." },
-  { tab: "requirements", sel: "#r2-budget", t: "The hard €2,500", p: "What P2's landed cost is spent on, on Aruba by route L2." },
+  { tab: "requirements", sel: "#r2-budget", t: "The hard €2,500", p: "What the POC's (Santanero Uno) landed cost is spent on, on Aruba by route L2." },
   { tab: "requirements", sel: "#r3-scen-fold", t: "Details behind “+”", p: "Rows with a + hold the deeper analyses: routes, traceability, the calculator, the change log. Nothing was removed." },
   { tab: "concepts", sel: "#c3-rerun", t: "Full rerun", p: "Every concept re-costed on four routes. Long tables show the first rows; 'Show all rows' reveals the rest." },
   { tab: "sensitivity", sel: "#s3-rerun", t: "What moves the price", p: "Minimum budget per route for ≥ 25 min and ≥ 5 km at 2.0 kg, with and without box or redundancy rules." },
-  { tab: "poc", sel: "#card-P2", t: "One card per drone", p: "Price and three key numbers. Specs, 3D and Parts open in a sheet; Export downloads a Word or PDF pack (image, parts with buy links, costs); Compare puts the options side by side." },
+  { tab: "poc", sel: "#card-P1", t: "One card per drone", p: "Santanero Uno (P1) is the POC. Price and three key numbers; Specs, 3D and Parts open in a sheet (the 3D sheet labels every part and plays the drop & pick-up). Parts holds the before-you-order checklist; Export downloads the ordering guide & build pack (Word or PDF); Compare puts the options side by side." },
   { tab: "v1", sel: "#v1-cards", t: "V1 production drones", p: "Same cards for the €5,000 V1 with dock and automatic battery swap. Compare includes the POC." },
   { tab: "overview", sel: "#upBtn", t: "Always the newest version", p: "The site lives on GitHub. Update checks for a newer version and gets it in one click; the version and build date are in the footer." },
   { tab: "overview", sel: "#tourBtn", t: "Replay any time", p: "'Show all details' opens every + row on a tab. Press Esc to close any sheet, and this button to replay the tour." });
@@ -644,10 +774,10 @@ function renderReq2() {
   g += `<line x1="${2500 * sc}" x2="${2500 * sc}" y1="12" y2="70" stroke="var(--big)" stroke-dasharray="4 3"/>` + svgText(2500 * sc - 4, 86, "€2,500 hard cap", { a: "end", fill: "var(--big)", fs: 11 }) + svgText(Math.min(x + 6, 900), 44, `= ${eur(c.landed_strict)}`, { fill: "var(--ink)", fs: 13, w: 600 });
   $("r2BudgetBar").setAttribute("viewBox", "0 0 1000 96"); $("r2BudgetBar").innerHTML = g;
   $("r2BudgetLegend").innerHTML = parts.map(p => `<span><i style="background:${p[2]}"></i>${esc(p[0])} ${eur(p[1])}</span>`).join("");
-  $("r2BudgetNote").textContent = `P2 lands at ${eur(c.landed_strict)} on route L2, ${capTxt(c.landed_strict, 2500)}. The drone leg costs ${eur(c.drone_via_nl)} and the battery leg ${eur(c.battery_leg)} (pack ${eur(b.battery_goods)} + freight ${eur(b.battery_freight)} + duty and clearance). The battery freight is an estimate of €300 ±80 until the Miami forwarder quotes. First unit incl. the one-off ${eur(c.first_unit_incl_test_pack - c.landed_strict)} NL test pack: ${eur(c.first_unit_incl_test_pack)}. Same drone on L3 ${eur(c.landed_L3)}, on L1 ${eur(c.landed_L1)}, cheapest sources ${eur(c.landed_cheapest)}.`;
+  $("r2BudgetNote").textContent = `${NM(P)} lands at ${eur(c.landed_strict)} on route L2, ${capTxt(c.landed_strict, 2500)}. The drone leg costs ${eur(c.drone_via_nl)} and the battery leg ${eur(c.battery_leg)} (pack ${eur(b.battery_goods)} + freight ${eur(b.battery_freight)} + duty and clearance). The battery freight is an estimate of €300 ±80 until the Miami forwarder quotes. First unit incl. the one-off ${eur(c.first_unit_incl_test_pack - c.landed_strict)} NL test pack: ${eur(c.first_unit_incl_test_pack)}. Same drone on L3 ${eur(c.landed_L3)}, on L1 ${eur(c.landed_L1)}, cheapest sources ${eur(c.landed_cheapest)}.`;
   renderRoute(c);
   $("r2Changes").innerHTML = `<div class="req-list">${D.poc_top3.map(d => { const ch = D.requirement_changes[d.id] || [];
-    return `<details class="more" id="r2ch-${d.id}"><summary>${esc(d.id)} · ${esc(d.id === D.poc_best ? "the POC" : "second option")} <span class="hint">· ${ch.length} POC-only change${ch.length > 1 ? "s" : ""}: ${ch.map(c => c.req.split(" ")[0]).join(", ")} · ${eur(d.cost.landed_strict)}</span></summary><div class="in"><div class="scroll"><table><thead><tr><th>Requirement</th><th>Current</th><th>POC value</th><th>Why</th></tr></thead><tbody>${ch.map(c => `<tr><td><b>${esc(c.req)}</b></td><td class="sub">${esc(c.current)}</td><td>${esc(c.proposed)}</td><td class="sub">${esc(c.why)}</td></tr>`).join("")}</tbody></table></div></div></details>`; }).join("")}</div>`;
+    return `<details class="more" id="r2ch-${d.id}"><summary>${esc(NM(d))} · ${esc(d.id === D.poc_best ? "the POC" : "second option")} <span class="hint">· ${ch.length} POC-only change${ch.length > 1 ? "s" : ""}: ${ch.map(c => c.req.split(" ")[0]).join(", ")} · ${eur(d.cost.landed_strict)}</span></summary><div class="in"><div class="scroll"><table><thead><tr><th>Requirement</th><th>Current</th><th>POC value</th><th>Why</th></tr></thead><tbody>${ch.map(c => `<tr><td><b>${esc(c.req)}</b></td><td class="sub">${esc(c.current)}</td><td>${esc(c.proposed)}</td><td class="sub">${esc(c.why)}</td></tr>`).join("")}</tbody></table></div></div></details>`; }).join("")}</div>`;
   renderScen("r3Scen"); renderSupp();
 }
 function renderRoute(c) {
@@ -676,7 +806,7 @@ function renderSupp() {
 }
 function renderRerun() {
   const P = BY.get(D.poc_best), MB = RR.min_budget || {}, PE = RR.parachute_effect || {};
-  if ($("c3Kpis")) $("c3Kpis").innerHTML = [[n0(RR.n_concepts || 0), "concepts re-run (7 Dec, no parachute rule)"], [eur(P.cost.landed_strict), "P2 on L2 · the POC"], [eur(((MB.L2 || {}).no_box || {}).any_airframe ? MB.L2.no_box.any_airframe.cost : 0), "cheapest ≥ 25 min & ≥ 5 km at 2.0 kg (L2)"], [eur(((MB.L2 || {}).no_box || {}).redundant_only ? MB.L2.no_box.redundant_only.cost : 0), "same, with motor-out redundancy"]]
+  if ($("c3Kpis")) $("c3Kpis").innerHTML = [[n0(RR.n_concepts || 0), "concepts re-run (7 Dec, no parachute rule)"], [eur(P.cost.landed_strict), NM(P) + " on L2 · the POC"], [eur(((MB.L2 || {}).no_box || {}).any_airframe ? MB.L2.no_box.any_airframe.cost : 0), "cheapest ≥ 25 min & ≥ 5 km at 2.0 kg (L2)"], [eur(((MB.L2 || {}).no_box || {}).redundant_only ? MB.L2.no_box.redundant_only.cost : 0), "same, with motor-out redundancy"]]
     .map(([b, s], i) => `<div class="kpi${i === 1 ? " accent" : ""}"><b>${b}</b><span>${s}</span></div>`).join("");
   const BL = RR.best_le_2500 || {};
   if ($("c3Best")) $("c3Best").innerHTML = `<thead><tr><th>Route</th><th>Best designs ≤ €2,500 at 2.0 kg</th><th class="r">Landed</th><th class="r">Flight at 2.0 kg</th><th class="r">Radius at 2.0 kg</th><th>Verdict</th></tr></thead><tbody>${["L2", "L3", "L1"].map(k => (BL[k] || []).slice(0, 6).map((x, i) => `<tr${k === "L2" && i === 0 ? ' class="hl"' : ""}><td class="sub">${i === 0 ? esc(k) : ""}</td><td>${esc(shortLab(x.label))}${x.redundant ? ' <span class="tag t-grey">redundant</span>' : ""}</td><td class="r">${eur(x.cost)}</td><td class="r">${f1(x.perf.e20)} min</td><td class="r">${f1(x.perf.r20)} km</td><td>${x.perf.weak ? '<span class="tag t-big">weak · &lt; 22 min</span>' : '<span class="tag t-mint">strong</span>'}</td></tr>`).join("")).join("")}</tbody>`;
@@ -686,9 +816,9 @@ function renderRerun() {
 }
 function renderPoc3() {
   const P = BY.get(D.poc_best), O = (RR.best_le_2500 || {}).L2 || [];
-  if ($("p3Why")) $("p3Why").innerHTML = `<thead><tr><th>Design ≤ €2,500 on L2 (sweep prices; P2 re-costed 7 Dec)</th><th class="r">Landed</th><th class="r">Flight at 2.0 kg</th><th class="r">Average order</th><th class="r">Radius at 2.0 kg</th><th>Verdict</th></tr></thead><tbody>${O.map((x, i) => `<tr${i === 0 ? ' class="hl"' : ""}><td>${i === 0 ? "<b>P2</b> · " : ""}${esc(shortLab(x.label))}${x.redundant ? ' <span class="tag t-grey">redundant</span>' : ""}</td><td class="r">${eur(x.cost)}</td><td class="r">${f1(x.perf.e20)} min</td><td class="r">${f1(x.perf.e054)} min</td><td class="r">${f1(x.perf.r20)} km</td><td>${x.perf.weak ? '<span class="tag t-big">weak</span>' : '<span class="tag t-mint">qualifies</span>'}</td></tr>`).join("")}</tbody>`;
-  const P1 = BY.get("P1");
-  if ($("p3Kpis")) $("p3Kpis").innerHTML = [[eur(P.cost.landed_strict), "P2 landed on L2 · " + capTxt(P.cost.landed_strict, 2500)], [f1(P.specs.endurance_design_min) + " min", "flight at 2.0 kg (" + f1(BP(P, "0.54").endurance_min) + " min average order)"], [f1(P.specs.delivery_radius_design_km) + " km", "delivery radius at 2.0 kg, 27 km/h wind"], [eur(P.cost.first_unit_incl_test_pack), "first unit incl. NL test pack"], [eur(P.cost.spare_pack_eur), "spare flight pack"], [P1 ? eur(P1.cost.landed_strict) : "–", "P1, second option"]]
+  if ($("p3Why")) $("p3Why").innerHTML = `<thead><tr><th>Design ≤ €2,500 on L2 (sweep prices; P1 and P2 re-costed with real prices 7–8 Dec)</th><th class="r">Landed</th><th class="r">Flight at 2.0 kg</th><th class="r">Average order</th><th class="r">Radius at 2.0 kg</th><th>Verdict</th></tr></thead><tbody>${P.label !== (O[0] || {}).label ? `<tr class="hl"><td><b>${esc(NM(P))}</b> · ${esc(shortLab(P.label))} <span class="sub">· the POC; over the cap at sweep prices, under with real prices</span></td><td class="r">${eur(P.cost.landed_strict)}</td><td class="r">${f1(P.specs.endurance_design_min)} min</td><td class="r">${f1(BP(P, "0.54").endurance_min)} min</td><td class="r">${f1(P.specs.delivery_radius_design_km)} km</td><td><span class="tag t-mint">qualifies</span></td></tr>` : ""}${O.map((x, i) => `<tr${i === 0 && P.label === x.label ? ' class="hl"' : ""}><td>${i === 0 ? `<b>${esc(NM(BY.get(D.poc_second || "P2")))}</b>${D.poc_second ? " (second option)" : ""} · ` : ""}${esc(shortLab(x.label))}${x.redundant ? ' <span class="tag t-grey">redundant</span>' : ""}</td><td class="r">${eur(x.cost)}</td><td class="r">${f1(x.perf.e20)} min</td><td class="r">${f1(x.perf.e054)} min</td><td class="r">${f1(x.perf.r20)} km</td><td>${x.perf.weak ? '<span class="tag t-big">weak</span>' : '<span class="tag t-mint">qualifies</span>'}</td></tr>`).join("")}</tbody>`;
+  const P1 = BY.get(D.poc_second || "P1");
+  if ($("p3Kpis")) $("p3Kpis").innerHTML = [[eur(P.cost.landed_strict), NMS(P) + " landed on L2 · " + capTxt(P.cost.landed_strict, 2500)], [f1(P.specs.endurance_design_min) + " min", "flight at 2.0 kg (" + f1(BP(P, "0.54").endurance_min) + " min average order)"], [f1(P.specs.delivery_radius_design_km) + " km", "delivery radius at 2.0 kg, 27 km/h wind"], [eur(P.cost.first_unit_incl_test_pack), "first unit incl. NL test pack"], [eur(P.cost.spare_pack_eur), "spare flight pack"], [P1 ? eur(P1.cost.landed_strict) : "–", (P1 ? P1.id : "–") + ", second option"]]
     .map(([b, s], i) => `<div class="kpi${i === 0 ? " accent" : ""}"><b>${b}</b><span>${s}</span></div>`).join("");
 }
 
@@ -717,8 +847,8 @@ function heroMinis() {
   [["poc", D.poc_best], ["v1", (D.v1_top3[0] || {}).id]].forEach(([tab, id]) => {
     const d = BY.get(id), hero = document.querySelector(`[data-page="${tab}"] .hero`);
     if (!d || !hero || hero.querySelector(".hm3d")) return;
-    const b = document.createElement("button"); b.type = "button"; b.className = "hm3d"; b.setAttribute("aria-label", `Open the 3D model of ${d.id}`);
-    b.innerHTML = `<div class="hm-stage"></div><span class="hm-lab">${esc(d.id)} · 3D</span><span class="hm-hint">open ↗</span>`;
+    const b = document.createElement("button"); b.type = "button"; b.className = "hm3d"; b.setAttribute("aria-label", `Open the 3D model of ${NM(d)}`);
+    b.innerHTML = `<div class="hm-stage"></div><span class="hm-lab">${esc(NMS(d))} · 3D</span><span class="hm-hint">open ↗</span>`;
     hero.appendChild(b);
     const m = { d, b, vis: false, stop: null, started: false }; all.push(m);
     b.addEventListener("click", () => open3d(d));
@@ -760,7 +890,7 @@ function buildHtml(d) {
 }
 function buildBlock(ids) {
   const A = D.assembly || {}, L = ids.map(i => BY.get(i)).filter(d => d && d.assembly);
-  return `<div class="card scroll"><table><thead><tr><th>Option</th><th>Build route</th><th class="r">Hands-on, first unit</th><th class="r">Repeat units</th><th>Guide</th></tr></thead><tbody>${L.map(d => `<tr><td><b>${esc(d.id)}</b></td><td class="sub">${esc(d.assembly.recommended_route)}</td><td class="r">${d.assembly.total_hours_first} h</td><td class="r">~${d.assembly.total_hours_repeat} h</td><td><button class="rd-pill" type="button" data-build="${d.id}" aria-haspopup="dialog">Build guide</button></td></tr>`).join("")}</tbody></table></div>
+  return `<div class="card scroll"><table><thead><tr><th>Option</th><th>Build route</th><th class="r">Hands-on, first unit</th><th class="r">Repeat units</th><th>Guide</th></tr></thead><tbody>${L.map(d => `<tr><td><b>${esc(NM(d))}</b></td><td class="sub">${esc(d.assembly.recommended_route)}</td><td class="r">${d.assembly.total_hours_first} h</td><td class="r">~${d.assembly.total_hours_repeat} h</td><td><button class="rd-pill" type="button" data-build="${d.id}" aria-haspopup="dialog">Build guide</button></td></tr>`).join("")}</tbody></table></div>
   <details class="more"><summary>Build routes compared <span class="hint">· by hand, outsourced plates, Makerzone, kit maker, integrator</span></summary><div class="in"><div class="scroll"><table><thead><tr><th>Route</th><th>Verdict</th><th>Cost</th><th>Time</th><th>Why</th></tr></thead><tbody>${(A.routes || []).map(r => `<tr><td><b>${esc(r.route)}</b></td><td>${esc(r.verdict)}</td><td class="sub">${esc(r.cost)}</td><td class="sub">${esc(r.time)}</td><td class="sub">${esc(r.why)}</td></tr>`).join("")}</tbody></table></div></div></details>
   <p class="sub">One-time tools ~${eur(A.tools_total_eur || 0)} (charger, soldering, RC transmitter, LiPo safety…), shared by all builds and not in the per-drone landed cost. Each guide covers the build order, firmware set-up, bench tests, first hover, payload tests, safety and the QA list before shipping.</p>`;
 }
@@ -781,7 +911,7 @@ function renderBuild() {
   if ($("v1Build")) $("v1Build").innerHTML = buildBlock(D.v1_top3.map(d => d.id));
 }
 document.addEventListener("click", e => {
-  const b = e.target.closest("[data-build]"); if (b) { const d = BY.get(b.dataset.build); if (d) modalOpen(`${d.id} · assembly`, "How we build " + d.id + " in the Netherlands", buildHtml(d)); }
+  const b = e.target.closest("[data-build]"); if (b) { const d = BY.get(b.dataset.build); if (d) modalOpen(`${NM(d)} · assembly`, "How we build " + NM(d) + " in the Netherlands", buildHtml(d)); }
 });
 /* ================= boot ================= */
 syncSliders(); renderFit(); renderTop(); renderSegIsl(); renderReq2(); renderConcepts2(); renderSens2(); renderPoc2(); renderPoc3(); renderBuild(); renderRerun(); renderV1(); renderSub(); heroMinis();

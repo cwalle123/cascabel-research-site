@@ -10,7 +10,7 @@ if os.path.exists(cache) and json.load(open(cache)).get("hash") == H and "--forc
     print("exports cached", H); sys.exit(0)
 import render
 D = json.load(open(SRC))["design"]
-DATE = "2026-12-07"
+DATE = "2026-12-08"
 eur = lambda v: "€" + f"{round(v):,}"
 L2 = ["Order all drone parts to a Dutch address (EU shops incl. 21% Dutch VAT; UK/US/CN parts imported into the EU).",
       "Assemble and test-fly in the Netherlands, using a one-off test pack that stays in NL (all parts are in stock; see the build guide for delivery times).",
@@ -32,8 +32,9 @@ def asm(d):
 def pack(d):
     v1 = d["id"].startswith("V1"); s = d["specs"]; c = d["cost"]; b = c["breakdown"]["strict"]; g = d["geometry"]
     dk = (d.get("requirements_used") or {}).get("design_kg", 2.25); cap = 5000 if v1 else 2500
-    kind = ("V1 option " + d["id"][-1]) if v1 else ("the POC" if d["id"] == D["poc_best"] else "POC second option")
-    summary = (f"{d['id']} is {kind} for Cascabel's delivery drone on Aruba, Curaçao and Bonaire. {d['role']}. "
+    kind = ("V1 option " + d["id"][-1]) if v1 else ("the POC" if d["id"] == D["poc_best"] else "the second option (fallback) to the POC")
+    nm = (d["nick"] + " (" + d["id"] + ")") if d.get("nick") else d["id"]
+    summary = (f"{nm} is {kind} for Cascabel's delivery drone on Aruba, Curaçao and Bonaire. {d['role']}. "
                f"It is a {d['airframe'].lower()} ({d['case_label'].lower()}) that flies {s['endurance_design_min']:.1f} min and {s['delivery_radius_design_km']:.1f} km at {dk} kg, "
                f"and lands on Aruba for {eur(c['landed_strict'])} by route L2 ({eur(abs(cap - c['landed_strict']))} {'under' if c['landed_strict'] <= cap else 'over'} the {eur(cap)} cap). "
                f"Route L2: parts to the Netherlands, assembled and test-flown there, drone posted without battery, flight battery flown in from the US through a Miami forwarder.")
@@ -75,8 +76,9 @@ def pack(d):
         if x.get("url") and x["url"] not in seen: seen.add(x["url"]); srcs.append([f"{x['part']} — {x.get('shop','')} ({x.get('url_status','')})", x["url"]])
     for t, u in D["route"].get("sources", [])[:6]:
         if u.startswith("http") and u not in seen: seen.add(u); srcs.append([t, u])
-    fn = f"Cascabel_{d['id']}_{'' if v1 else 'POC_'}parts_{DATE}"
-    return {"id": d["id"], "file": fn, "title": f"Cascabel {d['id']} — {'V1 option' if v1 else ('POC' if d['id'] == D['poc_best'] else 'POC second option')} parts and build pack",
+    fn = (d["nick"].replace(" ", "_") if d.get("nick") else f"Cascabel_{d['id']}") + "_order_guide"
+    og = d.get("order_guide")
+    return {"id": d["id"], "name": nm, "file": fn, "title": og["title"] if og else f"Cascabel {d['id']} — parts and build pack", "og": og,
             "subtitle": d["label"], "kind": kind, "summary": summary, "img": f"{OUT}/{d['id']}.png", "specs": specs, "parts": parts, "ptot": f"{ptot:.2f}",
             "totals": totals, "route": L2, "req": req, "risks": d["risks"], "sources": srcs, "assembly": asm(d),
             "meta": f"{DATE} · data version {H} · generated from the Cascabel research site — prices re-checked 7 Dec 2026, stock and delivery to NL 8 Dec 2026, estimates marked"}
