@@ -440,13 +440,15 @@ function gearOf(g) {
 }
 /* 8 Dec 2026: POC delivery hardware, to scale (mm, y up from the ground). Only for designs whose BOM has the servo release (P2/P1).
    Tarot single-throw release 54 × 40 × 33 mm recessed through a 58 × 44 mm cut-out in the bottom plate (10 mm above the box lid);
-   2 Kevlar straps 20 × 1.5 mm crossed under the box, top loop (8 mm wide) on the release pin; PETG guides zip-tied on top of the skids,
-   fins 5 mm outside the box sides. Nothing touches the box, the gear or each other except the loop in the release slot. */
+   drop2: the box carries its own strapping (it leaves with the box): 2 PP bands 12 × 0.55 mm crossed under the box and over the lid,
+   one plastic buckle each, and a 7.6 mm cable tie threaded under the crossing on the lid as the loop that hangs on the release pin.
+   On the drone (stays): the release, an aluminium angle bracket either side of it on the bottom plate, and 4 PETG guides zip-tied
+   on top of the skids, fins 5 mm outside the box sides. Nothing touches the box, the gear or each other except the loop in the slot. */
 function deliveryHw(d) {
   const g = d.geometry; if (!g.gear || !(d.bom || []).some(b => /box release/i.test(b.part))) return null;
   const G = gearOf(g), bx = g.box_mm, lid = G.h - G.gap, y0 = lid + 10;
-  return { G, lid, bot: lid - bx[2], hl: bx[0] / 2, hw: bx[1] / 2, rel: { l: 54, w: 40, h: 33, y0, cheek: 12, slot: 10 }, pinY: y0 + 6, pinR: 2.5, loopR: 4.5, loopT: 1.2, loopW: 8,
-    sw: 20, st: 1.5, so: 1, guide: { xs: [-150, 150], w: 30, t: 5, zIn: bx[1] / 2 + 5, y0: G.sd, y1: 120, clipT: 6, clipW: 20 }, hole: [58, 44] };
+  return { G, lid, bot: lid - bx[2], hl: bx[0] / 2, hw: bx[1] / 2, rel: { l: 54, w: 40, h: 33, y0, cheek: 12, slot: 10 }, pinY: y0 + 6, pinR: 2.5, loopR: 4.5, loopT: 0.65, loopW: 7.6,
+    sw: 12, st: 0.6, so: 1, buckle: { l: 18, w: 16, t: 3 }, tieHead: { l: 8, h: 5, w: 9 }, brk: { t: 2, fl: 12, y0: G.h + 2 }, guide: { xs: [-150, 150], w: 30, t: 5, zIn: bx[1] / 2 + 5, y0: G.sd, y1: 120, clipT: 6, clipW: 20 }, hole: [58, 44] };
 }
 function svgViews(d) {
   const g = d.geometry, pr = g.prop_diameter_mm / 2, bp = g.body_plate_mm, bx = g.box_mm, bc = g.battery_cassette_mm, M = g.motor_positions_m.map(p => [p[0] * 1000, p[1] * 1000]);
@@ -454,9 +456,11 @@ function svgViews(d) {
   let top = `<svg viewBox="0 0 640 660" role="img" aria-label="Top view of ${esc(d.id)}">`;
   top += svgText(16, 24, "TOP VIEW", { fs: 11, fill: "var(--accent)" });
   /* delivery hardware first, so arms, body and battery (all above it) are drawn over it */
-  const DH = deliveryHw(d), KEV = "#d8b84a", PETG = "#5fb894";
-  if (DH) {
-    top += `<rect x="${cx - (DH.hl + 2.5) * s}" y="${cy - DH.sw / 2 * s}" width="${(2 * DH.hl + 5) * s}" height="${DH.sw * s}" fill="${KEV}" fill-opacity=".55"/><rect x="${cx - DH.sw / 2 * s}" y="${cy - (DH.hw + 4) * s}" width="${DH.sw * s}" height="${(2 * DH.hw + 8) * s}" fill="${KEV}" fill-opacity=".55"/>`;
+  const DH = deliveryHw(d), STR = "#121418", STRK = "#aab1ba", STRL = "#c9ced5", PETG = "#5fb894", ALU = "#b9c0c8";
+  if (DH) { /* drop2: PP straps crossing under the box (black band, light outline so it reads on the dark sheet), buckles on the +x end and +y side */
+    const sw = Math.max(3, DH.sw * s), bk = DH.buckle;
+    top += `<rect x="${cx - (DH.hl + 2) * s}" y="${cy - sw / 2}" width="${(2 * DH.hl + 4) * s}" height="${sw}" fill="${STR}" stroke="${STRK}" stroke-width=".7"/><rect x="${cx - sw / 2}" y="${cy - (DH.hw + 2) * s}" width="${sw}" height="${(2 * DH.hw + 4) * s}" fill="${STR}" stroke="${STRK}" stroke-width=".7"/>`;
+    top += `<rect x="${cx + (DH.hl + 2) * s}" y="${cy - bk.w / 2 * s}" width="${Math.max(2, bk.t * s)}" height="${bk.w * s}" fill="${STRK}"/><rect x="${cx - bk.w / 2 * s}" y="${cy - (DH.hw + 2) * s - Math.max(2, bk.t * s)}" width="${bk.w * s}" height="${Math.max(2, bk.t * s)}" fill="${STRK}"/>`;
     DH.guide.xs.forEach(x => [-1, 1].forEach(k => { const g0 = DH.guide.zIn, g1 = gearOf(g).track / 2 + DH.guide.clipW / 2; top += `<rect x="${cx + (x - DH.guide.w / 2) * s}" y="${k > 0 ? cy - g1 * s : cy + g0 * s}" width="${DH.guide.w * s}" height="${(g1 - g0) * s}" fill="${PETG}" fill-opacity=".9"/>`; }));
   }
   M.forEach(p => { top += `<line x1="${cx}" y1="${cy}" x2="${cx + p[0] * s}" y2="${cy - p[1] * s}" stroke="#4a515c" stroke-width="${Math.max(2, g.arm_diameter_mm * s)}" stroke-linecap="round"/>`; });
@@ -466,7 +470,7 @@ function svgViews(d) {
   [-1, 1].forEach(k => { const y = cy - k * G.track / 2 * s; top += `<line x1="${cx - G.skid / 2 * s}" x2="${cx + G.skid / 2 * s}" y1="${y}" y2="${y}" stroke="#6b727c" stroke-width="${Math.max(2, G.sd * s)}" stroke-linecap="round"/><circle cx="${cx}" cy="${y}" r="${Math.max(3, G.dt / 2 * s)}" fill="#6b727c"/>`; });
   const hex = [...Array(6)].map((_, i) => { const a = Math.PI / 6 + i * Math.PI / 3, r = bp[0] / 2 * s; return `${cx + r * Math.cos(a)},${cy + r * Math.sin(a)}`; }).join(" ");
   top += (g.body_shape === "square" ? `<rect x="${cx - bp[0] / 2 * s}" y="${cy - bp[1] / 2 * s}" width="${bp[0] * s}" height="${bp[1] * s}" fill="#2b2f36" stroke="#8fd4b4" stroke-opacity=".5"/>` : `<polygon points="${hex}" fill="#2b2f36" stroke="#8fd4b4" stroke-opacity=".5"/>`) + `<rect x="${cx - bc[0] / 2 * s}" y="${cy - bc[1] / 2 * s}" width="${bc[0] * s}" height="${bc[1] * s}" fill="#d9a75b" fill-opacity=".85" rx="3"/>`;
-  if (DH) top += `<rect x="${cx - DH.rel.l / 2 * s}" y="${cy - DH.rel.w / 2 * s}" width="${DH.rel.l * s}" height="${DH.rel.w * s}" fill="none" stroke="#e3e6ea" stroke-dasharray="3 2"/>` + svgText(cx - 150 * s, cy + (G.track / 2 + 30) * s + 10, "Kevlar straps (under the box)", { a: "middle", fs: 10, fill: KEV }) + svgText(cx + 150 * s, cy + (G.track / 2 + 30) * s + 10, "PETG guides", { a: "middle", fs: 10, fill: PETG });
+  if (DH) top += `<rect x="${cx - DH.rel.l / 2 * s}" y="${cy - DH.rel.w / 2 * s}" width="${DH.rel.l * s}" height="${DH.rel.w * s}" fill="none" stroke="#e3e6ea" stroke-dasharray="3 2"/>` + svgText(cx, cy + (G.track / 2 + 30) * s + 24, "PP box straps (on the box)", { a: "middle", fs: 10, fill: STRL }) + svgText(cx + 150 * s, cy + (G.track / 2 + 30) * s + 10, "PETG guides", { a: "middle", fs: 10, fill: PETG });
   const fx = d.specs.footprint_m[0] * 1000 * s;
   top += `<line x1="${cx - fx / 2}" x2="${cx + fx / 2}" y1="645" y2="645" stroke="#9aa1ab"/><line x1="${cx - fx / 2}" x2="${cx - fx / 2}" y1="638" y2="652" stroke="#9aa1ab"/><line x1="${cx + fx / 2}" x2="${cx + fx / 2}" y1="638" y2="652" stroke="#9aa1ab"/>` + svgText(cx, 636, `${d.specs.footprint_m[0]} m incl. props`, { a: "middle", fs: 11, fill: "#e3e6ea" });
   top += "</svg>";
@@ -481,24 +485,33 @@ function svgViews(d) {
   side += `<rect x="${cx - G.track / 2 * s2 - 12}" y="${by - 4}" width="${G.track * s2 + 24}" height="4" fill="#2b2f36"/>`;
   side += `<rect x="${cx - bx[1] / 2 * s2}" y="${by + G.gap * s2}" width="${bx[1] * s2}" height="${bx[2] * s2}" fill="#e3e6ea" fill-opacity=".14" stroke="#e3e6ea" stroke-opacity=".6"/>` + svgText(cx, by + (G.gap + bx[2] / 2) * s2 + 4, "box 30 cm wide", { a: "middle", fs: 11, fill: "#e3e6ea" });
   [-1, 1].forEach(k => { const x = cx + k * G.track / 2 * s2; side += `<line x1="${x}" x2="${x}" y1="${by}" y2="${base - G.sd * s2}" stroke="#6b727c" stroke-width="${Math.max(3, G.dt * s2)}"/><circle cx="${x}" cy="${base - G.sd / 2 * s2}" r="${Math.max(3, G.sd / 2 * s2)}" fill="#6b727c"/>`; });
-  if (DH) { const Y = v => base - v * s2, X = z => cx + z * s2, R = DH.rel, sw2 = Math.max(1.6, DH.st * s2 * 1.6);
-    // strap A seen end-on (band on the box end facing us), strap B up both long sides, under the box and over the lid to the loop
-    side += `<rect x="${X(-DH.sw / 2)}" y="${Y(DH.lid + DH.so)}" width="${DH.sw * s2}" height="${(DH.lid - DH.bot + 2 * DH.so) * s2}" fill="${KEV}" fill-opacity=".35"/>`;
-    const zb = DH.hw + DH.so + DH.st, yb = DH.bot - DH.so - DH.st, yl = DH.lid + DH.so + DH.st;
-    side += `<path d="M${X(-DH.sw / 2)} ${Y(yl)} H${X(-zb)} V${Y(yb)} H${X(zb)} V${Y(yl)} H${X(DH.sw / 2)}" fill="none" stroke="${KEV}" stroke-width="${sw2}" stroke-linejoin="round"/>`;
-    side += `<path d="M${X(-DH.loopW / 2)} ${Y(DH.lid + DH.so)} V${Y(DH.pinY)} M${X(DH.loopW / 2)} ${Y(DH.lid + DH.so)} V${Y(DH.pinY)}" stroke="${KEV}" stroke-width="${sw2}"/>`;
+  if (DH) { const Y = v => base - v * s2, X = z => cx + z * s2, R = DH.rel, sw2 = 2.2;
+    // drop2: strap A seen end-on (black band on the box end facing us), strap B up both long sides, under the box and over the lid;
+    // buckle on strap B's +z side; the cable tie leaves the crossing on the lid and loops over the pin. All of it leaves with the box.
+    side += `<rect x="${X(-DH.sw / 2)}" y="${Y(DH.lid + DH.so)}" width="${DH.sw * s2}" height="${(DH.lid - DH.bot + 2 * DH.so) * s2}" fill="${STR}" stroke="${STRK}" stroke-width=".6"/>`;
+    const zb = DH.hw + DH.so + 2 * DH.st, yb = DH.bot - DH.so - 2 * DH.st, yl = DH.lid + DH.so + 2 * DH.st;
+    side += `<path d="M${X(0)} ${Y(yl) - 1} H${X(-zb) - 1} V${Y(yb) + 1} H${X(zb) + 1} V${Y(yl) - 1} Z" fill="none" stroke="${STRK}" stroke-width="${sw2 + 1.4}" stroke-linejoin="round"/><path d="M${X(0)} ${Y(yl) - 1} H${X(-zb) - 1} V${Y(yb) + 1} H${X(zb) + 1} V${Y(yl) - 1} Z" fill="none" stroke="${STR}" stroke-width="${sw2}" stroke-linejoin="round"/>`;
+    side += `<rect x="${X(zb) + 1}" y="${Y((DH.lid + DH.bot) / 2 + DH.buckle.l / 2)}" width="${Math.max(2.5, DH.buckle.t * s2)}" height="${DH.buckle.l * s2}" fill="${STRK}"/>`;
+    const lr = DH.loopW / 2 * s2; // tie loop seen edge-on (7.6 mm band from the crossing up over the pin)
+    side += `<rect x="${X(0) - lr}" y="${Y(DH.pinY + DH.loopR + DH.loopT)}" width="${2 * lr}" height="${(DH.pinY + DH.loopR + DH.loopT - yl) * s2 + 1}" fill="${STRL}"/>`;
     // release: servo housing + 2 cheeks with the slot, pin across the slot; recessed through the bottom-plate cut-out
     side += `<rect x="${X(-R.w / 2)}" y="${Y(R.y0 + R.h)}" width="${R.w * s2}" height="${(R.h - R.cheek) * s2}" fill="#1f2329" stroke="#b9c0c8" stroke-width=".8"/>`;
     [-1, 1].forEach(k => { const z0 = k > 0 ? R.slot / 2 : -R.w / 2; side += `<rect x="${X(z0)}" y="${Y(R.y0 + R.cheek)}" width="${(R.w - R.slot) / 2 * s2}" height="${R.cheek * s2}" fill="#b9c0c8"/>`; });
-    side += `<circle cx="${X(0)}" cy="${Y(DH.pinY)}" r="${Math.max(1.5, DH.pinR * s2)}" fill="#e3e6ea"/>`;
+    side += `<rect x="${X(-R.w / 2)}" y="${Y(DH.pinY + DH.pinR)}" width="${R.w * s2}" height="${Math.max(1.2, 2 * DH.pinR * s2)}" fill="#e3e6ea"/>`; // pin along z, seen side-on
+    // release bracket: aluminium angle either side of the release, flange on the bottom plate
+    [-1, 1].forEach(k => { const B = DH.brk, z0 = k * R.w / 2, z1 = k * (R.w / 2 + B.t), z2 = k * (DH.hole[1] / 2 + B.fl);
+      side += `<path d="M${X(z0)} ${Y(R.y0 + R.h)} V${Y(B.y0)} H${X(z2)} V${Y(B.y0 + B.t)} H${X(z1)} V${Y(R.y0 + R.h)} Z" fill="${ALU}" stroke="${ALU}" stroke-width=".8"/>`; });
     // PETG guides: saddle on the skid, arm inward, fin 5 mm outside the box side
     [-1, 1].forEach(k => { const Gd = DH.guide, z0 = Gd.zIn, z1 = G.track / 2 + Gd.clipW / 2;
       side += `<rect x="${k > 0 ? X(z0) : X(-z1)}" y="${Y(G.sd + Gd.clipT)}" width="${(z1 - z0) * s2}" height="${Gd.clipT * s2}" fill="${PETG}"/><rect x="${k > 0 ? X(z0) : X(-z0 - Gd.t)}" y="${Y(Gd.y1)}" width="${Math.max(2, Gd.t * s2)}" height="${(Gd.y1 - G.sd) * s2}" fill="${PETG}"/>`; });
-    const lx = 446, lab = (y, t, c, tx, ty) => `<line x1="${tx}" y1="${ty}" x2="${lx - 4}" y2="${y - 4}" stroke="${c}" stroke-opacity=".7"/>` + svgText(lx, y, t, { fs: 10.5, fill: c });
-    side += lab(Y(DH.lid + 95), "servo pin release (PX4)", "#e3e6ea", X(R.w / 2), Y(R.y0 + R.h / 2));
-    side += lab(Y(DH.lid + 75), "recessed in the bottom plate", "#9aa1ab", X(R.w / 2), Y(R.y0 + R.h / 2) + 2);
-    side += lab(Y(DH.lid - 60), "2 Kevlar straps + top loop", KEV, X(zb), Y(DH.lid - 60));
-    side += lab(Y(DH.bot + 25), "PETG skid guides", PETG, X(DH.guide.zIn + DH.guide.t), Y(DH.guide.y1 - 20));
+    const lx = 446, ly = Y(DH.lid), lab = (y, t, c, tx, ty) => `<line x1="${tx}" y1="${ty}" x2="${lx - 4}" y2="${y - 4}" stroke="${c}" stroke-opacity=".7"/>` + svgText(lx, y, t, { fs: 10.5, fill: c });
+    side += lab(ly - 58, "box release (servo pin, PX4)", "#e3e6ea", X(R.w / 2), Y(R.y0 + R.h * 0.75));
+    side += lab(ly - 43, "release bracket (alu angle)", ALU, X(DH.hole[1] / 2 + DH.brk.fl * 0.6), Y(DH.brk.y0 + DH.brk.t));
+    side += lab(ly - 28, "cable-tie loop on the pin", STRL, X(0) + lr, Y(DH.pinY));
+    side += lab(ly + 30, "PP straps + buckle (on the box)", STRL, X(zb) + 2, ly + 30);
+    side += lab(Y(DH.bot + 25), "PETG box guides", PETG, X(DH.guide.zIn + DH.guide.t), Y(DH.guide.y1 - 20));
+    side += svgText(lx, ly + 44, "drop: only the box with its straps", { fs: 9.5, fill: "#9aa1ab" });
+    side += `<rect x="${cx - 46}" y="${by + (G.gap + bx[2] / 2) * s2 - 8}" width="92" height="16" rx="3" fill="#15181d" fill-opacity=".92"/>` + svgText(cx, by + (G.gap + bx[2] / 2) * s2 + 4, "box 30 cm wide", { a: "middle", fs: 11, fill: "#e3e6ea" });
   }
   side += svgText(cx, base + 22, `skids ${(G.track / 10).toFixed(0)} cm apart · box ${Math.round(G.clr)} mm off the ground · ${G.h} mm tall`, { a: "middle", fs: 11 });
   if (!G.spec) side += svgText(cx, base + 42, "V1 gear drawn as a placeholder: the box/dock interface is still open", { a: "middle", fs: 11, fill: "#9aa1ab" });
@@ -563,24 +576,36 @@ function build3d(T, d, opt = {}) {
     const rim = new T.Mesh(new T.RingGeometry(pr - 0.003, pr, 48), new T.MeshBasicMaterial({ color: 0x8fd4b4, transparent: true, opacity: 0.35, side: T.DoubleSide })); rim.rotation.x = -Math.PI / 2; rim.position.copy(disc.position); drone.add(rim); });
   const bx = g.box_mm.map(mm), box = new T.Mesh(new T.BoxGeometry(bx[0], bx[2], bx[1]), boxM); box.position.y = bodyY - 0.03 - bx[2] / 2; box.userData.k = "box"; boxG.add(box);
   const edges = new T.LineSegments(new T.EdgesGeometry(new T.BoxGeometry(bx[0], bx[2], bx[1])), new T.LineBasicMaterial({ color: 0x8fd4b4, transparent: true, opacity: 0.6 })); edges.position.copy(box.position); boxG.add(edges);
-  if (DH) { /* servo release, Kevlar harness, PETG skid guides (see deliveryHw) */
-    const kev = mat(0xd8b84a, { roughness: 0.8, metalness: 0 }), alu = mat(0xb9c0c8, { metalness: 0.7, roughness: 0.3 }), servo = mat(0x1f2329, { roughness: 0.6 }), petg = mat(0x5fb894, { roughness: 0.7, metalness: 0 });
-    const put = (w, h, dd, x, y, z, m, k) => { const o = new T.Mesh(new T.BoxGeometry(mm(w), mm(h), mm(dd)), m); o.position.set(mm(x), mm(y), mm(z)); o.userData.k = k; (/^(loop|strap)/.test(k) ? boxG : drone).add(o); return o; };
+  if (DH) { /* servo release + bracket + PETG skid guides stay on the drone; PP straps, buckles and cable-tie loop are on the box (boxG). See deliveryHw */
+    const pp = mat(0x15171a, { roughness: 0.75, metalness: 0 }), bkM = mat(0x2a2d33, { roughness: 0.6, metalness: 0 }), tieM = mat(0xeef0f2, { roughness: 0.55, metalness: 0 }), alu = mat(0xb9c0c8, { metalness: 0.7, roughness: 0.3 }), servo = mat(0x1f2329, { roughness: 0.6 }), petg = mat(0x5fb894, { roughness: 0.7, metalness: 0 });
+    const put = (w, h, dd, x, y, z, m, k) => { const o = new T.Mesh(new T.BoxGeometry(mm(w), mm(h), mm(dd)), m); o.position.set(mm(x), mm(y), mm(z)); o.userData.k = k; (/^(loop|strap|buckle|tie)/.test(k) ? boxG : drone).add(o); return o; };
     const R = DH.rel, cw = (R.w - R.slot) / 2;
     put(R.l, R.h - R.cheek, R.w, 0, R.y0 + R.cheek + (R.h - R.cheek) / 2, 0, servo, "release");                        // servo + housing
     [-1, 1].forEach(k => put(R.l, R.cheek, cw, 0, R.y0 + R.cheek / 2, k * (R.slot / 2 + cw / 2), alu, "release"));      // slot cheeks
     const pin = new T.Mesh(new T.CylinderGeometry(mm(DH.pinR), mm(DH.pinR), mm(R.w), 12), alu); pin.rotation.x = Math.PI / 2; pin.position.set(0, mm(DH.pinY), 0); pin.userData.k = "release"; drone.add(pin); pinM = pin;
-    const loop = new T.Mesh(new T.TorusGeometry(mm(DH.loopR), mm(DH.loopT), 8, 28), kev); loop.position.set(0, mm(DH.pinY), 0); loop.userData.k = "loop"; boxG.add(loop);
-    const so = DH.so, st = DH.st, lid = DH.lid, bot = DH.bot, hl = DH.hl, hw = DH.hw, sw = DH.sw;
-    [-1, 1].forEach(k => put(DH.loopT * 2, DH.pinY - (lid + so), DH.loopW, k * DH.loopR, (lid + so + DH.pinY) / 2, 0, kev, "loop"));   // loop legs, lid -> pin
-    // strap A along x (under the box, up the 30 cm ends, over the lid to the loop)
-    const yA = bot - so - st / 2, xA = hl + so + st / 2, eA = DH.loopR + DH.loopT + 1;
-    put(2 * (hl + so + st), st, sw, 0, yA, 0, kev, "strap");
-    [-1, 1].forEach(k => { put(st, lid - bot + 2 * so + 2 * st, sw, k * xA, (lid + bot) / 2, 0, kev, "strap"); put(hl + so + st - eA, st, sw, k * (eA + (hl + so + st - eA) / 2), lid + so + st / 2, 0, kev, "strap"); });
-    // strap B along z, one layer further out (crosses under strap A)
-    const yB = bot - so - st - st / 2, zB = hw + so + st / 2, eB = sw / 2;
-    put(sw, st, 2 * (hw + so + 2 * st), 0, yB, 0, kev, "strap2");
-    [-1, 1].forEach(k => { put(sw, lid - bot + 2 * so + 4 * st, st, 0, (lid + bot) / 2, k * zB, kev, "strap2"); put(sw, st, hw + so + st - eB, 0, lid + so + st + st / 2, k * (eB + (hw + so + st - eB) / 2), kev, "strap2"); });
+    const so = DH.so, st = DH.st, lid = DH.lid, bot = DH.bot, hl = DH.hl, hw = DH.hw, sw = DH.sw, yTop = lid + so + 2 * st;
+    // release bracket: aluminium angle either side of the release (z), flange on the bottom plate, upright bolted to the servo housing
+    [-1, 1].forEach(k => { const B = DH.brk, hz = DH.hole[1] / 2;
+      put(R.l, B.t, hz + B.fl - R.w / 2, 0, B.y0 + B.t / 2, k * (R.w / 2 + (hz + B.fl - R.w / 2) / 2), alu, "bracket");
+      put(R.l, R.y0 + R.h - B.y0 - B.t, B.t, 0, (B.y0 + B.t + R.y0 + R.h) / 2, k * (R.w / 2 + B.t / 2), alu, "bracket"); });
+    // cable-tie loop: flat 7.6 mm tie, two legs from the strap crossing on the lid up to the pin, half-round over the pin, locking head on the lid
+    const loop = new T.Mesh(new T.TorusGeometry(mm(DH.loopR), mm(DH.loopT), 8, 24, Math.PI), tieM); loop.scale.z = DH.loopW / (2 * DH.loopT); loop.position.set(0, mm(DH.pinY), 0); loop.userData.k = "loop"; boxG.add(loop);
+    [-1, 1].forEach(k => put(DH.loopT * 2, DH.pinY - yTop, DH.loopW, k * DH.loopR, (yTop + DH.pinY) / 2, 0, tieM, "loop"));
+    { const th = DH.tieHead; put(th.l, th.h, th.w, DH.loopR + DH.loopT + th.l / 2, yTop + th.h / 2, 0, tieM, "tie"); }
+    // strap A along x (inner layer): under the box, up the 30 cm ends, over the lid
+    const xA = hl + so + st / 2;
+    put(2 * (hl + so + st), st, sw, 0, bot - so - st / 2, 0, pp, "strap");
+    put(2 * (hl + so + st), st, sw, 0, lid + so + st / 2, 0, pp, "strap");
+    [-1, 1].forEach(k => put(st, lid - bot + 2 * so + 2 * st, sw, k * xA, (lid + bot) / 2, 0, pp, "strap"));
+    // strap B along z (outer layer): crosses under strap A below the box and over it on the lid
+    const zB = hw + so + st / 2;
+    put(sw, st, 2 * (hw + so + st), 0, bot - so - 1.5 * st, 0, pp, "strap2");
+    put(sw, st, 2 * (hw + so + st), 0, lid + so + 1.5 * st, 0, pp, "strap2");
+    [-1, 1].forEach(k => put(sw, lid - bot + 2 * so + 4 * st, st, 0, (lid + bot) / 2, k * zB, pp, "strap2"));
+    // buckles: strap A on the +x end, strap B on the +z side (hand-tensioned, plastic)
+    const bk = DH.buckle;
+    put(bk.t, bk.l, bk.w, hl + so + st + bk.t / 2, (lid + bot) / 2, 0, bkM, "buckle");
+    put(bk.w, bk.l, bk.t, 0, (lid + bot) / 2, hw + so + st + bk.t / 2, bkM, "buckle");
     // PETG guides: saddle on top of the skid, arm inward, fin 5 mm outside the box side; open below, so the skids lift clear
     const Gd = DH.guide, tzm = G.track / 2, top = G.sd;
     Gd.xs.forEach(x => [-1, 1].forEach(k => {
@@ -623,7 +648,7 @@ function build3d(T, d, opt = {}) {
     const bomName = (re, fb) => { const b = (d.bom || []).find(x => re.test(x.part)); return b ? [/^Companion/.test(b.part) ? "Companion computer" : b.part.replace(/\s*\(.*$/, ""), b.part + ": " + b.name] : [fb, fb]; };
     const MP = g.motor_positions_m.map(([x, y]) => [x, -y]), mp = i => MP[i % MP.length];
     const LB = [];
-    const lab = (re, fb, par, x, y, z) => { const [n, t] = re ? bomName(re, fb) : [fb, fb]; LB.push({ n, t, par, p: new T.Vector3(x, y, z) }); };
+    const lab = (re, fb, par, x, y, z, nm) => { const [n, t] = re ? bomName(re, fb) : [fb, fb]; LB.push({ n: nm || n, t, par, p: new T.Vector3(x, y, z) }); };
     { const [x, z] = mp(1); lab(/^Arms/, "Arms", drone, x * 0.55, armY + ad, z * 0.55); }
     { const [x, z] = mp(0); lab(/^Motors/, "Motors", drone, x, armY + ad + mm(g.motor_height_mm) * 0.6, z); }
     { const [x, z] = mp(2), l = Math.hypot(x, z); lab(/^Propellers/, "Propellers", drone, x + x / l * pr * 0.7, armY + ad + mm(g.motor_height_mm) + 0.014, z + z / l * pr * 0.7); }
@@ -643,9 +668,12 @@ function build3d(T, d, opt = {}) {
     lab(/^Landing gear tees/, "Landing gear tees", drone, 0.0225, sr * 2 + 0.006, -tz);
     lab(/^Landing gear skids|^Landing gear$/, "Landing gear skids", drone, -sl * 0.42, sr * 2, tz);
     if (DH) {
-      lab(/box release/i, "Automatic box release", drone, 0, mm(DH.rel.y0 + DH.rel.h * 0.4), mm(DH.rel.w / 2));
-      lab(null, "Box harness: Kevlar straps + loop", boxG, mm(DH.hl + DH.so + DH.st), mm(DH.bot + (DH.lid - DH.bot) * 0.35), 0);
-      lab(null, "Box harness: PETG guides", drone, mm(DH.guide.xs[1]), mm(DH.guide.y1), -mm(DH.guide.zIn + DH.guide.t));
+      /* drop2: names match the BOM lines (tooltip = BOM line); straps, buckles and loop sit on the box, the rest stays on the drone */
+      lab(/box release/i, "Box release", drone, mm(DH.rel.l / 2), mm(DH.rel.y0 + DH.rel.h * 0.4), mm(DH.rel.w / 4), "Box release");
+      lab(/release bracket/i, "Release bracket", drone, 0, mm(DH.brk.y0 + DH.brk.t), -mm(DH.hole[1] / 2 + DH.brk.fl * 0.6), "Release bracket");
+      lab(/strapping kit/i, "Box straps (PP, on box)", boxG, mm(DH.hl + DH.so + DH.st), mm(DH.bot + (DH.lid - DH.bot) * 0.25), 0, "Box straps (PP, on box)");
+      lab(/strapping kit/i, "Cable-tie loop", boxG, mm(DH.loopR + DH.loopT + DH.tieHead.l), mm(DH.lid + DH.so + 2 * DH.st + DH.tieHead.h), 0, "Cable-tie loop");
+      lab(/box guides/i, "Box guides (PETG)", drone, mm(DH.guide.xs[1]), mm(DH.guide.y1), -mm(DH.guide.zIn + DH.guide.t), "Box guides (PETG)");
     }
     lab(/Insulated box/, "Payload box 40 × 30 × 25 cm", boxG, -bx[0] * 0.3, box.position.y + bx[2] / 2, bx[1] / 2);
     const LH = $("v3Labs"), NS = "http://www.w3.org/2000/svg", svg = document.createElementNS(NS, "svg"); LH.appendChild(svg);
@@ -684,13 +712,14 @@ function build3d(T, d, opt = {}) {
     const S = { x: 0, y: 0, att: true, rel: 0, pin: 0 };
     const apply = () => { drone.position.set(S.x, S.y, 0); if (S.att) boxG.position.set(0, S.rel, 0); else boxG.position.set(-S.x, -drop - S.y, 0); if (pinM) pinM.position.z = pinZ0 + S.pin * pinOut; };
     const v1 = !DH;
+    const clr = Math.round(G.clr);
     const STEPS = [["Landing", 1.6, t => { S.att = true; S.rel = 0; S.pin = 0; S.x = 0; S.y = UP * (1 - eout(t)); }],
-      ["Release opens", 1.0, t => { S.y = 0; S.pin = io(t); }, v1 ? "V1 release still to be designed" : "PX4 gripper: servo pulls the pin"],
-      ["Box set down", 0.9, t => { S.rel = -drop * ein(t); }, "the last " + Math.round(drop * 1000) + " mm" + (v1 ? "" : "; straps and loop come free")],
-      ["Take off", 1.9, t => { S.att = false; S.x = AW[0] * ein(t); S.y = AW[1] * io(t); }, "without the box"],
-      ["Pick-up: land over the box", 2.0, t => { S.att = false; S.x = AW[0] * (1 - io(t)); S.y = AW[1] * (1 - io(t)); }],
-      [v1 ? "Box re-engages" : "Loop re-engages", 0.9, t => { S.x = 0; S.y = 0; S.att = true; S.rel = -drop * (1 - io(t)); }, v1 ? "V1 box mount still to be designed" : "loop back in the release slot"],
-      ["Pin closes", 0.8, t => { S.pin = 1 - io(t); }],
+      ["Release opens", 1.0, t => { S.y = 0; S.pin = io(t); }, v1 ? "V1 release still to be designed" : "PX4 gripper: the servo pulls the pin out of the tie loop"],
+      [v1 ? "Box set down" : "Only the box drops", 0.9, t => { S.rel = -drop * ein(t); }, v1 ? "the last " + clr + " mm" : "the last " + clr + " mm, with its own straps and cable-tie loop"],
+      ["Take off", 1.9, t => { S.att = false; S.x = AW[0] * ein(t); S.y = AW[1] * io(t); }, v1 ? "without the box" : "without the box; release, bracket and guides stay on the drone"],
+      ["Pick-up: land over the box", 2.0, t => { S.att = false; S.x = AW[0] * (1 - io(t)); S.y = AW[1] * (1 - io(t)); }, v1 ? "" : "pin still open, the box between the guides"],
+      [v1 ? "Box re-engages" : "Loop hooked onto the pin by hand (POC)", 1.3, t => { S.x = 0; S.y = 0; S.att = true; S.rel = -drop * (1 - io(t)); }, v1 ? "V1 box mount still to be designed" : "someone lifts the box and hangs the tie loop in the release slot"],
+      ["Pin closes", 0.8, t => { S.pin = 1 - io(t); }, v1 ? "" : "gripper close from QGroundControl"],
       ["Take off with the box", 1.6, t => { S.y = UP * io(t); }],
       ["Back to the normal view", 0.8, t => { S.y = UP * (1 - io(t)); }]];
     const cap = $("v3Cap"), ba = $("v3Anim"); ba.hidden = false;

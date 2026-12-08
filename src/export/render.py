@@ -50,22 +50,28 @@ def render(d):
         ax.plot([0, 0], [sy * bp[1] / 2 * 0.8, y], [arm_z - body_h/2 + 0.01] * 2, color="#3a4049", lw=4, solid_capstyle="butt", zorder=4)   # gear tab
         ax.plot([0, 0], [y, y], [arm_z - body_h/2 + 0.01, 0.008], color=MID, lw=2.4, zorder=2 if sy < 0 else 6)
         ax.plot([-skid/2, skid/2], [y, y], [0.008, 0.008], color=MID, lw=2.6, solid_capstyle="round", zorder=0 if sy > 0 else 0)
-    # 8 Dec 2026: POC delivery hardware (same dimensions as r2.js deliveryHw): servo release recessed through the bottom plate,
-    # 2 Kevlar straps crossed under the box with a top loop on the release pin, PETG guides on the skids. Visible faces only (+x, -y, top).
+    # 8 Dec 2026 (drop2): POC delivery hardware (same dimensions as r2.js deliveryHw). On the drone: servo release recessed through the
+    # bottom plate on 2 aluminium angles, PETG guides on the skids. On the box (leaves with it): 2 black PP straps crossed under the box
+    # and over the lid with plastic buckles, and a white cable-tie loop from the crossing up to the release pin. Visible faces only (+x, -y, top).
     DH = any("box release" in b["part"].lower() for b in d["bom"]) and bool(g.get("gear"))
     if DH:
-        KEV, PETG = "#c9a227", "#3f9e78"
-        lid = gh - gap * mm; bot = lid - box[2]; hl, hw = box[0] / 2, box[1] / 2; so, st, sw = 0.001, 0.0015, 0.02
+        PP, BK, TIE, ALU, PETG = "#16181c", "#5b6470", "#f2f2ee", "#9aa3ad", "#3f9e78"
+        lid = gh - gap * mm; bot = lid - box[2]; hl, hw = box[0] / 2, box[1] / 2; so, st, sw = 0.001, 0.0006, 0.012
         y0 = lid + 0.010; pinz = y0 + 0.006
         c = Poly3DCollection(cuboid((0, 0, y0 + 0.012 + 0.0105), (0.054, 0.040, 0.021)), facecolor="#2a2e34", edgecolor=INK, lw=0.5); c.set_zorder(3.5); ax.add_collection3d(c)
         for k in (-1, 1):
             c = Poly3DCollection(cuboid((0, k * 0.0125, y0 + 0.006), (0.054, 0.015, 0.012)), facecolor="#b9c0c8", edgecolor=INK, lw=0.4); c.set_zorder(3.6 if k < 0 else 3.4); ax.add_collection3d(c)
-        ax.plot([-0.0045, -0.0045], [0, 0], [lid + so, pinz], color=KEV, lw=1.4, zorder=3.55); ax.plot([0.0045, 0.0045], [0, 0], [lid + so, pinz], color=KEV, lw=1.4, zorder=3.55)
-        xa, zb = hl + so + st, hw + so + st
-        ax.plot([0.0067, xa, xa], [0, 0, 0], [lid + so, lid + so, bot - so], color=KEV, lw=2.2, zorder=1.6)                 # strap A: lid -> +x end face
-        ax.plot([-0.0067, -xa], [0, 0], [lid + so, lid + so], color=KEV, lw=2.2, zorder=1.6)
-        ax.plot([0, 0, 0], [-0.01, -zb, -zb], [lid + so + st, lid + so + st, bot - so], color=KEV, lw=2.2, zorder=1.6)        # strap B: lid -> -y side
-        ax.plot([0, 0], [0.01, zb], [lid + so + st, lid + so + st], color=KEV, lw=2.2, zorder=1.6)
+            c = Poly3DCollection(cuboid((0, k * 0.027, gh + 0.003), (0.054, 0.014, 0.002)), facecolor=ALU, edgecolor=INK, lw=0.3); c.set_zorder(3.45); ax.add_collection3d(c)   # bracket flange
+        # straps: strap A along x (over the lid, down the +x end), strap B along y (over the lid, down the -y side); black band with a thin light edge
+        xa, zb = hl + so + st, hw + so + 2 * st
+        for xs, ys, zs in (([-xa, xa, xa], [0, 0, 0], [lid + so, lid + so, bot - so]), ([0, 0, 0], [zb, -zb, -zb], [lid + so + st, lid + so + st, bot - so])):
+            ax.plot(xs, ys, zs, color=LIGHT, lw=4.2, zorder=1.55, solid_capstyle="butt"); ax.plot(xs, ys, zs, color=PP, lw=3.0, zorder=1.6, solid_capstyle="butt")
+        c = Poly3DCollection(cuboid((xa + 0.0015, 0, (lid + bot) / 2), (0.003, 0.016, 0.018)), facecolor=BK, edgecolor=INK, lw=0.3); c.set_zorder(1.7); ax.add_collection3d(c)        # buckle A
+        c = Poly3DCollection(cuboid((0, -zb - 0.0015, (lid + bot) / 2), (0.016, 0.003, 0.018)), facecolor=BK, edgecolor=INK, lw=0.3); c.set_zorder(1.7); ax.add_collection3d(c)       # buckle B
+        # cable-tie loop: two legs from the crossing up to the pin, half-round over it
+        t_ = np.linspace(0, np.pi, 20); ltop = lid + so + 2 * st
+        ax.plot(np.r_[-0.0045, -0.0045 * np.cos(t_), 0.0045], [0] * 22, np.r_[ltop, pinz + 0.0045 * np.sin(t_), ltop], color=TIE, lw=1.6, zorder=3.55)
+        ax.plot(np.r_[-0.0045, -0.0045 * np.cos(t_), 0.0045], [0] * 22, np.r_[ltop, pinz + 0.0045 * np.sin(t_), ltop], color=INK, lw=0.4, zorder=3.56)
         for x in (-0.15, 0.15):
             for k in (-1, 1):
                 zo = 6 if k < 0 else 0.5; yi = k * (hw + 0.005)
@@ -91,8 +97,10 @@ def render(d):
     else:
         a2.add_patch(Rectangle((-bp[0]/2, -bp[1]/2), bp[0], bp[1], facecolor="#3a4049", edgecolor=INK, zorder=3))
     if DH:
-        a2.add_patch(Rectangle((-hl - 0.0025, -sw / 2), 2 * hl + 0.005, sw, facecolor=KEV, alpha=0.6, edgecolor="none", zorder=2.5))
-        a2.add_patch(Rectangle((-sw / 2, -hw - 0.004), sw, 2 * hw + 0.008, facecolor=KEV, alpha=0.6, edgecolor="none", zorder=2.5))
+        a2.add_patch(Rectangle((-hl - 0.002, -sw / 2), 2 * hl + 0.004, sw, facecolor=PP, edgecolor=LIGHT, lw=0.4, zorder=2.5))
+        a2.add_patch(Rectangle((-sw / 2, -hw - 0.002), sw, 2 * hw + 0.004, facecolor=PP, edgecolor=LIGHT, lw=0.4, zorder=2.5))
+        a2.add_patch(Rectangle((hl + 0.002, -0.008), 0.003, 0.016, facecolor=BK, edgecolor=INK, lw=0.3, zorder=2.55))
+        a2.add_patch(Rectangle((-0.008, -hw - 0.005), 0.016, 0.003, facecolor=BK, edgecolor=INK, lw=0.3, zorder=2.55))
         for x in (-0.15, 0.15):
             for k in (-1, 1):
                 z0, z1 = hw + 0.005, track / 2 + 0.010
@@ -106,7 +114,7 @@ def render(d):
     fig.text(0.6, 0.93, "Top view", fontsize=10, color=MID)
     # legend
     items = [(INK, "arms + motors"), (LIGHT, f'{g["prop_diameter_in"]}" props'), ("#3a4049", "centre body"), (ACC, "battery"), (BOX, "40×30×25 cm box"), (MID, "skid gear")]
-    if DH: items += [(KEV, "straps + release"), (PETG, "PETG guides")]
+    if DH: items += [(PP, "PP box straps"), (PETG, "PETG guides")]
     dx = 0.162 if len(items) <= 6 else 0.121
     for i, (c, t) in enumerate(items):
         fig.patches.append(Rectangle((0.02 + i*dx, 0.035), 0.012, 0.03, transform=fig.transFigure, facecolor=c, edgecolor=INK, lw=0.4))
