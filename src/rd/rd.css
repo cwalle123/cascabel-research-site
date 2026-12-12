@@ -171,17 +171,17 @@ table.rd-terse td > .sub { display: none }
 .rd-exbar { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; margin: 0 0 14px; padding: 10px 14px; border-radius: 14px; background: var(--surface) }
 .rd-exbar span { flex: 1 1 200px; color: var(--muted); font-size: 13px }
 /* r5: every section tab always visible (no horizontal scrolling) */
-@media (max-width: 1024px) {
+@media (max-width: 1180px) {
   .nav-in { height: auto !important; flex-wrap: wrap !important; padding: 8px 14px 0 !important; gap: 6px 10px !important }
   .nav-tools { margin-left: auto !important }
-  .tabs { order: 3 !important; flex: 1 1 100% !important; display: grid !important; grid-template-columns: repeat(7, minmax(0, 1fr)) !important; overflow: visible !important; height: auto !important; -webkit-mask-image: none !important; mask-image: none !important }
+  .tabs { order: 3 !important; flex: 1 1 100% !important; display: grid !important; grid-template-columns: repeat(8, minmax(0, 1fr)) !important; overflow: visible !important; height: auto !important; -webkit-mask-image: none !important; mask-image: none !important }
   .tab { justify-content: center !important; padding: 10px 4px !important; min-height: 40px !important; height: auto !important; min-width: 0 !important }
 }
 @media (max-width: 760px) {
   .tab b { display: none !important }
   .tab { font-size: 13px !important }
 }
-@media (max-width: 620px) {
+@media (max-width: 760px) {
   .tabs { grid-template-columns: repeat(4, minmax(0, 1fr)) !important }
   .tab { padding: 8px 2px !important; min-height: 36px !important; font-size: 12.5px !important; white-space: nowrap !important; overflow: hidden !important; text-overflow: ellipsis !important }
 }
@@ -216,3 +216,6 @@ body { background-image: radial-gradient(color-mix(in oklab, var(--ink) 9%, tran
 @media (max-width: 620px) { .rd-pager { gap: 2px; margin-top: 40px } .rd-pager button, .rd-pager .rp-cur { padding: 8px 9px; font-size: 12.5px } .rd-pager .rp-side small { display: none } }
 .rd-pager em { font-style: normal }
 @media (max-width: 480px) { .rd-pager .rp-side .rp-nm { display: none } .rd-pager .rp-side small { display: inline } }
+/* r8: eight tabs (Alternatives) fit without scrolling: brand icon-only on wide screens, tab row of its own up to 1180 px, numbers hidden up to 880 px */
+@media (min-width: 1521px) { .brand { font-size: 0 !important; gap: 0 !important } .brand i { font-size: 13px } }
+@media (max-width: 880px) { .tab b { display: none !important } .tab { font-size: 13px !important } }

@@ -1,6 +1,6 @@
 # Cascabel ABC drone research site
 
-Research site for Cascabel's delivery drone on Aruba, Curaçao and Bonaire: market → requirements → concepts → sensitivity → POC (P2) → V1.
+Research site for Cascabel's delivery drone on Aruba, Curaçao and Bonaire: market → requirements → concepts → sensitivity → POC (P2) → Alternatives (autonomy variants) → V1.
 
 **Live:** https://cwalle123.github.io/cascabel-research-site/ (GitHub Pages, branch `main`, folder `/`).
 

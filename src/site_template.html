@@ -434,7 +434,7 @@ table.parts tfoot td { border-top: 1px solid var(--line); font-weight: 500 }
 .mbody > * { flex-shrink: 0 }
 .dcard dl { grid-template-columns: minmax(96px, 42%) minmax(0, 1fr) }
 .dcard dd { white-space: normal; overflow-wrap: anywhere; min-width: 0 }
-@media (min-width: 1100px) { .flow { grid-template-columns: repeat(7, minmax(0, 1fr)) } }
+@media (min-width: 1100px) { .flow { grid-template-columns: repeat(8, minmax(0, 1fr)) } }
 table.v1cmp td, table.v1cmp th { white-space: normal; vertical-align: top }
 table.v1cmp td:first-child { min-width: 130px; white-space: nowrap }
 table.v1cmp td:not(:first-child) { min-width: 120px; max-width: 220px }
@@ -620,17 +620,17 @@ table.rd-terse td > .sub { display: none }
 .rd-exbar { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; margin: 0 0 14px; padding: 10px 14px; border-radius: 14px; background: var(--surface) }
 .rd-exbar span { flex: 1 1 200px; color: var(--muted); font-size: 13px }
 /* r5: every section tab always visible (no horizontal scrolling) */
-@media (max-width: 1024px) {
+@media (max-width: 1180px) {
   .nav-in { height: auto !important; flex-wrap: wrap !important; padding: 8px 14px 0 !important; gap: 6px 10px !important }
   .nav-tools { margin-left: auto !important }
-  .tabs { order: 3 !important; flex: 1 1 100% !important; display: grid !important; grid-template-columns: repeat(7, minmax(0, 1fr)) !important; overflow: visible !important; height: auto !important; -webkit-mask-image: none !important; mask-image: none !important }
+  .tabs { order: 3 !important; flex: 1 1 100% !important; display: grid !important; grid-template-columns: repeat(8, minmax(0, 1fr)) !important; overflow: visible !important; height: auto !important; -webkit-mask-image: none !important; mask-image: none !important }
   .tab { justify-content: center !important; padding: 10px 4px !important; min-height: 40px !important; height: auto !important; min-width: 0 !important }
 }
 @media (max-width: 760px) {
   .tab b { display: none !important }
   .tab { font-size: 13px !important }
 }
-@media (max-width: 620px) {
+@media (max-width: 760px) {
   .tabs { grid-template-columns: repeat(4, minmax(0, 1fr)) !important }
   .tab { padding: 8px 2px !important; min-height: 36px !important; font-size: 12.5px !important; white-space: nowrap !important; overflow: hidden !important; text-overflow: ellipsis !important }
 }
@@ -666,6 +666,9 @@ body { background-image: radial-gradient(color-mix(in oklab, var(--ink) 9%, tran
 .rd-pager em { font-style: normal }
 @media (max-width: 480px) { .rd-pager .rp-side .rp-nm { display: none } .rd-pager .rp-side small { display: inline } }
 
+/* r8: eight tabs (Alternatives) fit without scrolling: brand icon-only on wide screens, tab row of its own up to 1180 px, numbers hidden up to 880 px */
+@media (min-width: 1521px) { .brand { font-size: 0 !important; gap: 0 !important } .brand i { font-size: 13px } }
+@media (max-width: 880px) { .tab b { display: none !important } .tab { font-size: 13px !important } }
 /*RD-CSS-END*/
 </style></head>
 <body>
@@ -678,7 +681,8 @@ body { background-image: radial-gradient(color-mix(in oklab, var(--ink) 9%, tran
     <button class="tab" role="tab" data-tab="concepts"><b>03</b>Concepts</button>
     <button class="tab" role="tab" data-tab="sensitivity"><b>04</b>Sensitivity</button>
     <button class="tab" role="tab" data-tab="poc"><b>05</b>POC</button>
-    <button class="tab" role="tab" data-tab="v1"><b>06</b>V1</button>
+    <button class="tab" role="tab" data-tab="alternatives"><b>06</b>Alternatives</button>
+    <button class="tab" role="tab" data-tab="v1"><b>07</b>V1</button>
   </nav>
   <div class="nav-tools"><span class="wn-wrap up-wrap"><button class="btn up-btn" id="upBtn" type="button" aria-expanded="false" aria-controls="upPanel" title="Check GitHub for a newer version of this site">Update<i class="wn-dot" id="upDot" hidden></i></button><div class="wn-panel up-panel" id="upPanel" role="dialog" aria-label="Site updates" hidden></div></span><span class="wn-wrap"><button class="btn" id="wnBtn" type="button" aria-expanded="false" aria-controls="wnPanel">What's new<i class="wn-dot" id="wnDot" hidden></i></button><div class="wn-panel" id="wnPanel" role="dialog" aria-label="Recent changes" hidden></div></span><button class="btn primary" id="tourBtn" type="button">Tutorial</button></div>
 </div></header>
@@ -1128,10 +1132,141 @@ body { background-image: radial-gradient(color-mix(in oklab, var(--ink) 9%, tran
 
 </div>
 <!-- ============ V1 ============ -->
+<!-- ============ ALTERNATIVES ============ -->
+<div class="page" data-page="alternatives" hidden>
+  <div class="hero">
+    <div>
+      <div class="kicker"><span class="step-no">06</span><span class="label">Alternatives · autonomy variants of the POC</span></div>
+      <h1>Alternatives: Santanero Uno variants that pick up, drop and charge without hands</h1>
+      <p class="lede">The same airframe as the POC (Santanero Uno, P1) with additions that remove the people from each step. The POC already flies its mission by itself and drops the box at the customer by itself; the store still loads the box and swaps the battery by hand. The variants below automate the store pick-up, the drop and the battery, with what each adds in cost, mass, flight time and <b>development time</b>. All are add-ons: the POC is built and flown first, as planned.</p>
+    </div>
+    <div class="smart"><span class="label">Design question</span><p>Which additions make the POC's pick-up, drop and battery handling as autonomous as possible, and what does each cost in euros, flight minutes and development weeks?</p></div>
+  </div>
+  <div class="kpis rd-all">
+    <div class="kpi"><b>7</b><span>variants: 3 semi-autonomous, 4 autonomous</span></div>
+    <div class="kpi"><b>+€30–360</b><span>extra on the drone (ground gear excluded)</span></div>
+    <div class="kpi"><b>−0.1 to −3 min</b><span>flight time at 2.0 kg (28.1 min today, est.)</span></div>
+    <div class="kpi accent"><b>+1 to +12 wk</b><span>extra development time, per variant</span></div>
+  </div>
+  <div class="callout"><b>Development time and budget.</b> Every variant adds development time on top of the POC plan; the weeks are in each card and in the table below (engineering estimates, one engineer part-time with Derwin flying tests on Aruba). Santanero Uno has only €25 left under the €2,500 cap, so <b>any part added to the drone puts it over the cap</b>. Three ways out: count store-side gear (cradle, markers, charging pad, RTK base) as hub equipment outside the per-drone budget, as the battery-swap ground station already is; build the variant on P2 (€72 margin); or treat the variants as upgrades after the POC flights with their own budget.</div>
+
+  <section class="block" id="alt-levels">
+    <div class="bh"><h2>Levels of autonomy</h2><p>Who does what at each step. The POC sits at level 1: the customer already does not unload.</p></div>
+    <div class="card scroll"><table>
+      <thead><tr><th>Level</th><th>Store pick-up</th><th>Flight</th><th>Customer drop</th><th>Battery</th><th>People per delivery</th></tr></thead>
+      <tbody>
+        <tr><td><b>0 · manual</b></td><td>staff load by hand</td><td>pilot flies</td><td>someone unloads</td><td>hand swap</td><td>pilot + store + customer</td></tr>
+        <tr><td><b>1 · POC today</b><br><span class="tag t-done">Santanero Uno</span></td><td>staff put the box between the guides and the loop on the pin</td><td>PX4 mission over LTE, operator watches</td><td><b>automatic</b>: lands, servo pin opens, box settles 65 mm, drone leaves</td><td>hand swap, ~3 min</td><td>store staff + remote operator</td></tr>
+        <tr><td><b>2 · semi-autonomous</b></td><td>staff place the box in a cradle at any time; no alignment, no touching the drone</td><td>PX4 mission; precision landing on marked pads</td><td>automatic drop on a marker, or lowered on a winch without landing</td><td>hand swap</td><td>store staff (10 s) + remote operator</td></tr>
+        <tr><td><b>3 · autonomous pick-up</b></td><td><b>drone lands on the cradle and grabs the box itself</b>; checks it holds it</td><td>PX4 mission; precision landing</td><td>automatic</td><td>hand swap or charging pad</td><td>remote operator only</td></tr>
+        <tr><td><b>4 · fully autonomous</b></td><td>as level 3</td><td>as level 3, one operator supervises several drones</td><td>automatic</td><td>automatic: charging pad or swap dock (V1)</td><td>none on site</td></tr>
+      </tbody></table></div>
+  </section>
+
+  <section class="block" id="alt-variants">
+    <div class="bh"><h2>Variants</h2><p>Each card: what is added, the extra cost on the drone and on the ground, the effect on flight time at 2.0 kg (estimated from the added mass at a 9.4 kg take-off), the extra development time and the open risks. Prices incl. VAT where shops show them; checked 12 Dec 2026.</p></div>
+    <h3 style="margin:4px 0 10px">Semi-autonomous: the store still hands over the box</h3>
+    <div class="grid3">
+      <div class="card" id="alt-S1"><span class="label">S1 · level 2</span><h3 style="margin-top:6px">Winch drop: no landing at the customer</h3>
+        <p class="sub" style="margin-top:6px">A winch on the drone (motor, encoder, spool, ~20 m line) with a hook that opens by itself when the box touches down. The drone hovers at 15–20 m and lowers the box.</p>
+        <p class="sub" style="margin-top:6px"><b>Store:</b> Staff hang the box on the hook by hand.<br><b>Customer:</b> No landing spot needed: the box is lowered into a yard or onto a balcony. Nothing to unload.</p>
+        <p class="sub" style="margin-top:6px"><b>Drone:</b> ~€150–250 (DIY, est.) · <b>Ground:</b> —<br><b>Mass:</b> +700 g → 25.2 min · 5.5 km (est.)</p>
+        <p class="sub" style="margin-top:6px"><span class="tag t-part">dev +8–12 wk</span> <b>Risk:</b> PX4 has no winch support (ArduPilot does), so the winch runs on the Pi; a swinging box in the 27 km/h trade wind; at ~25.2 min plus ~1 min hover per drop it falls under the ≥ 25 min requirement.</p></div>
+      <div class="card" id="alt-S2"><span class="label">S2 · level 2</span><h3 style="margin-top:6px">Precision landing on marked pads</h3>
+        <p class="sub" style="margin-top:6px">Down camera on the Pi detects an AprilTag/ArUco mat and sends LANDING_TARGET to PX4; a downward rangefinder for the last metres. Lands within a few cm instead of the GPS's few metres.</p>
+        <p class="sub" style="margin-top:6px"><b>Store:</b> Staff still load by hand, but the drone always stands in the same spot next to the loading table.<br><b>Customer:</b> A printed marker mat at each customer; automatic drop as today.</p>
+        <p class="sub" style="margin-top:6px"><b>Drone:</b> ~€75 (camera €29.95 + TFmini-S ~€40 est. + mount) · <b>Ground:</b> ~€5–15 per marker mat<br><b>Mass:</b> +50 g → 27.9 min · 6.1 km (est.)</p>
+        <p class="sub" style="margin-top:6px"><span class="tag t-part">dev +2–4 wk</span> <b>Risk:</b> PX4's vision target estimator is still experimental (custom build); the Pi 3A+ also runs the LTE bridge, so a second Pi may be needed; rolling-shutter camera and vibration.</p></div>
+      <div class="card" id="alt-S3"><span class="label">S3 · level 1</span><h3 style="margin-top:6px">Remote confirm with a down camera</h3>
+        <p class="sub" style="margin-top:6px">The same down camera streams over LTE. The operator sees the pad and taps confirm before each descent, release and take-off.</p>
+        <p class="sub" style="margin-top:6px"><b>Store:</b> Hand loading as today; the operator sees the box is hooked before take-off.<br><b>Customer:</b> Automatic drop as today, only after the operator confirms the spot is clear.</p>
+        <p class="sub" style="margin-top:6px"><b>Drone:</b> ~€30 (camera, shared with S2) · <b>Ground:</b> —<br><b>Mass:</b> +30 g → 28.0 min · 6.1 km (est.)</p>
+        <p class="sub" style="margin-top:6px"><span class="tag t-part">dev +1–2 wk</span> <b>Risk:</b> LTE bandwidth and delay on Aruba; one operator per drone in the air.</p></div>
+    </div>
+    <h3 style="margin:22px 0 10px">Autonomous: no one touches the drone</h3>
+    <div class="grid2">
+      <div class="card" id="alt-A1"><span class="label">A1 · level 3</span><h3 style="margin-top:6px">Store cradle + self-capture on the servo pin</h3>
+        <p class="sub" style="margin-top:6px">S2's camera and rangefinder, plus a printed funnel slot that guides the box loop into the existing Tarot release and a switch that confirms the box is held; PX4 does not take off without it. The box gets a stiff printed loop instead of the floppy cable tie.</p>
+        <p class="sub" style="margin-top:6px"><b>Store:</b> Staff place the box in a cradle whenever it is ready (10 s, no touching the drone). The drone lands on the cradle's cones (±1–2 cm), closes the pin, checks the switch and leaves.<br><b>Customer:</b> Automatic drop as today.</p>
+        <p class="sub" style="margin-top:6px"><b>Drone:</b> ~€85 (S2 + funnel + switch) · <b>Ground:</b> ~€60–120 cradle per store (DIY)<br><b>Mass:</b> +80 g → 27.7 min · 6.0 km (est.)</p>
+        <p class="sub" style="margin-top:6px"><span class="tag t-part">dev +5–8 wk (incl. S2)</span> <b>Risk:</b> Landing on the cones in gusts; the loop must stand up in the funnel every time; a clear fail path if the pin does not close.</p></div>
+      <div class="card" id="alt-A2"><span class="label">A2 · level 3</span><h3 style="margin-top:6px">Electro-permanent magnet grab</h3>
+        <p class="sub" style="margin-top:6px">A Zubax FluxGrip FG401MA (72 g, > 20 kgf, PWM like a servo, holds with no power) grabs a steel plate on the box lid. Replaces the loop entirely; PX4's gripper action drives it.</p>
+        <p class="sub" style="margin-top:6px"><b>Store:</b> Staff place the box in the cradle; the drone lands on it and the magnet switches on.<br><b>Customer:</b> The magnet switches off after landing; the plate goes with the box.</p>
+        <p class="sub" style="margin-top:6px"><b>Drone:</b> ~€275 (EPM €199 + S2 sensors) · <b>Ground:</b> ~€60–120 cradle + ~€3–5 steel plate per box<br><b>Mass:</b> +120 g → 27.6 min · 6.0 km (est.)</p>
+        <p class="sub" style="margin-top:6px"><span class="tag t-part">dev +4–6 wk (incl. S2)</span> <b>Risk:</b> 20 kgf is a straight pull on clean, flat steel; peel and shear with a swinging box are much lower, so it needs a 6–8 kg pull test; a ~160 g plate per box eats into the 2.5 kg payload unless boxes come back.</p></div>
+      <div class="card" id="alt-A3"><span class="label">A3 · level 3</span><h3 style="margin-top:6px">RTK GNSS landing (cm without markers)</h3>
+        <p class="sub" style="margin-top:6px">Holybro H-RTK F9P Helical (49 g) instead of the M10 GPS, with an RTK base at the hub sending corrections over LTE. About 1–2 cm with a fixed solution, also in light that confuses a camera.</p>
+        <p class="sub" style="margin-top:6px"><b>Store:</b> Works with A1/A2: lands on the cradle by position, cones do the last cm.<br><b>Customer:</b> Customer pads must be surveyed once; still needs a clear spot.</p>
+        <p class="sub" style="margin-top:6px"><b>Drone:</b> ~€360 net (€413 rover − €53 M10) · <b>Ground:</b> ~€527 RTK base per hub<br><b>Mass:</b> +20 g → 28.0 min · 6.1 km (est.)</p>
+        <p class="sub" style="margin-top:6px"><span class="tag t-part">dev +2–3 wk</span> <b>Risk:</b> No public RTK/NTRIP service found on Aruba, so the hub runs its own base; F9P rover and base sold out at openELAB (12 Dec); RTK fix can drop near buildings.</p></div>
+      <div class="card" id="alt-A4"><span class="label">A4 · level 4</span><h3 style="margin-top:6px">Charging pad instead of the hand swap</h3>
+        <p class="sub" style="margin-top:6px">Spring contacts under the skids and a contact charging pad on the cradle (Skycharge-type, 3S–12S, or DIY with a 6S smart charger). The drone charges while it waits for the next box.</p>
+        <p class="sub" style="margin-top:6px"><b>Store:</b> Nobody swaps batteries. One drone does fewer flights: 2 × 16 Ah at ~8 A per pack is ~2 h per recharge.<br><b>Customer:</b> Unchanged.</p>
+        <p class="sub" style="margin-top:6px"><b>Drone:</b> ~€30–60 (contacts, wiring, est.) · <b>Ground:</b> ~€300–600 pad + charger per store (est.)<br><b>Mass:</b> +60 g → 27.8 min · 6.0 km (est.)</p>
+        <p class="sub" style="margin-top:6px"><span class="tag t-part">dev +6–10 wk</span> <b>Risk:</b> Charging a 710 Wh pack unattended (fire safety at the store); sand and salt on open contacts; cell balancing without balance leads. The V1 swap dock solves throughput.</p></div>
+    </div>
+  </section>
+
+  <section class="block" id="alt-compare">
+    <div class="bh"><h2>Side by side</h2><p>Drone-side cost counts against the €2,500 cap; ground-side cost is per store or hub. Flight time at 2.0 kg, today 28.1 min (requirement ≥ 25 min).</p></div>
+    <div class="card scroll"><table>
+      <thead><tr><th>Variant</th><th>Level</th><th class="r">Drone +€</th><th class="r">Ground +€</th><th class="r">Mass</th><th class="r">Flight at 2.0 kg</th><th class="r">Extra dev time</th><th>Main risk</th></tr></thead>
+      <tbody>
+        <tr><td><b>POC</b> Santanero Uno today</td><td>1</td><td class="r">€2,475</td><td class="r">—</td><td class="r">—</td><td class="r">28.1 min</td><td class="r">—</td><td>hand loading and hand battery swap</td></tr>
+        <tr><td><b>S1</b> Winch drop: no landing at the customer</td><td>2 · semi</td><td class="r">~€150–250</td><td class="r">—</td><td class="r">+700 g</td><td class="r">25.2 min</td><td class="r"><b>+8–12 wk</b></td><td>PX4 has no winch support (ArduPilot does), so the winch runs on the Pi</td></tr>
+        <tr><td><b>S2</b> Precision landing on marked pads</td><td>2 · semi</td><td class="r">~€75</td><td class="r">~€5–15 / pad</td><td class="r">+50 g</td><td class="r">27.9 min</td><td class="r"><b>+2–4 wk</b></td><td>PX4's vision target estimator is still experimental (custom build)</td></tr>
+        <tr><td><b>S3</b> Remote confirm with a down camera</td><td>1</td><td class="r">~€30</td><td class="r">—</td><td class="r">+30 g</td><td class="r">28.0 min</td><td class="r"><b>+1–2 wk</b></td><td>LTE bandwidth and delay on Aruba</td></tr>
+        <tr><td><b>A1</b> Store cradle + self-capture on the servo pin</td><td>3 · auto</td><td class="r">~€85</td><td class="r">~€60–120 / store</td><td class="r">+80 g</td><td class="r">27.7 min</td><td class="r"><b>+5–8 wk</b></td><td>Landing on the cones in gusts</td></tr>
+        <tr><td><b>A2</b> Electro-permanent magnet grab</td><td>3 · auto</td><td class="r">~€275</td><td class="r">~€60–120 / store + plate</td><td class="r">+120 g</td><td class="r">27.6 min</td><td class="r"><b>+4–6 wk</b></td><td>20 kgf is a straight pull on clean, flat steel</td></tr>
+        <tr><td><b>A3</b> RTK GNSS landing (cm without markers)</td><td>3 · auto</td><td class="r">~€360</td><td class="r">~€527 / hub</td><td class="r">+20 g</td><td class="r">28.0 min</td><td class="r"><b>+2–3 wk</b></td><td>No public RTK/NTRIP service found on Aruba, so the hub runs its own base</td></tr>
+        <tr><td><b>A4</b> Charging pad instead of the hand swap</td><td>4 · full</td><td class="r">~€30–60</td><td class="r">~€300–600 / store</td><td class="r">+60 g</td><td class="r">27.8 min</td><td class="r"><b>+6–10 wk</b></td><td>Charging a 710 Wh pack unattended (fire safety at the store)</td></tr>
+      </tbody></table></div>
+  </section>
+
+  <section class="block" id="alt-path">
+    <div class="bh"><h2>Suggested path</h2><p>Build in steps so each one reuses the last and the POC timeline does not move.</p></div>
+    <div class="grid3">
+      <div class="card"><span class="label">Step 1 · with the POC</span><h3 style="margin-top:6px">Camera and remote confirm (S3)</h3><p class="sub" style="margin-top:6px">A down camera on the Pi streams over LTE. The operator confirms each landing and drop. Cheap, light, no change to the airframe, and every later step needs the camera anyway. <b>+1–2 weeks.</b></p></div>
+      <div class="card"><span class="label">Step 2 · after first flights</span><h3 style="margin-top:6px">Precision landing and cradle (S2 → A1)</h3><p class="sub" style="margin-top:6px">AprilTag landing on the same camera, then a store cradle with cones and a funnel slot that guides the box loop onto the existing servo pin, plus a sensor that confirms the box is held. Level 3 for about €85 on the drone. <b>+5–8 weeks in total.</b></p></div>
+      <div class="card"><span class="label">Step 3 · towards V1</span><h3 style="margin-top:6px">Charging pad, then the V1 dock (A4)</h3><p class="sub" style="margin-top:6px">A contact charging pad on the cradle removes the hand swap at low volume; the V1 swap dock takes over when one drone must fly back-to-back. Winch delivery (S1) only if customers cannot offer a landing spot. <b>+6–10 weeks.</b></p></div>
+    </div>
+  </section>
+
+  <details class="more fold" id="alt-refs-fold"><summary>How others do it <span class="hint">· Wing, Zipline, Matternet, A2Z · store loading without a pilot</span></summary><div class="in"><section class="block" id="alt-refs">
+    <div class="bh"><h2>Reference systems</h2><p>Commercial systems that load at the store without staff touching the drone. None is for sale as a part; they show the principles.</p></div>
+    <div class="card scroll"><table>
+      <thead><tr><th>System</th><th>How the store loads</th><th>What we take from it</th></tr></thead>
+      <tbody>
+        <tr><td>Wing AutoLoader</td><td>The drone hovers and lowers its line into V-shaped guide arms; the guides clip the waiting package onto the hook. No power or data at the loader. <a href="https://newatlas.com/drones/wing-autoloaders" target="_blank" rel="noopener">source ↗</a></td><td>Passive ground funnel + latch on the drone: the idea behind A1.</td></tr>
+        <tr><td>Zipline Platform 2</td><td>Staff put the order in a "droid" that is lowered from the hovering drone on a tether; cargo up to about 3.6 kg. <a href="https://newatlas.com/drones/droid-zipline-platform-2-drone-delivery" target="_blank" rel="noopener">source ↗</a></td><td>Winch delivery without landing at the customer (S1).</td></tr>
+        <tr><td>Matternet station</td><td>A drawer takes the package, the station locks the drone in place and swaps package and battery automatically. <a href="https://www.therobotreport.com/watch-matternet-station-lets-delivery-drones-refuel-reload-autonomously/" target="_blank" rel="noopener">source ↗</a></td><td>Level 4: the V1 dock with pick-up added.</td></tr>
+        <tr><td>A2Z RDS2 winch</td><td>A winch with a passive payload lock that releases the shipper's own box and can pick up packages without landing. <a href="https://dronelife.com/2022/08/09/a2z-drone-delivery-new-winch-can-deliver-any-box-up-to-22-pounds/" target="_blank" rel="noopener">source ↗</a></td><td>Winch hook that releases by itself on touchdown (S1).</td></tr>
+      </tbody></table></div>
+  </section></div></details>
+
+  <details class="more fold" id="alt-sources-fold"><summary>Sources and assumptions <span class="hint">· parts, PX4 support, how flight time and dev time were estimated</span></summary><div class="in"><section class="block">
+    <div class="bh"><h2>Sources and assumptions</h2></div>
+    <div class="card"><ul class="check">
+      <li>PX4 precision landing (IR-LOCK or LANDING_TARGET from a companion computer, ~10 cm) <a href="https://docs.px4.io/main/en/advanced_features/precland.html" target="_blank" rel="noopener">↗</a></li>
+      <li>PX4 vision target estimator (experimental, not in default builds) <a href="https://docs.px4.io/main/en/advanced_features/vision_target_estimator" target="_blank" rel="noopener">↗</a></li>
+      <li>PX4 package delivery: grippers (servo, EPM) supported, winches not yet <a href="https://docs.px4.io/main/en/advanced/package_delivery" target="_blank" rel="noopener">↗</a></li>
+      <li>Raspberry Pi Camera Module 3, €29.95 (iFixit EU; out of stock there, also at Galaxus/TME) <a href="https://www.ifixit.com/en-eu/products/raspberry-pi-camera-module-3" target="_blank" rel="noopener">↗</a></li>
+      <li>Benewake TFmini-S in PX4 (0.1–12 m, 5 g); price not found, ~€40 assumed <a href="https://docs.px4.io/main/en/sensor/tfmini.html" target="_blank" rel="noopener">↗</a></li>
+      <li>IR-LOCK sensor $349 + beacon $49 (beacon sold out, US shop, needs power at every pad); not chosen over the camera <a href="https://irlock.com/products/ir-lock-sensor-precision-landing-kit" target="_blank" rel="noopener">↗</a></li>
+      <li>Holybro H-RTK F9P: rover/Helical €413.37, base €526.88 (openELAB NL, sold out 12 Dec) <a href="https://openelab.io/nl/products/holybro-h-rtk-f9p-rover" target="_blank" rel="noopener">↗</a></li>
+      <li>Zubax FluxGrip FG401MA €199, 72 g, > 20 kgf (OpenGrab EPM v3 is discontinued) <a href="https://shop.zubax.com/collections/electropermanent-magnets/products/zubax-epm" target="_blank" rel="noopener">↗</a></li>
+      <li>Daiwa/Okaya drone winch: 630 g, 8 kg, ArduPilot driver (reference for S1's mass) <a href="https://ardupilot.org/plane/docs/common-daiwa-winch.html" target="_blank" rel="noopener">↗</a></li>
+      <li>Skycharge contact charging: 3S–12S, spring contacts on conductive tiles <a href="https://skycharge.squarespace.com/technology" target="_blank" rel="noopener">↗</a></li>
+      <li><b>Flight time:</b> hover power grows with mass to the power 1.5, so endurance at 2.0 kg ≈ 28.1 min × (9.4 / (9.4 + added kg))<sup>1.5</sup>. Range scales the same way from 6.1 km. Estimates, not flight data.</li>
+      <li><b>Development time:</b> engineering estimates on top of the POC plan (design, printing, PX4/Pi software, bench and flight tests on Aruba). No published figures were found for comparable add-ons.</li>
+    </ul></div>
+  </section></div></details>
+</div>
 <div class="page" data-page="v1" hidden>
   <div class="hero">
     <div>
-      <div class="kicker"><span class="step-no">06</span><span class="label">Version 1 · first production drones</span></div>
+      <div class="kicker"><span class="step-no">07</span><span class="label">Version 1 · first production drones</span></div>
       <h1>V1: longer range, a dock and automatic battery swap</h1>
       <p class="lede">V1 follows the POC: a hexacopter under 1.4 m and €5,000, 2.25 kg design, motor-out redundancy and an automatic battery-swap dock. Customers subscribe to drone and dock separately.</p>
     </div>
@@ -1193,7 +1328,7 @@ document.addEventListener("mousemove", e => { if (tip.style.display === "block")
 document.addEventListener("mouseover", e => { const t = e.target.closest("[data-tip]"); if (t) { tip.textContent = t.getAttribute("data-tip"); tip.style.display = "block"; } else tip.style.display = "none"; });
 
 /* ---------- tabs ---------- */
-const TABS = ["overview", "market", "requirements", "concepts", "sensitivity", "poc"];
+const TABS = ["overview", "market", "requirements", "concepts", "sensitivity", "poc", "alternatives"];
 function openTo(el) { for (let d = el; d; d = d.parentElement) if (d.tagName === "DETAILS") d.open = true; }
 function show(tab, anchor) {
   if (!TABS.includes(tab)) tab = "overview";
@@ -1255,6 +1390,7 @@ const PAGES_URL = "https://cwalle123.github.io/cascabel-research-site/";
 // ---- What's new: recent changes with jump links ----
 const WN_VERSION = "2026-12-07n";
 const WHATS_NEW = [
+{ d: "12 Dec 2026", h: "16:40", t: "New tab: Alternatives (autonomy variants)", x: "A new tab between POC and V1 with seven variants of Santanero Uno that need fewer hands: three semi-autonomous (winch drop without landing, precision landing on marked pads, remote confirm with a down camera) and four autonomous (store cradle with self-capture on the servo pin, electro-permanent magnet grab, RTK landing, charging pad). Each shows the extra cost on the drone and on the ground, the flight time at 2.0 kg and the extra development time (+1 to +12 weeks); any drone-side part puts Santanero Uno over the €2,500 cap. V1 is now tab 07.", tab: "alternatives", a: "alt-variants" },
   { d: "8 Dec 2026", h: "11:17", t: "3D model, animation and drawings show the box-only drop", x: "The 3D model of Santanero Uno and P2 now shows the box's own PP straps (two black bands crossed under the box and over the lid, with buckles) and the cable-tie loop on the release pin; 'Show parts' names them as in the parts list (Box straps, Cable-tie loop, Box release, Release bracket, Box guides). The drop & pick-up animation drops only the box with its straps and loop, the drone leaves with the release, bracket and guides, and the pick-up step shows the loop hooked onto the pin by hand (POC). Top/front drawings and the order-guide images match. Also: P2's ordering guide now gives P2's own margin for an RC receiver, and the old Kevlar-harness row in the order-this-week table is replaced by the bracket/guides and strapping-kit lines.", tab: "poc", a: "drop-fold" },
   { d: "8 Dec 2026", h: "01:53", t: "Box-only drop; ordering guide without names", x: "Only the box drops now: each box carries its own PP strapping with a cable-tie loop for the release pin (about €0.34 per delivery), and the release, bracket and guides stay on the drone. The €11.38 Kevlar straps that went with every box are replaced by a €33.50 strapping kit: Santanero Uno €2,475 (€25 under the cap), P2 €2,428; flight time unchanged. Options compared in the landing-gear section. The ordering guide no longer assigns people: each check says what, how, where (link) and what to do if it fails.", tab: "poc", a: "drop-fold" },
   { d: "8 Dec 2026", h: "01:24", t: "Santanero Uno is the POC", x: "P1 becomes the proof of concept under the name Santanero Uno: every part is confirmed in stock and in the Netherlands in about 5 working days, it flies 28.1 min and 6.1 km at 2.0 kg with a 710 Wh battery, and lands for €2,475 (€25 under the cap if the battery forwarder quotes ≤ ~€320). P2 (€2,428) is the fallback. New: an ordering guide with a before-you-order checklist and an order list per shop (parts sheet, Word/PDF), part labels and a drop & pick-up animation in the 3D viewer.", tab: "poc", a: "su-why-fold" },
