@@ -962,6 +962,22 @@ body { background-image: radial-gradient(color-mix(in oklab, var(--ink) 9%, tran
     <details class="more" id="c2-x650"><summary>The team's Holybro X650 <span class="hint">· evaluated as a concept: a test bed, not a POC</span></summary><div class="in"><p class="sub" id="c2X650Note"></p><div class="scroll"><table id="c2X650"></table></div></div></details>
     <details class="note"><summary>How concepts are sized and costed</summary><div id="c2How"></div></details>
   </section>
+  <section class="block" id="c4-size">
+    <div class="bh"><h2>How big each option is</h2><p>Footprint (props included) against what matters most: cost by default, or flight time and take-off mass. Diamonds keep flying after a motor fails; hollow marks miss a POC requirement; faded marks are over their cap. Hover a mark for its numbers.</p></div>
+    <div style="margin:0 0 10px"><span class="seg" id="szAxis"><button type="button" data-v="cost" aria-pressed="true">vs cost</button><button type="button" data-v="e20">vs flight time</button><button type="button" data-v="mtow">vs take-off mass</button></span></div>
+    <div class="card"><svg class="chart" id="szChart" viewBox="0 0 1000 430" role="img" aria-label="Drone footprint against cost, flight time or take-off mass"></svg><div class="legend" id="szLegend"></div></div>
+    <details class="more" id="c4-scale-fold"><summary>Drawn to scale: top views <span class="hint">· X8, P2, Santanero Uno, the safety hexa and V1 side by side, with the delivery box</span></summary><div class="in"><div class="card scroll"><svg class="chart" id="szScale" viewBox="0 0 1000 300" style="min-width:820px" role="img" aria-label="Top views of five drones at the same scale"></svg></div></div></details>
+    <details class="more" id="c4-rerun-fold"><summary>Rerun 12 Dec: safety-first and autonomy-ready concepts <span class="hint">· hexa and X8 with motor-out tolerance, P1/P2 with the self-loading kit, against the POC levels and €2,500</span></summary><div class="in">
+      <p class="sub" style="margin:0 0 10px">Same POC levels as the 7 Dec rerun (2.0 kg design, ≥ 25 min, ≥ 5 km, T/W ≥ 2.0 at 2.0 kg and ≥ 1.7 at 2.5 kg, footprint ≤ 1.40 m), landed on route L2. Hexas and X8s use SunnySky X4112S 400KV motors (€46.80, 169 g) and are built like Santanero Uno (cut carbon plates, carbon arms). Results feed the <a href="#" data-goto="alternatives" data-anchor="alt-safety">safety-first variants</a> in Alternatives.</p>
+      <div class="card scroll"><table id="szTable"></table></div>
+      <details class="note"><summary>How this rerun was done</summary><div><ul class="check">
+        <li><b>Model:</b> the site's documented physics (momentum-theory hover, air at 35 °C, 80% usable energy, 25 W avionics) with one efficiency factor calibrated so P1 and P2 come out at 27.8 and 26.8 min (published 28.1 and 26.5, within ~1%). Radius scales with flight time as for P1/P2.</li>
+        <li><b>Coaxial X8:</b> 22% extra power for the stacked rotors (literature 16–28%) and 15% less thrust from each lower prop.</li>
+        <li><b>Masses and prices:</b> motors, props and CNHL packs from shop pages (12 Dec); X4112S thrust 2.9 kg with 15″ and 3.2 kg with 16″ props and the Turnigy 16 Ah pack at ~2.05 kg are estimates; everything else is taken from P1/P2's checked parts list. Landed cost uses P1's L2 breakdown (≈ 20% Aruba duty, fixed shipping, battery by forwarder).</li>
+        <li><b>Not a full sweep:</b> 8 hexa/X8 builds around the cheapest motor with a confirmed EU price, not the 24,476-concept run of 7 Dec. That run's cheapest motor-out design (Hexa 15″ with Tattu packs, €2,740) is shown for comparison.</li>
+      </ul></div></details>
+    </div></details>
+  </section>
   <details class="more fold archive" id="c-archive"><summary>Archive: earlier analyses <span class="hint">· before the 7 Dec rerun, and the 5 Dec estimated-price model with the full concept explorer</span></summary><div class="in"><details class="more old" id="c2-before"><summary>Before the rerun (7 Dec morning) <span class="hint">· the three design cases at the full current requirements</span></summary><div class="in">
     <div class="kpis" id="c2Kpis"></div>
   <section class="block" id="c2-cases">
@@ -1042,7 +1058,18 @@ body { background-image: radial-gradient(color-mix(in oklab, var(--ink) 9%, tran
     </div>
     <div class="smart"><span class="label">SMART goal 04</span><p>Define a buildable proof of concept from the top-ranked design — parts list, cost, performance at the design payload and coverage on Aruba — and the tests that validate it.</p></div>
   </div>
-    <section class="block" id="p2-cards">
+    <section class="block" id="p-goals">
+  <div class="bh"><h2>What makes the POC a success</h2><p>Five goals, kept general on purpose so we can try different ways of meeting them. The POC counts as a success when all five are shown on Aruba.</p></div>
+  <div class="grid3">
+    <div class="card"><span class="label">Goal 1 · it delivers</span><h3 style="margin-top:6px">A full delivery, start to finish</h3><p class="sub" style="margin-top:6px">From the store to a customer and back with a real order, flown by its own mission, with battery to spare on landing.</p></div>
+    <div class="card"><span class="label">Goal 2 · nobody unloads</span><h3 style="margin-top:6px">The box comes off by itself</h3><p class="sub" style="margin-top:6px">At the customer the box is released every time without anyone touching the drone, and the goods arrive undamaged.</p></div>
+    <div class="card"><span class="label">Goal 3 · it copes with Aruba</span><h3 style="margin-top:6px">Wind, heat and repeat flights</h3><p class="sub" style="margin-top:6px">It flies in a normal trade-wind day and the midday heat, several times in a row, with only a battery swap in between.</p></div>
+    <div class="card"><span class="label">Goal 4 · it fails safely</span><h3 style="margin-top:6px">Safe when something goes wrong</h3><p class="sub" style="margin-top:6px">Lost link, low battery and bad GPS each end in a controlled return or landing, shown in tests before flying near people.</p></div>
+    <div class="card"><span class="label">Goal 5 · it is allowed and affordable</span><h3 style="margin-top:6px">Within the rules and the budget</h3><p class="sub" style="margin-top:6px">Flights are approved by the DCA Aruba, and the drone stays under €2,500 landed.</p></div>
+    <div class="card"><span class="label">Stretch · toward V1</span><h3 style="margin-top:6px">A step toward hands-off</h3><p class="sub" style="margin-top:6px">At least one part of the loop runs without hands, such as a precision landing or self-loading (see <a href="#" data-goto="alternatives" data-anchor="alt-ops">Alternatives</a>).</p></div>
+  </div>
+</section>
+<section class="block" id="p2-cards">
     <div class="bh"><h2>The POC and the second option · route L2</h2><p>Santanero Uno (P1) is the POC: €2,475, €25 under the cap (dry-weather flights only); every part is confirmed in stock and arrives in about 5 working days. P2 is the second option at €2,428, €72 under (parts in about 8 working days, motors + props stock not shown); it is the fallback if the forwarder quotes above ~€320. Each card opens the 3D model, the parts list with shop and shipping lines, or the build guide.</p></div>
     <div class="kpis" id="p3Kpis"></div>
     <div class="dgrid" id="p2Cards"></div>
@@ -1138,7 +1165,7 @@ body { background-image: radial-gradient(color-mix(in oklab, var(--ink) 9%, tran
     <div>
       <div class="kicker"><span class="step-no">06</span><span class="label">Alternatives · autonomy variants of the POC</span></div>
       <h1>Alternatives: Santanero Uno variants that pick up, drop and charge without hands</h1>
-      <p class="lede">The same airframe as the POC (Santanero Uno, P1) with additions that remove the people from each step. The POC already flies its mission by itself and drops the box at the customer by itself; the store still loads the box and swaps the battery by hand. The variants below automate the store pick-up, the drop and the battery, with what each adds in cost, mass, flight time and <b>development time</b>. All are add-ons: the POC is built and flown first, as planned.</p>
+      <p class="lede">The same airframe as the POC (Santanero Uno, P1) with additions that remove the people from each step. The POC already flies its mission by itself and drops the box at the customer by itself; the store still loads the box and swaps the battery by hand. The variants below automate the store pick-up, the drop and the battery, with what each adds in cost, mass, flight time and <b>development time</b>. All are add-ons: the POC is built and flown first, as planned. Further down: safety-first airframes from the 12 Dec concept rerun, and what full autonomy (the store hosts, Cascabel flies) takes to build, test, show and pay for.</p>
     </div>
     <div class="smart"><span class="label">Design question</span><p>Which additions make the POC's pick-up, drop and battery handling as autonomous as possible, and what does each cost in euros, flight minutes and development weeks?</p></div>
   </div>
@@ -1222,6 +1249,109 @@ body { background-image: radial-gradient(color-mix(in oklab, var(--ink) 9%, tran
         <tr><td><b>A3</b> RTK GNSS landing (cm without markers)</td><td>3 · auto</td><td class="r">~€360</td><td class="r">~€527 / hub</td><td class="r">+20 g</td><td class="r">28.0 min</td><td class="r"><b>+2–3 wk</b></td><td>No public RTK/NTRIP service found on Aruba, so the hub runs its own base</td></tr>
         <tr><td><b>A4</b> Charging pad instead of the hand swap</td><td>4 · full</td><td class="r">~€30–60</td><td class="r">~€300–600 / store</td><td class="r">+60 g</td><td class="r">27.8 min</td><td class="r"><b>+6–10 wk</b></td><td>Charging a 710 Wh pack unattended (fire safety at the store)</td></tr>
       </tbody></table></div>
+  </section>
+
+  <section class="block" id="alt-safety">
+    <div class="bh"><h2>Safety-first variants</h2><p>From the <a href="#" data-goto="concepts" data-anchor="c4-size">12 Dec concept rerun</a>: airframes that keep flying when a motor fails, and a cheaper safety pack for the quad. They give up a little flight time and size to stay inside every POC requirement and under (or at) €2,500.</p></div>
+    <div class="grid3">
+      <div class="card"><span class="label">H16 · hexacopter · motor-out</span><h3 style="margin-top:6px">Hexa 16″, two CNHL 12 Ah packs</h3>
+        <p class="sub" style="margin-top:6px">Six SunnySky X4112S motors on a cut-carbon frame like Santanero Uno's. If one motor fails, PX4 shuts the opposite one and flies on four.</p>
+        <p class="sub" style="margin-top:6px"><b>25.1 min · 5.5 km</b> at 2.0 kg · T/W 2.35 · 8.2 kg · <b>1.30 m</b> wide (P1: 1.07 m)</p>
+        <p class="sub" style="margin-top:6px"><b>€2,523</b> landed with listed prices; €2,482 at CNHL's current sale price; ~€2,410 with cheaper 16″ props (est.).</p>
+        <p class="sub" style="margin-top:6px"><span class="tag t-part">dev +2–3 wk</span> <b>Risk:</b> 25.1 min is right at the limit; PX4 only detects a failed motor with per-motor ESC telemetry, which the XRotor Pro may not give (telemetry ESCs ~+€60–150, est.).</p></div>
+      <div class="card"><span class="label">H16T · hexacopter · motor-out</span><h3 style="margin-top:6px">Hexa 16″, Santanero Uno's Turnigy packs</h3>
+        <p class="sub" style="margin-top:6px">The same hexa with P1's two 16 Ah packs: more endurance margin, more mass, same battery logistics as the POC.</p>
+        <p class="sub" style="margin-top:6px"><b>27.4 min · 6.0 km</b> at 2.0 kg · T/W 2.05 · 9.4 kg · <b>1.30 m</b> wide</p>
+        <p class="sub" style="margin-top:6px"><b>€2,571</b> landed; ~€2,500 with cheaper 16″ props (est.), so only at the cap.</p>
+        <p class="sub" style="margin-top:6px"><span class="tag t-part">dev +2–3 wk</span> <b>Risk:</b> T/W 2.05 leaves little for a motor-out case in gusts; same ESC telemetry question.</p></div>
+      <div class="card"><span class="label">P2S · quad · safety pack</span><h3 style="margin-top:6px">P2 with a safety pack</h3>
+        <p class="sub" style="margin-top:6px">No motor-out tolerance, but fewer ways to fail: second GPS/compass (Holybro M10, €52.68), tuned failsafes (link, battery, GPS, geofence) and pre-flight checks.</p>
+        <p class="sub" style="margin-top:6px"><b>26.3 min · 5.8 km</b> at 2.0 kg · 7.4 kg · <b>0.96 m</b> wide</p>
+        <p class="sub" style="margin-top:6px"><b>€2,491</b> landed: under the cap.</p>
+        <p class="sub" style="margin-top:6px"><span class="tag t-part">dev +1 wk</span> <b>Risk:</b> a motor or prop failure still means a crash; a certified parachute costs €1,072–1,303, so none fits the cap.</p></div>
+    </div>
+    <div class="callout" style="margin-top:12px"><b>Safety or self-loading under €2,500, not both yet.</b> The H16 hexa and the self-loading kit (~€96 landed) together land at ~€2,510–2,620. Coaxial X8s are compact (0.85 m) and motor-out tolerant but fly only 15–17 min with these packs, so they miss the 25 min requirement. The full comparison is in the <a href="#" data-goto="concepts" data-anchor="c4-size">Concepts rerun</a>.</div>
+  </section>
+
+  <section class="block" id="alt-ops">
+    <div class="bh"><h2>Fully autonomous: the store hosts, Cascabel flies</h2><p>The end goal behind the variants. The store buys the drone and hosts the ground gear (cradle, charging pad, marker, power, LTE); nobody at the store or the customer flies, loads or swaps anything; Cascabel's operations centre supervises every flight remotely and the software does the flying. "AI-operated" here means automation end to end, with a person watching several drones and able to step in.</p></div>
+    <div class="grid3">
+      <div class="card"><span class="label">1 · order</span><h3 style="margin-top:6px">Order becomes a mission</h3><p class="sub" style="margin-top:6px">The store's order system (or a tablet at the counter) sends the address; software checks weight, weather, airspace and battery, plans the route and queues the drone. No pilot plans anything.</p></div>
+      <div class="card"><span class="label">2 · load and fly</span><h3 style="margin-top:6px">Self-loading, self-flying</h3><p class="sub" style="margin-top:6px">Staff put the sealed box in the cradle (10 s); the drone lands on it, grabs it (A1/A2), runs its own pre-flight checks and flies the PX4 mission. The supervisor sees it on a map with alerts only when something is off.</p></div>
+      <div class="card"><span class="label">3 · drop and return</span><h3 style="margin-top:6px">Checked drop, then recharge</h3><p class="sub" style="margin-top:6px">A down camera checks the drop spot is clear (person/pet detection), the drone lands on the customer's marker or lowers the box, releases, returns and lands on the charging pad (A4) or the V1 swap dock.</p></div>
+    </div>
+    <div class="kpis rd-all" style="margin-top:14px">
+      <div class="kpi"><b>~€85–600</b><span>extra on the drone, by how much AI flies on board (est.)</span></div>
+      <div class="kpi"><b>~€400–750</b><span>ground gear per store: cradle, pad, charger, marker (est.)</span></div>
+      <div class="kpi"><b>1 : 5–10</b><span>supervisor to drones, the target once proven (assumption)</span></div>
+      <div class="kpi accent"><b>+4–6 months</b><span>development for the full loop, on top of the POC (est.)</span></div>
+    </div>
+
+    <details class="more fold" id="alt-ops-build"><summary>How it can be built <span class="hint">· six building blocks, what each needs, cost and weeks</span></summary><div class="in"><section class="block">
+      <div class="bh"><h2>Building blocks</h2><p>Each block can be built and tested on its own; together they close the loop. Weeks are engineering estimates for one engineer part-time.</p></div>
+      <div class="card scroll"><table>
+        <thead><tr><th>Block</th><th>What it does</th><th>How we build it</th><th class="r">Cost</th><th class="r">Weeks</th></tr></thead>
+        <tbody>
+          <tr><td><b>Order → mission</b></td><td>turns an order into a planned, checked flight</td><td>small web service (Python + MAVSDK) with fixed routes per zone first, weather API and battery state as go/no-go</td><td class="r">software only</td><td class="r">4–6</td></tr>
+          <tr><td><b>Self-loading</b></td><td>drone picks up the next box itself</td><td>variant A1 (cradle + funnel slot + servo pin) or A2 (magnet), with S2 precision landing</td><td class="r">~€85–275 drone, ~€60–120 store</td><td class="r">5–8</td></tr>
+          <tr><td><b>Self-charging</b></td><td>no battery swap by hand</td><td>variant A4 contact pad; the V1 swap dock for back-to-back flights</td><td class="r">~€30–60 drone, ~€300–600 store</td><td class="r">6–10</td></tr>
+          <tr><td><b>Drop-zone check</b></td><td>refuses to descend onto people, pets or cars</td><td>down camera; detection either on the ground server from the LTE video (cheapest) or on board with a Raspberry Pi 5 + AI HAT+ (13 TOPS, $70) so it works without link</td><td class="r">~€30 or ~€165 drone</td><td class="r">3–5</td></tr>
+          <tr><td><b>Airspace and failsafes</b></td><td>knows about manned aircraft, handles link loss, low battery, GPS loss</td><td>PX4 geofence, return and land failsafes; ADS-B receiver (uAvionix pingRX, $399, backorder) feeding PX4's traffic avoidance; Remote ID already fitted</td><td class="r">~€0–380 drone</td><td class="r">2–4</td></tr>
+          <tr><td><b>Operations centre</b></td><td>one person supervises several drones</td><td>QGroundControl multi-vehicle for tests; then our own dashboard on MAVSDK (map, alerts, one-click hold/return); FlytBase has a $99/month remote-ops plan as a bought alternative (scope unconfirmed)</td><td class="r">~€1,000–2,000 one-off (est.)</td><td class="r">4–8</td></tr>
+        </tbody></table></div>
+      <div class="callout" style="margin-top:12px"><b>Cheapest route to "AI-operated".</b> Keep the heavy AI on the ground: the drone streams video over LTE and the operations server runs detection. On board it only needs the camera, rangefinder and PX4's own failsafes, which keeps the drone-side cost near €85. On-board AI (+~€135) is the upgrade for when the link is weak or regulators ask for it.</div>
+    </section></div></details>
+
+    <details class="more fold" id="alt-ops-test"><summary>How we test it <span class="hint">· from simulation to hands-off flights, what has to pass at each step</span></summary><div class="in"><section class="block">
+      <div class="bh"><h2>Test ladder</h2><p>Each rung has to pass before the next; nothing autonomous flies over people before rung 5.</p></div>
+      <div class="card scroll"><table>
+        <thead><tr><th>Rung</th><th>Where</th><th>What passes</th></tr></thead>
+        <tbody>
+          <tr><td><b>1 · simulation</b></td><td>PX4 SITL with Gazebo; the Aruba digital twin with Santanero Uno</td><td>100 simulated deliveries in a row with random wind, link drops and a blocked drop spot, no crash and every failsafe correct</td></tr>
+          <tr><td><b>2 · hardware in the loop</b></td><td>bench in NL: real flight controller, Pi and camera, simulated flight</td><td>the real software stack runs the same missions; precision landing and drop logic react to printed markers held under the camera</td></tr>
+          <tr><td><b>3 · bench and tether</b></td><td>NL test field</td><td>cradle pick-up 50 times by hand-placed drone; release, switch check and charging contacts tested on the ground</td></tr>
+          <tr><td><b>4 · line of sight, hands off</b></td><td>Aruba test site, safety pilot ready</td><td>full loop (pick-up, flight, drop, return, charge) with zero stick inputs; we count interventions per flight and landing error</td></tr>
+          <tr><td><b>5 · supervised trial</b></td><td>one store, real orders, operator remote</td><td>a week of deliveries with interventions below an agreed rate (e.g. 1 in 50 flights), then two drones on one supervisor</td></tr>
+        </tbody></table></div>
+    </section></div></details>
+
+    <details class="more fold" id="alt-ops-demo"><summary>How we show it at the end of the POC <span class="hint">· a demo day script and what we measure</span></summary><div class="in"><section class="block">
+      <div class="bh"><h2>Late-POC demonstration</h2><p>Within line of sight and the current permit, so it can happen before any BVLOS approval.</p></div>
+      <div class="card"><ul class="check">
+        <li><b>Order:</b> a pharmacy employee types an order on a tablet; the mission appears on the operations screen by itself.</li>
+        <li><b>Load:</b> the box goes into the cradle; Santanero Uno lands on it, grabs it and confirms on screen.</li>
+        <li><b>Fly:</b> it flies a short route to a "customer" marker in view of the safety pilot, who keeps their hands off the sticks.</li>
+        <li><b>Drop:</b> someone walks onto the marker; the drone holds until the spot is clear, then lands and releases.</li>
+        <li><b>Return:</b> back on the cradle, charging starts; the screen shows the flight log.</li>
+        <li><b>Measured live:</b> hands-off share of the flight, landing error in cm, interventions, time from order to drop.</li>
+      </ul></div>
+    </section></div></details>
+
+    <details class="more fold" id="alt-ops-cost"><summary>What it costs on top of the POC <span class="hint">· per drone, per store, operations centre, against the €2,500 cap</span></summary><div class="in"><section class="block">
+      <div class="bh"><h2>Extra cost of full autonomy</h2><p>Estimates from the parts above; landed drone-side cost adds ~20% Aruba duty to the part price.</p></div>
+      <div class="card scroll"><table>
+        <thead><tr><th>Item</th><th class="r">AI on the ground</th><th class="r">AI on board + ADS-B</th><th>Who pays</th></tr></thead>
+        <tbody>
+          <tr><td>Drone-side parts (camera, rangefinder, capture, contacts; + Pi 5, AI HAT+, pingRX)</td><td class="r">~€115</td><td class="r">~€600</td><td>customer buys the drone</td></tr>
+          <tr><td>Landed on Aruba (+~20% duty)</td><td class="r">~€140</td><td class="r">~€720</td><td></td></tr>
+          <tr><td>Santanero Uno (€2,475) with it</td><td class="r"><b>~€2,615</b></td><td class="r"><b>~€3,195</b></td><td>over the €2,500 cap either way</td></tr>
+          <tr><td>Santanero Uno at the cheapest sources (€2,239) with it</td><td class="r"><b>~€2,380</b></td><td class="r">~€2,960</td><td>ground AI fits the cap, slower delivery of parts</td></tr>
+          <tr><td>Store gear: cradle, charging pad, charger, marker</td><td class="r" colspan="2">~€400–750 per store (est.)</td><td>customer hosts</td></tr>
+          <tr><td>Connectivity</td><td class="r" colspan="2">LTE ~Afl. 50 (≈ €26) per drone per month (SETAR 12 GB prepaid)</td><td>Cascabel (in the subscription)</td></tr>
+          <tr><td>Operations centre</td><td class="r" colspan="2">~€1,000–2,000 one-off; software own build or ~$99/month bought</td><td>Cascabel</td></tr>
+          <tr><td>Development</td><td class="r" colspan="2"><b>+4–6 months</b> part-time on top of the POC (blocks overlap)</td><td>Cascabel</td></tr>
+        </tbody></table></div>
+    </section></div></details>
+
+    <details class="more fold" id="alt-ops-rules"><summary>Rules on Aruba <span class="hint">· line of sight today, what full autonomy needs from the DCA</span></summary><div class="in"><section class="block">
+      <div class="bh"><h2>Permits for autonomous flights</h2></div>
+      <div class="card"><ul class="check">
+        <li><b>Today:</b> an unofficial summary (drone-laws.com, Jan 2026) says the DCA Aruba approves every drone flight at least a working day ahead, requires visual line of sight, ≤ 200 ft, no night flights, nothing within 4 km of the airport and no flights over crowds. The DCA's own site was not available; <b>confirm directly with the DCA</b>. <a href="https://drone-laws.com/drone-laws-in-aruba" target="_blank" rel="noopener">source ↗</a></li>
+        <li><b>Beyond line of sight:</b> no public rule found for BVLOS or autonomous commercial flights on Aruba, and no drone-delivery precedent on Aruba or Curaçao. It will need a case-by-case approval.</li>
+        <li><b>Safety case:</b> build it the EASA way (specific category, SORA risk assessment), which the DCA can recognise: ground risk (people under the route), air risk (ADS-B, altitude), and the evidence from the test ladder above.</li>
+        <li><b>So for the POC:</b> everything is demonstrated within line of sight with a safety pilot hands-off; BVLOS is the first V1 milestone.</li>
+      </ul></div>
+    </section></div></details>
   </section>
 
   <section class="block" id="alt-path">
@@ -1390,6 +1520,7 @@ const PAGES_URL = "https://cwalle123.github.io/cascabel-research-site/";
 // ---- What's new: recent changes with jump links ----
 const WN_VERSION = "2026-12-07n";
 const WHATS_NEW = [
+  { d: "12 Dec 2026", h: "18:20", t: "Size chart, safety rerun, full autonomy, POC goals", x: "Concepts: a new chart of footprint against cost, flight time or take-off mass, top views drawn to scale, and a focused rerun of motor-out hexas and X8s plus autonomy-ready P1/P2. A 16″ hexa (H16) meets every POC requirement at €2,523 landed (≈ €2,410–2,480 with sale or cheaper props); X8s miss 25 min. Alternatives: the safety-first variants and a new section on fully autonomous operation (the store hosts, Cascabel flies): building blocks, test ladder, late-POC demo, costs (+4–6 months) and Aruba rules. POC: five general success goals.", tab: "concepts", a: "c4-size" },
 { d: "12 Dec 2026", h: "16:40", t: "New tab: Alternatives (autonomy variants)", x: "A new tab between POC and V1 with seven variants of Santanero Uno that need fewer hands: three semi-autonomous (winch drop without landing, precision landing on marked pads, remote confirm with a down camera) and four autonomous (store cradle with self-capture on the servo pin, electro-permanent magnet grab, RTK landing, charging pad). Each shows the extra cost on the drone and on the ground, the flight time at 2.0 kg and the extra development time (+1 to +12 weeks); any drone-side part puts Santanero Uno over the €2,500 cap. V1 is now tab 07.", tab: "alternatives", a: "alt-variants" },
   { d: "8 Dec 2026", h: "11:17", t: "3D model, animation and drawings show the box-only drop", x: "The 3D model of Santanero Uno and P2 now shows the box's own PP straps (two black bands crossed under the box and over the lid, with buckles) and the cable-tie loop on the release pin; 'Show parts' names them as in the parts list (Box straps, Cable-tie loop, Box release, Release bracket, Box guides). The drop & pick-up animation drops only the box with its straps and loop, the drone leaves with the release, bracket and guides, and the pick-up step shows the loop hooked onto the pin by hand (POC). Top/front drawings and the order-guide images match. Also: P2's ordering guide now gives P2's own margin for an RC receiver, and the old Kevlar-harness row in the order-this-week table is replaced by the bracket/guides and strapping-kit lines.", tab: "poc", a: "drop-fold" },
   { d: "8 Dec 2026", h: "01:53", t: "Box-only drop; ordering guide without names", x: "Only the box drops now: each box carries its own PP strapping with a cable-tie loop for the release pin (about €0.34 per delivery), and the release, bracket and guides stay on the drone. The €11.38 Kevlar straps that went with every box are replaced by a €33.50 strapping kit: Santanero Uno €2,475 (€25 under the cap), P2 €2,428; flight time unchanged. Options compared in the landing-gear section. The ordering guide no longer assigns people: each check says what, how, where (link) and what to do if it fails.", tab: "poc", a: "drop-fold" },

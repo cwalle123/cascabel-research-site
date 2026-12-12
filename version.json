@@ -1,9 +1,9 @@
 {
- "version": "2026.12.12-1509-8d2c11",
- "built": "2026-12-12T15:09:15Z",
+ "version": "2026.12.12-1718-b6360d",
+ "built": "2026-12-12T17:18:51Z",
  "notes": [
+  "Size chart, safety rerun, full autonomy, POC goals",
   "New tab: Alternatives (autonomy variants)",
-  "3D model, animation and drawings show the box-only drop",
-  "Box-only drop; ordering guide without names"
+  "3D model, animation and drawings show the box-only drop"
  ]
 }
