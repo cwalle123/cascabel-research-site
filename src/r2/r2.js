@@ -943,6 +943,69 @@ function renderBuild() {
 document.addEventListener("click", e => {
   const b = e.target.closest("[data-build]"); if (b) { const d = BY.get(b.dataset.build); if (d) modalOpen(`${NM(d)} · assembly`, "How we build " + NM(d) + " in the Netherlands", buildHtml(d)); }
 });
+
+/* ================= 12 Dec: size chart + safety/autonomy rerun (Concepts, Alternatives) ================= */
+const C12 = [{"id":"P1","name":"Santanero Uno (P1)","af":"Quad","span":1.07,"mtow":9.4,"e20":28.1,"r20":6.1,"cost":2475,"meets":true,"mo":false,"g":"poc","note":"the POC","est":false,"tw20":2.13},{"id":"P2","name":"P2","af":"Quad","span":0.96,"mtow":7.38,"e20":26.5,"r20":5.8,"cost":2428,"meets":true,"mo":false,"g":"poc","note":"second option","est":false,"tw20":2.28},{"id":"V1-1","name":"V1-1","af":"Hexa","span":1.3,"mtow":9.31,"e20":36.2,"r20":11.0,"cost":4005,"meets":true,"mo":true,"g":"v1","note":"V1 design (€5,000 cap)","est":false,"tw20":2.32},{"id":"V1-2","name":"V1-2","af":"Hexa","span":1.38,"mtow":9.28,"e20":38.1,"r20":11.6,"cost":4080,"meets":true,"mo":true,"g":"v1","note":"V1 design (€5,000 cap)","est":false,"tw20":2.52},{"id":"V1-3","name":"V1-3","af":"Hexa","span":1.3,"mtow":9.73,"e20":34.1,"r20":10.3,"cost":3996,"meets":true,"mo":true,"g":"v1","note":"V1 design (€5,000 cap)","est":false,"tw20":2.28},{"id":"H7D","name":"Hexa 15″ · 2× Tattu 12 Ah (7 Dec sweep)","af":"Hexa","span":1.22,"mtow":null,"e20":26.7,"r20":5.8,"cost":2740,"meets":true,"mo":true,"g":"ref","note":"cheapest motor-out design in the 7 Dec run (site data)","est":false,"tw20":2.05},{"id":"H15","name":"Hexa 15″ · 2× CNHL 12 Ah","af":"Hexa","span":1.22,"mtow":8.25,"e20":22.3,"r20":4.9,"cost":2504,"meets":false,"mo":true,"g":"safety","note":"T/W 1.49 at 22.2 V, 1.83 at full pack","est":true,"tw20":1.83},{"id":"H16","name":"Hexa 16″ · 2× CNHL 12 Ah","af":"Hexa","span":1.3,"mtow":8.28,"e20":22.2,"r20":4.8,"cost":2530,"meets":false,"mo":true,"g":"safety","note":"T/W 1.93 at 22.2 V, 2.33 at full pack","est":true,"tw20":2.33},{"id":"H16T","name":"Hexa 16″ · 2× Turnigy 16 Ah","af":"Hexa","span":1.3,"mtow":9.4,"e20":25.1,"r20":5.5,"cost":2578,"meets":true,"mo":true,"g":"safety","note":"T/W 1.7 at 22.2 V, 2.05 at full pack","est":true,"tw20":2.05},{"id":"H16C3","name":"Hexa 16″ · 3× CNHL 12 Ah","af":"Hexa","span":1.3,"mtow":9.74,"e20":26.8,"r20":5.8,"cost":2657,"meets":false,"mo":true,"g":"safety","note":"T/W 1.64 at 22.2 V, 1.98 at full pack","est":true,"tw20":1.98},{"id":"H15C3","name":"Hexa 15″ · 3× CNHL 12 Ah","af":"Hexa","span":1.22,"mtow":9.7,"e20":26.5,"r20":5.8,"cost":2631,"meets":false,"mo":true,"g":"safety","note":"T/W 1.27 at 22.2 V, 1.56 at full pack","est":true,"tw20":1.56},{"id":"X16","name":"X8 16″ · 2× CNHL 12 Ah","af":"X8","span":0.85,"mtow":8.78,"e20":18.2,"r20":4.0,"cost":2750,"meets":false,"mo":true,"g":"safety","note":"T/W 2.07 at 22.2 V, 2.51 at full pack","est":true,"tw20":2.51},{"id":"X16T","name":"X8 16″ · 2× Turnigy 16 Ah","af":"X8","span":0.85,"mtow":9.9,"e20":21.1,"r20":4.6,"cost":2798,"meets":false,"mo":true,"g":"safety","note":"T/W 1.84 at 22.2 V, 2.22 at full pack","est":true,"tw20":2.22},{"id":"X16C3","name":"X8 16″ · 3× CNHL 12 Ah","af":"X8","span":0.85,"mtow":10.23,"e20":22.9,"r20":5.0,"cost":2877,"meets":false,"mo":true,"g":"safety","note":"T/W 1.78 at 22.2 V, 2.15 at full pack","est":true,"tw20":2.15},{"id":"P1A","name":"Santanero Uno + self-loading kit","af":"Quad","span":1.07,"mtow":9.49,"e20":27.7,"r20":6.0,"cost":2576,"meets":true,"mo":false,"g":"auto","note":"P1 + camera, rangefinder, cradle capture (A1); AI on the ground","est":true,"tw20":2.11},{"id":"P2A","name":"P2 + self-loading kit","af":"Quad","span":0.96,"mtow":7.47,"e20":26.0,"r20":5.7,"cost":2529,"meets":true,"mo":false,"g":"auto","note":"P2 + camera, rangefinder, cradle capture (A1); AI on the ground","est":true,"tw20":2.25},{"id":"P2S","name":"P2 + second GPS (safety pack)","af":"Quad","span":0.96,"mtow":7.41,"e20":26.3,"r20":5.8,"cost":2491,"meets":true,"mo":false,"g":"safety","note":"second Holybro M10 GPS/compass, tuned failsafes, geofence; not motor-out","est":true,"tw20":2.28}];
+const AF12 = { Quad: "var(--c2)", Hexa: "var(--c1)", X8: "var(--c4)" };
+const AX12 = {
+  cost: { k: "cost", lab: "Landed cost on Aruba (€, route L2)", lo: 2350, hi: 2950, ticks: [2400, 2500, 2600, 2700, 2800, 2900], fmt: v => "€" + v.toLocaleString("en-US"), line: 2500, lineLab: "€2,500 POC cap" },
+  e20: { k: "e20", lab: "Flight time at 2.0 kg (min)", lo: 10, hi: 40, ticks: [10, 15, 20, 25, 30, 35, 40], fmt: v => v + "", line: 25, lineLab: "25 min minimum" },
+  mtow: { k: "mtow", lab: "Take-off mass at 2.0 kg (kg)", lo: 7, hi: 10.5, ticks: [7, 8, 9, 10], fmt: v => v + " kg", line: null }
+};
+let ax12 = store.get("abcSzAxis", "cost"); if (!AX12[ax12]) ax12 = "cost";
+function renderSize12() {
+  const el = document.getElementById("szChart"); if (!el) return;
+  const A = AX12[ax12], W = 1000, H = 430, L = 64, R = 24, T = 22, B = 52, y0 = 0.7, y1 = 1.5;
+  const lx = v => L + (Math.max(A.lo, Math.min(A.hi, v)) - A.lo) / (A.hi - A.lo) * (W - L - R), ly = v => H - B - (v - y0) / (y1 - y0) * (H - T - B);
+  let g = "";
+  A.ticks.forEach(t => { g += `<line x1="${lx(t)}" x2="${lx(t)}" y1="${T}" y2="${H - B}" stroke="var(--soft)"/>` + svgText(lx(t), H - B + 18, A.fmt(t), { a: "middle", fs: 11 }); });
+  [0.8, 0.9, 1.0, 1.1, 1.2, 1.3, 1.4, 1.5].forEach(t => { g += `<line x1="${L}" x2="${W - R}" y1="${ly(t)}" y2="${ly(t)}" stroke="var(--soft)"/>` + svgText(L - 8, ly(t) + 4, t.toFixed(1), { a: "end", fs: 11 }); });
+  g += `<line x1="${L}" x2="${W - R}" y1="${ly(1.4)}" y2="${ly(1.4)}" stroke="var(--dim)" stroke-dasharray="4 4"/>` + svgText(W - R, ly(1.4) - 6, "1.40 m footprint cap", { a: "end", fill: "var(--ink)" });
+  if (A.line != null) g += `<line x1="${lx(A.line)}" x2="${lx(A.line)}" y1="${T}" y2="${H - B}" stroke="var(--dim)" stroke-dasharray="4 4"/>` + svgText(lx(A.line) + 5, T + 12, A.lineLab, { fill: "var(--ink)" });
+  const lab = { P1: ["Santanero Uno", "end"], P2: ["P2", "end"], H16: ["H16", "end"], H16T: ["H16T", "start"], H7D: ["7 Dec hexa", "start"], X16C3: ["X8s", "start"], "V1-2": ["V1", "end"] };
+  let v1off = false;
+  C12.filter(c => c[A.k] != null).sort((a, b) => (a.g === "v1") - (b.g === "v1")).forEach(c => {
+    const col = AF12[c.af], off = c[A.k] > A.hi, x = lx(c[A.k]) - (off ? 8 : 0), y = ly(c.span), fit = c.meets && (c.g === "v1" || c.cost <= 2500);
+    if (off && !v1off) { v1off = true; g += svgText(x - 12, y - 14, "V1 hexas (€4,0xx) →", { a: "end", fs: 11 }); }
+    const r = c.id === "P1" ? 8 : 6;
+    const shape = c.mo ? `<rect x="${x - r}" y="${y - r}" width="${2 * r}" height="${2 * r}" transform="rotate(45 ${x} ${y})"` : `<circle cx="${x}" cy="${y}" r="${r}"`;
+    g += `${shape} fill="${c.meets ? col : "none"}" fill-opacity="${fit ? 0.95 : 0.35}" stroke="${col}" stroke-width="1.6" data-tip="${c.name} · ${c.af}${c.mo ? " (motor-out)" : ""} · footprint ${c.span.toFixed(2)} m · ${eur0(c.cost)} · ${c.e20} min · ${c.r20} km · ${c.mtow} kg${c.meets ? "" : " · misses a requirement"}${c.est ? " · estimate" : ""}"/>`;
+    if (lab[c.id] && !(off && c.id === "V1-2")) { const [t, a0] = lab[c.id], a = ax12 === "e20" && (c.id === "P1" || c.id === "P2") ? "start" : a0; g += svgText(a === "end" ? x - r - 6 : x + r + 6, y + 4, t, { a, fs: 11.5, fill: c.id === "P1" ? "var(--ink)" : "var(--muted)", w: c.id === "P1" ? 600 : 400 }); }
+  });
+  g += svgText(L + (W - L - R) / 2, H - 10, A.lab + (ax12 === "cost" ? " · V1 hexas (≈ €4,000, own €5,000 cap) pinned at the right edge" : ""), { a: "middle" }) + `<text transform="translate(16 ${(H - B + T) / 2}) rotate(-90)" text-anchor="middle" font-size="12" fill="var(--muted)">Footprint incl. props (m)</text>`;
+  el.innerHTML = g;
+  document.querySelectorAll("#szAxis button").forEach(b => b.setAttribute("aria-pressed", String(b.dataset.v === ax12)));
+  const lg = document.getElementById("szLegend");
+  if (lg) lg.innerHTML = Object.entries(AF12).map(([k, c]) => `<span><i style="background:${c}"></i>${k}</span>`).join("") + `<span>● quad (not motor-out) · ◆ motor-out tolerant · hollow = misses a requirement · faded = over its cap</span>`;
+}
+document.querySelectorAll("#szAxis button").forEach(b => b.addEventListener("click", () => { ax12 = b.dataset.v; store.set("abcSzAxis", ax12); renderSize12(); }));
+/* top views drawn to the same scale */
+function renderScale12() {
+  const el = document.getElementById("szScale"); if (!el) return;
+  const ids = ["X16", "P2", "P1", "H16T", "V1-2"], px = 150; // px per metre
+  const items = ids.map(id => C12.find(c => c.id === id)).filter(Boolean);
+  let x = 20, g = "", H = 300;
+  const geo = c => { const n = c.af === "Hexa" ? 6 : 4, d = { P1: 20, P2: 18, H16T: 16, "V1-2": 17, X16: 16 }[c.id] * 0.0254, rm = c.af === "Hexa" ? (c.span - d) / 2 : (c.span - d) / Math.SQRT2; return { n, d, rm, off: c.af === "Hexa" ? -Math.PI / 2 : Math.PI / 4 }; };
+  items.forEach(c => {
+    const { n, d, rm, off } = geo(c), w = c.span * px, cx = x + w / 2, cy = 140, col = AF12[c.af];
+    for (let i = 0; i < n; i++) { const a = off + i * 2 * Math.PI / n, mx = cx + Math.cos(a) * rm * px, my = cy + Math.sin(a) * rm * px;
+      g += `<line x1="${cx}" y1="${cy}" x2="${mx}" y2="${my}" stroke="var(--muted)" stroke-width="3"/><circle cx="${mx}" cy="${my}" r="${d / 2 * px}" fill="${col}" fill-opacity="0.12" stroke="${col}" stroke-width="1.2"/>`;
+      if (c.af === "X8") g += `<circle cx="${mx}" cy="${my}" r="${d / 2 * px - 4}" fill="none" stroke="${col}" stroke-width="1" stroke-dasharray="3 3"/>`; }
+    g += `<rect x="${cx - 0.2 * px}" y="${cy - 0.15 * px}" width="${0.4 * px}" height="${0.3 * px}" fill="var(--raised)" stroke="var(--ink)" stroke-width="1" rx="2"/>`;
+    g += svgText(cx, 262, c.id === "P1" ? "Santanero Uno" : c.id === "X16" ? "X8 16″" : c.id === "H16T" ? "Hexa H16T" : c.id, { a: "middle", fs: 12.5, fill: "var(--ink)", w: 600 }) + svgText(cx, 280, `${c.span.toFixed(2)} m · ${eur0(c.cost)} · ${c.e20} min`, { a: "middle", fs: 11 });
+    x += w + 26;
+  });
+  g += `<line x1="20" x2="${20 + px}" y1="20" y2="20" stroke="var(--ink)" stroke-width="2"/><line x1="20" x2="20" y1="14" y2="26" stroke="var(--ink)"/><line x1="${20 + px}" x2="${20 + px}" y1="14" y2="26" stroke="var(--ink)"/>` + svgText(20 + px + 8, 24, "1 m · grey box = the 40 × 30 cm delivery box", { fs: 11 });
+  el.setAttribute("viewBox", `0 0 ${Math.ceil(x)} ${H}`); el.innerHTML = g;
+}
+function renderRerun12() {
+  const el = document.getElementById("szTable"); if (!el) return;
+  const rows = C12.filter(c => c.g !== "v1");
+  el.innerHTML = `<thead><tr><th>Concept</th><th>Airframe</th><th class="r">Footprint</th><th class="r">Take-off</th><th class="r">T/W</th><th class="r">Flight at 2.0 kg</th><th class="r">Radius</th><th class="r">Landed L2</th><th>Verdict</th></tr></thead><tbody>` +
+    rows.map(c => `<tr><td><b>${c.name}</b><br><span class="sub">${c.note}</span></td><td>${c.af}${c.mo ? " · motor-out" : ""}</td><td class="r">${c.span.toFixed(2)} m</td><td class="r">${c.mtow == null ? "–" : c.mtow.toFixed(1) + " kg"}</td><td class="r">${c.tw20 ?? "–"}</td><td class="r">${c.e20.toFixed(1)} min</td><td class="r">${c.r20.toFixed(1)} km</td><td class="r">${eur0(c.cost)}</td><td>${!c.meets ? '<span class="tag t-open">misses a requirement</span>' : c.cost <= 2500 ? '<span class="tag t-done">fits the cap</span>' : '<span class="tag t-part">meets, over the cap</span>'}</td></tr>`).join("") + "</tbody>";
+}
+renderSize12(); renderScale12(); renderRerun12();
+
 /* ================= boot ================= */
 syncSliders(); renderFit(); renderTop(); renderSegIsl(); renderReq2(); renderConcepts2(); renderSens2(); renderPoc2(); renderPoc3(); renderBuild(); renderRerun(); renderV1(); renderSub(); heroMinis();
 const hh = (location.hash || "").slice(1).split("/");
