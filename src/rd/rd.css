@@ -272,3 +272,12 @@ details.alt-tile[open] .body dl { grid-template-columns: 120px 1fr; max-width: 9
 .alt-tl p { margin: 8px 0 0; color: var(--muted); font-size: 13px; line-height: 1.45 }
 @media (max-width: 900px) { .alt-flow { grid-template-columns: 1fr 1fr } .alt-flow .node::after { display: none } .alt-tl { grid-template-columns: 1fr } .alt-tl::before { left: 6px; right: auto; width: 2px; top: 24px; bottom: 0; height: auto } .alt-tl .ms { padding: 0 0 0 26px } .alt-tl .dot { top: 4px } }
 @media (max-width: 480px) { .alt-flow { grid-template-columns: 1fr } .alt-tile dl { grid-template-columns: 1fr; gap: 2px } .alt-tile dd { margin-bottom: 6px } }
+/* r10: size chart controls, larger */
+.szctl { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 14px; margin: 0 0 12px }
+.szctl .szl { font: 500 11px var(--mono); letter-spacing: .08em; text-transform: uppercase; color: var(--muted) }
+.szctl .szn { font: 400 12px var(--mono); color: var(--dim) }
+.seg.seg-lg { border-radius: 8px }
+.seg.seg-lg button { font-size: 14px !important; padding: 9px 16px !important; min-height: 38px }
+#szLegend .szkey { flex-basis: 100%; color: var(--dim) }
+.szctl .szg { display: inline-flex; align-items: center; gap: 10px }
+@media (max-width: 700px) { #szChart { min-width: 720px } .szctl .szg { flex-wrap: wrap } }
