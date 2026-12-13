@@ -8,6 +8,7 @@ Research site for Cascabel's delivery drone on Aruba, Curaçao and Bonaire: mark
 | Path | What |
 |---|---|
 | `index.html` | The whole site in one standalone file (data, 3D, map, exports embedded). Works offline too. |
+| `manufacturing/index.html` | Separate page: build routes and manufacturing research for Santanero Uno (alternatives to in-house assembly, NL workshops, quick tests, NL-vs-Aruba build). Linked from POC → Next steps; standalone, not built by `build_site.py`. |
 | `version.json` | `{version, built, notes}` of the current build. The site's **Update** button reads this. |
 | `.nojekyll` | Serve files as-is on Pages. |
 | `src/` | Source snapshot: template, build script, redesign layer (`rd/`), design data and cards (`r2/`), export generator (`export/`). |

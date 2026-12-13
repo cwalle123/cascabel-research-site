@@ -1,0 +1,389 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Santanero Uno build routes · Cascabel</title>
+<meta name="claude:search" content="A tabbed research brief on how to manufacture the Santanero Uno proof-of-concept delivery quadcopter for Cascabel: current assembly plan (build in NL vs in Aruba, 13-step build sequence, effort hours, BOM by supplier, landed cost vs the EUR 2,500 cap), a verdict to prepare the risky work in NL and ship a near-kit (pre-cut carbon plates, pre-wired power, pre-flashed PX4), build routes (DIY, kits, outsourced plates and prints, contract assembly, hybrid), NL workshop facilities, and proposed reliability tests and open risks.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans+Condensed:wght@500;600&family=IBM+Plex+Sans:wght@400;500;600&display=swap">
+<style>
+:root{--bg:#0b0c0e;--surface:#121418;--raised:#16191e;--ink:#e3e6ea;--muted:#9aa1ab;--dim:#6b727c;--line:#262a31;--soft:#1b1f25;--accent:#8fd4b4;--on-accent:#0c1a14;--heavy:#d9a75b;--r:6px;
+--display:"IBM Plex Sans Condensed","Arial Narrow",system-ui,sans-serif;--body:"IBM Plex Sans",system-ui,-apple-system,"Segoe UI",sans-serif;--mono:"IBM Plex Mono",ui-monospace,"SF Mono",Menlo,monospace;color-scheme:dark}
+:root[data-theme=light]{--bg:#f2f4f8;--surface:#fff;--raised:#fff;--ink:#14213a;--muted:#5a6780;--dim:#7a859b;--line:#d8dee8;--soft:#e8ecf3;--accent:#2f55d4;--on-accent:#fff;--heavy:#9a6500;color-scheme:light}
+[hidden]{display:none!important}
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:var(--bg);color:var(--ink);font:400 14.5px/1.45 var(--body);height:100vh;height:100dvh;display:grid;grid-template-rows:60px minmax(0,1fr);overflow:hidden}
+a{color:var(--accent);text-underline-offset:2px}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
+ul{list-style:none}li{padding:2px 0}
+b{font-weight:600}
+h1,h2,h3{font-family:var(--display);font-weight:600;text-wrap:balance}
+h2{font-size:23px;line-height:1.2;margin-bottom:4px}
+h3{font-size:16px;line-height:1.25;margin-bottom:6px}
+.label,.eyebrow{font:500 11px/1.2 var(--mono);text-transform:uppercase;letter-spacing:.08em;color:var(--muted)}
+header.nav{background:color-mix(in oklab,var(--surface) 92%,transparent);border-bottom:1px solid var(--line)}
+.nav-in{max-width:1240px;margin:0 auto;padding:0 20px;display:flex;align-items:center;gap:20px;height:60px}
+.brand{display:flex;align-items:center;gap:10px;font:600 16px var(--display);white-space:nowrap}
+.brand i{width:26px;height:26px;border-radius:6px;border:1px solid var(--accent);display:inline-grid;place-items:center;color:var(--accent);font:500 13px var(--mono);font-style:normal}
+[role=tablist]{display:flex;gap:2px;overflow-x:auto;scrollbar-width:none;flex:1}
+[role=tablist]::-webkit-scrollbar{display:none}
+[role=tab]{min-height:44px;padding:8px 12px;border-radius:8px;color:var(--muted);font:500 14px var(--body);white-space:nowrap;display:flex;align-items:center;gap:7px}
+[role=tab] b{font:500 11px var(--mono);opacity:.8}
+[role=tab]:hover{background:var(--soft);color:var(--ink)}
+[role=tab][aria-selected=true]{background:color-mix(in oklab,var(--accent) 14%,transparent);color:var(--accent);box-shadow:inset 0 -2px 0 var(--accent)}
+#th{min-height:44px;min-width:44px;padding:6px 11px;border:1px solid var(--line);border-radius:8px;background:var(--surface);font:500 13px var(--body);white-space:nowrap}
+#th:hover{border-color:var(--accent)}
+main{min-height:0;overflow:auto}
+section{padding:14px 20px 16px;max-width:1240px;margin:0 auto}
+.lede{color:var(--muted);margin-bottom:10px;max-width:80ch}
+.t{font:500 10px/1.5 var(--mono);font-style:normal;text-transform:uppercase;letter-spacing:.08em;color:var(--heavy);border:1px solid currentColor;border-radius:2px;padding:0 5px;margin-left:3px;white-space:nowrap;vertical-align:1px}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:var(--r);padding:12px 14px}
+.card p,.card li{max-width:68ch}
+.y,.rec{background:color-mix(in oklab,var(--accent) 9%,var(--surface));border:1px solid color-mix(in oklab,var(--accent) 35%,var(--line))}
+.card.y{border-left:3px solid var(--accent)}
+.pick{font:500 10px/1.5 var(--mono);text-transform:uppercase;letter-spacing:.08em;border:1px solid var(--line);border-radius:2px;padding:0 6px;margin-left:6px;white-space:nowrap;color:var(--muted);vertical-align:1px}
+.pick.y{color:var(--accent);border-color:var(--accent);background:none}
+.g2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:14px}
+/* verdict */
+.flow{margin-bottom:10px}.flow svg{display:block;width:100%;height:auto;max-height:70px}
+.flow text{fill:var(--ink);font:500 15px "IBM Plex Sans",sans-serif}.flow .s{fill:var(--muted);font-weight:400;font-size:13px}
+.flow rect{fill:var(--surface);stroke:var(--line)}.flow .hi{fill:color-mix(in oklab,var(--accent) 12%,var(--surface));stroke:var(--accent)}
+.flow .ar{stroke:var(--accent);stroke-width:2;fill:none}
+.reco{display:grid;gap:8px;margin-bottom:8px}
+.score{padding:10px 14px}
+.sr,.sh0{display:grid;grid-template-columns:minmax(150px,1.7fr) repeat(4,1fr);gap:12px;align-items:center;min-height:32px}
+.sh0{color:var(--dim);font:500 10.5px var(--mono);text-transform:uppercase;letter-spacing:.1em}
+.rn{font-weight:500}
+.b{height:8px;background:var(--soft);border-radius:2px;overflow:hidden}.b i{display:block;height:100%;background:var(--accent)}
+.act{margin-top:6px}.act li{padding:5px 0;border-top:1px solid var(--line)}
+.note{color:var(--muted);margin-top:8px;font-size:13px}
+/* plan */
+.steps{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:22px;margin-bottom:12px}
+.step{position:relative;background:var(--surface);border:1px solid var(--line);border-radius:var(--r);padding:10px 12px;min-width:0}
+.step:not(:last-child)::after{content:"\2192";position:absolute;right:-18px;top:50%;transform:translateY(-50%);color:var(--accent);font:500 16px var(--mono)}
+.step .n{font:500 11px var(--mono);color:var(--accent)}
+.step b{display:block;font:600 15px var(--display);margin:2px 0}
+.step p{font-size:13px;color:var(--muted)}
+.step.y{background:color-mix(in oklab,var(--accent) 9%,var(--surface))}
+.open{display:flex;gap:12px;align-items:flex-start;margin-top:12px}
+.open .tag{flex:none}
+.tag{font:500 10px/1.5 var(--mono);text-transform:uppercase;letter-spacing:.08em;border:1px solid currentColor;border-radius:2px;padding:1px 7px;color:var(--accent);white-space:nowrap}
+.big{font:500 24px/1.1 var(--mono);letter-spacing:-.01em;margin:2px 0 4px}
+/* routes */
+.rhd,.rt summary{display:grid;grid-template-columns:1.5fr 1.5fr 1.1fr 1.2fr 1.4fr .9fr 1.2fr;gap:12px;align-items:start}
+.rhd{color:var(--dim);font:500 10.5px var(--mono);text-transform:uppercase;letter-spacing:.1em;padding:0 10px 6px}
+.rt details{border-top:1px solid var(--line)}
+.rt summary{padding:7px 10px;min-height:44px;cursor:pointer;list-style:none;font-size:14px;line-height:1.3}
+summary::-webkit-details-marker{display:none}
+.nm{font-weight:600;display:block}
+.pm::before{content:"+";display:inline-block;width:18px;font:500 14px var(--mono);color:var(--accent)}
+details[open]>summary .pm::before{content:"\2212"}
+.dd{display:grid;grid-template-columns:1fr 2fr;gap:14px;padding:4px 10px 10px 28px}
+.dd1{padding:2px 10px 10px 28px}.dd1 p,.dd p{margin-top:2px;max-width:70ch}
+.rt details:hover>summary{background:var(--soft)}
+details.rec{border-radius:var(--r)}
+/* methods */
+.mg{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+.mg li{font-size:14px}
+/* facilities */
+.fg{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:20px;align-items:start}
+.fl>h3,.fg h3.sec{border-bottom:1px solid var(--line);padding-bottom:4px;margin-bottom:2px}
+.fl details{border-bottom:1px solid var(--line)}
+.fl summary{display:flex;justify-content:space-between;gap:10px;align-items:center;min-height:44px;padding:4px 6px;cursor:pointer;list-style:none}
+.fl summary:hover{background:var(--soft)}
+.fl .sh{color:var(--muted);text-align:right;font-size:13px}
+.chip{font:500 10px/1.5 var(--mono);text-transform:uppercase;letter-spacing:.08em;padding:0 6px;border:1px solid var(--line);border-radius:2px;margin-left:6px;white-space:nowrap;color:var(--muted)}
+.chip.td{color:var(--accent);border-color:color-mix(in oklab,var(--accent) 40%,var(--line))}
+.side{display:grid;gap:10px}
+/* reliability */
+.rg{display:grid;grid-template-columns:340px minmax(0,1fr);gap:16px;align-items:start}
+.lad{display:grid;gap:6px}.lad .card{padding:8px 12px}.lad h3{margin-bottom:2px}.lad p{font-size:13.5px}.lad .pass{color:var(--muted)}
+.keep{padding:8px 12px;font-weight:600;margin-top:6px;border-radius:var(--r)}
+.ra details{border-top:1px solid var(--line)}
+.ra summary{min-height:44px;display:flex;align-items:center;font:600 16px var(--display);cursor:pointer;list-style:none;padding:0 6px}
+.ra .bd{padding:2px 6px 10px 24px;max-height:calc(100dvh - 290px);overflow:auto}
+table{border-collapse:collapse;width:100%;font-size:13.5px;line-height:1.3}
+th{text-align:left;font:500 10.5px var(--mono);text-transform:uppercase;letter-spacing:.1em;color:var(--dim);padding:6px 10px 6px 0;border-bottom:1px solid var(--line)}
+td{padding:6px 10px 6px 0;border-bottom:1px solid color-mix(in oklab,var(--line) 70%,transparent);vertical-align:top}
+td:first-child{font-weight:500;white-space:nowrap}
+.mt{display:grid;grid-template-columns:1fr 1fr;gap:0 20px}.mt td:first-child{white-space:normal;width:26%}.mt td:last-child{white-space:nowrap;width:1%}
+/* sources */
+.src{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:16px}.sg{min-width:0}
+.sg a{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:13px;line-height:28px}
+.sg h3{border-bottom:1px solid var(--line);padding-bottom:4px}
+/* update 13 Dec */
+.t.cf{color:#e08a7a}
+.sq{display:grid;grid-template-columns:repeat(13,minmax(0,1fr));gap:5px;margin-bottom:6px}
+.sq div{background:var(--surface);border:1px solid var(--line);border-radius:var(--r);padding:5px 6px;min-width:0;font-size:12px;line-height:1.25}
+.sq .n{display:block;font:500 11px var(--mono);color:var(--accent)}
+.sq .r{border-color:var(--heavy);background:color-mix(in oklab,var(--heavy) 10%,var(--surface))}
+.sq .r .n{color:var(--heavy)}
+.rk{font-size:12.5px;color:var(--muted);margin-bottom:8px;max-width:none}
+.rk b{color:var(--heavy)}
+.big2{font:500 20px/1.1 var(--mono);margin:2px 0 4px}
+.dg{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:14px;margin-top:10px}
+.dg details{background:var(--surface);border:1px solid var(--line);border-radius:var(--r)}
+.dg summary{min-height:44px;display:flex;align-items:center;font:600 15px var(--display);cursor:pointer;list-style:none;padding:0 10px}
+.dg .bd{padding:2px 10px 10px;max-height:calc(100dvh - 190px);overflow:auto;font-size:13px}
+.dg table{font-size:12.5px}.dg td:first-child{white-space:normal}
+.dg td.e,.dg th.e{text-align:right;white-space:nowrap}
+@media (max-width:1100px){.brand span{display:none}}
+@media (max-width:900px){.sq{grid-template-columns:repeat(4,minmax(0,1fr))}.dg{grid-template-columns:1fr}.rg,.fg,.g2,.mg{grid-template-columns:1fr}.src{grid-template-columns:1fr 1fr}.steps{grid-template-columns:1fr 1fr}.step::after{display:none}}
+@media (max-width:760px){
+body{height:auto;display:block;overflow:visible}header.nav{position:sticky;top:0;z-index:5}main{overflow:visible}
+.rhd{display:none}.rt summary{grid-template-columns:1fr}.rt summary>span[data-l]::before{content:attr(data-l) ": ";color:var(--muted)}
+.dd{grid-template-columns:1fr}.sr,.sh0{grid-template-columns:1fr 1fr}.sh0{display:none}.rn{grid-column:1/-1}.mt,.src{grid-template-columns:1fr}.ra .bd{max-height:none}.fl .sh{display:none}td:first-child{white-space:normal}.steps{grid-template-columns:1fr}}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<header class="nav"><div class="nav-in">
+<a class="brand" href="../#poc/p-next" title="Back to the Cascabel research site" style="color:inherit;text-decoration:none"><i>C</i><span>&larr; Research site</span></a>
+<div role="tablist" aria-label="Panels">
+<button role="tab" id="t-verdict" data-p="verdict" aria-controls="p-verdict"><b>00</b>Verdict</button>
+<button role="tab" id="t-plan" data-p="plan" aria-controls="p-plan"><b>01</b>Current plan</button>
+<button role="tab" id="t-routes" data-p="routes" aria-controls="p-routes"><b>02</b>Routes</button>
+<button role="tab" id="t-methods" data-p="methods" aria-controls="p-methods"><b>03</b>Methods</button>
+<button role="tab" id="t-facilities" data-p="facilities" aria-controls="p-facilities"><b>04</b>Facilities</button>
+<button role="tab" id="t-reliability" data-p="reliability" aria-controls="p-reliability"><b>05</b>Reliability</button>
+<button role="tab" id="t-sources" data-p="sources" aria-controls="p-sources"><b>06</b>Sources</button>
+</div>
+<button id="th" type="button" aria-label="Switch theme">Theme: dark</button>
+</div></header>
+<main>
+<section id="p-verdict" role="tabpanel" aria-labelledby="t-verdict" hidden>
+<h2>Do the risky work in NL. Ship Derwin a near-kit.</h2>
+<p class="lede">The build likely happens solo in Aruba: cut, wire and flash in NL first <i class="t" title="proposed, not decided">proposed</i></p>
+<div class="flow">
+<svg viewBox="0 0 1200 78" role="img" aria-label="Proposed flow: buy parts, frame shop cuts plates, prepare in NL, ship near-kit, build and fly in Aruba. Frame shop and NL prep are highlighted.">
+<path class="ar" d="M200 39H252M440 39H492M680 39H732M920 39H972"/>
+<rect x="0" y="4" width="200" height="70" rx="6"/><text x="14" y="32" style="font-weight:600">Buy parts</text><text class="s" x="14" y="55">EU/UK vendors, in by ~18 Dec</text>
+<rect class="hi" x="252" y="4" width="188" height="70" rx="6"/><text x="266" y="32" style="font-weight:600">Frame shop</text><text class="s" x="266" y="55">pre-cut carbon plates</text>
+<rect class="hi" x="492" y="4" width="188" height="70" rx="6"/><text x="506" y="32" style="font-weight:600">NL prep</text><text class="s" x="506" y="55">wire, flash PX4, bench</text>
+<rect x="732" y="4" width="188" height="70" rx="6"/><text x="746" y="32" style="font-weight:600">Ship near-kit</text><text class="s" x="746" y="55">subassemblies, no battery</text>
+<rect x="972" y="4" width="228" height="70" rx="6"/><text x="986" y="32" style="font-weight:600">Aruba</text><text class="s" x="986" y="55">final build, tests, fly</text>
+</svg>
+</div>
+<div class="g2">
+<div>
+<div class="reco">
+<div class="card y"><h3>POC (1-3): route 4 + NL prep <i class="t" title="proposed, not decided">proposed</i></h3><p>Outsource or pre-cut the carbon plates (removes ~4 h of cutting and dust from Aruba). Pre-wire power distribution, pre-flash PX4 on the Kakute (DFU + 2-resistor Remote ID mod), bench-test props off, then ship subassemblies.</p></div>
+<div class="card"><h3>V1 (5-20): route 6, hybrid</h3><p>Outsource frame + harness/PDB. Keep integration and tuning in-house.</p></div>
+<div class="card"><h3>Timing risk</h3><p>The Kopterworx plate arrives ~21 Dec <i class="t" title="estimate">est.</i>, after Clifton leaves ~18 Dec, and is the last part. NL prep needs plates in hand before then; a cutting shop's lead time is <i class="t" title="unsure">unsure</i>.</p></div>
+<div class="card y"><h3>Budget tension</h3><p>BOM &euro;2,485 vs &euro;2,500 cap: &euro;15 margin. Outsourced plates est. +&euro;50-250 <i class="t" title="estimate">est.</i> vs the &euro;94.65 Kopterworx plate cut in-house.</p></div>
+</div>
+</div>
+<div>
+<div class="card score">
+<h3>Scorecard: longer bar is better</h3>
+<div class="sh0"><span></span><span>Ease</span><span>Cost</span><span>Speed</span><span>Reliability</span></div>
+<div class="sr"><span class="rn">1 DIY baseline</span><div class="b" title="Ease: 2 of 5"><i style="width:40%"></i></div><div class="b" title="Cost: 5 of 5"><i style="width:100%"></i></div><div class="b" title="Speed: 4 of 5"><i style="width:80%"></i></div><div class="b" title="Reliability: 3 of 5"><i style="width:60%"></i></div></div><div class="sr"><span class="rn">2 ARF kit near spec</span><div class="b" title="Ease: 3 of 5"><i style="width:60%"></i></div><div class="b" title="Cost: 4 of 5"><i style="width:80%"></i></div><div class="b" title="Speed: 4 of 5"><i style="width:80%"></i></div><div class="b" title="Reliability: 3 of 5"><i style="width:60%"></i></div></div><div class="sr"><span class="rn">3 RTF industrial</span><div class="b" title="Ease: 5 of 5"><i style="width:100%"></i></div><div class="b" title="Cost: 1 of 5"><i style="width:20%"></i></div><div class="b" title="Speed: 3 of 5"><i style="width:60%"></i></div><div class="b" title="Reliability: 3 of 5"><i style="width:60%"></i></div></div><div class="sr"><span class="rn">4 Outsource plates + prints <span class=pick>POC pick</span></span><div class="b" title="Ease: 4 of 5"><i style="width:80%"></i></div><div class="b" title="Cost: 4 of 5"><i style="width:80%"></i></div><div class="b" title="Speed: 3 of 5"><i style="width:60%"></i></div><div class="b" title="Reliability: 4 of 5"><i style="width:80%"></i></div></div><div class="sr"><span class="rn">5 Contract assembly</span><div class="b" title="Ease: 4 of 5"><i style="width:80%"></i></div><div class="b" title="Cost: 1 of 5"><i style="width:20%"></i></div><div class="b" title="Speed: 1 of 5"><i style="width:20%"></i></div><div class="b" title="Reliability: 3 of 5"><i style="width:60%"></i></div></div><div class="sr"><span class="rn">6 Hybrid: plates + harness <span class=pick>V1 pick</span></span><div class="b" title="Ease: 3 of 5"><i style="width:60%"></i></div><div class="b" title="Cost: 3 of 5"><i style="width:60%"></i></div><div class="b" title="Speed: 2 of 5"><i style="width:40%"></i></div><div class="b" title="Reliability: 5 of 5"><i style="width:100%"></i></div></div>
+<p class="note">Relative reading of the Routes table, not measured <i class="t" title="estimate">est.</i>. Route 3 fails the spec.</p>
+</div>
+<h3 style="margin-top:8px">Next actions</h3>
+<ul class="act">
+<li>Get plate-cutting quotes this week (Refitech, Xometry) and compare with the &euro;15 margin.</li>
+<li>Decide NL prep vs Aruba build with Derwin.</li>
+<li>Add the missing RC receiver (ELRS ~&euro;27 <i class="t" title="proposed, not decided">proposed</i>).</li>
+<li>Get the Miami forwarder quote (budget &le; ~&euro;310).</li>
+<li>Review the exported checklist (site exports are stale).</li>
+</ul>
+</div>
+</div>
+</section>
+<section id="p-plan" role="tabpanel" aria-labelledby="t-plan" hidden>
+<h2>Site plan: build + test in NL. Team board: Derwin builds in Aruba.</h2>
+<p class="lede">Route L2 on the site: build and test-fly in NL, then PostNL to Aruba. The team progress board now says Derwin builds (~54 h <i class="t" title="estimate">est.</i>) and flies in Aruba, no NL test flight, because parts land in NL ~18 Dec, the day Clifton leaves. NL vs Aruba: <b>unresolved</b> <i class="t cf" title="chats disagree">conflict</i> Shipping every shop straight to Aruba &asymp; &euro;2,800 (over cap).</p>
+<div class="sq" aria-label="13-step build sequence"><div><span class="n">0</span>Order + check</div><div class="r"><span class="n">1 !</span>Cut plates, arms</div><div><span class="n">2</span>Motors, ESCs</div><div><span class="n">3</span>Power distr.</div><div class="r"><span class="n">4 !</span>FC, GPS, RID, Pi, cam</div><div><span class="n">5</span>Wiring tidy</div><div><span class="n">6</span>Box release, gear</div><div class="r"><span class="n">7 !</span>Battery mount</div><div class="r"><span class="n">8 !</span>PX4 v1.16+ config</div><div><span class="n">9</span>Bench tests</div><div><span class="n">10</span>First hover</div><div><span class="n">11</span>Payload tests</div><div><span class="n">12</span>QA + pack</div></div>
+<p class="rk"><b>Risky:</b> 1 carbon cutting &middot; 4 remove 2 resistors on the Kakute for Remote ID on UART2; camera strip ~80 mm ahead of the nose; GPS mast &ge;10 cm from 4G/power &middot; 7 match pack voltages before paralleling &middot; 8 flash the PX4 bootloader over Betaflight via DFU. Camera adds ~0.5 h.</p>
+<div class="g2">
+<div class="card"><h3>Effort, tools, skills</h3><ul>
+<li><b>54.5 h</b> first unit (~6-7 working days for 2 people); <b>29.5 h</b> repeats; incl. ~4 h plate cutting <i class="t" title="estimate">est.</i>.</li>
+<li>One-time tools &asymp; &euro;622 (charger, soldering, RC transmitter, LiPo safety); not in the per-drone cost.</li>
+<li>Skills: intermediate soldering, careful carbon cutting/drilling, PX4/QGC setup, experienced pilot for first hover and payload tests.</li>
+<li>Build guide is AI-generated, no walk-through video.</li></ul></div>
+<div class="card"><h3>Cost and battery</h3>
+<div class="big2">&euro;2,485 / &euro;2,500 cap</div>
+<p>Landed on L2 incl. camera: &euro;15 margin, only if the freight quote is &le; ~&euro;310 (no quote yet). &asymp;&euro;2,465 after 13 Dec switches. First unit incl. NL test pack &euro;2,628. Fallback P2 (18") &euro;2,428.</p>
+<p style="margin-top:4px">Batteries: UN38.3 packs only (decided 7 Dec); 20C pack replaces sold-out 12C (not yet confirmed by Derwin).</p></div>
+</div>
+<div class="card y open"><span class="tag">Open</span><div><h3>Final assembly: NL or Aruba? <i class="t cf" title="chats disagree">conflict</i></h3><p>Site: build + test in NL with a test pack. Board: Derwin builds in Aruba, no NL test flight, few spares on the island. Parts ship to NL or straight to Aruba: <i class="t" title="unsure">unsure</i>. Chats also differ on: P1 confirmation (board says pending Derwin, meeting notes say specs final).</p></div></div>
+<div class="dg">
+<details><summary><span class="pm"></span>BOM by supplier (EUR incl. VAT; arrival if ordered Mon 14 Dec)</summary><div class="bd"><p style="margin-bottom:6px">Built: cut carbon frame, 4 motors, 20" props, H7 PX4, Pi 3A+ to 4G bridge, OV5647 camera in a printed nose bracket (30&deg; down), box-only drop. No cheaper propulsion with &ge;4.7 kg thrust per motor found; thrust at 20" <i class="t" title="unsure">unsure</i>.</p>
+<table><thead><tr><th>Part</th><th>Supplier</th><th class="e">&euro;</th><th>Arrival</th></tr></thead><tbody><tr><td>Carbon plate 3K 2.0 mm, 600x500</td><td>Kopterworx (HR)</td><td class="e">94.65</td><td>~Mon 21 Dec +1 d cutting <i class="t" title="estimate">est.</i>; last part</td></tr><tr><td>Arm tubes 25x22, 4x0.31 m</td><td>Easy Composites EU</td><td class="e">80.91</td><td>Tue 15 Dec</td></tr><tr><td>Skid tubes 16x14</td><td>Easy Composites EU</td><td class="e">24.14</td><td>Tue 15 Dec</td></tr><tr><td>Tarot 25 mm tube clamps x4</td><td>Flyingtech UK</td><td class="e">31.20</td><td>Thu 17-Mon 21 Dec</td></tr><tr><td>Tarot TL1802 tees</td><td>Flyingtech UK</td><td class="e">21.00</td><td>Thu 17-Mon 21 Dec</td></tr><tr><td>ESC Hobbywing XRotor Pro 50A x4</td><td>Flyingtech</td><td class="e">143.76</td><td>not stated</td></tr><tr><td>FC Holybro Kakute H7 V1.5 (PX4)</td><td>Flyingtech</td><td class="e">86.40</td><td>not stated</td></tr><tr><td>Tarot servo release</td><td>Flyingtech</td><td class="e">45.59</td><td>business orders only; stock <i class="t" title="unsure">unsure</i></td></tr><tr><td>Motors SunnySky X6212S 340KV x4</td><td>hobbydrone.cz</td><td class="e">295.20</td><td>Thu 17 Dec</td></tr><tr><td>Props T-Motor MF2009 20" folding, 2 pairs</td><td>3DXR UK</td><td class="e">119.76</td><td>not stated</td></tr><tr><td>Matek FCHUB-12S, XT90s, 10 AWG</td><td>Rotorama CZ</td><td class="e">57.14</td><td>Thu 17-Mon 21 <i class="t" title="estimate">est.</i></td></tr><tr><td>Battery tray: Kevlar straps, AS150U</td><td>Rotorama CZ</td><td class="e">23.67</td><td>not stated</td></tr><tr><td>PETG prints</td><td>123-3D</td><td class="e">11.25</td><td>Tue 15 Dec</td></tr><tr><td>Pi 3A+ 31.99, LTE E3372-325 44.99, camera OV5647 5.54, CSI 30 cm 2.52</td><td>Conrad NL</td><td class="e">85.04</td><td>Wed 16 Dec; backup 50 cm cable Tinytronics EUR 3</td></tr><tr><td>GPS Holybro M10 (option Micro M10 ~34 if in stock)</td><td>Holybro; reseller not stated</td><td class="e">52.68</td><td>not stated</td></tr><tr><td>Remote ID</td><td>Holybro; reseller not stated</td><td class="e">29.88</td><td>not stated</td></tr><tr><td>PP strapping kit 33.50 + aluminium bracket, guides ~5</td><td>not stated</td><td class="e">~38.50</td><td>not stated</td></tr><tr><td>Batteries 2x Turnigy HC 16 Ah 6S 20C (USD 147.99 listed, 1855 g, 8 left)</td><td>HobbyKing US, then Miami forwarder, Amerijet</td><td class="e">see cost</td><td>LA to Miami ~22-23 Dec <i class="t" title="estimate">est.</i></td></tr><tr><td>NL test pack DOGCOM 6S 12 Ah</td><td>iFlight EU</td><td class="e">143.91</td><td>not stated</td></tr></tbody></table></div></details>
+<details><summary><span class="pm"></span>Cost breakdown and over-cap risks</summary><div class="bd">
+<p><b>&euro;2,485:</b> goods &euro;1,240 + VAT &euro;216; to NL &euro;163; consumables &euro;57; PostNL &euro;50; Aruba duty on drone &euro;251; batteries &euro;252 + freight &euro;300 <i class="t" title="estimate">est.</i> + duty &euro;110; clearance &euro;60. Meeting 12 Dec said parts ~&euro;1K, battery &euro;250 <i class="t cf" title="chats disagree">conflict</i> (goods are &euro;1,240 + VAT in the later breakdown).</p>
+<p style="margin-top:6px"><b>Over-cap risks</b></p><ul>
+<li>Freight quote above ~&euro;310.</li>
+<li>12C pack sold out: &asymp;&euro;2,540.</li>
+<li>Extras ~&euro;100-150 <i class="t" title="unverified">unverified</i>: ELRS RX ~&euro;27 (missing from BOM; without it takeover only via QGC over 4G), BEC, LiPo bag, rangefinder.</li>
+<li>Parachute (not decided): DIY &euro;60-90, good &euro;290-435, certified &euro;1,000+ over.</li>
+<li>Battery price: HobbyKing USD 170.99 per 12C pack (out of stock 12 Dec) vs USD 147.99 for the 20C <i class="t cf" title="chats disagree">conflict</i></li></ul></div></details>
+</div>
+</section>
+
+<section id="p-routes" role="tabpanel" aria-labelledby="t-routes" hidden>
+<h2>Route 4 is the cheap upgrade; route 6 scales</h2>
+<p class="lede">All EUR deltas are <i class="t" title="estimate">est.</i> vs the EUR 2,485 baseline. No quotes obtained yet. Open a row for risks and suppliers.</p>
+<div class="rt">
+<div class="rhd"><span>Route</span><span>Cost delta</span><span>Lead time</span><span>Effort</span><span>Reliability</span><span>MOQ</span><span>POC / V1 fit</span></div>
+<details name="rt"><summary><span class="nm"><span class="pm"></span>Baseline: DIY assemble</span><span data-l="Cost delta">0; own labour 20-30 h <i class="t" title="estimate">est.</i></span><span data-l="Lead time">Parts 1-3 wk + 1 wk build</span><span data-l="Effort">High: wiring, PX4 tuning</span><span data-l="Reliability">Depends on your soldering/QC</span><span data-l="MOQ">1</span><span data-l="Fit">POC yes; V1 does not scale</span></summary><div class="dd"><div><b>Risks</b><p>Soldering and QC depend on you. No scale for V1. PX4 tuning takes your time.</p></div><div><b>Suppliers</b><p>Parts shipped to NL. BOM EUR 2,485 (cap 2,500).</p></div></div></details><details name="rt"><summary><span class="nm"><span class="pm"></span>ARF/PNP kit near spec</span><span data-l="Cost delta">+EUR 0-300 <i class="t" title="estimate">est.</i>; saves 5-8 h <i class="t" title="estimate">est.</i></span><span data-l="Lead time">1-3 wk (EU/UK stock varies)</span><span data-l="Effort">Medium: add FC, Pi, LTE, payload</span><span data-l="Reliability">Good: factory-matched arms/props</span><span data-l="MOQ">1</span><span data-l="Fit">POC maybe; MTOW mismatch risk</span></summary><div class="dd"><div><b>Risks</b><p>Holybro X650 too small: MTOW 6.3 kg vs your 9.4-9.9 kg. Tarot X4 MTOW 8 kg. Kit still needs own plates for a custom 20-inch layout.</p></div><div><b>Suppliers</b><p><a href="https://holybro.com/products/x650-kits">Holybro X650</a> (ARF $899, frame $249) · <a href="https://www.unmannedtechshop.co.uk/products/holybro-x650-v2-quadcopter-arf-drone-kit">Unmanned Tech</a> · <a href="https://www.unmannedtechshop.co.uk/products/tarot-x4-heavy-lift-professional-uav-quadcopter-frame">Tarot X4</a> (GBP 274.89, sold out) · <a href="https://www.flyingtech.co.uk/product/tarot-x6-960mm-carbon-fibre-foldable-hexacopter-frame">Tarot X6 hexa</a> (GBP 329.90 incl. VAT). Foxtech, CUAV: no EU prices <i class="t" title="unverified">unverified</i>.</p></div></div></details><details name="rt"><summary><span class="nm"><span class="pm"></span>RTF industrial/delivery drone</span><span data-l="Cost delta">Nothing found at EUR 2.5-5k; EUR 8k+ for real industrial <i class="t" title="estimate">est.</i></span><span data-l="Lead time">Weeks</span><span data-l="Effort">Low</span><span data-l="Reliability">Good, but closed autopilot</span><span data-l="MOQ">1</span><span data-l="Fit">No</span></summary><div class="dd"><div><b>Risks</b><p>Closed autopilot. No custom 4G/MAVLink. Nothing found with 2 kg payload, open PX4, 28 min.</p></div><div><b>Suppliers</b><p>None found.</p></div></div></details><details name="rt" class="rec"><summary><span class="nm"><span class="pm"></span>Outsource plates + 3D prints <span class="pick y">POC pick</span></span><span data-l="Cost delta">+EUR 50-250 at 1-3 <i class="t" title="estimate">est.</i>; -30-80 at 10+ <i class="t" title="estimate">est.</i></span><span data-l="Lead time">1-3 wk</span><span data-l="Effort">Low-medium: DXF/CAD, tolerances</span><span data-l="Reliability">Better flatness/holes than hand-cut</span><span data-l="MOQ">None to 1 plate set</span><span data-l="Fit">POC and V1</span></summary><div class="dd"><div><b>Risks</b><p>Waterjet may chip walls under 3 mm. Frame change needs a re-test. Watch tolerances on 20-inch arm clamps.</p></div><div><b>Suppliers</b><p><a href="https://www.carbonwebshop.com/waterjet-cutting-of-carbon-fiber-sheets">Refitech / Carbonwebshop</a> (Waalwijk NL) · <a href="https://www.xometry.com/capabilities/sheet-cutting/carbon-fiber-laser-cutting/">Xometry Europe</a> · <a href="https://www.hubs.com/cnc-machining/netherlands/">Hubs</a> · <a href="https://jlccnc.com/help/article/cnc-machining-ordering-guidelines">JLCCNC</a> (1-3 wk shipping + VAT/duty). Carbon at Hubs/Protolabs/JLCCNC/PCBWay <i class="t" title="unverified">unverified</i>. Prints: Hubs, Xometry, JLC3D, local.</p></div></div></details><details name="rt"><summary><span class="nm"><span class="pm"></span>Contract assembly/integrator</span><span data-l="Cost delta">+EUR 800-2,500 at 1-3 <i class="t" title="estimate">est.</i>; +400-1,000 at 10+ <i class="t" title="estimate">est.</i></span><span data-l="Lead time">3-8 wk <i class="t" title="estimate">est.</i></span><span data-l="Effort">Low for you; high spec/doc effort</span><span data-l="Reliability">Good if they accept your BOM; liability unclear</span><span data-l="MOQ">Often 5-10 or project fee</span><span data-l="Fit">V1 only; overkill for POC</span></summary><div class="dd"><div><b>Risks</b><p>You still own airworthiness. Liability unclear. Small jobs may be refused.</p></div><div><b>Suppliers</b><p><a href="https://dronexpert.nl/en/newsite/custom/">DRONExpert / Securo</a> (Schagen; quote form, MOQ unstated) · <a href="https://www.therobotreport.com/avular-designs-custom-drones-3d-printing/">Avular</a> (unlikely for small jobs <i class="t" title="unverified">unverified</i>) · VDL (Born; likely too big) · <a href="https://www.nlr.org/?p=17143">Neways</a> (EMS scale too high <i class="t" title="unverified">unverified</i>) · <a href="https://mtsprout.nl/groei/zo-bouwen-nederlandse-startups-aan-een-sterke-drone-industrie-voor-europa">NL drone industry</a>. No BE/DE firm found.</p></div></div></details><details name="rt"><summary><span class="nm"><span class="pm"></span>Hybrid: plates + harness/PDB <span class="pick">V1 pick</span></span><span data-l="Cost delta">+EUR 150-500 at 1-3 <i class="t" title="estimate">est.</i>; ~break-even at 10+ <i class="t" title="estimate">est.</i></span><span data-l="Lead time">2-4 wk</span><span data-l="Effort">Medium</span><span data-l="Reliability">Best cost/quality balance; harness repeatable</span><span data-l="MOQ">Harness shops often 1-10</span><span data-l="Fit">Best V1 path; POC optional</span></summary><div class="dd"><div><b>Risks</b><p>No named NL harness company verified. Needs a second supplier. Integration and tuning stay with you.</p></div><div><b>Suppliers</b><p>Plates: as route 4. Harness/PDB: ask local NL/DE harness makers <i class="t" title="unverified">unverified</i>. Spec: IPC/WHMA-A-620, J-STD-001 class 3 for flight-critical harness.</p></div></div></details>
+</div>
+</section>
+<section id="p-methods" role="tabpanel" aria-labelledby="t-methods" hidden>
+<h2>Outsource plates and prints; harness is open</h2>
+<p class="lede">Frame plates change at +EUR 50-250 <i class="t" title="estimate">est.</i> per drone at qty 1-3. Prices are rarely published.</p>
+<div class="mg">
+<div class="card y"><h3>Make the build easy <span class="pick">general practice</span></h3><ul>
+<li>Pre-made power leads and a PDB, not hand-soldering.</li>
+<li>Kit all parts per drone in NL before shipping.</li>
+<li>A build checklist with torque marks.</li>
+<li>Build one reference drone first.</li>
+<li>Label every connector.</li>
+<li>Not from the sources; common practice.</li></ul></div>
+<div class="card y"><h3>Frame plates: waterjet carbon, quote in days</h3><ul>
+<li><b>Refitech / Carbonwebshop</b> (Waalwijk): 1-12 mm; quote 3-4 days, ~6 complex.</li>
+<li><b>Xometry Europe</b>: from 7 days; manual quote 24-48 h; lists carbon laser cutting.</li>
+<li><b>Protolabs</b>: 1-4 days, up to 10 units; carbon <i class="t" title="unverified">unverified</i>. Hubs: variable; carbon <i class="t" title="unverified">unverified</i>.</li>
+<li><b>JLCCNC / PCBWay</b>: cheap; 1-3 wk shipping + VAT/duty; carbon <i class="t" title="unverified">unverified</i>.</li>
+<li>No prices published. Walls under 3 mm may chip.</li></ul></div>
+<div class="card"><h3>3D prints: any service, days not weeks</h3><ul>
+<li>Nose bracket for the OV5647 camera.</li>
+<li>Hubs, Xometry, JLC3D or a local print service.</li>
+<li>EUR 5-30 each <i class="t" title="estimate">est.</i>; 3-7 days <i class="t" title="estimate">est.</i>.</li>
+<li>Or print at Inventory Makerspace, PlugnMake, RDM.</li></ul></div>
+<div class="card"><h3>Harness and PDB: no verified NL supplier</h3><ul>
+<li>Ask local NL/DE harness makers <i class="t" title="unverified">unverified</i>; no price found.</li>
+<li>Harness shops often MOQ 1-10.</li>
+<li>Spec IPC/WHMA-A-620 crimps; J-STD-001 class 2 minimum.</li>
+<li>Class 3 for the flight-critical harness.</li>
+<li>Locking connectors; tug-test each one.</li></ul></div>
+<div class="card"><h3>Kits: nothing near spec fits the quad</h3><ul>
+<li>Holybro X650: ARF $899, frame $249; MTOW 6.3 kg. Too small.</li>
+<li>Tarot X4: GBP 274.89, sold out; MTOW 8 kg. Still under.</li>
+<li>Tarot X6 hexa: GBP 329.90 incl. VAT, 2.0 kg. V1 candidate.</li>
+<li>Foxtech Krane/D130, CUAV: no EU prices; request quotes.</li>
+<li>Kit lead time 1-3 wk; est. +EUR 0-300 <i class="t" title="estimate">est.</i>.</li></ul></div>
+</div>
+</section>
+<section id="p-facilities" role="tabpanel" aria-labelledby="t-facilities" hidden>
+<h2>Build at Makerzone or RDM</h2>
+<p class="lede">Tags: <span class="chip td">TU Delft</span> inside the university or campus; <span class="chip nl">NL</span> elsewhere. Open a row for access.</p>
+<div class="fg">
+<div class="fl"><h3>Build</h3><details name="fb" class=rec><summary><span class="nm"><span class="pm"></span>Campus Makerzone <span class="chip td">TU Delft</span></span><span class="sh">EUR122/mo</span></summary><div class="dd1"><p><b>Offers</b> 250 m2: laser, manual + CNC mill (3-day course), welding, paint booth, soldering.</p><p><b>Cost</b> EUR122/mo family (up to 3); EUR197/mo friends; intro course EUR90 ex VAT.</p><p><b>Get in</b> Contact the manager; intro training mandatory. Carbon milling needs dust extraction <i class="t" title="unverified">unverified</i>.</p></div></details><details name="fb"><summary><span class="nm"><span class="pm"></span>YES!Delft incubator <span class="chip nl">NL</span></span><span class="sh">fees <i class="t" title="unverified">unverified</i></span></summary><div class="dd1"><p><b>Offers</b> Mentors, funding support, offices, makerspaces; no equity.</p><p><b>In</b> Online form, info sessions. Min 2 co-founders, NL-based. Unlocks Makerzone + network.</p></div></details><details name="fb"><summary><span class="nm"><span class="pm"></span>RDM Makerspace Rotterdam <span class="chip nl">NL</span></span><span class="sh">EUR129/mo or EUR65 once</span></summary><div class="dd1"><p><b>Offers</b> 3D print, CNC mill, PCB, laser, injection moulding, 3D scan.</p><p><b>Access</b> Open to all; ~15 km from Delft.</p></div></details><details name="fb"><summary><span class="nm"><span class="pm"></span>Inventory Makerspace <span class="chip td">TU Delft</span></span><span class="sh">students; materials</span></summary><div class="dd1"><p><b>Offers</b> Laser cutters, wood machines, 3D printers. No CNC.</p><p><b>In</b> Walk in Mon-Fri 09:00-17:30. Good for cheap brackets.</p></div></details><details name="fb"><summary><span class="nm"><span class="pm"></span>DEMO support division <span class="chip td">TU Delft</span></span><span class="sh">quote; price <i class="t" title="unverified">unverified</i></span></summary><div class="dd1"><p><b>Offers</b> 3/5-axis CNC, wire EDM, waterjet, laser, 3D print. No composites/electronics listed.</p><p><b>In</b> info-demo@tudelft.nl; startups "where possible". Use for machined metal parts only.</p></div></details><details name="fb"><summary><span class="nm"><span class="pm"></span>Faculty workshops (IWS 3mE, PMB IDE) <span class="chip td">TU Delft</span></span><span class="sh">faculty users; cost <i class="t" title="unverified">unverified</i></span></summary><div class="dd1"><p><b>IWS</b> Turning, milling, welding, sheet metal, laser, 3D print; ME students; metal parts only.</p><p><b>PMB</b> Prototype/model workshop; faculty users; access <i class="t" title="unverified">unverified</i>.</p></div></details><details name="fb"><summary><span class="nm"><span class="pm"></span>Delft FabLabs (PlugnMake, Makerspace Delft) <span class="chip nl">NL</span></span><span class="sh">pricing <i class="t" title="unverified">unverified</i></span></summary><div class="dd1"><p><b>Offers</b> 3D printers, laser, vinyl, 3D scanner; prototyping tools.</p><p><b>Cost</b> "Affordable"; price <i class="t" title="unverified">unverified</i>.</p></div></details><details name="fb"><summary><span class="nm"><span class="pm"></span>D:DREAM Hall / Dream Teams <span class="chip td">TU Delft</span></span><span class="sh">indirect</span></summary><div class="dd1"><p>Dream Teams must be non-profit, student-led. Startup likely does not qualify (page inference).</p><p>Use for advice from drone teams <i class="t" title="unverified">unverified</i>. Hall tours via contact page.</p></div></details></div>
+<div class="side"><div class="card y"><h3>Cheapest, fastest path</h3><ol style="padding-left:20px">
+<li>Makerzone (~EUR122/mo) or RDM (EUR65 once) to cut, print, assemble.</li>
+<li>DEMO quote only for machined metal.</li></ol></div>
+<div class="card"><h3>Quick tests</h3><p>Bench and short tethered hover in the workshop. No flight testing in NL.</p></div></div>
+</div>
+</section>
+<section id="p-reliability" role="tabpanel" aria-labelledby="t-reliability" hidden>
+<h2 style="margin-bottom:10px">Test every unit before it flies; no motor redundancy</h2>
+<div class="rg">
+<div>
+<div class="lad">
+<div class="card"><h3>Bench, props off <i class="t" title="proposed, not decided">proposed</i></h3><p>Motor order and direction; current vs clamp meter; RC and GCS failsafe; Remote ID on a phone; LTE round-trip; PX4 motor test.</p></div>
+<div class="card"><h3>Thermal + soak <i class="t" title="proposed, not decided">proposed</i></h3><p>10 min full throttle and 10 min idle with ESC telemetry; Pi/4G/video soak 30 min in heat, then cut Pi power.</p><p class="pass">Pass: no desyncs, temps in limits, PX4 keeps its mission.</p></div>
+<div class="card"><h3>Release <i class="t" title="proposed, not decided">proposed</i></h3><p>10/10 drops at 0.2 and 2.5 kg; only the box leaves.</p></div>
+<div class="card"><h3>Camera <i class="t" title="proposed, not decided">proposed</i></h3><p>Live picture over LTE, delay &lt;0.5 s, steady with motors on, no box in view.</p></div>
+<div class="card"><h3>Tethered hover 1-2 m <i class="t" title="proposed, not decided">proposed</i></h3><p>No payload. Then free hover with RC takeover drill, payload ramp 0.5 to 2.5 kg.</p><p class="pass">Pass: vibration in range, no compass/EKF warnings, motor order right. Criteria <i class="t cf" title="chats disagree">conflict</i> (one chat defines them, another: <i class="t" title="unsure">unsure</i>).</p></div>
+</div>
+<div class="keep y">Quick tests stay in-house on every route. Real flight acceptance happens in Aruba.</div>
+</div>
+<div class="ra">
+<details name="rel" open><summary><span class="pm"></span>Open risks (8)</summary><div class="bd"><ul>
+<li><b>No motor redundancy:</b> one motor/ESC failure is a full-energy crash, ~2,700 J from 60 m (MTOW 9.4-9.9 kg).</li>
+<li><b>Flyingtech stock ambiguous:</b> release, Remote ID, Micro M10; release is business orders only.</li>
+<li><b>UK customs delays over Christmas</b> (Flyingtech, 3DXR UK parts).</li>
+<li><b>Thrust at 20" unverified:</b> no cheaper propulsion with &ge;4.7 kg per motor found.</li>
+<li><b>Few spares on the island.</b> Spares to bring <i class="t" title="proposed, not decided">proposed</i>: props, motor, ESC, GPS, SD card, 4G stick.</li>
+<li><b>No NL test flight;</b> solo build from an AI guide. No written freight quote; no RC receiver in the BOM.</li>
+<li><b>Before routes over houses</b> (recommended, not decided): &ge;20-30 flight hours / &ge;100 flights over open land; cruise &ge;60 m; abort rules on ESC telemetry, motor temp, battery.</li>
+<li><b>If a chute is added</b> (not decided): &ge;20 ground ejections, one drop test, PX4 flight termination bench-tested without props, separate 5 V BEC for the servo.</li></ul></div></details>
+<details name="rel"><summary><span class="pm"></span>Metrics and thresholds (14)</summary><div class="bd">
+<div class="mt">
+<table><thead><tr><th>Metric</th><th>Threshold</th><th>Basis</th></tr></thead><tbody>
+<tr><td>MTBF</td><td>No sourced figure. Goal: &ge;20 h failure-free per unit before payload.</td><td><i class="t" title="estimate">est.</i></td></tr>
+<tr><td>First-pass yield</td><td>&ge;90% pass, no rework, after 3 builds. Log reworks.</td><td><i class="t" title="estimate">est.</i></td></tr>
+<tr><td>Vibration</td><td>&lt;30 m/s2 good, 30-60 borderline, &gt;60 bad; clipping ~0.</td><td>ArduPilot VIBE; PX4 rule of thumb</td></tr>
+<tr><td>Motor/ESC temp</td><td>&ge;20 C below datasheet limit after 5-10 min hover.</td><td><i class="t" title="estimate">est.</i></td></tr>
+<tr><td>Current/sag</td><td>Flag &gt;0.3 V/cell sag, hover vs punch-out.</td><td><i class="t" title="estimate">est.</i></td></tr>
+<tr><td>Battery IR</td><td>Retire at +50% IR or &gt;80% capacity fade. Match 2x6S.</td><td><i class="t" title="estimate">est.</i></td></tr>
+<tr><td>ESC desync</td><td>0 events; any desync is stop-and-fix.</td><td><i class="t" title="estimate">est.</i></td></tr></tbody></table>
+<table><thead><tr><th>Metric</th><th>Threshold</th><th>Basis</th></tr></thead><tbody>
+<tr><td>Crimp pull test</td><td>Sample-pull per IPC/WHMA-A-620 force table.</td><td>IPC</td></tr>
+<tr><td>Connectors</td><td>Locking; tug-test each build; record pass/fail.</td><td><i class="t" title="estimate">est.</i></td></tr>
+<tr><td>Fasteners</td><td>Torque-mark, threadlocker, re-check after 5 flights.</td><td><i class="t" title="estimate">est.</i></td></tr>
+<tr><td>GPS/compass</td><td>Mag within ~25-35% of expected; no shift with throttle.</td><td><i class="t" title="from memory, check">recall</i> <i class="t" title="estimate">est.</i></td></tr>
+<tr><td>Link loss</td><td>&lt;1 event per flight hour; failsafe RTL or land.</td><td><i class="t" title="estimate">est.</i></td></tr>
+<tr><td>Hover throttle</td><td>40-60% is healthy; higher means mismatch.</td><td><i class="t" title="estimate">est.</i></td></tr>
+<tr><td>Thrust margin</td><td>Max thrust &ge;2:1 vs MTOW.</td><td><i class="t" title="estimate">est.</i></td></tr></tbody></table>
+</div></div></details>
+<details name="rel"><summary><span class="pm"></span>Demand from a contract assembler</summary><div class="bd"><div class="g2"><ul>
+<li>Lot and serial traceability: motors, ESCs, FC, batteries, harness.</li>
+<li>Signed test report per unit: continuity, insulation, power-on, spin direction, vibration log.</li>
+<li>Burn-in log.</li>
+<li>Torque-mark photos, as-built BOM, firmware/parameter file in version control.</li>
+<li>IPC class and inspector certification, if claimed.</li></ul>
+<ul><li><b>IPC J-STD-001</b>: class 2 minimum; class 3 flight-critical harness.</li>
+<li><b>IPC-A-610</b>: visual inspection.</li>
+<li><b>IPC/WHMA-A-620</b>: harness, crimps, pull tests.</li>
+<li><b>ISO 9001</b>: repeatable process.</li>
+<li><b>AS9100</b>: bonus, overkill for POC.</li></ul></div></div></details>
+<details name="rel"><summary><span class="pm"></span>How outsourcing changes reliability</summary><div class="bd">
+<table><thead><tr><th>Metric</th><th>DIY</th><th>Kit</th><th>Outsourced</th></tr></thead><tbody>
+<tr><td>Workmanship</td><td>Depends on skill; no independent check</td><td>Pre-tested parts, fewer errors</td><td>Higher if IPC-trained; you audit</td></tr>
+<tr><td>Traceability</td><td>You create it</td><td>Vendor-dependent</td><td>Can be contractual</td></tr>
+<tr><td>Vibration/tuning</td><td>You own and learn it</td><td>Often tuned for the kit</td><td>You still verify</td></tr>
+<tr><td>Cost/speed</td><td>Cheapest; slow first build</td><td>Mid</td><td>Highest cost, lead time; best repeatability at 5-20</td></tr>
+<tr><td>Failure learning</td><td>Fastest feedback</td><td>Moderate</td><td>Slower loop; blame-shifting risk</td></tr></tbody></table></div></details>
+</div>
+</div>
+</section>
+<section id="p-sources" role="tabpanel" aria-labelledby="t-sources" hidden>
+<h2>Sources by panel</h2>
+<p class="lede">Verdict is derived from the panels. PX4 flight-log page was not fetched <i class="t" title="from memory, check">recall</i>.</p>
+<div class="src"><div class="sg"><h3>Routes and methods</h3><a href="https://holybro.com/products/x650-kits" title="https://holybro.com/products/x650-kits">holybro.com/products/x650-kits</a><a href="https://www.unmannedtechshop.co.uk/products/holybro-x650-v2-quadcopter-arf-drone-kit" title="https://www.unmannedtechshop.co.uk/products/holybro-x650-v2-quadcopter-arf-drone-kit">www.unmannedtechshop.co.uk/products/holybro-x650-v2-quadcopter-arf-drone-kit</a><a href="https://www.unmannedtechshop.co.uk/products/tarot-x4-heavy-lift-professional-uav-quadcopter-frame" title="https://www.unmannedtechshop.co.uk/products/tarot-x4-heavy-lift-professional-uav-quadcopter-frame">www.unmannedtechshop.co.uk/products/tarot-x4-heavy-lift-professional-uav-quadcopter-frame</a><a href="https://www.flyingtech.co.uk/product/tarot-x6-960mm-carbon-fibre-foldable-hexacopter-frame" title="https://www.flyingtech.co.uk/product/tarot-x6-960mm-carbon-fibre-foldable-hexacopter-frame">www.flyingtech.co.uk/product/tarot-x6-960mm-carbon-fibre-foldable-hexacopter-frame</a><a href="https://www.carbonwebshop.com/waterjet-cutting-of-carbon-fiber-sheets" title="https://www.carbonwebshop.com/waterjet-cutting-of-carbon-fiber-sheets">www.carbonwebshop.com/waterjet-cutting-of-carbon-fiber-sheets</a><a href="https://www.makerverse.com/resources/best-cnc-machining-services-europe/" title="https://www.makerverse.com/resources/best-cnc-machining-services-europe/">www.makerverse.com/resources/best-cnc-machining-services-europe/</a><a href="https://www.xometry.com/capabilities/sheet-cutting/carbon-fiber-laser-cutting/" title="https://www.xometry.com/capabilities/sheet-cutting/carbon-fiber-laser-cutting/">www.xometry.com/capabilities/sheet-cutting/carbon-fiber-laser-cutting/</a><a href="https://www.hubs.com/cnc-machining/netherlands/" title="https://www.hubs.com/cnc-machining/netherlands/">www.hubs.com/cnc-machining/netherlands/</a><a href="https://jlccnc.com/help/article/cnc-machining-ordering-guidelines" title="https://jlccnc.com/help/article/cnc-machining-ordering-guidelines">jlccnc.com/help/article/cnc-machining-ordering-guidelines</a><a href="https://dronexpert.nl/en/newsite/custom/" title="https://dronexpert.nl/en/newsite/custom/">dronexpert.nl/en/newsite/custom/</a><a href="https://mtsprout.nl/groei/zo-bouwen-nederlandse-startups-aan-een-sterke-drone-industrie-voor-europa" title="https://mtsprout.nl/groei/zo-bouwen-nederlandse-startups-aan-een-sterke-drone-industrie-voor-europa">mtsprout.nl/groei/zo-bouwen-nederlandse-startups-aan-een-sterke-drone-industrie-voor-europa</a><a href="https://www.nlr.org/?p=17143" title="https://www.nlr.org/?p=17143">www.nlr.org/?p=17143</a><a href="https://www.therobotreport.com/avular-designs-custom-drones-3d-printing/" title="https://www.therobotreport.com/avular-designs-custom-drones-3d-printing/">www.therobotreport.com/avular-designs-custom-drones-3d-printing/</a></div><div class="sg"><h3>Facilities</h3><a href="https://www.tudelftcampus.nl/collaborate/tu-delft-campus-makerzone" title="https://www.tudelftcampus.nl/collaborate/tu-delft-campus-makerzone">www.tudelftcampus.nl/collaborate/tu-delft-campus-makerzone</a><a href="https://tudelftcampus.nl/entrepreneurship/students/makerspaces" title="https://tudelftcampus.nl/entrepreneurship/students/makerspaces">tudelftcampus.nl/entrepreneurship/students/makerspaces</a><a href="https://tudelft.nl/en/tu-delft-science-centre/activities/inventory-makerspace" title="https://tudelft.nl/en/tu-delft-science-centre/activities/inventory-makerspace">tudelft.nl/en/tu-delft-science-centre/activities/inventory-makerspace</a><a href="https://tudelft.nl/en/electronic-and-mechanical-support-division/about-demo" title="https://tudelft.nl/en/electronic-and-mechanical-support-division/about-demo">tudelft.nl/en/electronic-and-mechanical-support-division/about-demo</a><a href="https://www.tudelft.nl/en/electronic-and-mechanical-support-division/facilities" title="https://www.tudelft.nl/en/electronic-and-mechanical-support-division/facilities">www.tudelft.nl/en/electronic-and-mechanical-support-division/facilities</a><a href="https://www.tudelft.nl/en/ddream" title="https://www.tudelft.nl/en/ddream">www.tudelft.nl/en/ddream</a><a href="https://www.tudelft.nl/en/ddream/sign-up/new-tu-delft-dream-team" title="https://www.tudelft.nl/en/ddream/sign-up/new-tu-delft-dream-team">www.tudelft.nl/en/ddream/sign-up/new-tu-delft-dream-team</a><a href="https://cop-demos.jrc.ec.europa.eu/eu-makerspaces/makerspace/netherlands/rdm-makerspace" title="https://cop-demos.jrc.ec.europa.eu/eu-makerspaces/makerspace/netherlands/rdm-makerspace">cop-demos.jrc.ec.europa.eu/eu-makerspaces/makerspace/netherlands/rdm-makerspace</a><a href="https://yesdelft.com/join-as-startup/" title="https://yesdelft.com/join-as-startup/">yesdelft.com/join-as-startup/</a></div><div class="sg"><h3>Reliability</h3><a href="https://docs.px4.io/main/en/log/flight_log_analysis.html" title="https://docs.px4.io/main/en/log/flight_log_analysis.html">docs.px4.io/main/en/log/flight_log_analysis.html</a><a href="https://docs.px4.io/main/en/log/flight_review.html" title="https://docs.px4.io/main/en/log/flight_review.html">docs.px4.io/main/en/log/flight_review.html</a><a href="https://ardupilot.org/copter/docs/common-measuring-vibration.html" title="https://ardupilot.org/copter/docs/common-measuring-vibration.html">ardupilot.org/copter/docs/common-measuring-vibration.html</a><a href="https://www.electronics.org/meet-your-standards" title="https://www.electronics.org/meet-your-standards">www.electronics.org/meet-your-standards</a><a href="https://blog.ansi.org/ansi/acceptability-electronic-assemblies-ipc-a-610j-2024/" title="https://blog.ansi.org/ansi/acceptability-electronic-assemblies-ipc-a-610j-2024/">blog.ansi.org/ansi/acceptability-electronic-assemblies-ipc-a-610j-2024/</a></div><div class="sg"><h3>Current plan</h3><a href="https://cwalle123.github.io/cascabel-research-site/">cwalle123.github.io/cascabel-research-site</a><p class="note">Team notes, 13 Dec 2026.</p><p class="note">Team chats, 13 Dec 2026 (3 summaries).</p></div></div>
+</section>
+</main>
+<script>
+{
+const tabs=[...document.querySelectorAll('[role=tab]')];
+const ids=tabs.map(t=>t.dataset.p);
+const show=id=>{
+  if(!ids.includes(id))id='verdict';
+  tabs.forEach(t=>{
+    const on=t.dataset.p===id;
+    t.setAttribute('aria-selected',on);
+    t.tabIndex=on?0:-1;
+    document.getElementById('p-'+t.dataset.p).hidden=!on;
+  });
+  document.querySelector('main').scrollTop=0;
+};
+tabs.forEach((t,i)=>{
+  t.addEventListener('click',()=>{location.hash=t.dataset.p});
+  t.addEventListener('keydown',e=>{
+    const n=tabs.length;
+    const j={ArrowRight:(i+1)%n,ArrowLeft:(i+n-1)%n,Home:0,End:n-1}[e.key];
+    if(j===undefined)return;
+    e.preventDefault();
+    location.hash=ids[j];
+    tabs[j].focus();
+  });
+});
+addEventListener('hashchange',()=>show(location.hash.slice(1)));
+show(location.hash.slice(1));
+const th=document.getElementById('th'),modes=['dark','light'];
+let m=0;
+th.addEventListener('click',()=>{
+  m=(m+1)%2;
+  document.documentElement.dataset.theme=modes[m];
+  th.textContent='Theme: '+modes[m];
+});
+}
+</script>
+</body>
+</html>
