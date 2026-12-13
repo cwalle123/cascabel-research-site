@@ -37,7 +37,7 @@ const S = [
   { tab: 'facilities', sel: '.page:not([hidden]) .grid2', h: 'Workshops near Delft', p: 'Where to cut, print and assemble. Recommended places are highlighted.' },
   { tab: 'reliability', sel: '.page:not([hidden]) ol.ladder', h: 'Test every unit', p: 'Five workshop tests before any flight, then the open risks and pass thresholds. Real flight acceptance happens in Aruba.' },
   { tab: 'sources', sel: '.page:not([hidden]) .hero .lede', h: 'Tags tell you how sure we are', p: 'est. = estimate, proposed = not yet agreed, unsure / unverified = not confirmed, conflict = sources disagree. Every source is listed on this tab.' },
-  { tab: null, sel: '.nav-tools', h: 'Home and Design research', p: 'Home goes to the Cascabel product design & research page; Design research opens the sister section (market → drone design). Reopen this tutorial any time with Tutorial.' },
+  { tab: null, sel: '.nav-tools', h: 'Back home', p: 'Home goes to the Cascabel product design & research page, where you can open Design research. Reopen this tutorial any time with Tutorial.' },
 ];
 let k = 0, els = null;
 const place = () => {

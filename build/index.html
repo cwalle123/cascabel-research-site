@@ -157,6 +157,7 @@ footer{max-width:1240px;margin:0 auto;padding:20px;color:var(--dim);font-size:12
 .tour-card label{font-size:12.5px;color:var(--muted);display:flex;gap:6px;align-items:center}
 .tour-row .go{display:flex;gap:6px}
 
+@media (max-width:1280px){.brand .bt{display:none}}
 @media (max-width:1000px){
  .hero{grid-template-columns:1fr;gap:20px}
  .grid3{grid-template-columns:1fr}
@@ -174,9 +175,9 @@ footer{max-width:1240px;margin:0 auto;padding:20px;color:var(--dim);font-size:12
 }
 </style></head><body>
 <header class="nav"><div class="nav-in">
-  <a class="brand" href="https://cwalle123.github.io/cascabel-research-site/" title="Cascabel product design and research home"><i>C</i>Cascabel · Build &amp; manufacturing</a>
+  <a class="brand" href="https://cwalle123.github.io/cascabel-research-site/" title="Cascabel product design and research home"><i>C</i><span class="bt">Cascabel · Build &amp; manufacturing</span></a>
   <nav class="tabs" role="tablist" aria-label="Sections"><button class="tab" role="tab" data-tab="overview" aria-selected="false"><b>00</b>Overview</button><button class="tab" role="tab" data-tab="plan" aria-selected="false"><b>01</b>Build plan</button><button class="tab" role="tab" data-tab="routes" aria-selected="false"><b>02</b>Routes</button><button class="tab" role="tab" data-tab="methods" aria-selected="false"><b>03</b>Suppliers</button><button class="tab" role="tab" data-tab="facilities" aria-selected="false"><b>04</b>Workshops</button><button class="tab" role="tab" data-tab="reliability" aria-selected="false"><b>05</b>Testing</button><button class="tab" role="tab" data-tab="sources" aria-selected="false"><b>06</b>Sources</button></nav>
-  <div class="nav-tools"><button class="btn" id="tourBtn" type="button">Tutorial</button><a class="btn" href="https://cwalle123.github.io/cascabel-research-site/">Home</a><a class="btn primary" href="https://cwalle123.github.io/cascabel-research-site/design/#poc">Design research &#8599;</a></div>
+  <div class="nav-tools"><button class="btn" id="tourBtn" type="button">Tutorial</button><a class="btn primary" href="https://cwalle123.github.io/cascabel-research-site/" title="Cascabel product design &amp; research home">Home</a></div>
 </div></header>
 <main>
 <div class="page" data-page="overview">
@@ -285,7 +286,7 @@ const S = [
   { tab: 'facilities', sel: '.page:not([hidden]) .grid2', h: 'Workshops near Delft', p: 'Where to cut, print and assemble. Recommended places are highlighted.' },
   { tab: 'reliability', sel: '.page:not([hidden]) ol.ladder', h: 'Test every unit', p: 'Five workshop tests before any flight, then the open risks and pass thresholds. Real flight acceptance happens in Aruba.' },
   { tab: 'sources', sel: '.page:not([hidden]) .hero .lede', h: 'Tags tell you how sure we are', p: 'est. = estimate, proposed = not yet agreed, unsure / unverified = not confirmed, conflict = sources disagree. Every source is listed on this tab.' },
-  { tab: null, sel: '.nav-tools', h: 'Home and Design research', p: 'Home goes to the Cascabel product design & research page; Design research opens the sister section (market → drone design). Reopen this tutorial any time with Tutorial.' },
+  { tab: null, sel: '.nav-tools', h: 'Back home', p: 'Home goes to the Cascabel product design & research page, where you can open Design research. Reopen this tutorial any time with Tutorial.' },
 ];
 let k = 0, els = null;
 const place = () => {

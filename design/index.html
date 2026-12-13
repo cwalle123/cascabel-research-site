@@ -748,7 +748,7 @@ a.brand{color:inherit;text-decoration:none}a.brand:hover i{background:color-mix(
     <button class="tab" role="tab" data-tab="alternatives"><b>06</b>Alternatives</button>
     <button class="tab" role="tab" data-tab="v1"><b>07</b>V1</button>
   </nav>
-  <div class="nav-tools"><span class="wn-wrap up-wrap"><button class="btn up-btn" id="upBtn" type="button" aria-expanded="false" aria-controls="upPanel" title="Check GitHub for a newer version of this site">Update<i class="wn-dot" id="upDot" hidden></i></button><div class="wn-panel up-panel" id="upPanel" role="dialog" aria-label="Site updates" hidden></div></span><span class="wn-wrap"><button class="btn" id="wnBtn" type="button" aria-expanded="false" aria-controls="wnPanel">What's new<i class="wn-dot" id="wnDot" hidden></i></button><div class="wn-panel" id="wnPanel" role="dialog" aria-label="Recent changes" hidden></div></span><a class="btn mfg-link" href="https://cwalle123.github.io/cascabel-research-site/build/" title="Build and manufacturing: from parts to a flying Santanero Uno (separate section)">Build &amp; manufacturing <span aria-hidden="true">&#8599;</span></a><button class="btn primary" id="tourBtn" type="button">Tutorial</button></div>
+  <div class="nav-tools"><span class="wn-wrap up-wrap"><button class="btn up-btn" id="upBtn" type="button" aria-expanded="false" aria-controls="upPanel" title="Check GitHub for a newer version of this site">Update<i class="wn-dot" id="upDot" hidden></i></button><div class="wn-panel up-panel" id="upPanel" role="dialog" aria-label="Site updates" hidden></div></span><span class="wn-wrap"><button class="btn" id="wnBtn" type="button" aria-expanded="false" aria-controls="wnPanel">What's new<i class="wn-dot" id="wnDot" hidden></i></button><div class="wn-panel" id="wnPanel" role="dialog" aria-label="Recent changes" hidden></div></span><a class="btn" href="https://cwalle123.github.io/cascabel-research-site/" title="Cascabel product design &amp; research home">Home</a><button class="btn primary" id="tourBtn" type="button">Tutorial</button></div>
 </div></header>
 
 <main>
@@ -1574,7 +1574,7 @@ function show(tab, anchor) {
 }
 document.querySelectorAll(".tab").forEach(b => b.addEventListener("click", () => show(b.dataset.tab)));
 // ---- Update: checks GitHub Pages for a newer build; one click gets it ----
-const BUILD = {"version": "2026.12.13-1400-split", "built": "2026-12-13T14:00:00Z", "notes": ["Site split: Design research + Build & manufacturing, with a home page", "Build routes page: linked from every tab, new look and a tutorial", "Camera moved ahead of the box, cheaper parts check", "Santanero Uno gets a live camera", "Size chart shows every concept again"]};
+const BUILD = {"version": "2026.12.13-1435-home", "built": "2026-12-13T14:35:00Z", "notes": ["Top bar: Home button instead of the Build & manufacturing button", "Site split: Design research + Build & manufacturing, with a home page", "Build routes page: linked from every tab, new look and a tutorial", "Camera moved ahead of the box, cheaper parts check", "Santanero Uno gets a live camera", "Size chart shows every concept again"]};
 const PAGES_URL = "https://cwalle123.github.io/cascabel-research-site/design/";
 (function initUpdate() {
   const btn = $("upBtn"), panel = $("upPanel"), dot = $("upDot"); if (!btn || !panel) return;
@@ -1622,6 +1622,7 @@ const PAGES_URL = "https://cwalle123.github.io/cascabel-research-site/design/";
 // ---- What's new: recent changes with jump links ----
 const WN_VERSION = "2026-12-07n";
 const WHATS_NEW = [
+  { d: "13 Dec 2026", h: "14:35", t: "Top bar: Home button instead of the Build & manufacturing button", x: "The top bar now has a small Home button; reach Build & manufacturing from the home page (or the card on the Overview). Keeps all tabs in view.", tab: "overview" },
   { d: "13 Dec 2026", h: "14:00", t: "Site split: Design research + Build & manufacturing, with a home page", x: "The site root is now a home page for Cascabel product design and research, with one button per section. This site is now Design research (island market to drone design) at /design/; the build page is Build & manufacturing (parts to a flying Santanero Uno) at /build/. The brand in the top bar takes you home.", tab: "overview" },
   { d: "13 Dec 2026", h: "13:40", t: "Build routes page: linked from every tab, new look and a tutorial", x: "The build routes and manufacturing page now has a Build routes button in the top bar on every tab and a card on the Overview. The page itself was redesigned to match this site (big headline, answer in one line, key numbers, tables and folds) and has its own tutorial.", tab: "poc", a: "p-next" },
   { d: "13 Dec 2026", h: "12:50", t: "New page: build routes and manufacturing", x: "A separate research page on how to build Santanero Uno: alternatives to in-house assembly (ARF kits, outsourced carbon plates and 3D prints, contract assembly, hybrid), Dutch workshops, quick tests before shipping and the NL-vs-Aruba build question. Proposed: do the risky work in NL (plates, power wiring, PX4 flash, bench test) and ship a near-kit. Linked from POC → Next steps.", tab: "poc", a: "p-next" },

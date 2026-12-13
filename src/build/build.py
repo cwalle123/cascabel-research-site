@@ -297,9 +297,9 @@ page = f'''<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans+Condensed:wght@500;600&family=IBM+Plex+Sans:wght@400;500;600&display=swap">
 <style>{CSS}</style></head><body>
 <header class="nav"><div class="nav-in">
-  <a class="brand" href="{HOME}" title="Cascabel product design and research home"><i>C</i>Cascabel · Build &amp; manufacturing</a>
+  <a class="brand" href="{HOME}" title="Cascabel product design and research home"><i>C</i><span class="bt">Cascabel · Build &amp; manufacturing</span></a>
   <nav class="tabs" role="tablist" aria-label="Sections">{tabs_html}</nav>
-  <div class="nav-tools"><button class="btn" id="tourBtn" type="button">Tutorial</button><a class="btn" href="{HOME}">Home</a><a class="btn primary" href="{MAIN}#poc">Design research &#8599;</a></div>
+  <div class="nav-tools"><button class="btn" id="tourBtn" type="button">Tutorial</button><a class="btn primary" href="{HOME}" title="Cascabel product design &amp; research home">Home</a></div>
 </div></header>
 <main>
 {overview}{plan}{routes_page}{suppliers}{workshops}{testing}{sources}

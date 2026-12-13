@@ -1,9 +1,9 @@
 {
- "version": "2026.12.13-1400-split",
- "built": "2026-12-13T14:00:00Z",
+ "version": "2026.12.13-1435-home",
+ "built": "2026-12-13T14:35:00Z",
  "notes": [
+  "Top bar: Home button instead of the Build & manufacturing button",
   "Site split: Design research + Build & manufacturing, with a home page",
-  "Build routes page: linked from every tab, new look and a tutorial",
-  "Camera moved ahead of the box, cheaper parts check"
+  "Build routes page: linked from every tab, new look and a tutorial"
  ]
 }
