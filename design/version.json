@@ -1,9 +1,9 @@
 {
- "version": "2026.12.13-1435-home",
- "built": "2026-12-13T14:35:00Z",
+ "version": "2026.12.13-1436-4857cf",
+ "built": "2026-12-13T14:36:00Z",
  "notes": [
+  "One Update for every section; What's new inside Update; Home renamed",
   "Top bar: Home button instead of the Build & manufacturing button",
-  "Site split: Design research + Build & manufacturing, with a home page",
-  "Build routes page: linked from every tab, new look and a tutorial"
+  "Site split: Design research + Build & manufacturing, with a home page"
  ]
 }

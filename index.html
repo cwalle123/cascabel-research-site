@@ -1,8 +1,16 @@
 <!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>Cascabel · Product design &amp; research</title>
+<title>Cascabel · Home — drone design and build</title>
 <script>{const t=['overview','market','requirements','concepts','sensitivity','poc','alternatives','v1','whatsnew'];
 const h=location.hash.slice(1).split(/[?&]/)[0];
-if(h&&(t.includes(h)||/^(p|m|r|c|s|a|v)-/.test(h)))location.replace('design/'+location.hash);}</script>
+if(h&&(t.includes(h)||/^(p|m|r|c|s|a|v)-/.test(h)))location.replace('design/'+location.hash);}
+{const V={"version": "2026.12.13-1436-4857cf", "built": "2026-12-13T14:36:00Z"},H="https://cwalle123.github.io/cascabel-research-site/";
+const fresh=v=>document.querySelectorAll('a[href^="'+H+'"]').forEach(a=>{const u=new URL(a.href);u.searchParams.set("v",v);a.href=u.href;});
+const go=async()=>{try{const r=await fetch(H+"version.json?t="+Date.now(),{cache:"no-store"});if(!r.ok)return;const R=await r.json();
+ if(!R.version)return;fresh(R.version);
+ if(R.version!==V.version&&R.built>V.built&&new URLSearchParams(location.search).get("v")!==R.version&&/github\.io$/.test(location.hostname))
+  location.replace(location.pathname+"?v="+encodeURIComponent(R.version)+location.hash);}catch(e){}};
+addEventListener("DOMContentLoaded",()=>{fresh(V.version);go();});
+document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="visible")go();});}</script>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans+Condensed:wght@500;600&family=IBM+Plex+Sans:wght@400;500;600&display=swap">
 <style>:root{--bg:#0b0c0e;--surface:#121418;--raised:#16191e;--ink:#e3e6ea;--muted:#9aa1ab;--dim:#6b727c;--line:#262a31;--soft:#1b1f25;
@@ -160,7 +168,7 @@ footer{max-width:1240px;margin:0 auto;padding:20px;color:var(--dim);font-size:12
 .tour-card label{font-size:12.5px;color:var(--muted);display:flex;gap:6px;align-items:center}
 .tour-row .go{display:flex;gap:6px}
 
-@media (max-width:1280px){.brand .bt{display:none}}
+@media (max-width:1400px){.brand .bt{display:none}}
 @media (max-width:1000px){
  .hero{grid-template-columns:1fr;gap:20px}
  .grid3{grid-template-columns:1fr}
@@ -176,6 +184,26 @@ footer{max-width:1240px;margin:0 auto;padding:20px;color:var(--dim);font-size:12
  .card{padding:16px}
  #tourBtn .full{display:none}
 }
+
+/* update + what's new (same as Design research) */
+.up-wrap{position:relative;display:inline-block}
+.up-btn{position:relative}
+.up-btn.up-has{border-color:var(--accent);color:var(--accent)}
+.up-dot{position:absolute;top:-3px;right:-3px;width:8px;height:8px;border-radius:50%;background:var(--accent);box-shadow:0 0 0 2px var(--bg)}
+.up-panel{position:absolute;right:0;top:calc(100% + 8px);z-index:60;width:min(380px,92vw);max-height:70vh;overflow:auto;background:var(--surface);border:1px solid var(--line);border-radius:var(--r);padding:10px;box-shadow:0 16px 40px rgba(0,0,0,.5)}
+.up-panel.wn-panel{width:min(420px,92vw)}
+.up-panel h4{margin:2px 4px 8px;font:600 11px var(--mono);letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
+.up-panel p{margin:4px 6px 10px;font-size:13px}
+.up-panel p.sub{font-size:12px}
+.up-panel ul{margin:0 6px 10px 22px;padding:0;font-size:13px;list-style:disc}
+.up-panel .btnrow{display:flex;gap:8px;flex-wrap:wrap;margin:6px}
+.up-panel .btnrow .up-wn{margin-left:auto}
+.up-ok{color:var(--accent)}
+.wn-item{display:block;width:100%;text-align:left;background:none;border:1px solid transparent;border-radius:var(--r);padding:8px 10px;color:var(--ink);cursor:pointer;font:400 13px var(--body)}
+.wn-item:hover,.wn-item:focus-visible{border-color:var(--accent);background:var(--bg)}
+.wn-item b{display:block;font-weight:600;margin-bottom:2px}
+.wn-item small{color:var(--muted);font:11px var(--mono)}
+@media (max-width:720px){.up-panel{position:fixed;left:12px;right:12px;top:100px;width:auto}}
 
 a.card.route{color:var(--ink);text-decoration:none;gap:14px;padding:26px;transition:border-color .15s,transform .15s}
 a.card.route:hover{border-color:color-mix(in oklab,var(--accent) 60%,var(--line));transform:translateY(-2px)}
@@ -199,13 +227,13 @@ ol.news a{text-decoration:none}
 @media (max-width:720px){a.card.route{padding:18px}}
 </style></head><body>
 <header class="nav"><div class="nav-in">
-  <a class="brand" href="https://cwalle123.github.io/cascabel-research-site/"><i>C</i>Cascabel · Product design &amp; research</a>
+  <a class="brand" href="https://cwalle123.github.io/cascabel-research-site/"><i>C</i>Cascabel · Home</a>
   <div class="nav-tools"><a class="btn" href="https://cwalle123.github.io/cascabel-research-site/design/">Design research</a><a class="btn" href="https://cwalle123.github.io/cascabel-research-site/build/">Build &amp; manufacturing</a></div>
 </div></header>
 <main><div class="page">
 <div class="hero"><div>
-  <div class="kicker"><span class="step-no">00</span><span class="label">Home · Cascabel · 13 Dec 2026</span></div>
-  <h1>Cascabel product design &amp; research</h1>
+  <div class="kicker"><span class="step-no">00</span><span class="label">Home · Santanero Uno · 13 Dec 2026</span></div>
+  <h1>Cascabel drone: from research to first flight</h1>
   <p class="lede">Everything behind Cascabel's delivery drone for Aruba, Curaçao and Bonaire, in two sections that follow two routes: from island market data to a drone design, and from a box of parts to a flying drone.</p></div>
   <div class="callout"><b>Answer in one line.</b> The POC is <b>Santanero Uno</b> (Quad 20", 2.0 kg payload, ~28 min, 6.1 km radius, €2,485 landed). <b>Design research</b> explains why this drone; <b>Build &amp; manufacturing</b> explains how it gets built and tested.</div>
 </div>
@@ -224,5 +252,5 @@ ol.news a{text-decoration:none}
 <section class="block"><div class="bh"><h2>How they connect</h2><p>Design research ends with the POC pick; Build &amp; manufacturing picks up from there.</p></div><ol class="chain"><li class="design"><span class="label">Design research</span><b>Island market</b></li><li class="design"><span class="label">Design research</span><b>Requirements</b></li><li class="design"><span class="label">Design research</span><b>Concepts</b></li><li class="design"><span class="label">Design research</span><b>POC pick</b></li><li class="build"><span class="label">Build &amp; manufacturing</span><b>Build route</b></li><li class="build"><span class="label">Build &amp; manufacturing</span><b>Build + bench tests</b></li><li class="build"><span class="label">Build &amp; manufacturing</span><b>First flights in Aruba</b></li></ol></section>
 <section class="block"><div class="bh"><h2>Latest updates</h2><p>Newest first. Each section's What's new has the full list.</p></div><ol class="todo news"><li><span><span class="mono dim">13 Dec</span> · <a href="https://cwalle123.github.io/cascabel-research-site/build/">Build &amp; manufacturing</a> — New section: build routes, suppliers, workshops, test ladder, with its own tutorial</span></li><li><span><span class="mono dim">13 Dec</span> · <a href="https://cwalle123.github.io/cascabel-research-site/design/#poc">Design research</a> — Camera moved ahead of the box; cheaper-parts check</span></li><li><span><span class="mono dim">12 Dec</span> · <a href="https://cwalle123.github.io/cascabel-research-site/design/#poc">Design research</a> — Santanero Uno gets a live camera over 4G (€2,485 landed)</span></li><li><span><span class="mono dim">12 Dec</span> · <a href="https://cwalle123.github.io/cascabel-research-site/design/#alternatives">Design research</a> — Alternatives tab: semi- and fully autonomous POC variants</span></li></ol></section>
 </div></main>
-<footer>Cascabel · product design &amp; research for drone delivery on the ABC islands · <a href="https://github.com/cwalle123/cascabel-research-site">GitHub</a></footer>
+<footer>Cascabel · drone delivery on the ABC islands · version 2026.12.13-1436-4857cf · <a href="https://github.com/cwalle123/cascabel-research-site">GitHub</a></footer>
 </body></html>

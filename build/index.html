@@ -157,7 +157,7 @@ footer{max-width:1240px;margin:0 auto;padding:20px;color:var(--dim);font-size:12
 .tour-card label{font-size:12.5px;color:var(--muted);display:flex;gap:6px;align-items:center}
 .tour-row .go{display:flex;gap:6px}
 
-@media (max-width:1280px){.brand .bt{display:none}}
+@media (max-width:1400px){.brand .bt{display:none}}
 @media (max-width:1000px){
  .hero{grid-template-columns:1fr;gap:20px}
  .grid3{grid-template-columns:1fr}
@@ -173,11 +173,31 @@ footer{max-width:1240px;margin:0 auto;padding:20px;color:var(--dim);font-size:12
  .card{padding:16px}
  #tourBtn .full{display:none}
 }
+
+/* update + what's new (same as Design research) */
+.up-wrap{position:relative;display:inline-block}
+.up-btn{position:relative}
+.up-btn.up-has{border-color:var(--accent);color:var(--accent)}
+.up-dot{position:absolute;top:-3px;right:-3px;width:8px;height:8px;border-radius:50%;background:var(--accent);box-shadow:0 0 0 2px var(--bg)}
+.up-panel{position:absolute;right:0;top:calc(100% + 8px);z-index:60;width:min(380px,92vw);max-height:70vh;overflow:auto;background:var(--surface);border:1px solid var(--line);border-radius:var(--r);padding:10px;box-shadow:0 16px 40px rgba(0,0,0,.5)}
+.up-panel.wn-panel{width:min(420px,92vw)}
+.up-panel h4{margin:2px 4px 8px;font:600 11px var(--mono);letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
+.up-panel p{margin:4px 6px 10px;font-size:13px}
+.up-panel p.sub{font-size:12px}
+.up-panel ul{margin:0 6px 10px 22px;padding:0;font-size:13px;list-style:disc}
+.up-panel .btnrow{display:flex;gap:8px;flex-wrap:wrap;margin:6px}
+.up-panel .btnrow .up-wn{margin-left:auto}
+.up-ok{color:var(--accent)}
+.wn-item{display:block;width:100%;text-align:left;background:none;border:1px solid transparent;border-radius:var(--r);padding:8px 10px;color:var(--ink);cursor:pointer;font:400 13px var(--body)}
+.wn-item:hover,.wn-item:focus-visible{border-color:var(--accent);background:var(--bg)}
+.wn-item b{display:block;font-weight:600;margin-bottom:2px}
+.wn-item small{color:var(--muted);font:11px var(--mono)}
+@media (max-width:720px){.up-panel{position:fixed;left:12px;right:12px;top:100px;width:auto}}
 </style></head><body>
 <header class="nav"><div class="nav-in">
-  <a class="brand" href="https://cwalle123.github.io/cascabel-research-site/" title="Cascabel product design and research home"><i>C</i><span class="bt">Cascabel · Build &amp; manufacturing</span></a>
+  <a class="brand" href="https://cwalle123.github.io/cascabel-research-site/" title="Cascabel home"><i>C</i><span class="bt">Cascabel · Build &amp; manufacturing</span></a>
   <nav class="tabs" role="tablist" aria-label="Sections"><button class="tab" role="tab" data-tab="overview" aria-selected="false"><b>00</b>Overview</button><button class="tab" role="tab" data-tab="plan" aria-selected="false"><b>01</b>Build plan</button><button class="tab" role="tab" data-tab="routes" aria-selected="false"><b>02</b>Routes</button><button class="tab" role="tab" data-tab="methods" aria-selected="false"><b>03</b>Suppliers</button><button class="tab" role="tab" data-tab="facilities" aria-selected="false"><b>04</b>Workshops</button><button class="tab" role="tab" data-tab="reliability" aria-selected="false"><b>05</b>Testing</button><button class="tab" role="tab" data-tab="sources" aria-selected="false"><b>06</b>Sources</button></nav>
-  <div class="nav-tools"><button class="btn" id="tourBtn" type="button">Tutorial</button><a class="btn primary" href="https://cwalle123.github.io/cascabel-research-site/" title="Cascabel product design &amp; research home">Home</a></div>
+  <div class="nav-tools"><span class="up-wrap"><button class="btn up-btn" id="upBtn" type="button" aria-expanded="false" aria-controls="upPanel" title="Check for a newer version of every section, and see what's new">Update<i class="up-dot" id="upDot" hidden></i></button><div class="up-panel" id="upPanel" role="dialog" aria-label="Site updates" hidden></div><div class="up-panel wn-panel" id="wnPanel" role="dialog" aria-label="Recent changes" hidden></div></span><button class="btn" id="tourBtn" type="button">Tutorial</button><a class="btn primary" href="https://cwalle123.github.io/cascabel-research-site/" title="Cascabel home">Home</a></div>
 </div></header>
 <main>
 <div class="page" data-page="overview">
@@ -246,8 +266,10 @@ footer{max-width:1240px;margin:0 auto;padding:20px;color:var(--dim);font-size:12
 <div class="grid2"><div class="card "><h3>Routes and methods <span class="sub">· 13</span></h3><ol class="src"><li><a href="https://holybro.com/products/x650-kits" target="_blank" rel="noopener">holybro.com/products/x650-kits</a></li><li><a href="https://www.unmannedtechshop.co.uk/products/holybro-x650-v2-quadcopter-arf-drone-kit" target="_blank" rel="noopener">www.unmannedtechshop.co.uk/products/holybro-x650-v2-quadcopter-arf-drone-kit</a></li><li><a href="https://www.unmannedtechshop.co.uk/products/tarot-x4-heavy-lift-professional-uav-quadcopter-frame" target="_blank" rel="noopener">www.unmannedtechshop.co.uk/products/tarot-x4-heavy-lift-professional-uav-quadcopter-frame</a></li><li><a href="https://www.flyingtech.co.uk/product/tarot-x6-960mm-carbon-fibre-foldable-hexacopter-frame" target="_blank" rel="noopener">www.flyingtech.co.uk/product/tarot-x6-960mm-carbon-fibre-foldable-hexacopter-frame</a></li><li><a href="https://www.carbonwebshop.com/waterjet-cutting-of-carbon-fiber-sheets" target="_blank" rel="noopener">www.carbonwebshop.com/waterjet-cutting-of-carbon-fiber-sheets</a></li><li><a href="https://www.makerverse.com/resources/best-cnc-machining-services-europe/" target="_blank" rel="noopener">www.makerverse.com/resources/best-cnc-machining-services-europe/</a></li><li><a href="https://www.xometry.com/capabilities/sheet-cutting/carbon-fiber-laser-cutting/" target="_blank" rel="noopener">www.xometry.com/capabilities/sheet-cutting/carbon-fiber-laser-cutting/</a></li><li><a href="https://www.hubs.com/cnc-machining/netherlands/" target="_blank" rel="noopener">www.hubs.com/cnc-machining/netherlands/</a></li><li><a href="https://jlccnc.com/help/article/cnc-machining-ordering-guidelines" target="_blank" rel="noopener">jlccnc.com/help/article/cnc-machining-ordering-guidelines</a></li><li><a href="https://dronexpert.nl/en/newsite/custom/" target="_blank" rel="noopener">dronexpert.nl/en/newsite/custom/</a></li><li><a href="https://mtsprout.nl/groei/zo-bouwen-nederlandse-startups-aan-een-sterke-drone-industrie-voor-europa" target="_blank" rel="noopener">mtsprout.nl/groei/zo-bouwen-nederlandse-startups-aan-een-sterke-drone-industrie-voor-europa</a></li><li><a href="https://www.nlr.org/?p=17143" target="_blank" rel="noopener">www.nlr.org/?p=17143</a></li><li><a href="https://www.therobotreport.com/avular-designs-custom-drones-3d-printing/" target="_blank" rel="noopener">www.therobotreport.com/avular-designs-custom-drones-3d-printing/</a></li></ol></div><div class="card "><h3>Facilities <span class="sub">· 9</span></h3><ol class="src"><li><a href="https://www.tudelftcampus.nl/collaborate/tu-delft-campus-makerzone" target="_blank" rel="noopener">www.tudelftcampus.nl/collaborate/tu-delft-campus-makerzone</a></li><li><a href="https://tudelftcampus.nl/entrepreneurship/students/makerspaces" target="_blank" rel="noopener">tudelftcampus.nl/entrepreneurship/students/makerspaces</a></li><li><a href="https://tudelft.nl/en/tu-delft-science-centre/activities/inventory-makerspace" target="_blank" rel="noopener">tudelft.nl/en/tu-delft-science-centre/activities/inventory-makerspace</a></li><li><a href="https://tudelft.nl/en/electronic-and-mechanical-support-division/about-demo" target="_blank" rel="noopener">tudelft.nl/en/electronic-and-mechanical-support-division/about-demo</a></li><li><a href="https://www.tudelft.nl/en/electronic-and-mechanical-support-division/facilities" target="_blank" rel="noopener">www.tudelft.nl/en/electronic-and-mechanical-support-division/facilities</a></li><li><a href="https://www.tudelft.nl/en/ddream" target="_blank" rel="noopener">www.tudelft.nl/en/ddream</a></li><li><a href="https://www.tudelft.nl/en/ddream/sign-up/new-tu-delft-dream-team" target="_blank" rel="noopener">www.tudelft.nl/en/ddream/sign-up/new-tu-delft-dream-team</a></li><li><a href="https://cop-demos.jrc.ec.europa.eu/eu-makerspaces/makerspace/netherlands/rdm-makerspace" target="_blank" rel="noopener">cop-demos.jrc.ec.europa.eu/eu-makerspaces/makerspace/netherlands/rdm-makerspace</a></li><li><a href="https://yesdelft.com/join-as-startup/" target="_blank" rel="noopener">yesdelft.com/join-as-startup/</a></li></ol></div><div class="card "><h3>Reliability <span class="sub">· 5</span></h3><ol class="src"><li><a href="https://docs.px4.io/main/en/log/flight_log_analysis.html" target="_blank" rel="noopener">docs.px4.io/main/en/log/flight_log_analysis.html</a></li><li><a href="https://docs.px4.io/main/en/log/flight_review.html" target="_blank" rel="noopener">docs.px4.io/main/en/log/flight_review.html</a></li><li><a href="https://ardupilot.org/copter/docs/common-measuring-vibration.html" target="_blank" rel="noopener">ardupilot.org/copter/docs/common-measuring-vibration.html</a></li><li><a href="https://www.electronics.org/meet-your-standards" target="_blank" rel="noopener">www.electronics.org/meet-your-standards</a></li><li><a href="https://blog.ansi.org/ansi/acceptability-electronic-assemblies-ipc-a-610j-2024/" target="_blank" rel="noopener">blog.ansi.org/ansi/acceptability-electronic-assemblies-ipc-a-610j-2024/</a></li></ol></div><div class="card "><h3>Current plan <span class="sub">· 1</span></h3><ol class="src"><li><a href="https://cwalle123.github.io/cascabel-research-site/" target="_blank" rel="noopener">cwalle123.github.io/cascabel-research-site</a></li><li class="sub">Team notes, 13 Dec 2026.</li><li class="sub">Team chats, 13 Dec 2026 (3 summaries).</li></ol></div></div>
 </div>
 </main>
-<footer><a href="https://cwalle123.github.io/cascabel-research-site/">Cascabel product design &amp; research</a> · sister section: <a href="https://cwalle123.github.io/cascabel-research-site/design/">Design research</a> (island market to drone design) · research of 13 Dec 2026, estimates tagged.</footer>
-<script>{
+<footer><a href="https://cwalle123.github.io/cascabel-research-site/">Cascabel home</a> · sister section: <a href="https://cwalle123.github.io/cascabel-research-site/design/">Design research</a> (island market to drone design) · research of 13 Dec 2026, estimates tagged · version 2026.12.13-1436-4857cf.</footer>
+<script>const BUILD = {"version": "2026.12.13-1436-4857cf", "built": "2026-12-13T14:36:00Z"};
+const WHATS_NEW = [{"d": "13 Dec 2026", "h": "14:50", "t": "One Update for every section", "x": "Update checks the whole site and refreshes all sections at once; What's new moved into the Update panel; Home is now far right.", "tab": "overview"}, {"d": "13 Dec 2026", "h": "14:40", "t": "Top bar: Home only", "x": "No Design research button in the top bar; go via Home so all tabs stay in view.", "tab": "overview"}, {"d": "13 Dec 2026", "h": "14:00", "t": "Renamed Build & manufacturing, moved to /build/", "x": "Part of the new home page with two sections. Old /manufacturing/ links forward here.", "tab": "overview"}, {"d": "13 Dec 2026", "h": "13:40", "t": "Redesign and tutorial", "x": "Same look as Design research: headline, answer in one line, key numbers, tables and folds. 14-step tutorial.", "tab": "overview"}, {"d": "13 Dec 2026", "h": "12:50", "t": "Build routes research", "x": "Six build routes, suppliers, workshops near Delft, the 13-step build and a test ladder.", "tab": "routes"}];
+{
 // ── tabs (hash routing, like the research site) ──
 const tabs = [...document.querySelectorAll('.tab[data-tab]')];
 const ids = tabs.map(t => t.dataset.tab);
@@ -273,7 +295,7 @@ const KEY = 'cascabel-mfg-tour-off';
 const store = { get() { try { return localStorage.getItem(KEY) === '1'; } catch (e) { return false; } },
                 set(v) { try { v ? localStorage.setItem(KEY, '1') : localStorage.removeItem(KEY); } catch (e) {} } };
 const S = [
-  { tab: 'overview', sel: '.nav-in', h: 'Build & manufacturing', p: 'This section of Cascabel product design & research covers how Santanero Uno gets from a box of parts to a flying drone. Seven tabs, each opening with one headline and a few big numbers.' },
+  { tab: 'overview', sel: '.nav-in', h: 'Build & manufacturing', p: 'This section of the Cascabel site covers how Santanero Uno gets from a box of parts to a flying drone. Seven tabs, each opening with one headline and a few big numbers.' },
   { tab: 'overview', sel: '.page:not([hidden]) .callout', h: 'Start with the answer', p: 'Every tab opens with the answer in one line. Read that first; the rest backs it up.' },
   { tab: 'overview', sel: '.page:not([hidden]) .kpis', h: 'The numbers that matter', p: 'POC and V1 route, landed cost against the €2,500 cap, hours for the first build, and when the last part arrives.' },
   { tab: 'overview', sel: '.page:not([hidden]) ol.pipe', h: 'The proposed path', p: 'Buy parts → frame shop → NL prep → ship a near-kit → final build in Aruba. Anything risky or tool-heavy happens in NL while Clifton is still there.' },
@@ -286,7 +308,7 @@ const S = [
   { tab: 'facilities', sel: '.page:not([hidden]) .grid2', h: 'Workshops near Delft', p: 'Where to cut, print and assemble. Recommended places are highlighted.' },
   { tab: 'reliability', sel: '.page:not([hidden]) ol.ladder', h: 'Test every unit', p: 'Five workshop tests before any flight, then the open risks and pass thresholds. Real flight acceptance happens in Aruba.' },
   { tab: 'sources', sel: '.page:not([hidden]) .hero .lede', h: 'Tags tell you how sure we are', p: 'est. = estimate, proposed = not yet agreed, unsure / unverified = not confirmed, conflict = sources disagree. Every source is listed on this tab.' },
-  { tab: null, sel: '.nav-tools', h: 'Back home', p: 'Home goes to the Cascabel product design & research page, where you can open Design research. Reopen this tutorial any time with Tutorial.' },
+  { tab: null, sel: '.nav-tools', h: 'Back home', p: 'Home goes to the Cascabel home page, where you can open Design research. Reopen this tutorial any time with Tutorial.' },
 ];
 let k = 0, els = null;
 const place = () => {
@@ -319,10 +341,10 @@ const open = () => {
   const spot = Object.assign(document.createElement('div'), { className: 'tour-spot' });
   const card = Object.assign(document.createElement('div'), { className: 'tour-card' });
   card.setAttribute('role', 'dialog'); card.setAttribute('aria-label', 'Tutorial');
-  card.innerHTML = `<div class="tour-row"><span class="cnt"></span><button class="btn skip" data-a="skip" type="button">Skip tutorial</button></div>
-    <h3></h3><p></p>
-    <div class="tour-row"><label><input type="checkbox" data-a="off"> Don't show on open</label>
-    <span class="go"><button class="btn" data-a="back" type="button">Back</button><button class="btn primary" data-a="next" type="button">Next</button></span></div>`;
+  card.innerHTML = `<div class="tour-row"><span class="cnt"><\/span><button class="btn skip" data-a="skip" type="button">Skip tutorial<\/button><\/div>
+    <h3><\/h3><p><\/p>
+    <div class="tour-row"><label><input type="checkbox" data-a="off"> Don't show on open<\/label>
+    <span class="go"><button class="btn" data-a="back" type="button">Back<\/button><button class="btn primary" data-a="next" type="button">Next<\/button><\/span><\/div>`;
   card.querySelector('[data-a=off]').checked = store.get();
   card.querySelector('[data-a=off]').addEventListener('change', e => store.set(e.target.checked));
   card.querySelector('[data-a=skip]').addEventListener('click', close);
@@ -337,5 +359,60 @@ const open = () => {
 document.getElementById('tourBtn').addEventListener('click', open);
 if (!store.get() && !location.hash && !/[?&]notour/.test(location.search)) setTimeout(open, 400);
 }
+
+// ── Update (site-wide) + What's new, same behaviour as Design research ──
+(() => {
+  const $ = id => document.getElementById(id);
+  const btn = $('upBtn'), panel = $('upPanel'), wn = $('wnPanel'), dot = $('upDot');
+  if (!btn || !panel) return;
+  const HOME = 'https://cwalle123.github.io/cascabel-research-site/';
+  const onPages = /github\.io$/.test(location.hostname);
+  const SITE = onPages ? new URL('..', location.href).href : HOME;
+  const here = onPages ? new URL('.', location.href).href : HOME + 'build/';
+  const esc = v => String(v).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+  const when = s => (s || '').replace('T', ' ').replace(/:\d\dZ$/, ' UTC');
+  let remote = null, busy = false, timer = 0;
+  const newer = r => !!(r && r.built && BUILD.built && r.built > BUILD.built && r.version !== BUILD.version);
+  const fresh = v => document.querySelectorAll(`a[href^="${HOME}"]`).forEach(a => { const u = new URL(a.href); u.searchParams.set('v', v); a.href = u.href; });
+  const warm = () => Promise.allSettled(['', 'design/', 'build/', 'version.json'].map(p => fetch(SITE + p, { cache: 'reload' })));
+  const close = () => { panel.hidden = true; wn.hidden = true; btn.setAttribute('aria-expanded', 'false'); };
+  const open = el => { panel.hidden = el !== panel; wn.hidden = el !== wn; btn.setAttribute('aria-expanded', 'true'); };
+  const WN = `<button class="btn up-wn" type="button" data-up="wn">What's new<\/button>`;
+  const mark = () => { const has = newer(remote); dot.hidden = !has; btn.classList.toggle('up-has', has); btn.firstChild.textContent = has ? 'Update available' : 'Update'; };
+  function render(s) {
+    clearTimeout(timer);
+    if (s === 'checking') panel.innerHTML = `<h4>Updates<\/h4><p class="sub">Checking GitHub for a newer version…<\/p>`;
+    else if (s === 'available') panel.innerHTML = `<h4>Update available<\/h4><p><b>${esc(remote.version)}<\/b> · built ${esc(when(remote.built))}<\/p>` +
+      ((remote.notes || []).length ? `<ul>${remote.notes.slice(0, 5).map(n => `<li>${esc(n)}<\/li>`).join('')}<\/ul>` : '') +
+      `<p class="sub">You have ${esc(BUILD.version)}. The update refreshes every section.<\/p><div class="btnrow">` +
+      (onPages ? `<button class="btn primary" type="button" data-up="reload">Get the update<\/button>` : `<button class="btn primary" type="button" data-up="online">Open latest online<\/button>`) + WN + `<\/div>`;
+    else if (s === 'ok') { panel.innerHTML = `<h4>Updates<\/h4><p class="up-ok"><b>Up to date ✓<\/b><\/p><p class="sub">Version ${esc(BUILD.version)} · all sections<\/p><div class="btnrow">${WN}<\/div>`; timer = setTimeout(close, 4000); }
+    else panel.innerHTML = `<h4>Updates<\/h4><p>Couldn't reach GitHub right now.<\/p><p class="sub">You have version ${esc(BUILD.version)}.<\/p><div class="btnrow"><button class="btn" type="button" data-up="online">Open online version<\/button>${WN}<\/div>`;
+  }
+  async function check(manual) {
+    if (busy) return; busy = true; if (manual) { render('checking'); open(panel); }
+    try { const r = await fetch(SITE + 'version.json?t=' + Date.now(), { cache: 'no-store' }); if (!r.ok) throw new Error(r.status); remote = await r.json(); if (remote.version) fresh(remote.version); }
+    catch (e) { busy = false; if (manual) render('offline'); return; }
+    busy = false; mark(); if (manual) render(newer(remote) ? 'available' : 'ok');
+  }
+  wn.innerHTML = '<h4>Recent changes · click to jump<\/h4>' + WHATS_NEW.map((c, i) =>
+    `<button class="wn-item" type="button" data-i="${i}"><b>${c.t}<\/b>${c.x}<br><small>${c.d} · ${c.h}<\/small><\/button>`).join('');
+  btn.addEventListener('click', e => { e.stopPropagation(); if (!panel.hidden || !wn.hidden) { close(); return; } if (newer(remote)) { render('available'); open(panel); } else check(true); });
+  panel.addEventListener('click', async e => {
+    const b = e.target.closest('[data-up]'); if (!b) return; e.stopPropagation();
+    const act = b.dataset.up;
+    if (act === 'wn') { clearTimeout(timer); open(wn); return; }
+    if (act === 'reload') { b.disabled = true; b.textContent = 'Updating all sections…'; await warm(); location.replace(here + '?v=' + encodeURIComponent(remote.version) + location.hash); return; }
+    if (act === 'online') { window.open(here + '?v=' + Date.now(), '_blank', 'noopener'); close(); }
+  });
+  wn.addEventListener('click', e => {
+    e.stopPropagation(); const it = e.target.closest('.wn-item'); if (!it) return;
+    const c = WHATS_NEW[+it.dataset.i]; close(); location.hash = c.tab;
+  });
+  document.addEventListener('click', e => { if (!btn.contains(e.target) && !panel.contains(e.target) && !wn.contains(e.target)) close(); });
+  document.addEventListener('keydown', e => { if (e.key === 'Escape') close(); });
+  setTimeout(() => check(false), 1200);
+  document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') check(false); });
+})();
 </script>
 </body></html>

@@ -1,9 +1,10 @@
 #!/usr/bin/env python3
-"""Builds the home page (index.html at the repo root): Cascabel product design & research, with one
+"""Builds the home page (index.html at the repo root): Cascabel · Home, with one
 button per section. Same design system as both sections. Run: python3 src/home/build.py"""
-import os
+import os, json
 ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 HOME = "https://cwalle123.github.io/cascabel-research-site/"
+VER = json.load(open(os.path.join(ROOT, "version.json"), encoding="utf-8"))
 CSS = open(os.path.join(ROOT, "src/build/style.css"), encoding="utf-8").read()
 
 sections = [
@@ -59,22 +60,31 @@ ol.news a{text-decoration:none}
 # Old links to the root (#poc, #alternatives …) belonged to the research site: forward them.
 JS = """{const t=['overview','market','requirements','concepts','sensitivity','poc','alternatives','v1','whatsnew'];
 const h=location.hash.slice(1).split(/[?&]/)[0];
-if(h&&(t.includes(h)||/^(p|m|r|c|s|a|v)-/.test(h)))location.replace('design/'+location.hash);}"""
+if(h&&(t.includes(h)||/^(p|m|r|c|s|a|v)-/.test(h)))location.replace('design/'+location.hash);}
+{const V=__VER__,H="https://cwalle123.github.io/cascabel-research-site/";
+const fresh=v=>document.querySelectorAll('a[href^="'+H+'"]').forEach(a=>{const u=new URL(a.href);u.searchParams.set("v",v);a.href=u.href;});
+const go=async()=>{try{const r=await fetch(H+"version.json?t="+Date.now(),{cache:"no-store"});if(!r.ok)return;const R=await r.json();
+ if(!R.version)return;fresh(R.version);
+ if(R.version!==V.version&&R.built>V.built&&new URLSearchParams(location.search).get("v")!==R.version&&/github\\.io$/.test(location.hostname))
+  location.replace(location.pathname+"?v="+encodeURIComponent(R.version)+location.hash);}catch(e){}};
+addEventListener("DOMContentLoaded",()=>{fresh(V.version);go();});
+document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="visible")go();});}"""
+JS = JS.replace("__VER__", json.dumps({"version": VER["version"], "built": VER["built"]}))
 
 page = f'''<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>Cascabel · Product design &amp; research</title>
+<title>Cascabel · Home — drone design and build</title>
 <script>{JS}</script>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans+Condensed:wght@500;600&family=IBM+Plex+Sans:wght@400;500;600&display=swap">
 <style>{CSS}{EXTRA}</style></head><body>
 <header class="nav"><div class="nav-in">
-  <a class="brand" href="{HOME}"><i>C</i>Cascabel · Product design &amp; research</a>
+  <a class="brand" href="{HOME}"><i>C</i>Cascabel · Home</a>
   <div class="nav-tools"><a class="btn" href="{HOME}design/">Design research</a><a class="btn" href="{HOME}build/">Build &amp; manufacturing</a></div>
 </div></header>
 <main><div class="page">
 <div class="hero"><div>
-  <div class="kicker"><span class="step-no">00</span><span class="label">Home · Cascabel · 13 Dec 2026</span></div>
-  <h1>Cascabel product design &amp; research</h1>
+  <div class="kicker"><span class="step-no">00</span><span class="label">Home · Santanero Uno · 13 Dec 2026</span></div>
+  <h1>Cascabel drone: from research to first flight</h1>
   <p class="lede">Everything behind Cascabel's delivery drone for Aruba, Curaçao and Bonaire, in two sections that follow two routes: from island market data to a drone design, and from a box of parts to a flying drone.</p></div>
   <div class="callout"><b>Answer in one line.</b> The POC is <b>Santanero Uno</b> (Quad 20", 2.0 kg payload, ~28 min, 6.1 km radius, €2,485 landed). <b>Design research</b> explains why this drone; <b>Build &amp; manufacturing</b> explains how it gets built and tested.</div>
 </div>
@@ -83,7 +93,7 @@ page = f'''<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name
 <section class="block"><div class="bh"><h2>How they connect</h2><p>Design research ends with the POC pick; Build &amp; manufacturing picks up from there.</p></div>{chain_html}</section>
 <section class="block"><div class="bh"><h2>Latest updates</h2><p>Newest first. Each section's What's new has the full list.</p></div>{news_html}</section>
 </div></main>
-<footer>Cascabel · product design &amp; research for drone delivery on the ABC islands · <a href="https://github.com/cwalle123/cascabel-research-site">GitHub</a></footer>
+<footer>Cascabel · drone delivery on the ABC islands · version {VER["version"]} · <a href="https://github.com/cwalle123/cascabel-research-site">GitHub</a></footer>
 </body></html>'''
 open(os.path.join(ROOT, "index.html"), "w", encoding="utf-8").write(page)
 print("wrote index.html", len(page.encode()))

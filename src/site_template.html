@@ -734,10 +734,11 @@ details.alt-tile[open] .body dl { grid-template-columns: 120px 1fr; max-width: 9
 /*RD-CSS-END*/
 .btn.mfg-link{color:var(--accent);border-color:color-mix(in oklab,var(--accent) 45%,var(--line));text-decoration:none}.btn.mfg-link:hover{background:color-mix(in oklab,var(--accent) 12%,transparent)}.ov-mfg{display:flex;gap:14px 20px;align-items:center;justify-content:space-between;flex-wrap:wrap}.ov-mfg>div{flex:1 1 420px}.ov-mfg .btn{text-decoration:none}
 a.brand{color:inherit;text-decoration:none}a.brand:hover i{background:color-mix(in oklab,var(--accent) 18%,transparent)}
+.up-panel .btnrow .up-wn{margin-left:auto}
 </style></head>
 <body>
 <header class="nav"><div class="nav-in">
-  <a class="brand" href="https://cwalle123.github.io/cascabel-research-site/" title="Cascabel product design and research home"><i>C</i>Cascabel · Design research</a>
+  <a class="brand" href="https://cwalle123.github.io/cascabel-research-site/" title="Cascabel home"><i>C</i>Cascabel · Design research</a>
   <nav class="tabs" role="tablist" aria-label="Sections">
     <button class="tab" role="tab" data-tab="overview"><b>00</b>Overview</button>
     <button class="tab" role="tab" data-tab="market"><b>01</b>Market</button>
@@ -748,7 +749,7 @@ a.brand{color:inherit;text-decoration:none}a.brand:hover i{background:color-mix(
     <button class="tab" role="tab" data-tab="alternatives"><b>06</b>Alternatives</button>
     <button class="tab" role="tab" data-tab="v1"><b>07</b>V1</button>
   </nav>
-  <div class="nav-tools"><span class="wn-wrap up-wrap"><button class="btn up-btn" id="upBtn" type="button" aria-expanded="false" aria-controls="upPanel" title="Check GitHub for a newer version of this site">Update<i class="wn-dot" id="upDot" hidden></i></button><div class="wn-panel up-panel" id="upPanel" role="dialog" aria-label="Site updates" hidden></div></span><span class="wn-wrap"><button class="btn" id="wnBtn" type="button" aria-expanded="false" aria-controls="wnPanel">What's new<i class="wn-dot" id="wnDot" hidden></i></button><div class="wn-panel" id="wnPanel" role="dialog" aria-label="Recent changes" hidden></div></span><a class="btn" href="https://cwalle123.github.io/cascabel-research-site/" title="Cascabel product design &amp; research home">Home</a><button class="btn primary" id="tourBtn" type="button">Tutorial</button></div>
+  <div class="nav-tools"><span class="wn-wrap up-wrap"><button class="btn up-btn" id="upBtn" type="button" aria-expanded="false" aria-controls="upPanel" title="Check for a newer version of every section, and see what's new">Update<i class="wn-dot" id="upDot" hidden></i></button><div class="wn-panel up-panel" id="upPanel" role="dialog" aria-label="Site updates" hidden></div><div class="wn-panel" id="wnPanel" role="dialog" aria-label="Recent changes" hidden></div></span><span class="wn-wrap" hidden><button class="btn" id="wnBtn" type="button" aria-expanded="false" aria-controls="wnPanel" hidden>What's new<i class="wn-dot" id="wnDot" hidden></i></button></span><button class="btn" id="tourBtn" type="button">Tutorial</button><a class="btn primary" href="https://cwalle123.github.io/cascabel-research-site/" data-home title="Cascabel home">Home</a></div>
 </div></header>
 
 <main>
@@ -1577,6 +1578,9 @@ const PAGES_URL = "https://cwalle123.github.io/cascabel-research-site/design/";
   const info = $("buildInfo"); if (info) info.textContent = `Version ${BUILD.version}${BUILD.built ? " · built " + BUILD.built.replace("T", " ").replace(/:\d\dZ$/, " UTC") : ""}.`;
   const onPages = /github\.io$/.test(location.hostname);
   const base = onPages ? new URL(".", location.href).href : PAGES_URL;
+  const SITE = onPages ? new URL("..", location.href).href : "https://cwalle123.github.io/cascabel-research-site/";
+  const fresh = v => document.querySelectorAll('a[href^="https://cwalle123.github.io/cascabel-research-site/"]').forEach(a => { const u = new URL(a.href); if (u.pathname.endsWith(".json")) return; u.searchParams.set("v", v); a.href = u.href; });
+  const warm = () => Promise.allSettled(["", "design/", "build/", "version.json"].map(p => fetch(SITE + p, { cache: "reload" })));
   const esc2 = v => String(v).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
   let remote = null, busy = false, okTimer = 0;
   const newer = r => !!(r && r.built && BUILD.built && r.built > BUILD.built && r.version !== BUILD.version);
@@ -1588,21 +1592,22 @@ const PAGES_URL = "https://cwalle123.github.io/cascabel-research-site/design/";
     if (state === "checking") panel.innerHTML = `<h4>Updates</h4><p class="sub">Checking GitHub for a newer version…</p>`;
     else if (state === "available") panel.innerHTML = `<h4>Update available</h4><p><b>${esc2(remote.version)}</b> · built ${esc2((remote.built || "").replace("T", " ").replace(/:\d\dZ$/, " UTC"))}</p>` +
       ((remote.notes || []).length ? `<ul>${remote.notes.slice(0, 5).map(n => `<li>${esc2(n)}</li>`).join("")}</ul>` : "") +
-      `<p class="sub">You have ${esc2(BUILD.version)}.</p><div class="btnrow">` + (onPages ? `<button class="btn primary" type="button" data-up="reload">Get the update</button>` :
-      `<button class="btn primary" type="button" data-up="online">Open latest online</button><button class="btn" type="button" data-up="download">Download latest HTML</button>`) + `</div>`;
-    else if (state === "ok") { panel.innerHTML = `<h4>Updates</h4><p class="up-ok"><b>Up to date ✓</b></p><p class="sub">Version ${esc2(BUILD.version)}</p>`; okTimer = setTimeout(close, 2600); }
-    else panel.innerHTML = `<h4>Updates</h4><p>Couldn't reach GitHub right now.</p><p class="sub">You have version ${esc2(BUILD.version)}. Check your connection, or open the online version.</p><div class="btnrow"><button class="btn" type="button" data-up="online">Open online version</button></div>`;
+      `<p class="sub">You have ${esc2(BUILD.version)}.</p><div class="btnrow">` + (onPages ? `<button class="btn primary" type="button" data-up="reload">Get the update</button><button class="btn up-wn" type="button" data-up="wn">What's new</button>` :
+      `<button class="btn primary" type="button" data-up="online">Open latest online</button><button class="btn" type="button" data-up="download">Download latest HTML</button><button class="btn up-wn" type="button" data-up="wn">What's new</button>`) + `</div>`;
+    else if (state === "ok") { panel.innerHTML = `<h4>Updates</h4><p class="up-ok"><b>Up to date ✓</b></p><p class="sub">Version ${esc2(BUILD.version)} · all sections</p><div class="btnrow"><button class="btn up-wn" type="button" data-up="wn">What's new</button></div>`; okTimer = setTimeout(close, 4000); }
+    else panel.innerHTML = `<h4>Updates</h4><p>Couldn't reach GitHub right now.</p><p class="sub">You have version ${esc2(BUILD.version)}. Check your connection, or open the online version.</p><div class="btnrow"><button class="btn" type="button" data-up="online">Open online version</button><button class="btn up-wn" type="button" data-up="wn">What's new</button></div>`;
   }
   async function check(manual) {
     if (busy) return; busy = true; if (manual) { render("checking"); open(); }
-    try { const r = await fetch(base + "version.json?t=" + Date.now(), { cache: "no-store" }); if (!r.ok) throw new Error(r.status); remote = await r.json(); }
+    try { const r = await fetch(SITE + "version.json?t=" + Date.now(), { cache: "no-store" }); if (!r.ok) throw new Error(r.status); remote = await r.json(); if (remote.version) fresh(remote.version); }
     catch (e) { busy = false; if (manual) render("offline"); return; }
     busy = false; mark(); if (manual) render(newer(remote) ? "available" : "ok");
   }
   btn.addEventListener("click", e => { e.stopPropagation(); if (!panel.hidden) { close(); return; } if (newer(remote)) { render("available"); open(); } else check(true); });
   panel.addEventListener("click", async e => {
     const b = e.target.closest("[data-up]"); if (!b) return; const act = b.dataset.up;
-    if (act === "reload") { location.replace(base + "?v=" + encodeURIComponent(remote.version) + location.hash); return; }
+    if (act === "wn") { e.stopPropagation(); close(); $("wnBtn").click(); return; }
+    if (act === "reload") { b.disabled = true; b.textContent = "Updating all sections…"; await warm(); location.replace(base + "?v=" + encodeURIComponent(remote.version) + location.hash); return; }
     if (act === "online") { window.open(base + "?v=" + Date.now(), "_blank", "noopener"); close(); return; }
     if (act === "download") { b.disabled = true; b.textContent = "Downloading…";
       try { const r = await fetch(base + "index.html?t=" + Date.now(), { cache: "no-store" }); if (!r.ok) throw new Error(r.status); const blob = await r.blob();
@@ -1618,8 +1623,9 @@ const PAGES_URL = "https://cwalle123.github.io/cascabel-research-site/design/";
 // ---- What's new: recent changes with jump links ----
 const WN_VERSION = "2026-12-07n";
 const WHATS_NEW = [
+  { d: "13 Dec 2026", h: "14:50", t: "One Update for every section", x: "Update now checks the whole site and refreshes Home, Design research and Build & manufacturing at once. What's new moved into the Update panel. Top bar: Update · Tutorial · Home. The home page is now called Home.", tab: "overview" },
   { d: "13 Dec 2026", h: "14:35", t: "Top bar: Home button instead of the Build & manufacturing button", x: "The top bar now has a small Home button; reach Build & manufacturing from the home page (or the card on the Overview). Keeps all tabs in view.", tab: "overview" },
-  { d: "13 Dec 2026", h: "14:00", t: "Site split: Design research + Build & manufacturing, with a home page", x: "The site root is now a home page for Cascabel product design and research, with one button per section. This site is now Design research (island market to drone design) at /design/; the build page is Build & manufacturing (parts to a flying Santanero Uno) at /build/. The brand in the top bar takes you home.", tab: "overview" },
+  { d: "13 Dec 2026", h: "14:00", t: "Site split: Design research + Build & manufacturing, with a home page", x: "The site root is now a Home page, with one button per section. This site is now Design research (island market to drone design) at /design/; the build page is Build & manufacturing (parts to a flying Santanero Uno) at /build/. The brand in the top bar takes you home.", tab: "overview" },
   { d: "13 Dec 2026", h: "13:40", t: "Build routes page: linked from every tab, new look and a tutorial", x: "The build routes and manufacturing page now has a Build routes button in the top bar on every tab and a card on the Overview. The page itself was redesigned to match this site (big headline, answer in one line, key numbers, tables and folds) and has its own tutorial.", tab: "poc", a: "p-next" },
   { d: "13 Dec 2026", h: "12:50", t: "New page: build routes and manufacturing", x: "A separate research page on how to build Santanero Uno: alternatives to in-house assembly (ARF kits, outsourced carbon plates and 3D prints, contract assembly, hybrid), Dutch workshops, quick tests before shipping and the NL-vs-Aruba build question. Proposed: do the risky work in NL (plates, power wiring, PX4 flash, bench test) and ship a near-kit. Linked from POC → Next steps.", tab: "poc", a: "p-next" },
   { d: "13 Dec 2026", h: "14:00", t: "Camera moved ahead of the box, cheaper parts check", x: "Santanero Uno: the 40 cm box sticks out 50 mm past the plate nose, so the camera at the nose would have seen mostly the box lid (~75–85% of the picture). It now sits on a carbon strip ~80 mm ahead of the plate (0% blocked, €0, +5 g). Parts re-checked for cheaper equal parts in stock with ≤10 working days delivery: the 12C flight pack is sold out, so the same-size 20C pack (USD 147.99, 160 g lighter each) replaces it; a Micro M10 GPS (−€18) and the LTE stick from Galaxus (−€4) save ~€22, a Pi Zero 2 W ~€13 more if in stock. Motors, ESCs, props and frame stay: nothing cheaper is as strong. Notes sit under each part in the parts list; totals change only once ordered (~€2,465 landed if switched). Ordered Mon 14 Dec, all drone parts reach NL by ~Mon 21 Dec (carbon sheet last), flight packs reach Miami ~22–23 Dec." },

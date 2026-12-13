@@ -1,6 +1,6 @@
-# Cascabel product design & research
+# Cascabel site: Home + Design research + Build & manufacturing
 
-Home page plus two sections for Cascabel's delivery drone on Aruba, Curaçao and Bonaire.
+Home page (Cascabel · Home) plus two sections for Cascabel's delivery drone on Aruba, Curaçao and Bonaire.
 
 **Live:** https://cwalle123.github.io/cascabel-research-site/ (GitHub Pages, branch `main`, folder `/`).
 
