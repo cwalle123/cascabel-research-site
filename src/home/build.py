@@ -5,6 +5,7 @@ import os, json
 ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 HOME = "https://cwalle123.github.io/cascabel-research-site/"
 VER = json.load(open(os.path.join(ROOT, "version.json"), encoding="utf-8"))
+TOURJS = open(os.path.join(ROOT, "src/home/tour.js"), encoding="utf-8").read().replace("</", "<\\/")
 UPJS = open(os.path.join(ROOT, "src/build/update.js"), encoding="utf-8").read().replace("</", "<\\/")
 CSS = open(os.path.join(ROOT, "src/build/style.css"), encoding="utf-8").read()
 
@@ -30,6 +31,7 @@ chain = [("design", "Island market"), ("design", "Requirements"), ("design", "Co
 chain_html = '<ol class="chain">' + "".join(f'<li class="{s}"><span class="label">{"Design research" if s == "design" else "Build &amp; manufacturing"}</span><b>{h}</b></li>' for s, h in chain) + "</ol>"
 
 WN = [
+    {"d": "13 Dec 2026", "h": "15:00", "s": "Home", "t": "Home tutorial", "x": "A short 5-step tutorial on Home: the two routes, how they connect, Update.", "url": ""},
     {"d": "13 Dec 2026", "h": "14:55", "s": "Home", "t": "Update button on Home; latest updates folded", "x": "Home has the same Update panel as both sections. Latest updates is a closed fold.", "url": ""},
     {"d": "13 Dec 2026", "h": "14:50", "s": "Whole site", "t": "One Update for every section", "x": "Update refreshes Home, Design research and Build & manufacturing at once; What's new sits inside the Update panel.", "url": ""},
     {"d": "13 Dec 2026", "h": "14:00", "s": "Whole site", "t": "Site split: Home + two sections", "x": "Design research at /design/, Build & manufacturing at /build/. Old links forward.", "url": ""},
@@ -89,7 +91,7 @@ page = f'''<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name
 <style>{CSS}{EXTRA}</style></head><body>
 <header class="nav"><div class="nav-in">
   <a class="brand" href="{HOME}"><i>C</i>Cascabel · Home</a>
-  <div class="nav-tools"><span class="up-wrap"><button class="btn up-btn" id="upBtn" type="button" aria-expanded="false" aria-controls="upPanel" title="Check for a newer version of every section, and see what's new">Update<i class="up-dot" id="upDot" hidden></i></button><div class="up-panel" id="upPanel" role="dialog" aria-label="Site updates" hidden></div><div class="up-panel wn-panel" id="wnPanel" role="dialog" aria-label="Recent changes" hidden></div></span><a class="btn" href="{HOME}design/">Design research</a><a class="btn" href="{HOME}build/">Build &amp; manufacturing</a></div>
+  <div class="nav-tools"><span class="up-wrap"><button class="btn up-btn" id="upBtn" type="button" aria-expanded="false" aria-controls="upPanel" title="Check for a newer version of every section, and see what's new">Update<i class="up-dot" id="upDot" hidden></i></button><div class="up-panel" id="upPanel" role="dialog" aria-label="Site updates" hidden></div><div class="up-panel wn-panel" id="wnPanel" role="dialog" aria-label="Recent changes" hidden></div></span><button class="btn" id="tourBtn" type="button">Tutorial</button><a class="btn" href="{HOME}design/">Design research</a><a class="btn" href="{HOME}build/">Build &amp; manufacturing</a></div>
 </div></header>
 <main><div class="page">
 <div class="hero"><div>
@@ -106,7 +108,8 @@ page = f'''<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name
 <script>const BUILD = {json.dumps({"version": VER["version"], "built": VER["built"]})};
 window.UP_PATH = "";
 const WHATS_NEW = {json.dumps(WN, ensure_ascii=False)};
-{UPJS}</script>
+{UPJS}
+{TOURJS}</script>
 <footer>Cascabel · drone delivery on the ABC islands · version {VER["version"]} · <a href="https://github.com/cwalle123/cascabel-research-site">GitHub</a></footer>
 </body></html>'''
 open(os.path.join(ROOT, "index.html"), "w", encoding="utf-8").write(page)

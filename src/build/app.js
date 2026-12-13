@@ -48,8 +48,11 @@ const place = () => {
   const top = Math.max(4, r.top - pad), h = Math.min(r.height + pad * 2, vh - top - 4);
   Object.assign(els.spot.style, { top: top + 'px', left: Math.max(4, r.left - pad) + 'px', width: Math.min(r.width + pad * 2, vw - 8) + 'px', height: h + 'px' });
   const c = els.card, cw = c.offsetWidth, ch = c.offsetHeight;
-  let y = top + h + 12; if (y + ch > vh - 8) y = top - ch - 12; if (y < 8) y = Math.max(8, vh - ch - 12);
-  c.style.top = y + 'px'; c.style.left = Math.min(Math.max(8, r.left), vw - cw - 8) + 'px';
+  let y = top + h + 12, x = Math.min(Math.max(8, r.left), vw - cw - 8);
+    if (y + ch > vh - 8) { y = top - ch - 12;
+      if (y < 8) { y = Math.min(Math.max(8, r.top), vh - ch - 8);
+        if (r.right + 12 + cw <= vw - 8) x = r.right + 12; else if (r.left - 12 - cw >= 8) x = r.left - 12 - cw; else y = Math.max(8, vh - ch - 12); } }
+    c.style.top = y + 'px'; c.style.left = x + 'px';
 };
 const render = () => {
   const s = S[k];

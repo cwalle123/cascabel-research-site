@@ -1,9 +1,9 @@
 {
- "version": "2026.12.13-1437-ee249c",
- "built": "2026-12-13T14:37:00Z",
+ "version": "2026.12.13-1438-03cd24",
+ "built": "2026-12-13T14:38:00Z",
  "notes": [
+  "Home tutorial",
   "Update button on Home; latest updates folded",
-  "One Update for every section; What's new inside Update; Home renamed",
-  "Top bar: Home button instead of the Build & manufacturing button"
+  "One Update for every section; What's new inside Update; Home renamed"
  ]
 }
