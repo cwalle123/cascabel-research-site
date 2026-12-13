@@ -1,0 +1,137 @@
+{
+ "intro": "Verdict is derived from the panels. PX4 flight-log page was not fetched recall .",
+ "groups": [
+  {
+   "h": "Routes and methods",
+   "links": [
+    [
+     "holybro.com/products/x650-kits",
+     "https://holybro.com/products/x650-kits"
+    ],
+    [
+     "www.unmannedtechshop.co.uk/products/holybro-x650-v2-quadcopter-arf-drone-kit",
+     "https://www.unmannedtechshop.co.uk/products/holybro-x650-v2-quadcopter-arf-drone-kit"
+    ],
+    [
+     "www.unmannedtechshop.co.uk/products/tarot-x4-heavy-lift-professional-uav-quadcopter-frame",
+     "https://www.unmannedtechshop.co.uk/products/tarot-x4-heavy-lift-professional-uav-quadcopter-frame"
+    ],
+    [
+     "www.flyingtech.co.uk/product/tarot-x6-960mm-carbon-fibre-foldable-hexacopter-frame",
+     "https://www.flyingtech.co.uk/product/tarot-x6-960mm-carbon-fibre-foldable-hexacopter-frame"
+    ],
+    [
+     "www.carbonwebshop.com/waterjet-cutting-of-carbon-fiber-sheets",
+     "https://www.carbonwebshop.com/waterjet-cutting-of-carbon-fiber-sheets"
+    ],
+    [
+     "www.makerverse.com/resources/best-cnc-machining-services-europe/",
+     "https://www.makerverse.com/resources/best-cnc-machining-services-europe/"
+    ],
+    [
+     "www.xometry.com/capabilities/sheet-cutting/carbon-fiber-laser-cutting/",
+     "https://www.xometry.com/capabilities/sheet-cutting/carbon-fiber-laser-cutting/"
+    ],
+    [
+     "www.hubs.com/cnc-machining/netherlands/",
+     "https://www.hubs.com/cnc-machining/netherlands/"
+    ],
+    [
+     "jlccnc.com/help/article/cnc-machining-ordering-guidelines",
+     "https://jlccnc.com/help/article/cnc-machining-ordering-guidelines"
+    ],
+    [
+     "dronexpert.nl/en/newsite/custom/",
+     "https://dronexpert.nl/en/newsite/custom/"
+    ],
+    [
+     "mtsprout.nl/groei/zo-bouwen-nederlandse-startups-aan-een-sterke-drone-industrie-voor-europa",
+     "https://mtsprout.nl/groei/zo-bouwen-nederlandse-startups-aan-een-sterke-drone-industrie-voor-europa"
+    ],
+    [
+     "www.nlr.org/?p=17143",
+     "https://www.nlr.org/?p=17143"
+    ],
+    [
+     "www.therobotreport.com/avular-designs-custom-drones-3d-printing/",
+     "https://www.therobotreport.com/avular-designs-custom-drones-3d-printing/"
+    ]
+   ]
+  },
+  {
+   "h": "Facilities",
+   "links": [
+    [
+     "www.tudelftcampus.nl/collaborate/tu-delft-campus-makerzone",
+     "https://www.tudelftcampus.nl/collaborate/tu-delft-campus-makerzone"
+    ],
+    [
+     "tudelftcampus.nl/entrepreneurship/students/makerspaces",
+     "https://tudelftcampus.nl/entrepreneurship/students/makerspaces"
+    ],
+    [
+     "tudelft.nl/en/tu-delft-science-centre/activities/inventory-makerspace",
+     "https://tudelft.nl/en/tu-delft-science-centre/activities/inventory-makerspace"
+    ],
+    [
+     "tudelft.nl/en/electronic-and-mechanical-support-division/about-demo",
+     "https://tudelft.nl/en/electronic-and-mechanical-support-division/about-demo"
+    ],
+    [
+     "www.tudelft.nl/en/electronic-and-mechanical-support-division/facilities",
+     "https://www.tudelft.nl/en/electronic-and-mechanical-support-division/facilities"
+    ],
+    [
+     "www.tudelft.nl/en/ddream",
+     "https://www.tudelft.nl/en/ddream"
+    ],
+    [
+     "www.tudelft.nl/en/ddream/sign-up/new-tu-delft-dream-team",
+     "https://www.tudelft.nl/en/ddream/sign-up/new-tu-delft-dream-team"
+    ],
+    [
+     "cop-demos.jrc.ec.europa.eu/eu-makerspaces/makerspace/netherlands/rdm-makerspace",
+     "https://cop-demos.jrc.ec.europa.eu/eu-makerspaces/makerspace/netherlands/rdm-makerspace"
+    ],
+    [
+     "yesdelft.com/join-as-startup/",
+     "https://yesdelft.com/join-as-startup/"
+    ]
+   ]
+  },
+  {
+   "h": "Reliability",
+   "links": [
+    [
+     "docs.px4.io/main/en/log/flight_log_analysis.html",
+     "https://docs.px4.io/main/en/log/flight_log_analysis.html"
+    ],
+    [
+     "docs.px4.io/main/en/log/flight_review.html",
+     "https://docs.px4.io/main/en/log/flight_review.html"
+    ],
+    [
+     "ardupilot.org/copter/docs/common-measuring-vibration.html",
+     "https://ardupilot.org/copter/docs/common-measuring-vibration.html"
+    ],
+    [
+     "www.electronics.org/meet-your-standards",
+     "https://www.electronics.org/meet-your-standards"
+    ],
+    [
+     "blog.ansi.org/ansi/acceptability-electronic-assemblies-ipc-a-610j-2024/",
+     "https://blog.ansi.org/ansi/acceptability-electronic-assemblies-ipc-a-610j-2024/"
+    ]
+   ]
+  },
+  {
+   "h": "Current plan",
+   "links": [
+    [
+     "cwalle123.github.io/cascabel-research-site",
+     "https://cwalle123.github.io/cascabel-research-site/"
+    ]
+   ]
+  }
+ ]
+}

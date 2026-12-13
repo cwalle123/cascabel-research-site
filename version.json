@@ -1,9 +1,9 @@
 {
- "version": "2026.12.13-1300-cam13d",
- "built": "2026-12-13T13:00:00Z",
+ "version": "2026.12.13-1340-mfg01",
+ "built": "2026-12-13T13:40:00Z",
  "notes": [
+  "Build routes page: linked from every tab, new look and a tutorial",
   "Camera moved ahead of the box, cheaper parts check",
-  "Santanero Uno gets a live camera",
-  "Size chart shows every concept again"
+  "Santanero Uno gets a live camera"
  ]
 }
