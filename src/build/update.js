@@ -5,8 +5,8 @@
   if (!btn || !panel) return;
   const HOME = 'https://cwalle123.github.io/cascabel-research-site/';
   const onPages = /github\.io$/.test(location.hostname);
-  const SITE = onPages ? new URL('..', location.href).href : HOME;
-  const here = onPages ? new URL('.', location.href).href : HOME + 'build/';
+  const SITE = HOME;
+  const here = onPages ? new URL('.', location.href).href : HOME + (window.UP_PATH || 'build/');
   const esc = v => String(v).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
   const when = s => (s || '').replace('T', ' ').replace(/:\d\dZ$/, ' UTC');
   let remote = null, busy = false, timer = 0;
@@ -34,7 +34,7 @@
     busy = false; mark(); if (manual) render(newer(remote) ? 'available' : 'ok');
   }
   wn.innerHTML = '<h4>Recent changes · click to jump</h4>' + WHATS_NEW.map((c, i) =>
-    `<button class="wn-item" type="button" data-i="${i}"><b>${c.t}</b>${c.x}<br><small>${c.d} · ${c.h}</small></button>`).join('');
+    `<button class="wn-item" type="button" data-i="${i}"><b>${c.t}</b>${c.x}<br><small>${c.d} · ${c.h}${c.s ? ' · ' + c.s : ''}</small></button>`).join('');
   btn.addEventListener('click', e => { e.stopPropagation(); if (!panel.hidden || !wn.hidden) { close(); return; } if (newer(remote)) { render('available'); open(panel); } else check(true); });
   panel.addEventListener('click', async e => {
     const b = e.target.closest('[data-up]'); if (!b) return; e.stopPropagation();
@@ -45,7 +45,7 @@
   });
   wn.addEventListener('click', e => {
     e.stopPropagation(); const it = e.target.closest('.wn-item'); if (!it) return;
-    const c = WHATS_NEW[+it.dataset.i]; close(); location.hash = c.tab;
+    const c = WHATS_NEW[+it.dataset.i]; close(); if (c.url === '') return; if (c.url) { const u = new URL(c.url, HOME); if (remote && remote.version) u.searchParams.set('v', remote.version); location.href = u.href; } else location.hash = c.tab;
   });
   document.addEventListener('click', e => { if (!btn.contains(e.target) && !panel.contains(e.target) && !wn.contains(e.target)) close(); });
   document.addEventListener('keydown', e => { if (e.key === 'Escape') close(); });
