@@ -24,7 +24,7 @@ const KEY = 'cascabel-mfg-tour-off';
 const store = { get() { try { return localStorage.getItem(KEY) === '1'; } catch (e) { return false; } },
                 set(v) { try { v ? localStorage.setItem(KEY, '1') : localStorage.removeItem(KEY); } catch (e) {} } };
 const S = [
-  { tab: 'overview', sel: '.nav-in', h: 'Build routes, one page', p: 'This is the manufacturing side of the Cascabel research site: how Santanero Uno gets from a box of parts to a flying drone. Seven tabs, each opening with one headline and a few big numbers.' },
+  { tab: 'overview', sel: '.nav-in', h: 'Build & manufacturing', p: 'This section of Cascabel product design & research covers how Santanero Uno gets from a box of parts to a flying drone. Seven tabs, each opening with one headline and a few big numbers.' },
   { tab: 'overview', sel: '.page:not([hidden]) .callout', h: 'Start with the answer', p: 'Every tab opens with the answer in one line. Read that first; the rest backs it up.' },
   { tab: 'overview', sel: '.page:not([hidden]) .kpis', h: 'The numbers that matter', p: 'POC and V1 route, landed cost against the €2,500 cap, hours for the first build, and when the last part arrives.' },
   { tab: 'overview', sel: '.page:not([hidden]) ol.pipe', h: 'The proposed path', p: 'Buy parts → frame shop → NL prep → ship a near-kit → final build in Aruba. Anything risky or tool-heavy happens in NL while Clifton is still there.' },
@@ -37,7 +37,7 @@ const S = [
   { tab: 'facilities', sel: '.page:not([hidden]) .grid2', h: 'Workshops near Delft', p: 'Where to cut, print and assemble. Recommended places are highlighted.' },
   { tab: 'reliability', sel: '.page:not([hidden]) ol.ladder', h: 'Test every unit', p: 'Five workshop tests before any flight, then the open risks and pass thresholds. Real flight acceptance happens in Aruba.' },
   { tab: 'sources', sel: '.page:not([hidden]) .hero .lede', h: 'Tags tell you how sure we are', p: 'est. = estimate, proposed = not yet agreed, unsure / unverified = not confirmed, conflict = sources disagree. Every source is listed on this tab.' },
-  { tab: null, sel: '.nav-tools', h: 'Back to the research site', p: 'This button takes you back to the main site (POC tab). Reopen this tutorial any time with Tutorial.' },
+  { tab: null, sel: '.nav-tools', h: 'Home and Design research', p: 'Home goes to the Cascabel product design & research page; Design research opens the sister section (market → drone design). Reopen this tutorial any time with Tutorial.' },
 ];
 let k = 0, els = null;
 const place = () => {

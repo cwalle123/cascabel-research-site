@@ -7,8 +7,8 @@ SITE=/home/claude/site; FINAL=/home/claude/final
 if [[ "${1:-}" == "--build" ]]; then
   python3 -I "$SITE/rd/apply.py" && (cd /home/claude && python3 -I site/build_site.py)
 fi
-cp "$FINAL/ABC_Drone_Box_Fit_Research.html" "$REPO/index.html"
-cp "$FINAL/version.json" "$REPO/version.json"   # written by build_site.py with the same version as the page
+cp "$FINAL/ABC_Drone_Box_Fit_Research.html" "$REPO/design/index.html"   # Design research section
+cp "$FINAL/version.json" "$REPO/design/version.json"; cp "$FINAL/version.json" "$REPO/version.json"   # root copy for old downloaded pages; written by build_site.py with the same version as the page
 touch "$REPO/.nojekyll"
 # source snapshot (small text files) so every change is tracked in git
 mkdir -p "$REPO/src/rd" "$REPO/src/r2" "$REPO/src/export"

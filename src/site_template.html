@@ -1,5 +1,5 @@
 <!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>Cascabel · ABC Drone Delivery — Market to POC</title>
+<title>Cascabel · Design research — island market to drone design</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans+Condensed:wght@500;600&family=IBM+Plex+Sans:wght@400;500;600&display=swap">
@@ -733,10 +733,11 @@ details.alt-tile[open] .body dl { grid-template-columns: 120px 1fr; max-width: 9
 @media (max-width: 700px) { #szChart { min-width: 720px } .szctl .szg { flex-wrap: wrap } }
 /*RD-CSS-END*/
 .btn.mfg-link{color:var(--accent);border-color:color-mix(in oklab,var(--accent) 45%,var(--line));text-decoration:none}.btn.mfg-link:hover{background:color-mix(in oklab,var(--accent) 12%,transparent)}.ov-mfg{display:flex;gap:14px 20px;align-items:center;justify-content:space-between;flex-wrap:wrap}.ov-mfg>div{flex:1 1 420px}.ov-mfg .btn{text-decoration:none}
+a.brand{color:inherit;text-decoration:none}a.brand:hover i{background:color-mix(in oklab,var(--accent) 18%,transparent)}
 </style></head>
 <body>
 <header class="nav"><div class="nav-in">
-  <div class="brand"><i>C</i>Cascabel · ABC drone</div>
+  <a class="brand" href="https://cwalle123.github.io/cascabel-research-site/" title="Cascabel product design and research home"><i>C</i>Cascabel · Design research</a>
   <nav class="tabs" role="tablist" aria-label="Sections">
     <button class="tab" role="tab" data-tab="overview"><b>00</b>Overview</button>
     <button class="tab" role="tab" data-tab="market"><b>01</b>Market</button>
@@ -747,7 +748,7 @@ details.alt-tile[open] .body dl { grid-template-columns: 120px 1fr; max-width: 9
     <button class="tab" role="tab" data-tab="alternatives"><b>06</b>Alternatives</button>
     <button class="tab" role="tab" data-tab="v1"><b>07</b>V1</button>
   </nav>
-  <div class="nav-tools"><span class="wn-wrap up-wrap"><button class="btn up-btn" id="upBtn" type="button" aria-expanded="false" aria-controls="upPanel" title="Check GitHub for a newer version of this site">Update<i class="wn-dot" id="upDot" hidden></i></button><div class="wn-panel up-panel" id="upPanel" role="dialog" aria-label="Site updates" hidden></div></span><span class="wn-wrap"><button class="btn" id="wnBtn" type="button" aria-expanded="false" aria-controls="wnPanel">What's new<i class="wn-dot" id="wnDot" hidden></i></button><div class="wn-panel" id="wnPanel" role="dialog" aria-label="Recent changes" hidden></div></span><a class="btn mfg-link" href="https://cwalle123.github.io/cascabel-research-site/manufacturing/" title="Build routes and manufacturing research (separate page)">Build routes <span aria-hidden="true">&#8599;</span></a><button class="btn primary" id="tourBtn" type="button">Tutorial</button></div>
+  <div class="nav-tools"><span class="wn-wrap up-wrap"><button class="btn up-btn" id="upBtn" type="button" aria-expanded="false" aria-controls="upPanel" title="Check GitHub for a newer version of this site">Update<i class="wn-dot" id="upDot" hidden></i></button><div class="wn-panel up-panel" id="upPanel" role="dialog" aria-label="Site updates" hidden></div></span><span class="wn-wrap"><button class="btn" id="wnBtn" type="button" aria-expanded="false" aria-controls="wnPanel">What's new<i class="wn-dot" id="wnDot" hidden></i></button><div class="wn-panel" id="wnPanel" role="dialog" aria-label="Recent changes" hidden></div></span><a class="btn mfg-link" href="https://cwalle123.github.io/cascabel-research-site/build/" title="Build and manufacturing: from parts to a flying Santanero Uno (separate section)">Build &amp; manufacturing <span aria-hidden="true">&#8599;</span></a><button class="btn primary" id="tourBtn" type="button">Tutorial</button></div>
 </div></header>
 
 <main>
@@ -762,7 +763,7 @@ details.alt-tile[open] .body dl { grid-template-columns: 120px 1fr; max-width: 9
     <div class="callout"><b>Answer in one line.</b> <span id="ovAnswer"></span></div>
   </div>
   <div class="kpis" id="ovKpis"></div>
-  <div class="callout ov-mfg" id="ovBuildRoutes"><div><b>Build routes and manufacturing.</b> How Santanero Uno gets from a box of parts to a flying drone: six build routes compared, suppliers, workshops near Delft, the 13-step build and a test ladder. A separate page with its own tutorial.</div><a class="btn primary" href="https://cwalle123.github.io/cascabel-research-site/manufacturing/">Open build routes &#8599;</a></div>
+  <div class="callout ov-mfg" id="ovBuildRoutes"><div><b>Build &amp; manufacturing (separate section).</b> How Santanero Uno gets from a box of parts to a flying drone: six build routes compared, suppliers, workshops near Delft, the 13-step build and a test ladder. A separate page with its own tutorial.</div><a class="btn primary" href="https://cwalle123.github.io/cascabel-research-site/build/">Open Build &amp; manufacturing &#8599;</a></div>
   <section class="block">
     <div class="bh"><h2>The workflow</h2><p>Each step feeds the next. Click a step to open it.</p></div>
     <div class="flow" id="flow"></div>
@@ -1165,7 +1166,7 @@ details.alt-tile[open] .body dl { grid-template-columns: 120px 1fr; max-width: 9
   </section></div></details>
   <section class="block" id="p-next">
     <div class="bh"><h2>Next steps</h2><p>What must be true before the POC flies deliveries.</p></div>
-    <div class="rd-callout" id="buildRoutesLink" style="margin-bottom:12px"><b>Build routes and manufacturing (13 Dec).</b> Separate research page: alternatives to in-house assembly (kits, outsourced carbon plates and prints, contract assembly, hybrid), NL workshops, quick tests before shipping, and the open question of building in NL or on Aruba. It feeds the frame and build decisions here. <span style="display:block;margin-top:12px"><a class="btn primary" style="text-decoration:none" href="https://cwalle123.github.io/cascabel-research-site/manufacturing/">Open build routes &#8599;</a></span></div>
+    <div class="rd-callout" id="buildRoutesLink" style="margin-bottom:12px"><b>Build routes and manufacturing (13 Dec).</b> Separate research page: alternatives to in-house assembly (kits, outsourced carbon plates and prints, contract assembly, hybrid), NL workshops, quick tests before shipping, and the open question of building in NL or on Aruba. It feeds the frame and build decisions here. <span style="display:block;margin-top:12px"><a class="btn primary" style="text-decoration:none" href="https://cwalle123.github.io/cascabel-research-site/build/">Open Build &amp; manufacturing &#8599;</a></span></div>
     <div class="grid3">
       <div class="card"><span class="label">Build (route L2)</span><ul class="sub tidy"><li>Go through Santanero Uno's 'Before you order' checklist (parts sheet or the exported ordering guide), then order all parts to the Netherlands on one day, longest lead time first, plus the DOGCOM 6S 12 Ah test pack (iFlight EU, €143.91); all parts in about 5 working days</li><li>Assemble and test-fly in NL; ship the drone without battery by PostNL</li><li>Order 2× Turnigy 6S 16 Ah from HobbyKing US to the Miami forwarder → Amerijet DG to Aruba (P2: 2× CNHL 6S 12 Ah)</li><li>On Aruba: plug in the pack, hover check, then the validation flights</li><li>Keep the X650 as test bed for software and swap trials</li></ul></div>
       <div class="card"><span class="label">Validate</span><ul class="sub tidy"><li>Flight time at 0, 0.54, 2.0 and 2.5 kg</li><li>Wind tests at 27 and 40 km/h (7.5 / 11.1 m/s)</li><li>Heat soak at 35–45 °C, salt exposure</li><li>Manual swap time and pack temperature after a cycle</li><li>Skid gear drop test at 2.5 kg; box off and on by hand</li><li>Motor-cut termination and return-home drills</li></ul></div>
@@ -1570,7 +1571,7 @@ function show(tab, anchor) {
 document.querySelectorAll(".tab").forEach(b => b.addEventListener("click", () => show(b.dataset.tab)));
 // ---- Update: checks GitHub Pages for a newer build; one click gets it ----
 const BUILD = /*__BUILD__*/{ "version": "dev", "built": "" };
-const PAGES_URL = "https://cwalle123.github.io/cascabel-research-site/";
+const PAGES_URL = "https://cwalle123.github.io/cascabel-research-site/design/";
 (function initUpdate() {
   const btn = $("upBtn"), panel = $("upPanel"), dot = $("upDot"); if (!btn || !panel) return;
   const info = $("buildInfo"); if (info) info.textContent = `Version ${BUILD.version}${BUILD.built ? " · built " + BUILD.built.replace("T", " ").replace(/:\d\dZ$/, " UTC") : ""}.`;
@@ -1617,6 +1618,7 @@ const PAGES_URL = "https://cwalle123.github.io/cascabel-research-site/";
 // ---- What's new: recent changes with jump links ----
 const WN_VERSION = "2026-12-07n";
 const WHATS_NEW = [
+  { d: "13 Dec 2026", h: "14:00", t: "Site split: Design research + Build & manufacturing, with a home page", x: "The site root is now a home page for Cascabel product design and research, with one button per section. This site is now Design research (island market to drone design) at /design/; the build page is Build & manufacturing (parts to a flying Santanero Uno) at /build/. The brand in the top bar takes you home.", tab: "overview" },
   { d: "13 Dec 2026", h: "13:40", t: "Build routes page: linked from every tab, new look and a tutorial", x: "The build routes and manufacturing page now has a Build routes button in the top bar on every tab and a card on the Overview. The page itself was redesigned to match this site (big headline, answer in one line, key numbers, tables and folds) and has its own tutorial.", tab: "poc", a: "p-next" },
   { d: "13 Dec 2026", h: "12:50", t: "New page: build routes and manufacturing", x: "A separate research page on how to build Santanero Uno: alternatives to in-house assembly (ARF kits, outsourced carbon plates and 3D prints, contract assembly, hybrid), Dutch workshops, quick tests before shipping and the NL-vs-Aruba build question. Proposed: do the risky work in NL (plates, power wiring, PX4 flash, bench test) and ship a near-kit. Linked from POC → Next steps.", tab: "poc", a: "p-next" },
   { d: "13 Dec 2026", h: "14:00", t: "Camera moved ahead of the box, cheaper parts check", x: "Santanero Uno: the 40 cm box sticks out 50 mm past the plate nose, so the camera at the nose would have seen mostly the box lid (~75–85% of the picture). It now sits on a carbon strip ~80 mm ahead of the plate (0% blocked, €0, +5 g). Parts re-checked for cheaper equal parts in stock with ≤10 working days delivery: the 12C flight pack is sold out, so the same-size 20C pack (USD 147.99, 160 g lighter each) replaces it; a Micro M10 GPS (−€18) and the LTE stick from Galaxus (−€4) save ~€22, a Pi Zero 2 W ~€13 more if in stock. Motors, ESCs, props and frame stay: nothing cheaper is as strong. Notes sit under each part in the parts list; totals change only once ordered (~€2,465 landed if switched). Ordered Mon 14 Dec, all drone parts reach NL by ~Mon 21 Dec (carbon sheet last), flight packs reach Miami ~22–23 Dec." },

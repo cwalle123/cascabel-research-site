@@ -1,18 +1,28 @@
-# Cascabel ABC drone research site
+# Cascabel product design & research
 
-Research site for Cascabel's delivery drone on Aruba, Curaçao and Bonaire: market → requirements → concepts → sensitivity → POC (P2) → Alternatives (autonomy variants) → V1.
+Home page plus two sections for Cascabel's delivery drone on Aruba, Curaçao and Bonaire.
 
 **Live:** https://cwalle123.github.io/cascabel-research-site/ (GitHub Pages, branch `main`, folder `/`).
+
+| Section | URL | Route |
+|---|---|---|
+| Home | `/` | One button per section, how they connect, latest updates |
+| **Design research** | `/design/` | Island market → requirements → concepts → sensitivity → POC → Alternatives → V1 |
+| **Build & manufacturing** | `/build/` | Parts → a flying Santanero Uno: build plan, routes, suppliers, workshops, testing (own tutorial) |
+
+Old links still work: `/#poc` etc. forward to `/design/#poc`, and `/manufacturing/` forwards to `/build/`.
+The repo keeps its name on purpose: renaming it would change the Pages address and break saved links and the Update button in downloaded copies.
 
 ## What is in this repo
 | Path | What |
 |---|---|
-| `index.html` | The whole site in one standalone file (data, 3D, map, exports embedded). Works offline too. |
-| `manufacturing/index.html` | Separate page: build routes and manufacturing research for Santanero Uno (6 build routes, suppliers, workshops near Delft, 13-step build, test ladder), with its own tutorial. Linked from the top bar (**Build routes ↗**) on every tab, the Overview and POC → Next steps. Built by `python3 src/manufacturing/build.py` (content in `build.py`, styles in `style.css`, tabs + tutorial in `app.js`, links in `sources.json`). |
-| `version.json` | `{version, built, notes}` of the current build. The site's **Update** button reads this. |
-| `.nojekyll` | Serve files as-is on Pages. |
-| `src/` | Source snapshot: template, build script, redesign layer (`rd/`), design data and cards (`r2/`), export generator (`export/`). |
-| `scripts/publish.sh` | Copies the latest build and sources into this repo. |
+| `index.html` | Home page. Built by `python3 src/home/build.py`. |
+| `design/index.html` | Design research: the whole section in one standalone file (data, 3D, map, exports embedded). Works offline too. |
+| `design/version.json`, `version.json` | `{version, built, notes}` of the current Design research build; the **Update** button reads it (root copy for older downloaded pages). |
+| `build/index.html` | Build & manufacturing. Built by `python3 src/build/build.py` (content in `build.py`, styles `style.css`, tabs + tutorial `app.js`, links `sources.json`). |
+| `manufacturing/index.html` | Redirect to `/build/`. |
+| `src/` | Sources: Design research template, build script, redesign layer (`rd/`), design data and cards (`r2/`), export generator (`export/`); `build/` and `home/` generators. |
+| `scripts/publish.sh` | Copies the latest Design research build and sources into this repo. |
 
 ## How the Update button works
 Each build gets a version like `2026.12.07-1827-b666d7` and a UTC build time, embedded in the page and written to `version.json`.

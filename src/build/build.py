@@ -1,11 +1,12 @@
 #!/usr/bin/env python3
-"""Builds manufacturing/index.html (build routes + manufacturing research for Santanero Uno).
-Same design system as the main research site. Run: python3 src/manufacturing/build.py"""
+"""Builds build/index.html — Build & manufacturing: from parts to a flying Santanero Uno.
+Same design system as the main research site. Run: python3 src/build/build.py (writes build/index.html)"""
 import json, html, os
 
 ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
-MAIN = "https://cwalle123.github.io/cascabel-research-site/"
-SRC = json.load(open(os.path.join(ROOT, "src/manufacturing/sources.json"), encoding="utf-8"))
+HOME = "https://cwalle123.github.io/cascabel-research-site/"
+MAIN = HOME + "design/"
+SRC = json.load(open(os.path.join(ROOT, "src/build/sources.json"), encoding="utf-8"))
 
 TAGS = {"est": "est.", "proposed": "proposed", "unsure": "unsure", "conflict": "conflict",
         "unverified": "unverified", "recall": "recall", "poc": "POC pick", "v1": "V1 pick",
@@ -79,8 +80,8 @@ actions = ["Get plate-cutting quotes this week (Refitech, Xometry) and compare w
 actions_html = '<ol class="todo">' + "".join(f"<li><span>{T(x)}</span></li>" for x in actions) + "</ol>"
 
 overview = f'''<div class="page" data-page="overview">
-{hero("00", "Build routes · Santanero Uno · 13 Dec 2026", "Do the risky work in NL. Ship Derwin a near-kit.",
-      "Santanero Uno (the Cascabel POC, Quad 20\") is most likely built solo in Aruba. This page compares six ways to get from parts to a flying drone — from fully DIY to contract assembly — and lists the workshops, suppliers and tests that make the build reliable. It feeds the frame and build decisions on the main research site.",
+{hero("00", "Build &amp; manufacturing · Santanero Uno · 13 Dec 2026", "Do the risky work in NL. Ship Derwin a near-kit.",
+      "Santanero Uno (the Cascabel POC, Quad 20\") is most likely built solo in Aruba. This page compares six ways to get from parts to a flying drone — from fully DIY to contract assembly — and lists the workshops, suppliers and tests that make the build reliable. It takes the drone chosen in Design research and works out how to build it.",
       "For the POC, outsource or pre-cut the carbon plates, pre-wire the power and pre-flash PX4 in NL, then ship subassemblies (route 4) {proposed}; for V1 at 5–20 units, outsource frame + harness and keep integration in-house (route 6).")}
 {kpis([("POC route", "Route 4", "outsourced plates + prints, NL prep", True), ("V1 route", "Route 6", "hybrid: plates + harness/PDB", False),
        ("Landed cost", "€2,485", "€15 under the €2,500 cap", False), ("First build", "54.5 h", "~6–7 days for 2 people {est}", False),
@@ -287,24 +288,24 @@ TABS = [("overview", "00", "Overview"), ("plan", "01", "Build plan"), ("routes",
         ("facilities", "04", "Workshops"), ("reliability", "05", "Testing"), ("sources", "06", "Sources")]
 tabs_html = "".join(f'<button class="tab" role="tab" data-tab="{k}" aria-selected="false"><b>{n}</b>{l}</button>' for k, n, l in TABS)
 
-CSS = open(os.path.join(ROOT, "src/manufacturing/style.css"), encoding="utf-8").read()
-JS = open(os.path.join(ROOT, "src/manufacturing/app.js"), encoding="utf-8").read()
+CSS = open(os.path.join(ROOT, "src/build/style.css"), encoding="utf-8").read()
+JS = open(os.path.join(ROOT, "src/build/app.js"), encoding="utf-8").read()
 
 page = f'''<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>Cascabel · Build routes and manufacturing — Santanero Uno</title>
+<title>Cascabel · Build &amp; manufacturing — parts to a flying Santanero Uno</title>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans+Condensed:wght@500;600&family=IBM+Plex+Sans:wght@400;500;600&display=swap">
 <style>{CSS}</style></head><body>
 <header class="nav"><div class="nav-in">
-  <a class="brand" href="{MAIN}" title="Back to the research site"><i>C</i>Cascabel · Build routes</a>
+  <a class="brand" href="{HOME}" title="Cascabel product design and research home"><i>C</i>Cascabel · Build &amp; manufacturing</a>
   <nav class="tabs" role="tablist" aria-label="Sections">{tabs_html}</nav>
-  <div class="nav-tools"><button class="btn" id="tourBtn" type="button">Tutorial</button><a class="btn primary" href="{MAIN}#poc">&larr; Research site</a></div>
+  <div class="nav-tools"><button class="btn" id="tourBtn" type="button">Tutorial</button><a class="btn" href="{HOME}">Home</a><a class="btn primary" href="{MAIN}#poc">Design research &#8599;</a></div>
 </div></header>
 <main>
 {overview}{plan}{routes_page}{suppliers}{workshops}{testing}{sources}
 </main>
-<footer>Part of the <a href="{MAIN}">Cascabel ABC drone research site</a> · linked from POC → Next steps · research of 13 Dec 2026, estimates tagged.</footer>
+<footer><a href="{HOME}">Cascabel product design &amp; research</a> · sister section: <a href="{MAIN}">Design research</a> (island market to drone design) · research of 13 Dec 2026, estimates tagged.</footer>
 <script>{JS}</script>
 </body></html>'''
-open(os.path.join(ROOT, "manufacturing/index.html"), "w", encoding="utf-8").write(page)
-print("wrote manufacturing/index.html", len(page.encode()))
+open(os.path.join(ROOT, "build/index.html"), "w", encoding="utf-8").write(page)
+print("wrote build/index.html", len(page.encode()))

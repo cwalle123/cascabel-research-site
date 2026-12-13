@@ -1,0 +1,89 @@
+#!/usr/bin/env python3
+"""Builds the home page (index.html at the repo root): Cascabel product design & research, with one
+button per section. Same design system as both sections. Run: python3 src/home/build.py"""
+import os
+ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+HOME = "https://cwalle123.github.io/cascabel-research-site/"
+CSS = open(os.path.join(ROOT, "src/build/style.css"), encoding="utf-8").read()
+
+sections = [
+    ("01", "design/", "Design research", "Island market → drone design",
+     "Which drone Cascabel should fly, from what island stores sell to a costed design under the €2,500 cap.",
+     ["Market: 51,653 products, 1,404 serviceable businesses", "Requirements and 24,476 compared concepts", "Sensitivity, POC pick and autonomy alternatives", "V1 top 3 with parts lists and Word/PDF exports"],
+     [("95.2%", "of purchases fit 2 kg"), ("€2,485", "Santanero Uno, landed"), ("€3,996+", "V1 drones")]),
+    ("02", "build/", "Build &amp; manufacturing", "Parts → a flying Santanero Uno",
+     "How the chosen drone gets built and tested: six build routes, suppliers, workshops near Delft and a test ladder.",
+     ["Build plan: 13 steps, parts by supplier, arrival dates", "Six build routes compared, POC and V1 picks", "Suppliers, workshops near Delft and Rotterdam", "Test ladder, metrics and open risks"],
+     [("Route 4", "POC: outsourced plates"), ("54.5 h", "first build"), ("~21 Dec", "last part arrives")]),
+]
+cards = "".join(f'''<a class="card route" href="{HOME}{path}">
+  <div class="row"><span class="step-no">{no}</span><span class="label">{route}</span></div>
+  <h2>{name}</h2><p class="sub big">{what}</p>
+  <ul class="tidy">{"".join(f"<li>{x}</li>" for x in items)}</ul>
+  <div class="mini">{"".join(f"<div><b>{v}</b><span>{l}</span></div>" for v, l in nums)}</div>
+  <span class="btn primary go">Open {name} &rarr;</span></a>''' for no, path, name, route, what, items, nums in sections)
+
+chain = [("design", "Island market"), ("design", "Requirements"), ("design", "Concepts"), ("design", "POC pick"),
+         ("build", "Build route"), ("build", "Build + bench tests"), ("build", "First flights in Aruba")]
+chain_html = '<ol class="chain">' + "".join(f'<li class="{s}"><span class="label">{"Design research" if s == "design" else "Build &amp; manufacturing"}</span><b>{h}</b></li>' for s, h in chain) + "</ol>"
+
+news = [("13 Dec", "build/", "Build &amp; manufacturing", "New section: build routes, suppliers, workshops, test ladder, with its own tutorial"),
+        ("13 Dec", "design/#poc", "Design research", "Camera moved ahead of the box; cheaper-parts check"),
+        ("12 Dec", "design/#poc", "Design research", "Santanero Uno gets a live camera over 4G (€2,485 landed)"),
+        ("12 Dec", "design/#alternatives", "Design research", "Alternatives tab: semi- and fully autonomous POC variants")]
+news_html = '<ol class="todo news">' + "".join(f'<li><span><span class="mono dim">{d}</span> · <a href="{HOME}{u}">{s}</a> — {t}</span></li>' for d, u, s, t in news) + "</ol>"
+
+EXTRA = """
+a.card.route{color:var(--ink);text-decoration:none;gap:14px;padding:26px;transition:border-color .15s,transform .15s}
+a.card.route:hover{border-color:color-mix(in oklab,var(--accent) 60%,var(--line));transform:translateY(-2px)}
+a.card.route:hover .go{background:var(--accent);color:var(--on-accent)}
+a.card.route h2{font-size:clamp(26px,2.6vw,34px)}
+a.card.route .label{color:var(--accent)}
+.sub.big{font-size:15.5px;line-height:1.5}
+.go{align-self:flex-start;margin-top:4px;padding:9px 14px;font-size:14px}
+.mini{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:1px;background:var(--line);border:1px solid var(--line);border-radius:var(--r);overflow:hidden}
+.mini div{background:var(--raised);padding:10px 12px;display:flex;flex-direction:column;gap:3px;min-width:0}
+.mini b{font:500 18px var(--mono);white-space:nowrap}
+.mini span{font-size:11.5px;color:var(--muted)}
+ol.chain{list-style:none;display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:6px}
+ol.chain li{background:var(--surface);border:1px solid var(--line);border-top:2px solid var(--accent);border-radius:var(--r);padding:10px 12px;display:flex;flex-direction:column;gap:4px}
+ol.chain li.build{border-top-color:var(--heavy)}
+ol.chain li.build .label{color:var(--heavy)}
+ol.chain li .label{color:var(--accent);font-size:9.5px}
+ol.chain b{font:600 14.5px var(--display)}
+ol.news a{text-decoration:none}
+@media (max-width:1000px){ol.chain{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media (max-width:720px){a.card.route{padding:18px}}
+"""
+
+# Old links to the root (#poc, #alternatives …) belonged to the research site: forward them.
+JS = """{const t=['overview','market','requirements','concepts','sensitivity','poc','alternatives','v1','whatsnew'];
+const h=location.hash.slice(1).split(/[?&]/)[0];
+if(h&&(t.includes(h)||/^(p|m|r|c|s|a|v)-/.test(h)))location.replace('design/'+location.hash);}"""
+
+page = f'''<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Cascabel · Product design &amp; research</title>
+<script>{JS}</script>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans+Condensed:wght@500;600&family=IBM+Plex+Sans:wght@400;500;600&display=swap">
+<style>{CSS}{EXTRA}</style></head><body>
+<header class="nav"><div class="nav-in">
+  <a class="brand" href="{HOME}"><i>C</i>Cascabel · Product design &amp; research</a>
+  <div class="nav-tools"><a class="btn" href="{HOME}design/">Design research</a><a class="btn" href="{HOME}build/">Build &amp; manufacturing</a></div>
+</div></header>
+<main><div class="page">
+<div class="hero"><div>
+  <div class="kicker"><span class="step-no">00</span><span class="label">Home · Cascabel · 13 Dec 2026</span></div>
+  <h1>Cascabel product design &amp; research</h1>
+  <p class="lede">Everything behind Cascabel's delivery drone for Aruba, Curaçao and Bonaire, in two sections that follow two routes: from island market data to a drone design, and from a box of parts to a flying drone.</p></div>
+  <div class="callout"><b>Answer in one line.</b> The POC is <b>Santanero Uno</b> (Quad 20", 2.0 kg payload, ~28 min, 6.1 km radius, €2,485 landed). <b>Design research</b> explains why this drone; <b>Build &amp; manufacturing</b> explains how it gets built and tested.</div>
+</div>
+<section class="block"><div class="bh"><h2>Choose a section</h2><p>Each section has its own tabs and tutorial.</p></div>
+<div class="grid2">{cards}</div></section>
+<section class="block"><div class="bh"><h2>How they connect</h2><p>Design research ends with the POC pick; Build &amp; manufacturing picks up from there.</p></div>{chain_html}</section>
+<section class="block"><div class="bh"><h2>Latest updates</h2><p>Newest first. Each section's What's new has the full list.</p></div>{news_html}</section>
+</div></main>
+<footer>Cascabel · product design &amp; research for drone delivery on the ABC islands · <a href="https://github.com/cwalle123/cascabel-research-site">GitHub</a></footer>
+</body></html>'''
+open(os.path.join(ROOT, "index.html"), "w", encoding="utf-8").write(page)
+print("wrote index.html", len(page.encode()))
