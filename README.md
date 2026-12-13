@@ -1,6 +1,6 @@
-# Cascabel site: Home + Design research + Build & manufacturing
+# Cascabel site: Home + Design research + Build & manufacturing + Drone garage
 
-Home page (Cascabel · Home) plus two sections for Cascabel's delivery drone on Aruba, Curaçao and Bonaire.
+Home page (Cascabel · Home) plus three sections for Cascabel's delivery drone on Aruba, Curaçao and Bonaire.
 
 **Live:** https://cwalle123.github.io/cascabel-research-site/ (GitHub Pages, branch `main`, folder `/`).
 
@@ -9,6 +9,7 @@ Home page (Cascabel · Home) plus two sections for Cascabel's delivery drone on 
 | Home | `/` | One button per section, how they connect, latest updates |
 | **Design research** | `/design/` | Island market → requirements → concepts → sensitivity → POC → Alternatives → V1 |
 | **Build & manufacturing** | `/build/` | Parts → a flying Santanero Uno: build plan, routes, suppliers, workshops, testing (own tutorial) |
+| **Drone garage** | `/garage/` | 3D configurator: swap parts on Santanero Uno / P2 / V1, see cost, timeline and risks |
 
 Old links still work: `/#poc` etc. forward to `/design/#poc`, and `/manufacturing/` forwards to `/build/`.
 The repo keeps its name on purpose: renaming it would change the Pages address and break saved links and the Update button in downloaded copies.
@@ -20,6 +21,7 @@ The repo keeps its name on purpose: renaming it would change the Pages address a
 | `design/index.html` | Design research: the whole section in one standalone file (data, 3D, map, exports embedded). Works offline too. |
 | `design/version.json`, `version.json` | `{version, built, notes}` of the current Design research build; the **Update** button reads it (root copy for older downloaded pages). |
 | `build/index.html` | Build & manufacturing. Built by `python3 src/build/build.py` (content in `build.py`, styles `style.css`, tabs + tutorial `app.js`, links `sources.json`). |
+| `garage/index.html`, `garage/version.json` | Drone garage. Built by `python3 src/garage/build.py` (`app.html`, `scene.js`, `ui.js`, `update.js`, data in `src/garage/data/`); version copied from root `version.json`. |
 | `manufacturing/index.html` | Redirect to `/build/`. |
 | `src/` | Sources: Design research template, build script, redesign layer (`rd/`), design data and cards (`r2/`), export generator (`export/`); `build/` and `home/` generators. |
 | `scripts/publish.sh` | Copies the latest Design research build and sources into this repo. |

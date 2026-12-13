@@ -3,7 +3,7 @@
 <script>{const t=['overview','market','requirements','concepts','sensitivity','poc','alternatives','v1','whatsnew'];
 const h=location.hash.slice(1).split(/[?&]/)[0];
 if(h&&(t.includes(h)||/^(p|m|r|c|s|a|v)-/.test(h)))location.replace('design/'+location.hash);}
-{const V={"version": "2026.12.13-1438-03cd24", "built": "2026-12-13T14:38:00Z"},H="https://cwalle123.github.io/cascabel-research-site/";
+{const V={"version": "2026.12.13-2305-9698a9", "built": "2026-12-13T23:05:00Z"},H="https://cwalle123.github.io/cascabel-research-site/";
 const fresh=v=>document.querySelectorAll('a[href^="'+H+'"]').forEach(a=>{const u=new URL(a.href);u.searchParams.set("v",v);a.href=u.href;});
 const go=async()=>{try{const r=await fetch(H+"version.json?t="+Date.now(),{cache:"no-store"});if(!r.ok)return;const R=await r.json();
  if(!R.version)return;fresh(R.version);
@@ -223,19 +223,21 @@ ol.chain li.build .label{color:var(--heavy)}
 ol.chain li .label{color:var(--accent);font-size:9.5px}
 ol.chain b{font:600 14.5px var(--display)}
 ol.news a{text-decoration:none}
+.grid2{grid-template-columns:repeat(3,minmax(0,1fr))}
+@media (max-width:1100px){.grid2{grid-template-columns:1fr}}
 @media (max-width:1000px){ol.chain{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media (max-width:720px){a.card.route{padding:18px}}
 </style></head><body>
 <header class="nav"><div class="nav-in">
   <a class="brand" href="https://cwalle123.github.io/cascabel-research-site/"><i>C</i>Cascabel · Home</a>
-  <div class="nav-tools"><span class="up-wrap"><button class="btn up-btn" id="upBtn" type="button" aria-expanded="false" aria-controls="upPanel" title="Check for a newer version of every section, and see what's new">Update<i class="up-dot" id="upDot" hidden></i></button><div class="up-panel" id="upPanel" role="dialog" aria-label="Site updates" hidden></div><div class="up-panel wn-panel" id="wnPanel" role="dialog" aria-label="Recent changes" hidden></div></span><button class="btn" id="tourBtn" type="button">Tutorial</button><a class="btn" href="https://cwalle123.github.io/cascabel-research-site/design/">Design research</a><a class="btn" href="https://cwalle123.github.io/cascabel-research-site/build/">Build &amp; manufacturing</a></div>
+  <div class="nav-tools"><span class="up-wrap"><button class="btn up-btn" id="upBtn" type="button" aria-expanded="false" aria-controls="upPanel" title="Check for a newer version of every section, and see what's new">Update<i class="up-dot" id="upDot" hidden></i></button><div class="up-panel" id="upPanel" role="dialog" aria-label="Site updates" hidden></div><div class="up-panel wn-panel" id="wnPanel" role="dialog" aria-label="Recent changes" hidden></div></span><button class="btn" id="tourBtn" type="button">Tutorial</button><a class="btn" href="https://cwalle123.github.io/cascabel-research-site/design/">Design research</a><a class="btn" href="https://cwalle123.github.io/cascabel-research-site/build/">Build &amp; manufacturing</a><a class="btn" href="https://cwalle123.github.io/cascabel-research-site/garage/">Drone garage</a></div>
 </div></header>
 <main><div class="page">
 <div class="hero"><div>
   <div class="kicker"><span class="step-no">00</span><span class="label">Home · Santanero Uno · 13 Dec 2026</span></div>
   <h1>Cascabel drone: from research to first flight</h1>
-  <p class="lede">Everything behind Cascabel's delivery drone for Aruba, Curaçao and Bonaire, in two sections that follow two routes: from island market data to a drone design, and from a box of parts to a flying drone.</p></div>
-  <div class="callout"><b>Answer in one line.</b> The POC is <b>Santanero Uno</b> (Quad 20", 2.0 kg payload, ~28 min, 6.1 km radius, €2,485 landed). <b>Design research</b> explains why this drone; <b>Build &amp; manufacturing</b> explains how it gets built and tested.</div>
+  <p class="lede">Everything behind Cascabel's delivery drone for Aruba, Curaçao and Bonaire, in three sections: from island market data to a drone design, from a box of parts to a flying drone, and a 3D garage to try your own build.</p></div>
+  <div class="callout"><b>Answer in one line.</b> The POC is <b>Santanero Uno</b> (Quad 20", 2.0 kg payload, ~28 min, 6.1 km radius, €2,485 landed). <b>Design research</b> explains why this drone; <b>Build &amp; manufacturing</b> explains how it gets built and tested; the <b>Drone garage</b> lets you try other parts.</div>
 </div>
 <section class="block"><div class="bh"><h2>Choose a section</h2><p>Each section has its own tabs and tutorial.</p></div>
 <div class="grid2"><a class="card route" href="https://cwalle123.github.io/cascabel-research-site/design/">
@@ -248,13 +250,18 @@ ol.news a{text-decoration:none}
   <h2>Build &amp; manufacturing</h2><p class="sub big">How the chosen drone gets built and tested: six build routes, suppliers, workshops near Delft and a test ladder.</p>
   <ul class="tidy"><li>Build plan: 13 steps, parts by supplier, arrival dates</li><li>Six build routes compared, POC and V1 picks</li><li>Suppliers, workshops near Delft and Rotterdam</li><li>Test ladder, metrics and open risks</li></ul>
   <div class="mini"><div><b>Route 4</b><span>POC: outsourced plates</span></div><div><b>54.5 h</b><span>first build</span></div><div><b>~21 Dec</b><span>last part arrives</span></div></div>
-  <span class="btn primary go">Open Build &amp; manufacturing &rarr;</span></a></div></section>
+  <span class="btn primary go">Open Build &amp; manufacturing &rarr;</span></a><a class="card route" href="https://cwalle123.github.io/cascabel-research-site/garage/">
+  <div class="row"><span class="step-no">03</span><span class="label">Swap parts in 3D</span></div>
+  <h2>Drone garage</h2><p class="sub big">Build your own Santanero Uno: swap parts in 3D, see cost, timeline and risks.</p>
+  <ul class="tidy"><li>3D drone you can reconfigure part by part</li><li>Live cost and timeline for every loadout</li><li>Risks that change with your choices</li><li>Presets from stock to full autonomy</li></ul>
+  <div class="mini"><div><b>3</b><span>frames: P1, P2, V1</span></div><div><b>15</b><span>part slots</span></div><div><b>5</b><span>presets</span></div></div>
+  <span class="btn primary go">Open Drone garage &rarr;</span></a></div></section>
 <section class="block"><div class="bh"><h2>How they connect</h2><p>Design research ends with the POC pick; Build &amp; manufacturing picks up from there.</p></div><ol class="chain"><li class="design"><span class="label">Design research</span><b>Island market</b></li><li class="design"><span class="label">Design research</span><b>Requirements</b></li><li class="design"><span class="label">Design research</span><b>Concepts</b></li><li class="design"><span class="label">Design research</span><b>POC pick</b></li><li class="build"><span class="label">Build &amp; manufacturing</span><b>Build route</b></li><li class="build"><span class="label">Build &amp; manufacturing</span><b>Build + bench tests</b></li><li class="build"><span class="label">Build &amp; manufacturing</span><b>First flights in Aruba</b></li></ol></section>
-<details class="more"><summary>Latest updates<span class="hint">4 changes · newest first</span></summary><div class="in"><ol class="todo news"><li><span><span class="mono dim">13 Dec</span> · <a href="https://cwalle123.github.io/cascabel-research-site/build/">Build &amp; manufacturing</a> — New section: build routes, suppliers, workshops, test ladder, with its own tutorial</span></li><li><span><span class="mono dim">13 Dec</span> · <a href="https://cwalle123.github.io/cascabel-research-site/design/#poc">Design research</a> — Camera moved ahead of the box; cheaper-parts check</span></li><li><span><span class="mono dim">12 Dec</span> · <a href="https://cwalle123.github.io/cascabel-research-site/design/#poc">Design research</a> — Santanero Uno gets a live camera over 4G (€2,485 landed)</span></li><li><span><span class="mono dim">12 Dec</span> · <a href="https://cwalle123.github.io/cascabel-research-site/design/#alternatives">Design research</a> — Alternatives tab: semi- and fully autonomous POC variants</span></li></ol><p class="sub">Full list: Update → What's new, here or in each section.</p></div></details>
+<details class="more"><summary>Latest updates<span class="hint">5 changes · newest first</span></summary><div class="in"><ol class="todo news"><li><span><span class="mono dim">14 Dec</span> · <a href="https://cwalle123.github.io/cascabel-research-site/garage/">Drone garage</a> — New section: build your own Santanero Uno in 3D, with cost, timeline and risks</span></li><li><span><span class="mono dim">13 Dec</span> · <a href="https://cwalle123.github.io/cascabel-research-site/build/">Build &amp; manufacturing</a> — New section: build routes, suppliers, workshops, test ladder, with its own tutorial</span></li><li><span><span class="mono dim">13 Dec</span> · <a href="https://cwalle123.github.io/cascabel-research-site/design/#poc">Design research</a> — Camera moved ahead of the box; cheaper-parts check</span></li><li><span><span class="mono dim">12 Dec</span> · <a href="https://cwalle123.github.io/cascabel-research-site/design/#poc">Design research</a> — Santanero Uno gets a live camera over 4G (€2,485 landed)</span></li><li><span><span class="mono dim">12 Dec</span> · <a href="https://cwalle123.github.io/cascabel-research-site/design/#alternatives">Design research</a> — Alternatives tab: semi- and fully autonomous POC variants</span></li></ol><p class="sub">Full list: Update → What's new, here or in each section.</p></div></details>
 </div></main>
-<script>const BUILD = {"version": "2026.12.13-1438-03cd24", "built": "2026-12-13T14:38:00Z"};
+<script>const BUILD = {"version": "2026.12.13-2305-9698a9", "built": "2026-12-13T23:05:00Z"};
 window.UP_PATH = "";
-const WHATS_NEW = [{"d": "13 Dec 2026", "h": "15:00", "s": "Home", "t": "Home tutorial", "x": "A short 5-step tutorial on Home: the two routes, how they connect, Update.", "url": ""}, {"d": "13 Dec 2026", "h": "14:55", "s": "Home", "t": "Update button on Home; latest updates folded", "x": "Home has the same Update panel as both sections. Latest updates is a closed fold.", "url": ""}, {"d": "13 Dec 2026", "h": "14:50", "s": "Whole site", "t": "One Update for every section", "x": "Update refreshes Home, Design research and Build & manufacturing at once; What's new sits inside the Update panel.", "url": ""}, {"d": "13 Dec 2026", "h": "14:00", "s": "Whole site", "t": "Site split: Home + two sections", "x": "Design research at /design/, Build & manufacturing at /build/. Old links forward.", "url": ""}, {"d": "13 Dec 2026", "h": "13:40", "s": "Build & manufacturing", "t": "Build routes redesign and tutorial", "x": "Six build routes, suppliers, workshops, 13-step build, test ladder.", "url": "build/"}, {"d": "13 Dec 2026", "h": "14:00", "s": "Design research", "t": "Camera moved ahead of the box; cheaper-parts check", "x": "Santanero Uno camera view clear; ~€22 firm savings.", "url": "design/#poc"}, {"d": "12 Dec 2026", "h": "23:50", "s": "Design research", "t": "Santanero Uno gets a live camera", "x": "OV5647 on the Pi, video over 4G; €2,485 landed.", "url": "design/#poc"}, {"d": "12 Dec 2026", "h": "16:12", "s": "Design research", "t": "Alternatives tab", "x": "Semi- and fully autonomous POC variants.", "url": "design/#alternatives"}];
+const WHATS_NEW = [{"d": "13 Dec 2026", "h": "15:00", "s": "Home", "t": "Home tutorial", "x": "A short 5-step tutorial on Home: the two routes, how they connect, Update.", "url": ""}, {"d": "13 Dec 2026", "h": "14:55", "s": "Home", "t": "Update button on Home; latest updates folded", "x": "Home has the same Update panel as both sections. Latest updates is a closed fold.", "url": ""}, {"d": "14 Dec 2026", "h": "00:20", "s": "Drone garage", "t": "New section: Drone garage", "x": "Swap Santanero Uno parts in 3D (battery swap, docks, cameras, autonomy) and see cost, timeline and risks live.", "url": "garage/"}, {"d": "13 Dec 2026", "h": "14:50", "s": "Whole site", "t": "One Update for every section", "x": "Update refreshes Home, Design research and Build & manufacturing at once; What's new sits inside the Update panel.", "url": ""}, {"d": "13 Dec 2026", "h": "14:00", "s": "Whole site", "t": "Site split: Home + two sections", "x": "Design research at /design/, Build & manufacturing at /build/. Old links forward.", "url": ""}, {"d": "13 Dec 2026", "h": "13:40", "s": "Build & manufacturing", "t": "Build routes redesign and tutorial", "x": "Six build routes, suppliers, workshops, 13-step build, test ladder.", "url": "build/"}, {"d": "13 Dec 2026", "h": "14:00", "s": "Design research", "t": "Camera moved ahead of the box; cheaper-parts check", "x": "Santanero Uno camera view clear; ~€22 firm savings.", "url": "design/#poc"}, {"d": "12 Dec 2026", "h": "23:50", "s": "Design research", "t": "Santanero Uno gets a live camera", "x": "OV5647 on the Pi, video over 4G; €2,485 landed.", "url": "design/#poc"}, {"d": "12 Dec 2026", "h": "16:12", "s": "Design research", "t": "Alternatives tab", "x": "Semi- and fully autonomous POC variants.", "url": "design/#alternatives"}];
 // ── Update (site-wide) + What's new, same behaviour as Design research ──
 (() => {
   const $ = id => document.getElementById(id);
@@ -269,7 +276,7 @@ const WHATS_NEW = [{"d": "13 Dec 2026", "h": "15:00", "s": "Home", "t": "Home tu
   let remote = null, busy = false, timer = 0;
   const newer = r => !!(r && r.built && BUILD.built && r.built > BUILD.built && r.version !== BUILD.version);
   const fresh = v => document.querySelectorAll(`a[href^="${HOME}"]`).forEach(a => { const u = new URL(a.href); u.searchParams.set('v', v); a.href = u.href; });
-  const warm = () => Promise.allSettled(['', 'design/', 'build/', 'version.json'].map(p => fetch(SITE + p, { cache: 'reload' })));
+  const warm = () => Promise.allSettled(['', 'design/', 'build/', 'garage/', 'version.json'].map(p => fetch(SITE + p, { cache: 'reload' })));
   const close = () => { panel.hidden = true; wn.hidden = true; btn.setAttribute('aria-expanded', 'false'); };
   const open = el => { panel.hidden = el !== panel; wn.hidden = el !== wn; btn.setAttribute('aria-expanded', 'true'); };
   const WN = `<button class="btn up-wn" type="button" data-up="wn">What's new<\/button>`;
@@ -317,6 +324,7 @@ const WHATS_NEW = [{"d": "13 Dec 2026", "h": "15:00", "s": "Home", "t": "Home tu
     { sel: '.hero', h: 'Start here', p: 'Home links the two parts of the Cascabel drone work. The one-line answer says which drone we build and where to find why and how.' },
     { sel: 'a.card.route[href*="design/"]', h: 'Route 1: Design research', p: 'Island market → drone design. What island stores sell, what the drone must carry, 24,476 compared concepts, the POC pick (Santanero Uno) and V1.' },
     { sel: 'a.card.route[href*="build/"]', h: 'Route 2: Build & manufacturing', p: 'Parts → a flying Santanero Uno. The 13-step build, six build routes, suppliers, workshops near Delft and the test ladder.' },
+    { sel: 'a.card.route[href*="garage/"]', h: 'Drone garage', p: 'Build your own Santanero Uno: swap parts in 3D and see cost, timeline and risks change.' },
     { sel: 'ol.chain', h: 'How they connect', p: 'Design research ends with the POC pick; Build & manufacturing takes that drone and works out how to build and test it.' },
     { sel: '.nav-tools', h: 'Update and sections', p: 'Update refreshes every section at once (What\'s new is inside it). The section buttons open each route; each has its own tabs and tutorial, and Home brings you back.' },
   ];
@@ -365,5 +373,5 @@ const WHATS_NEW = [{"d": "13 Dec 2026", "h": "15:00", "s": "Home", "t": "Home tu
   if (!seen && !/[?&]notour/.test(location.search)) setTimeout(open, 500);
 })();
 </script>
-<footer>Cascabel · drone delivery on the ABC islands · version 2026.12.13-1438-03cd24 · <a href="https://github.com/cwalle123/cascabel-research-site">GitHub</a></footer>
+<footer>Cascabel · drone delivery on the ABC islands · version 2026.12.13-2305-9698a9 · <a href="https://github.com/cwalle123/cascabel-research-site">GitHub</a></footer>
 </body></html>

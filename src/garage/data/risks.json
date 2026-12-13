@@ -1,0 +1,826 @@
+[
+ {
+  "id": "bird_strike",
+  "name": "Bird strike / bird attack",
+  "category": "Environment",
+  "likelihood": 4,
+  "severity": 4,
+  "phase": [
+   "flight"
+  ],
+  "what": "Frigatebird, pelican or gull hits a prop or arm, or mobs the slow underslung box; prop breaks, quad has no motor redundancy and falls.",
+  "example": "Ravens repeatedly attacked Wing delivery drones in Canberra (2022-23); eagles take down drones.",
+  "mitigations": [
+   "Avoid dawn/dusk and known roost or coast bird zones",
+   "Route above 40 m AGL, away from nesting areas",
+   "Prop guards not feasible; carry spare props, log strikes"
+  ],
+  "mitigation_cost_eur": 0,
+  "option_ids": [],
+  "viz": "bird"
+ },
+ {
+  "id": "shot_at",
+  "name": "Drone shot at or hit by thrown object",
+  "category": "Hostile action",
+  "likelihood": 2,
+  "severity": 5,
+  "phase": [
+   "flight",
+   "landing"
+  ],
+  "what": "Person fires airgun or throws stones at the 9.4 kg drone; damaged prop or arm leads to uncontrolled fall onto people or property.",
+  "example": "Drones are shot at in the US and Europe; Wing drones were pelted in some trial suburbs.",
+  "mitigations": [
+   "Fly above 50 m on public stretches, avoid hostile areas",
+   "Keep route and times low-profile; inform police",
+   "Remote-ID and clear marking so owner is traceable"
+  ],
+  "mitigation_cost_eur": 0,
+  "option_ids": [],
+  "viz": "bullet"
+ },
+ {
+  "id": "vandalism",
+  "name": "Vandalism or tampering at landing",
+  "category": "Hostile action",
+  "likelihood": 3,
+  "severity": 3,
+  "phase": [
+   "landing",
+   "dock"
+  ],
+  "what": "Bystanders kick, tamper with or rip the box or release pin while the drone sits on the ground, damaging the release or tripping a bad state.",
+  "example": "Delivery robots are routinely kicked and tipped over by passers-by.",
+  "mitigations": [
+   "Short ground time, take-off right after drop",
+   "Camera clip on landing, upload to log",
+   "Landing only at partner-controlled private spot"
+  ],
+  "mitigation_cost_eur": 40,
+  "option_ids": [],
+  "viz": "thief"
+ },
+ {
+  "id": "theft_drone",
+  "name": "Theft of drone in flight or at drop point",
+  "category": "Hostile action",
+  "likelihood": 2,
+  "severity": 4,
+  "phase": [
+   "landing",
+   "ground"
+  ],
+  "what": "Someone grabs the drone at the drop point or after a forced landing; GPS tracker only works while LTE and power are alive.",
+  "example": "Drone snatching reported at food-delivery pilots; downed drones are often picked up.",
+  "mitigations": [
+   "Independent LTE/GPS tracker with own battery",
+   "Staff-attended drop zone only, no unattended landing",
+   "Engrave and register serial, report to DCA/police"
+  ],
+  "mitigation_cost_eur": 60,
+  "option_ids": [],
+  "viz": "thief"
+ },
+ {
+  "id": "theft_package",
+  "name": "Theft of package or contents",
+  "category": "Hostile action",
+  "likelihood": 3,
+  "severity": 2,
+  "phase": [
+   "landing"
+  ],
+  "what": "Box taken by someone other than the recipient; box has no lock or insulation, and medical or food goods can be lost or tampered with.",
+  "example": "Package theft is common for porch delivery; drone pilots report delivery to wrong person.",
+  "mitigations": [
+   "Handover only with recipient on-site, SMS confirmation",
+   "Tamper-evident seal on box lid",
+   "No controlled drugs in POC; ambient goods only"
+  ],
+  "mitigation_cost_eur": 20,
+  "option_ids": [],
+  "viz": "thief"
+ },
+ {
+  "id": "theft_dock",
+  "name": "Theft or break-in at dock/store",
+  "category": "Hostile action",
+  "likelihood": 2,
+  "severity": 4,
+  "phase": [
+   "dock",
+   "ground"
+  ],
+  "what": "Drone, spare batteries (710 Wh LiPo) or ground gear stolen from the partner's roof or yard overnight.",
+  "example": "Batteries and drones are a typical theft target from vans and sheds.",
+  "mitigations": [
+   "Store in locked cage or indoors after each flight day",
+   "Take batteries out of drone off-hours",
+   "Add to insurance, photograph serials"
+  ],
+  "mitigation_cost_eur": 150,
+  "option_ids": [],
+  "viz": "thief"
+ },
+ {
+  "id": "lte_loss",
+  "name": "LTE link loss or dead zone",
+  "category": "Navigation & link",
+  "likelihood": 4,
+  "severity": 3,
+  "phase": [
+   "flight"
+  ],
+  "what": "Pi 3A+ modem drops link behind hills, buildings or in a congested cell; no radio backup so no telemetry or manual takeover.",
+  "example": "Single-link BVLOS UAS commonly lose cellular at low altitude in coverage holes.",
+  "mitigations": [
+   "Pre-survey LTE signal along route, set min RSRP",
+   "PX4 failsafe: RTL then land; autonomous onboard mission",
+   "Dual-SIM or second carrier modem (later)"
+  ],
+  "mitigation_cost_eur": 120,
+  "option_ids": [],
+  "viz": "signal_loss"
+ },
+ {
+  "id": "gps_loss",
+  "name": "GPS loss, jamming or multipath",
+  "category": "Navigation & link",
+  "likelihood": 3,
+  "severity": 4,
+  "phase": [
+   "flight",
+   "landing"
+  ],
+  "what": "Single GNSS and one IMU: urban canyon or jamming cause position drift; PX4 may drift off route or switch to altitude mode.",
+  "example": "GNSS jamming near airports and conflict zones disrupts drones worldwide.",
+  "mitigations": [
+   "Pre-flight sat/HDOP gate, minimum 12 sats",
+   "Failsafe: land in place or climb and hold on loss",
+   "Dual GNSS or RTK later; avoid urban canyons"
+  ],
+  "mitigation_cost_eur": 60,
+  "option_ids": [],
+  "viz": "gps"
+ },
+ {
+  "id": "gps_spoof",
+  "name": "GPS spoofing",
+  "category": "Hostile action",
+  "likelihood": 1,
+  "severity": 4,
+  "phase": [
+   "flight"
+  ],
+  "what": "Fake GNSS signal leads drone away from route or toward a wrong landing point; single GNSS has no cross-check.",
+  "example": "Spoofing reported near airports and ports; civil GNSS is unauthenticated.",
+  "mitigations": [
+   "EKF innovation check vs. IMU and baro",
+   "Geofence on hard limits, not only GPS-based",
+   "Report suspicious position jumps"
+  ],
+  "mitigation_cost_eur": 0,
+  "option_ids": [],
+  "viz": "gps"
+ },
+ {
+  "id": "compass",
+  "name": "Compass interference",
+  "category": "Navigation & link",
+  "likelihood": 3,
+  "severity": 4,
+  "phase": [
+   "flight",
+   "ground"
+  ],
+  "what": "High current from battery wires and steel near launch pad throw the magnetometer off; yaw error leads to toilet-bowl drift at takeoff.",
+  "example": "Compass errors are among the most common PX4 launch failures.",
+  "mitigations": [
+   "Mag mounted on mast away from power leads",
+   "Pre-flight heading check, calibrate at each site",
+   "Launch on non-metal pad, away from rebar"
+  ],
+  "mitigation_cost_eur": 20,
+  "option_ids": [],
+  "viz": "gps"
+ },
+ {
+  "id": "motor_fail",
+  "name": "Motor, ESC or prop failure",
+  "category": "Hardware",
+  "likelihood": 2,
+  "severity": 5,
+  "phase": [
+   "flight"
+  ],
+  "what": "Quad with no motor redundancy: one motor, ESC or prop failure means loss of control and a 9.4 kg uncontrolled crash.",
+  "example": "Quadcopters cannot hold attitude after a single motor-out; a core reason for hexa/octa.",
+  "mitigations": [
+   "ESC telemetry, motor-health pre-flight and logs",
+   "Flight-termination plus conservative no-crowd routes",
+   "Replace props every 50 flights, torque-check clamps"
+  ],
+  "mitigation_cost_eur": 150,
+  "option_ids": [],
+  "viz": "motor"
+ },
+ {
+  "id": "prop_fatigue",
+  "name": "Prop or arm crack from fatigue",
+  "category": "Hardware",
+  "likelihood": 3,
+  "severity": 4,
+  "phase": [
+   "flight",
+   "ground"
+  ],
+  "what": "20-inch carbon props and cut-carbon arms crack after hard landings or small impacts; unseen damage leads to in-flight break.",
+  "example": "Carbon fatigue and delamination are common in heavy-lift multirotors.",
+  "mitigations": [
+   "Visual and tap check of props and arms each flight",
+   "Retire props after any ground strike",
+   "Keep spare prop set per flight day"
+  ],
+  "mitigation_cost_eur": 80,
+  "option_ids": [],
+  "viz": "motor"
+ },
+ {
+  "id": "battery_fire_flight",
+  "name": "Battery fire or thermal runaway in flight",
+  "category": "Power",
+  "likelihood": 2,
+  "severity": 5,
+  "phase": [
+   "flight"
+  ],
+  "what": "Damaged or overloaded LiPo pack vents or ignites mid-air over a populated area; underslung box hides signs from sensors.",
+  "example": "Several multirotor LiPo in-flight fires reported; packs are the top ignition source.",
+  "mitigations": [
+   "Pack health: IR and voltage-balance gate before flight",
+   "Never fly swollen or crashed packs; log cycles",
+   "Fuse each pack, route away from people"
+  ],
+  "mitigation_cost_eur": 100,
+  "option_ids": [],
+  "viz": "fire"
+ },
+ {
+  "id": "battery_fire_charge",
+  "name": "Battery fire while charging or storing",
+  "category": "Power",
+  "likelihood": 3,
+  "severity": 5,
+  "phase": [
+   "dock",
+   "ground"
+  ],
+  "what": "710 Wh of LiPo charged unattended at store or hostel in heat; fire in a building risks injury and fires with insurer refusal.",
+  "example": "LiPo charging fires occur regularly in homes and workshops.",
+  "mitigations": [
+   "LiPo-safe bag/cabinet, never charge unattended",
+   "Smoke detector and sand/CO2 extinguisher nearby",
+   "Charge at 0.5C, storage charge 3.8 V/cell"
+  ],
+  "mitigation_cost_eur": 120,
+  "option_ids": [],
+  "viz": "fire"
+ },
+ {
+  "id": "battery_sag",
+  "name": "Battery sag in cold or heat",
+  "category": "Power",
+  "likelihood": 3,
+  "severity": 4,
+  "phase": [
+   "flight"
+  ],
+  "what": "At 9.4 kg MTOW packs sag under load, more with age or heat; voltage cut or brownout can drop the quad before the failsafe reacts.",
+  "example": "Voltage sag in hover-heavy flights is a common cause of unexpected landings.",
+  "mitigations": [
+   "Plan with a 30% energy reserve, cap climb rates",
+   "Gate on pack IR and temperature before launch",
+   "Retire packs after 150 cycles or IR rise"
+  ],
+  "mitigation_cost_eur": 0,
+  "option_ids": [],
+  "viz": "fire"
+ },
+ {
+  "id": "wind_gust",
+  "name": "Wind gusts and turbulence near buildings",
+  "category": "Environment",
+  "likelihood": 5,
+  "severity": 4,
+  "phase": [
+   "flight",
+   "landing"
+  ],
+  "what": "27 km/h trade wind with gusts and rotor behind buildings pushes the 9.4 kg quad off course, drains battery, swings the box.",
+  "example": "Wing and Zipline restrict ops in gusts; urban rotor is a known low-altitude hazard.",
+  "mitigations": [
+   "Wind limit gate (gust 35 km/h) plus abort rule",
+   "Approach from lee side, 15 m clearance from buildings",
+   "Extra 20% energy reserve for headwind return"
+  ],
+  "mitigation_cost_eur": 0,
+  "option_ids": [],
+  "viz": "wind"
+ },
+ {
+  "id": "rain_salt",
+  "name": "Rain and salt corrosion",
+  "category": "Environment",
+  "likelihood": 4,
+  "severity": 3,
+  "phase": [
+   "flight",
+   "ground"
+  ],
+  "what": "Salt air corrodes connectors, motors and boards; POC has no weather sealing, so rain can short the FC, ESCs or Pi.",
+  "example": "Coastal ops degrade electronics fast; salt fog is a standard reason for conformal coating.",
+  "mitigations": [
+   "Dry weather only, abort if rain forecast",
+   "Conformal coat boards, dielectric grease on plugs",
+   "Rinse and inspect after every coastal day"
+  ],
+  "mitigation_cost_eur": 60,
+  "option_ids": [],
+  "viz": "rain"
+ },
+ {
+  "id": "sand_dust",
+  "name": "Sand and dust ingress",
+  "category": "Environment",
+  "likelihood": 3,
+  "severity": 3,
+  "phase": [
+   "flight",
+   "landing",
+   "ground"
+  ],
+  "what": "Rotor wash at takeoff kicks sand into motor bearings and the servo release; gritty bearings seize or the pin jams.",
+  "example": "Sand ingress kills motor bearings in desert and beach drone ops.",
+  "mitigations": [
+   "Use a landing mat or hard pad",
+   "Cover and blow-clean bearings and servo after use",
+   "Replace motor bearings on a schedule"
+  ],
+  "mitigation_cost_eur": 40,
+  "option_ids": [],
+  "viz": "rain"
+ },
+ {
+  "id": "heat_elec",
+  "name": "Heat on electronics",
+  "category": "Environment",
+  "likelihood": 4,
+  "severity": 3,
+  "phase": [
+   "flight",
+   "ground"
+  ],
+  "what": "Aruba sun at 32-35 C plus enclosed Pi 3A+, FC and ESCs: thermal throttling or brownout and hot packs on a parked drone.",
+  "example": "Pi boards throttle at 80 C; drones left in sun overheat packs.",
+  "mitigations": [
+   "Shade the drone, never leave it parked in sun",
+   "Vent and heatsink Pi, log CPU and ESC temp",
+   "Max ambient limit 35 C, fly early morning"
+  ],
+  "mitigation_cost_eur": 40,
+  "option_ids": [],
+  "viz": "heat"
+ },
+ {
+  "id": "coll_ground",
+  "name": "Collision with wires, trees or buildings",
+  "category": "Environment",
+  "likelihood": 3,
+  "severity": 5,
+  "phase": [
+   "flight",
+   "landing"
+  ],
+  "what": "Low route clips power lines, palm tree or antenna; thin wires are invisible to the drone, and no obstacle sensors fitted.",
+  "example": "Wires are the most common cause of delivery drone loss in suburban trials.",
+  "mitigations": [
+   "Fly survey route, 30 m clearance above obstacles",
+   "Stay at 40+ m, use only marked approach corridors",
+   "Review terrain/obstacle map before each route"
+  ],
+  "mitigation_cost_eur": 0,
+  "option_ids": [],
+  "viz": "collision_ground"
+ },
+ {
+  "id": "coll_air",
+  "name": "Collision with manned aircraft or other drones",
+  "category": "Environment",
+  "likelihood": 2,
+  "severity": 5,
+  "phase": [
+   "flight"
+  ],
+  "what": "No detect-and-avoid, no ADS-B in; helicopter or light aircraft near Queen Beatrix Airport can meet the drone at low altitude.",
+  "example": "Drone-helicopter near misses reported around the world; Gatwick 2018 airport shutdown.",
+  "mitigations": [
+   "Remote ID plus ADS-B in on the Pi",
+   "Stay below 50 m, outside CTR, NOTAM check",
+   "Hard geofence and no flights during medevac"
+  ],
+  "mitigation_cost_eur": 150,
+  "option_ids": [],
+  "viz": "collision_air"
+ },
+ {
+  "id": "box_release",
+  "name": "Box release in flight",
+  "category": "Hardware",
+  "likelihood": 2,
+  "severity": 5,
+  "phase": [
+   "flight"
+  ],
+  "what": "Servo-pin or wiring fault drops a 2-6 kg box on people or cars; a single pin and cable-tie loop hold the box.",
+  "example": "Delivery drones have dropped payloads due to latch faults.",
+  "mitigations": [
+   "Pin travel keeps slot closed when unpowered",
+   "Pull test 6.2 kg and release test every box",
+   "Release only in landed state"
+  ],
+  "mitigation_cost_eur": 20,
+  "option_ids": [],
+  "viz": "box_drop"
+ },
+ {
+  "id": "box_swing",
+  "name": "Box swing and pendulum",
+  "category": "Hardware",
+  "likelihood": 4,
+  "severity": 3,
+  "phase": [
+   "flight"
+  ],
+  "what": "Underslung 40x30x25 cm box swings in gusts and brake maneuvers, shifts the centre of gravity and can destabilize the quad.",
+  "example": "Underslung loads are known to cause pendulum oscillation in multirotors.",
+  "mitigations": [
+   "Tune PX4 with box on, limit accel and speed",
+   "Short rigid strap with box tight against body",
+   "Test at 27 km/h wind with dummy box"
+  ],
+  "mitigation_cost_eur": 40,
+  "option_ids": [],
+  "viz": "box_drop"
+ },
+ {
+  "id": "landing_people",
+  "name": "Landing or descent on people or pets",
+  "category": "Operations",
+  "likelihood": 2,
+  "severity": 5,
+  "phase": [
+   "landing"
+  ],
+  "what": "Person, child or dog walks under the 9.4 kg drone during descent; 20-inch props cause severe injury.",
+  "example": "Delivery drones have injured bystanders at landing in field trials.",
+  "mitigations": [
+   "Marked landing zone, ground assistant clears it",
+   "Abort and climb if movement detected",
+   "Fly only to staffed zones in POC"
+  ],
+  "mitigation_cost_eur": 40,
+  "option_ids": [],
+  "viz": "people"
+ },
+ {
+  "id": "child_grab",
+  "name": "Child grabbing drone at landing",
+  "category": "Operations",
+  "likelihood": 3,
+  "severity": 4,
+  "phase": [
+   "landing"
+  ],
+  "what": "Curious child or customer touches the drone before the props stop, with 20-inch props at full spin.",
+  "example": "Spinning props injure curious bystanders routinely.",
+  "mitigations": [
+   "Motors disarm immediately on touchdown",
+   "Landing in fenced or staffed area only",
+   "Briefing card for customer, 5 m exclusion"
+  ],
+  "mitigation_cost_eur": 20,
+  "option_ids": [],
+  "viz": "people"
+ },
+ {
+  "id": "hijack",
+  "name": "Cyber hijack of LTE or MAVLink",
+  "category": "Navigation & link",
+  "likelihood": 2,
+  "severity": 5,
+  "phase": [
+   "flight",
+   "ground"
+  ],
+  "what": "Open MAVLink over LTE with weak auth lets an attacker take control, change mission, or disarm in flight.",
+  "example": "Unencrypted MAVLink drone hijacks demonstrated in security research.",
+  "mitigations": [
+   "VPN (WireGuard) to Pi, no public ports",
+   "MAVLink 2 signing, rotate keys",
+   "SIM private APN or IP allowlist"
+  ],
+  "mitigation_cost_eur": 30,
+  "option_ids": [],
+  "viz": "hacker"
+ },
+ {
+  "id": "firmware_bug",
+  "name": "Firmware or configuration bug",
+  "category": "Operations",
+  "likelihood": 3,
+  "severity": 4,
+  "phase": [
+   "flight",
+   "ground"
+  ],
+  "what": "PX4 on Kakute H7 with a single IMU: a bad param, new build or driver bug causes erratic behavior or failsafe misfire.",
+  "example": "PX4 parameter and board-support bugs cause flyaways.",
+  "mitigations": [
+   "Freeze firmware, bench-test every change",
+   "Tethered hover test after any update",
+   "Keep param backup and changelog"
+  ],
+  "mitigation_cost_eur": 0,
+  "option_ids": [],
+  "viz": "software"
+ },
+ {
+  "id": "wrong_mission",
+  "name": "Wrong mission upload",
+  "category": "Operations",
+  "likelihood": 3,
+  "severity": 4,
+  "phase": [
+   "ground",
+   "flight"
+  ],
+  "what": "Mission loaded with wrong coordinates or altitude flies through restricted area or into obstacles.",
+  "example": "Wrong waypoint uploads have caused crashes in operator logs.",
+  "mitigations": [
+   "Two-person mission review and checklist",
+   "Simulate in SITL before upload",
+   "Geofence as hard backstop"
+  ],
+  "mitigation_cost_eur": 0,
+  "option_ids": [],
+  "viz": "software"
+ },
+ {
+  "id": "geofence",
+  "name": "Geofence breach near airport",
+  "category": "Regulatory & legal",
+  "likelihood": 2,
+  "severity": 5,
+  "phase": [
+   "flight"
+  ],
+  "what": "Route near Queen Beatrix airport zone; drift or bad geofence leads to intrusion into controlled airspace and potential ban.",
+  "example": "Drone airport incursions cause runway closures, e.g. Gatwick 2018.",
+  "mitigations": [
+   "Hard PX4 geofence with margin, test in SITL",
+   "Get DCA airspace clearance in writing",
+   "Route kept outside the airport zone"
+  ],
+  "mitigation_cost_eur": 0,
+  "option_ids": [],
+  "viz": "regulator"
+ },
+ {
+  "id": "dca_ground",
+  "name": "Regulatory or DCA grounding",
+  "category": "Regulatory & legal",
+  "likelihood": 3,
+  "severity": 4,
+  "phase": [
+   "ground",
+   "flight"
+  ],
+  "what": "Aruba DCA may refuse BVLOS, a 10 kg drone with no parachute, or require extra certification; the POC is stopped.",
+  "example": "Authorities frequently ground BVLOS ops lacking a safety case.",
+  "mitigations": [
+   "Early DCA contact and safety case",
+   "Offer flight-termination, geofence, insurance",
+   "Plan fallback to VLOS demo flights"
+  ],
+  "mitigation_cost_eur": 500,
+  "option_ids": [],
+  "viz": "regulator"
+ },
+ {
+  "id": "privacy",
+  "name": "Privacy complaint",
+  "category": "Regulatory & legal",
+  "likelihood": 3,
+  "severity": 2,
+  "phase": [
+   "flight"
+  ],
+  "what": "Neighbors complain about the drone overflying homes; camera footage or video of people may breach privacy rules.",
+  "example": "Residents complained about Wing drone overflights in Logan, Australia.",
+  "mitigations": [
+   "Route over roads and non-residential land",
+   "Disable or blur camera outside landing",
+   "Publish privacy notice and contact"
+  ],
+  "mitigation_cost_eur": 0,
+  "option_ids": [],
+  "viz": "regulator"
+ },
+ {
+  "id": "noise",
+  "name": "Noise complaint",
+  "category": "Regulatory & legal",
+  "likelihood": 4,
+  "severity": 2,
+  "phase": [
+   "flight",
+   "landing"
+  ],
+  "what": "A 9.4 kg quad with 20-inch props is audible at ground, repeated flights near hotels and homes draw complaints.",
+  "example": "Wing drone noise complaints led to local opposition in Australia.",
+  "mitigations": [
+   "Limit flights to daytime windows",
+   "Route away from residences and hotels",
+   "Larger slow props for lower noise (later)"
+  ],
+  "mitigation_cost_eur": 0,
+  "option_ids": [],
+  "viz": "people"
+ },
+ {
+  "id": "insurance",
+  "name": "Insurance claim or refusal",
+  "category": "Regulatory & legal",
+  "likelihood": 3,
+  "severity": 4,
+  "phase": [
+   "flight",
+   "ground"
+  ],
+  "what": "Insurer excludes BVLOS, no-parachute or homebuilt drone; damage or injury claim is then borne by Cascabel.",
+  "example": "Insurers often exclude homebuilt or non-certified UAS.",
+  "mitigations": [
+   "Get UAS liability policy covering BVLOS in writing",
+   "Keep maintenance and flight logs",
+   "Limit liability in partner contracts"
+  ],
+  "mitigation_cost_eur": 900,
+  "option_ids": [],
+  "viz": "regulator"
+ },
+ {
+  "id": "no_customer",
+  "name": "Customer not present",
+  "category": "Operations",
+  "likelihood": 4,
+  "severity": 2,
+  "phase": [
+   "landing"
+  ],
+  "what": "Customer absent at drop; drone hovers or lands, and package sits unattended or the mission aborts and returns with the box.",
+  "example": "Delivery pilots frequently fail first-attempt handovers.",
+  "mitigations": [
+   "Notify and confirm arrival via SMS",
+   "Wait limit 2 min, then return to base",
+   "Alternate attended drop point"
+  ],
+  "mitigation_cost_eur": 0,
+  "option_ids": [],
+  "viz": "people"
+ },
+ {
+  "id": "wrong_address",
+  "name": "Wrong-address drop",
+  "category": "Operations",
+  "likelihood": 3,
+  "severity": 2,
+  "phase": [
+   "landing"
+  ],
+  "what": "Bad coordinates or address pin lands drone at the wrong house or yard; goods lost or neighbor alarmed.",
+  "example": "Wing and Amazon have misdelivered due to bad address geocoding.",
+  "mitigations": [
+   "Confirm pin on map with customer",
+   "Landing only at pre-surveyed spots",
+   "Photo proof of delivery"
+  ],
+  "mitigation_cost_eur": 0,
+  "option_ids": [],
+  "viz": "software"
+ },
+ {
+  "id": "vibration",
+  "name": "Vibration loosening bolts",
+  "category": "Hardware",
+  "likelihood": 4,
+  "severity": 4,
+  "phase": [
+   "flight",
+   "ground"
+  ],
+  "what": "Motor mount, arm clamp or prop bolts loosen from vibration; gives IMU noise and eventual part loss.",
+  "example": "Loose motor screws are a classic multirotor crash cause.",
+  "mitigations": [
+   "Thread-lock and torque stripes on bolts",
+   "Check bolts each flight day, vibration log",
+   "Soft-mount FC, balance props"
+  ],
+  "mitigation_cost_eur": 20,
+  "option_ids": [],
+  "viz": "motor"
+ },
+ {
+  "id": "ship_damage",
+  "name": "Shipping damage NL to Aruba",
+  "category": "Logistics",
+  "likelihood": 3,
+  "severity": 3,
+  "phase": [
+   "shipping"
+  ],
+  "what": "Frame, props and electronics get crushed or damp during sea/air freight and customs handling; salt humidity damages boards.",
+  "example": "Carbon parts and gimbals commonly arrive cracked.",
+  "mitigations": [
+   "Hard case with foam, desiccant bags",
+   "Photograph and inspect on arrival",
+   "Spare arm and prop set shipped"
+  ],
+  "mitigation_cost_eur": 150,
+  "option_ids": [],
+  "viz": "shipping"
+ },
+ {
+  "id": "dg_refusal",
+  "name": "Battery shipping DG refusal",
+  "category": "Logistics",
+  "likelihood": 4,
+  "severity": 3,
+  "phase": [
+   "shipping"
+  ],
+  "what": "Carriers refuse 710 Wh LiPo, above 100 Wh each; battery leg estimated at EUR 300 and may fail or delay.",
+  "example": "Carriers often refuse LiPo shipments or add heavy DG surcharges.",
+  "mitigations": [
+   "Pre-approved DG carrier and UN3480 paperwork",
+   "Buy packs locally on Aruba/Miami",
+   "Ship in multiple packs under limits"
+  ],
+  "mitigation_cost_eur": 300,
+  "option_ids": [],
+  "viz": "shipping"
+ },
+ {
+  "id": "spares",
+  "name": "Spare-part shortage on Aruba",
+  "category": "Logistics",
+  "likelihood": 4,
+  "severity": 3,
+  "phase": [
+   "ground",
+   "shipping"
+  ],
+  "what": "A broken prop, ESC or motor needs 1-3 weeks shipping to Aruba; the POC stalls with no local hobby supply.",
+  "example": "Island ops commonly stall on missing parts.",
+  "mitigations": [
+   "Ship 2x props, 1 motor, 1 ESC, FC spare",
+   "Keep checklist of critical spares",
+   "Test-fly in NL first and stock proven spares"
+  ],
+  "mitigation_cost_eur": 250,
+  "option_ids": [],
+  "viz": "shipping"
+ },
+ {
+  "id": "operator_error",
+  "name": "Operator error",
+  "category": "Operations",
+  "likelihood": 4,
+  "severity": 4,
+  "phase": [
+   "ground",
+   "flight",
+   "landing"
+  ],
+  "what": "Skipped checklist, wrong arm/mode or battery not seated; with a heavy drone and manual commands, small slips become crashes.",
+  "example": "Pilot error is the largest cause of UAS accidents.",
+  "mitigations": [
+   "Written checklist and two-person check",
+   "Training and NL test flights first",
+   "Lock modes, limited manual override"
+  ],
+  "mitigation_cost_eur": 0,
+  "option_ids": [],
+  "viz": "generic"
+ }
+]

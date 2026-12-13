@@ -16,5 +16,6 @@ cp "$SITE/site_template.html" "$SITE/build_site.py" "$REPO/src/"
 cp "$SITE/rd/rd.js" "$SITE/rd/rd.css" "$SITE/rd/apply.py" "$REPO/src/rd/"
 cp "$SITE/r2/r2.js" "$SITE/r2/site_r2.json" "$REPO/src/r2/"
 cp "$SITE/export/build_exports.py" "$SITE/export/make_docx.js" "$SITE/export/render.py" "$REPO/src/export/"
+python3 -I "$REPO/src/garage/build.py"   # Drone garage (src/garage -> garage/index.html + version.json)
 python3 -c "import json,sys; v=json.load(open('$REPO/version.json')); print('ready to push version', v['version'], '-', '; '.join(v.get('notes', [])))"
 echo "Next: cd $REPO && git add -A && git commit -m \"Site $(python3 -c "import json;print(json.load(open('$REPO/version.json'))['version'])")\" && git push"

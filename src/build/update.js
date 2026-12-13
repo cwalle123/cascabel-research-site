@@ -12,7 +12,7 @@
   let remote = null, busy = false, timer = 0;
   const newer = r => !!(r && r.built && BUILD.built && r.built > BUILD.built && r.version !== BUILD.version);
   const fresh = v => document.querySelectorAll(`a[href^="${HOME}"]`).forEach(a => { const u = new URL(a.href); u.searchParams.set('v', v); a.href = u.href; });
-  const warm = () => Promise.allSettled(['', 'design/', 'build/', 'version.json'].map(p => fetch(SITE + p, { cache: 'reload' })));
+  const warm = () => Promise.allSettled(['', 'design/', 'build/', 'garage/', 'version.json'].map(p => fetch(SITE + p, { cache: 'reload' })));
   const close = () => { panel.hidden = true; wn.hidden = true; btn.setAttribute('aria-expanded', 'false'); };
   const open = el => { panel.hidden = el !== panel; wn.hidden = el !== wn; btn.setAttribute('aria-expanded', 'true'); };
   const WN = `<button class="btn up-wn" type="button" data-up="wn">What's new</button>`;

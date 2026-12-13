@@ -1,0 +1,175 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Cascabel drone garage</title>
+<meta name="claude:search" content="A game-style drone configurator modelled on a car-customisation garage: a 3D delivery drone stands on a turntable in a factory hall while a see-through inventory of small 3D part figures swaps battery-swap mechanisms, flight controllers, cameras, sensors, payload releases, docks, safety gear and autonomy levels. A cost bar, three key stats and a build timeline update live, and a Risks tab plays out failure scenarios such as bird strikes on the drone.">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@500;600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--bg:#0a0f1c;--gl:rgba(9,15,32,.66);--ln:rgba(120,150,220,.22);--ink:#eef2fc;--mut:#94a0bd;--ac:#ff8a1f;--bl:#3fa9ff;--ok:#33d18f;--bad:#ff4d6d;--warn:#ffc53d}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:14px/1.45 Inter,system-ui,sans-serif;overflow:hidden}
+button{font:inherit;color:inherit;cursor:pointer;border:0;background:none}
+button:focus-visible,input:focus-visible{outline:2px solid var(--bl);outline-offset:2px}
+h1,h2,h3,h4{font-family:'Chakra Petch',sans-serif;margin:0}
+.glass{background:var(--gl);backdrop-filter:blur(14px) saturate(1.2);-webkit-backdrop-filter:blur(14px);border:1px solid var(--ln);border-radius:14px}
+.ib{width:42px;height:42px;border-radius:11px;display:grid;place-items:center;position:relative}
+.ib svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.ib:hover{background:rgba(63,169,255,.16)}.ib.on{background:var(--ac);color:#111}
+.ib b{position:absolute;top:2px;right:2px;min-width:16px;height:16px;border-radius:8px;background:var(--bad);color:#fff;font:700 10px/16px Inter;padding:0 4px}
+.mut{color:var(--mut)}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<div id="garage" data-tab="garage">
+<style>
+#gl{position:fixed;inset:0;width:100vw;height:100vh;display:block;touch-action:none}
+#loading{position:fixed;inset:0;display:grid;place-items:center;color:var(--mut);font:600 15px 'Chakra Petch';text-align:center;padding:20px}
+header{position:fixed;top:12px;left:12px;right:12px;display:flex;align-items:center;gap:8px;z-index:3;pointer-events:none}
+header>*{pointer-events:auto}
+.logo{font:700 18px/1 'Chakra Petch';display:flex;align-items:center;gap:8px;padding:0 6px;text-shadow:0 2px 8px #000}
+.logo i{width:26px;height:26px;border-radius:7px;background:var(--ac);display:grid;place-items:center;font-style:normal;color:#111;font-size:14px}
+.tabs{display:flex;padding:3px;gap:2px}
+.tab{padding:6px 16px;border-radius:10px;font:600 14px 'Chakra Petch';min-height:36px}.tab.on{background:var(--ac);color:#111}
+#frames{display:flex;padding:3px;gap:2px}
+.fr{padding:6px 12px;border-radius:10px;font:600 13px 'Chakra Petch';min-height:36px;color:var(--mut)}.fr.on{color:var(--ink);background:rgba(63,169,255,.22);box-shadow:inset 0 0 0 1px var(--bl)}
+.hsp{flex:1}
+.hb{display:flex;padding:3px;gap:2px}
+#loadouts{position:fixed;top:64px;right:12px;width:260px;padding:6px;z-index:4;display:none}#loadouts.open{display:grid;gap:2px}
+#loadouts button{text-align:left;padding:9px 11px;border-radius:9px;font:600 14px 'Chakra Petch'}#loadouts button:hover{background:rgba(63,169,255,.16)}#loadouts small{display:block;font:400 12px Inter;color:var(--mut)}
+</style>
+<canvas id="gl" aria-label="3D view of the configured drone in a factory hall"></canvas>
+<div id="loading">Rolling the drone out of the hangar…</div>
+<header>
+  <a class="ib" href="__HOME__" id="homeBtn" title="Home"><svg viewBox="0 0 24 24"><path d="M3 11 12 4l9 7"/><path d="M5 10v10h14V10"/></svg></a>
+  <a class="logo" href="__HOME__" style="color:inherit;text-decoration:none"><i>C</i>Cascabel</a>
+  <nav class="tabs glass"><button class="tab on" data-tab="garage">Garage</button><button class="tab" data-tab="risks">Risks</button></nav>
+  <div id="frames" class="glass"></div>
+  <div class="hsp"></div>
+  <div class="hb glass">
+    <button class="ib" id="upBtn" type="button" title="Check for updates" aria-expanded="false"><svg viewBox="0 0 24 24"><path d="M7 18a4 4 0 0 1-.6-7.96A6 6 0 0 1 18 9a4.5 4.5 0 0 1-.5 9"/><path d="M12 12v8"/><path d="m9 15 3-3 3 3"/></svg><b id="upDot" hidden style="min-width:9px;width:9px;height:9px;padding:0;background:var(--ac)"></b></button>
+    <button class="ib" id="lo" title="Loadouts"><svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="4" rx="1"/><rect x="3" y="10" width="18" height="4" rx="1"/><rect x="3" y="16" width="18" height="4" rx="1"/></svg></button>
+    <button class="ib" id="undo" title="Undo"><svg viewBox="0 0 24 24"><path d="M9 14 4 9l5-5"/><path d="M4 9h10a6 6 0 0 1 0 12h-3"/></svg></button>
+    <button class="ib" id="reset" title="Back to stock"><svg viewBox="0 0 24 24"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/></svg></button>
+  </div>
+</header>
+<div id="loadouts" class="glass"></div>
+<div id="upPanel" class="glass" role="dialog" aria-label="Updates" hidden></div>
+<style>
+#panel{position:fixed;left:12px;top:64px;bottom:12px;width:min(430px,calc(100vw - 24px));display:flex;flex-direction:column;z-index:2;overflow:hidden}
+.pg{display:none;min-height:0;flex:1;flex-direction:column}
+#garage[data-tab=garage] .pg.g,#garage[data-tab=risks] .pg.r{display:flex}
+#cats{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));gap:4px;padding:10px 10px 6px}
+.cat{aspect-ratio:1;border-radius:10px;background:rgba(255,255,255,.04);border:1px solid transparent;position:relative;display:grid;place-items:center;padding:3px}
+.cat img{width:100%;height:100%;object-fit:contain;filter:drop-shadow(0 2px 3px #0008)}
+.cat:hover{border-color:var(--ln)}.cat.on{background:rgba(255,138,31,.2);border-color:var(--ac)}
+.cat em{position:absolute;top:-3px;right:-3px;width:9px;height:9px;border-radius:50%;background:var(--ac);box-shadow:0 0 0 2px #0b1226}
+.sh{display:flex;align-items:baseline;gap:8px;padding:6px 14px 4px}.sh h2{font-size:22px;letter-spacing:.02em}.sh span{font:600 12px 'Chakra Petch';color:var(--mut)}
+#items{display:grid;grid-template-columns:repeat(auto-fill,minmax(118px,1fr));gap:8px;padding:6px 12px 10px;overflow-y:auto;flex:1;align-content:start}
+.tile{position:relative;aspect-ratio:1;border-radius:10px;background:radial-gradient(120% 90% at 50% 100%,color-mix(in srgb,var(--r) 55%,transparent),color-mix(in srgb,var(--r) 12%,#0d1428) 70%);border:1px solid color-mix(in srgb,var(--r) 45%,transparent);overflow:hidden;transition:transform .12s}
+.tile img{position:absolute;left:10%;top:5%;width:80%;height:68%;object-fit:contain;filter:drop-shadow(0 4px 6px #000a)}
+.tn{position:absolute;left:5px;right:5px;bottom:6px;height:2.5em;display:flex;align-items:center;justify-content:center;text-align:center;font:600 12px/1.15 'Chakra Petch',sans-serif;color:#f3f6ff;text-shadow:0 1px 3px #000;overflow:hidden;overflow-wrap:normal;word-break:normal;hyphens:none}
+.tile::after{content:"";position:absolute;left:0;right:0;bottom:0;height:3px;background:var(--r)}
+.tile:hover{transform:scale(1.05);z-index:1}
+.tile.on{box-shadow:0 0 0 2px var(--ac),0 0 18px -2px var(--ac)}
+.tile .ck{position:absolute;top:5px;right:5px;width:18px;height:18px;border-radius:50%;background:var(--ac);display:grid;place-items:center}
+.tile .ck svg{width:12px;height:12px;stroke:#111;stroke-width:3;fill:none}
+.tile .ph{position:absolute;inset:22% 32% 42%;border-radius:50%;border:3px solid rgba(255,255,255,.12);border-top-color:var(--bl);animation:spin 1s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+#info{display:flex;align-items:center;gap:10px;padding:10px 14px;border-top:1px solid var(--ln);min-height:58px}
+#info .nm{flex:1}#info b{font:600 15px 'Chakra Petch';display:block;line-height:1.2}#info span{font-size:12.5px;color:var(--mut)}
+#info .up{color:#ffb27a}#info .dn{color:var(--ok)}
+#card{position:absolute;inset:auto 10px 70px 10px;max-height:62%;overflow-y:auto;padding:12px 14px;display:none;background:#0c1428f5;z-index:2}
+#card.open{display:block}
+#card h3{font-size:19px;padding-right:40px}#card .x{position:absolute;top:6px;right:6px}#card p{margin:4px 0;color:var(--mut);font-size:12.5px}
+.dk{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:5px;margin:10px 0}.dk div{background:rgba(255,255,255,.05);border-radius:8px;padding:5px 7px}.dk b{display:block;font:600 15px 'Chakra Petch'}.dk span{font-size:11px;color:var(--mut)}
+.pc{list-style:none;padding:0;margin:6px 0;font-size:13px;display:grid;gap:3px}.pc li{padding-left:18px;position:relative}
+.pc .p::before{content:"+";position:absolute;left:3px;color:var(--ok);font-weight:700}.pc .c::before{content:"–";position:absolute;left:4px;color:var(--bad);font-weight:700}
+.gnote{font-size:12px;color:var(--warn)!important}.src{font-size:12px;color:var(--bl)}
+</style>
+<section id="panel" class="glass">
+  <div class="pg g">
+    <nav id="cats"></nav>
+    <div class="sh"><h2 id="slotTitle"></h2><span id="slotHint"></span></div>
+    <div id="items"></div>
+    <div id="info"></div>
+    <div id="card" class="glass"></div>
+  </div>
+<style>
+.pg.r{overflow-y:auto;padding:12px 12px;gap:10px;position:relative}
+#rScore{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}#rScore div{background:rgba(255,255,255,.05);border-radius:8px;padding:6px 9px}#rScore b{font:700 22px 'Chakra Petch';display:block}#rScore span{font-size:11.5px;color:var(--mut)}#rScore .dn{color:var(--ok)}
+.hm{display:grid;grid-template-columns:repeat(5,1fr);grid-template-rows:repeat(5,minmax(40px,auto));gap:3px}.hm>div{border-radius:6px;padding:3px;display:flex;flex-wrap:wrap;gap:2px;align-content:flex-start}
+.hi{width:24px;height:24px;border-radius:6px;background:rgba(0,0,0,.28);display:grid;place-items:center}.hi svg{width:16px;height:16px;stroke:#fff;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}.hi:hover{background:rgba(0,0,0,.5)}.hi.on{background:#fff}.hi.on svg{stroke:#111}
+.hx{display:flex;justify-content:space-between;font-size:11px;color:var(--mut);margin-top:3px}
+#rCats{display:flex;flex-wrap:wrap;gap:5px;align-items:center}.chip{border:1px solid var(--ln);border-radius:20px;padding:4px 10px;font-size:12px;min-height:30px}.chip.on{background:var(--bl);color:#071222;border-color:var(--bl)}
+.tg{font-size:12px;color:var(--mut);display:flex;gap:5px;align-items:center;margin-left:auto}
+#rList{display:grid;grid-template-columns:repeat(auto-fill,minmax(96px,1fr));gap:7px}
+.rt{position:relative;aspect-ratio:1;border-radius:10px;background:radial-gradient(120% 90% at 50% 100%,color-mix(in srgb,var(--c) 60%,transparent),color-mix(in srgb,var(--c) 14%,#0d1428) 72%);border:1px solid color-mix(in srgb,var(--c) 50%,transparent);transition:transform .12s}
+.rt>svg{position:absolute;left:28%;top:16%;width:44%;height:44%;stroke:#fff;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;filter:drop-shadow(0 2px 4px #0009)}
+.rt i{position:absolute;top:5px;left:6px;font:700 13px 'Chakra Petch';font-style:normal}.rt em{position:absolute;top:5px;right:6px;font:700 12px 'Chakra Petch';font-style:normal;color:#7dffc0}
+.rt:hover{transform:scale(1.05)}.rt.on{box-shadow:0 0 0 2px var(--ac),0 0 18px -2px var(--ac)}
+#rDetail{position:sticky;bottom:0;display:none;background:#0c1428f7;border:1px solid var(--ln);border-radius:12px;padding:12px 14px;margin-top:-4px;box-shadow:0 -10px 30px #0008}#rDetail.open{display:block}
+#rDetail .x{position:absolute;top:6px;right:6px}#rDetail h3{font-size:18px;padding-right:40px}#rDetail h4{margin:10px 0 4px;font-size:14px}#rDetail p{margin:5px 0;font-size:13px}
+.rh{display:flex;gap:10px;align-items:center}.rh>span{width:44px;height:44px;border-radius:10px;background:var(--c);display:grid;place-items:center;flex:none}.rh svg{width:26px;height:26px;stroke:#fff;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.ex{color:var(--mut);font-style:italic}
+.eqs{display:flex;flex-wrap:wrap;gap:5px}.eqb{display:flex;align-items:center;gap:6px;border:1px solid var(--ln);border-radius:8px;padding:4px 9px 4px 4px;font-size:12.5px;background:rgba(255,255,255,.05);text-align:left}.eqb img{width:34px;height:34px;object-fit:contain}.eqb small{display:block;color:var(--mut)}.eqb.on{border-color:var(--ok);color:var(--ok)}
+</style>
+  <div class="pg r">
+    <div id="rScore"></div><div id="rCats"></div><div id="rList"></div><div id="rHeat"></div><div id="rDetail"></div>
+  </div>
+</section>
+<style>
+#hud{position:fixed;top:64px;right:12px;width:250px;padding:10px 12px;z-index:2;cursor:pointer}
+.cost{display:flex;justify-content:space-between;align-items:baseline}.cost b{font:700 26px 'Chakra Petch'}.cost span{font-size:12px;color:var(--mut)}
+.bar{position:relative;height:7px;border-radius:4px;background:rgba(255,255,255,.1);margin:6px 0 9px}.bar i{position:absolute;inset:0 auto 0 0;border-radius:4px;background:linear-gradient(90deg,var(--ok),#a4e05b);transition:width .35s}.bar u{position:absolute;top:-3px;bottom:-3px;width:2px;background:#fff}
+#hud.over .bar i{background:linear-gradient(90deg,var(--warn),var(--bad))}#hud.over .cost b{color:var(--bad)}
+.ks{display:grid;grid-template-columns:repeat(3,1fr);gap:4px}.ks div{display:flex;align-items:center;gap:6px}.ks svg{width:18px;height:18px;stroke:var(--bl);fill:none;stroke-width:2;flex:none}.ks b{font:700 18px 'Chakra Petch'}.ks .wn b{color:var(--warn)}
+#more{display:none;margin-top:10px;padding-top:8px;border-top:1px solid var(--ln);font-size:12.5px;cursor:default}#hud.open #more{display:block}
+#more .r{display:flex;justify-content:space-between;padding:2px 0}#more .r span{color:var(--mut)}
+.pl{display:grid;grid-template-columns:1fr auto;gap:2px 8px;margin-top:6px;color:var(--mut);align-items:center}.pl output{color:var(--ink);font-weight:600}.pl input{grid-column:1/-1;accent-color:var(--ac);width:100%}
+.w{font-size:12.5px;padding:6px 9px;border-radius:8px;background:rgba(0,0,0,.25);border-left:3px solid var(--bl);margin-top:4px}.w.warn{border-color:var(--warn)}.w.bad{border-color:var(--bad)}.w.ok{border-color:var(--ok)}
+#tl{position:fixed;right:12px;bottom:12px;left:calc(min(430px,100vw - 24px) + 24px);display:flex;align-items:center;gap:10px;padding:6px 8px 6px 12px;z-index:2}
+#tlBar{flex:1;display:flex;height:12px;border-radius:6px;overflow:hidden;background:rgba(255,255,255,.08);cursor:pointer}
+#tlBar i{height:100%;transition:width .35s;border-right:1px solid rgba(0,0,0,.35)}
+#tlDate{font:600 14px 'Chakra Petch';white-space:nowrap}#tlDate span{color:var(--ac)}
+#tlTip{position:fixed;bottom:66px;padding:6px 10px;font-size:12.5px;display:none;z-index:4;pointer-events:none}
+#garage[data-tab=risks] #tl{display:none}
+.tools{display:flex;gap:2px}
+@media(max-width:900px){body{overflow:auto}#gl{position:relative;height:56vh}header{position:absolute;flex-wrap:wrap}#panel{position:relative;left:auto;top:auto;bottom:auto;width:auto;margin:8px;height:auto}#items{overflow:visible;grid-template-columns:repeat(auto-fill,minmax(96px,1fr))}#hud{position:absolute;right:8px;width:220px;top:calc(56vh - 118px)}#tl{position:relative;left:auto;right:auto;bottom:auto;margin:8px;flex-wrap:wrap}#tlBar{flex-basis:100%;order:3}#card{position:fixed;inset:auto 8px 8px 8px}}
+</style>
+<div id="hud" class="glass" title="Tap for details"></div>
+<div id="tl" class="glass">
+  <div id="tlDate"></div><div id="tlBar" title="Timeline"></div>
+  <div class="tools">
+    <button class="ib" id="openReport" title="Build report"><svg viewBox="0 0 24 24"><path d="M14 3H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9z"/><path d="M14 3v6h6M8 13h8M8 17h5"/></svg></button>
+    <button class="ib" id="spin" title="Spin props"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="2"/><path d="M12 10C10 4 4 4 5 7s5 4 7 3M14 12c6-2 6-8 3-7s-4 5-3 7M12 14c2 6 8 6 7 3s-5-4-7-3M10 12c-6 2-6 8-3 7s4-5 3-7"/></svg></button>
+    <button class="ib" id="hover" title="Hover"><svg viewBox="0 0 24 24"><path d="M12 4v10M8 8l4-4 4 4"/><path d="M5 20h14"/></svg></button>
+    <button class="ib" id="cam" title="Reset view"><svg viewBox="0 0 24 24"><path d="M3 7V3h4M21 7V3h-4M3 17v4h4M21 17v4h-4"/><circle cx="12" cy="12" r="3"/></svg></button>
+  </div>
+</div>
+<div id="tlTip" class="glass"></div>
+<style>
+#report{position:fixed;top:0;right:0;bottom:0;width:min(560px,100%);background:#0c1428;border-left:1px solid var(--ln);transform:translateX(102%);transition:transform .3s;display:flex;flex-direction:column;z-index:6}
+#report.open{transform:none}
+#report .hd{display:flex;justify-content:space-between;align-items:center;padding:10px 14px;border-bottom:1px solid var(--ln)}#report .hd h2{font-size:20px}
+#report .body{overflow-y:auto;padding:10px 14px 20px}#report h3{font-size:20px;margin:4px 0}#report h4{margin:16px 0 6px;font-size:15px;color:var(--ac)}#report p{margin:4px 0}
+.rk{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:5px}.rk div{background:rgba(255,255,255,.05);border-radius:8px;padding:6px 8px}.rk b{font:700 16px 'Chakra Petch';display:block}.rk span{font-size:11px;color:var(--mut)}
+.tr{display:grid;grid-template-columns:160px 1fr 44px;gap:8px;align-items:center;font-size:12px;margin:3px 0}.tr span{color:var(--mut)}.tr div{position:relative;height:9px;background:rgba(255,255,255,.07);border-radius:5px}.tr i{position:absolute;top:0;bottom:0;border-radius:5px}.tr em{font-style:normal;text-align:right;color:var(--mut)}
+table{width:100%;border-collapse:collapse;font-size:12.5px}th,td{text-align:left;padding:5px 6px;border-bottom:1px solid var(--ln)}th{color:var(--mut);font-weight:500}.scroll{overflow-x:auto}
+.pcg{display:grid;gap:8px}.pcg>div{background:rgba(255,255,255,.04);border-radius:8px;padding:7px 10px}.pcg b{font-size:13.5px}
+.btn{background:rgba(255,255,255,.06);border:1px solid var(--ln);border-radius:8px;padding:8px 12px;font-weight:600}
+</style>
+<aside id="report" aria-label="Build report"><div class="hd"><h2>Build report</h2><button class="ib" id="closeReport" title="Close"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div><div class="body"></div></aside>
+</div>
+<script id="garage-data" type="application/json">__DATA__</script>
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"}}</script>
+<script type="module">
+__CODE__
+</script>
+__UPDATE__
+</body>
+</html>

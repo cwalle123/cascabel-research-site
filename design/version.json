@@ -1,9 +1,9 @@
 {
- "version": "2026.12.13-1438-03cd24",
- "built": "2026-12-13T14:38:00Z",
+ "version": "2026.12.13-2305-9698a9",
+ "built": "2026-12-13T23:05:00Z",
  "notes": [
+  "New Drone garage section: swap Santanero Uno parts in 3D with cost, timeline and risks",
   "Home tutorial",
-  "Update button on Home; latest updates folded",
-  "One Update for every section; What's new inside Update; Home renamed"
+  "Update button on Home; latest updates folded"
  ]
 }

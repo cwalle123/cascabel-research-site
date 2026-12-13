@@ -5,6 +5,7 @@
     { sel: '.hero', h: 'Start here', p: 'Home links the two parts of the Cascabel drone work. The one-line answer says which drone we build and where to find why and how.' },
     { sel: 'a.card.route[href*="design/"]', h: 'Route 1: Design research', p: 'Island market → drone design. What island stores sell, what the drone must carry, 24,476 compared concepts, the POC pick (Santanero Uno) and V1.' },
     { sel: 'a.card.route[href*="build/"]', h: 'Route 2: Build & manufacturing', p: 'Parts → a flying Santanero Uno. The 13-step build, six build routes, suppliers, workshops near Delft and the test ladder.' },
+    { sel: 'a.card.route[href*="garage/"]', h: 'Drone garage', p: 'Build your own Santanero Uno: swap parts in 3D and see cost, timeline and risks change.' },
     { sel: 'ol.chain', h: 'How they connect', p: 'Design research ends with the POC pick; Build & manufacturing takes that drone and works out how to build and test it.' },
     { sel: '.nav-tools', h: 'Update and sections', p: 'Update refreshes every section at once (What\'s new is inside it). The section buttons open each route; each has its own tabs and tutorial, and Home brings you back.' },
   ];
