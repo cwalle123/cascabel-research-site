@@ -150,6 +150,8 @@ header>*{pointer-events:auto}
 #tlTip{position:fixed;bottom:66px;padding:6px 10px;font-size:12.5px;display:none;z-index:4;pointer-events:none}
 #garage[data-tab=risks] #tl{display:none}
 .tools{display:flex;gap:2px}
+#rCap{position:fixed;left:50%;transform:translateX(-50%);bottom:84px;max-width:min(640px,calc(100vw - 32px));background:#0b1226e6;border:1px solid var(--ln);border-radius:12px;padding:9px 14px;font:500 14px/1.35 Inter;color:#fff;z-index:5;pointer-events:none;text-align:center}#rCap b{color:var(--ac);margin-right:6px;font-family:'Chakra Petch'}#rCap em{color:#9fe6b8;font-style:normal;font-size:12px;margin-left:6px}
+@media(min-width:901px){#rCap{left:calc(50% + 200px)}}
 @media(max-width:900px){body{overflow:auto}#gl{position:relative;height:56vh}header{position:absolute;flex-wrap:wrap}#panel{position:relative;left:auto;top:auto;bottom:auto;width:auto;margin:8px;height:auto}#items{overflow:visible;grid-template-columns:repeat(auto-fill,minmax(96px,1fr))}#hud{position:absolute;right:8px;width:220px;top:calc(56vh - 118px)}#tl{position:relative;left:auto;right:auto;bottom:auto;margin:8px;flex-wrap:wrap}#tlBar{flex-basis:100%;order:3}#card{position:fixed;inset:auto 8px 8px 8px}}
 </style>
 <div id="hud" class="glass" title="Tap for details"></div>
@@ -175,6 +177,7 @@ table{width:100%;border-collapse:collapse;font-size:12.5px}th,td{text-align:left
 .pcg{display:grid;gap:8px}.pcg>div{background:rgba(255,255,255,.04);border-radius:8px;padding:7px 10px}.pcg b{font-size:13.5px}
 .btn{background:rgba(255,255,255,.06);border:1px solid var(--ln);border-radius:8px;padding:8px 12px;font-weight:600}
 </style>
+<div id="rCap" hidden aria-live="polite"></div>
 <aside id="report" aria-label="Build report"><div class="hd"><h2>Build report</h2><button class="ib" id="closeReport" title="Close"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div><div class="body"></div></aside>
 </div>
 <script id="garage-data" type="application/json">__DATA__</script>

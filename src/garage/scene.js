@@ -851,6 +851,30 @@ function buildRiskFX(viz, drone) {
 }
 
 /* ---------- main scene ---------- */
+/* ---------- outdoor Aruba scene (risks that happen in flight or at an outdoor dock) ---------- */
+function buildOutdoor(scene) {
+  const O = grp(scene, 'outdoor'); O.visible = false; let sd = 3; const r = () => ((sd = (sd * 16807) % 2147483647) / 2147483647);
+  const ground = canvasTex(512, 512, (x, w, h) => { x.fillStyle = '#c9b58a'; x.fillRect(0, 0, w, h); for (let i = 0; i < 2600; i++) { const g = r(); x.fillStyle = g < .45 ? `rgba(120,128,70,${.25 + r() * .35})` : g < .8 ? `rgba(230,214,170,${.3 + r() * .3})` : `rgba(140,110,80,${.3})`; const s = 2 + r() * 7; x.beginPath(); x.arc(r() * w, r() * h, s, 0, 7); x.fill(); } }, [30, 30]);
+  mesh(new THREE.PlaneGeometry(400, 400), new THREE.MeshStandardMaterial({ map: ground, roughness: 1 }), [0, 0, 0], [-Math.PI / 2, 0, 0], O).castShadow = false;
+  const sea = mesh(new THREE.PlaneGeometry(400, 220), new THREE.MeshStandardMaterial({ color: 0x1f8fc0, roughness: .15, metalness: .3 }), [0, .02, -150], [-Math.PI / 2, 0, 0], O); sea.castShadow = false;
+  mesh(new THREE.PlaneGeometry(400, 10), new THREE.MeshStandardMaterial({ color: 0xf2e6c8, roughness: 1 }), [0, .015, -36], [-Math.PI / 2, 0, 0], O).castShadow = false; // beach
+  mesh(new THREE.PlaneGeometry(400, 6), new THREE.MeshStandardMaterial({ color: 0x3a3d42, roughness: .9 }), [0, .03, 9], [-Math.PI / 2, 0, 0], O).castShadow = false; // road
+  for (let i = -20; i < 20; i++) box(2, .005, .15, new THREE.MeshBasicMaterial({ color: 0xeeeeee }), [i * 6, .04, 9], O);
+  const pastel = [0xf7d26a, 0x9fd8c8, 0xf2a7a0, 0xa9c8f0, 0xf5efe0, 0xe3b5e0, 0xffb877];
+  for (let i = 0; i < 46; i++) { const x = (r() - .5) * 120, z = 14 + r() * 40 + (r() < .4 ? -38 * r() : 0); if (Math.abs(x) < 6 && Math.abs(z) < 14) continue; const w = 5 + r() * 6, d = 5 + r() * 7, h = 2.8 + r() * 3.5;
+    const hm = box(w, h, d, new THREE.MeshStandardMaterial({ color: pastel[i % pastel.length], roughness: .85 }), [x, h / 2, z], O); hm.rotation.y = (r() - .5) * .4; box(w + .3, .25, d + .3, new THREE.MeshStandardMaterial({ color: 0xf4f4f0 }), [x, h + .12, z], O).rotation.y = hm.rotation.y; }
+  const cac = new THREE.MeshStandardMaterial({ color: 0x4f7a3a, roughness: .8 });
+  for (let i = 0; i < 70; i++) { const x = (r() - .5) * 140, z = (r() - .5) * 60; if (Math.hypot(x, z) < 5) continue; const h = 1 + r() * 2.5; cyl(.12, .14, h, cac, [x, h / 2, z], O, null, 8); if (r() < .6) cyl(.09, .1, h * .6, cac, [x + .25, h * .55, z], O, null, 8); }
+  const trunk = new THREE.MeshStandardMaterial({ color: 0x6b5338 }), leaf = new THREE.MeshStandardMaterial({ color: 0x5f8f3e, roughness: .9, flatShading: true });
+  for (let i = 0; i < 18; i++) { const x = (r() - .5) * 100, z = (r() - .5) * 50; if (Math.hypot(x, z) < 6) continue; const t = grp(O); t.position.set(x, 0, z); t.rotation.y = -.6 + (r() - .5) * .3; // divi-divi: trunk bent downwind
+    tube(V(0, 0, 0), V(.6, 1.6, 0), .12, trunk, t, 6); tube(V(.6, 1.6, 0), V(2.4, 2.1, 0), .09, trunk, t, 6); const c = mesh(new THREE.SphereGeometry(1, 10, 6), leaf, [2.2, 2.2, 0], null, t); c.scale.set(1.6, .45, 1.1); }
+  const hill = mesh(new THREE.ConeGeometry(28, 30, 18, 1), new THREE.MeshStandardMaterial({ color: 0x8a8a5a, roughness: 1, flatShading: true }), [60, 15, 120], null, O); hill.castShadow = false; // Hooiberg-ish
+  const clouds = grp(O); for (let i = 0; i < 9; i++) { const c = mesh(new THREE.SphereGeometry(1, 10, 8), new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 1, transparent: true, opacity: .9 }), [(r() - .5) * 160, 32 + r() * 10, (r() - .5) * 140], null, clouds); c.scale.set(8 + r() * 6, 2, 4 + r() * 3); c.castShadow = false; }
+  const pad = mesh(new THREE.CircleGeometry(1.3, 40), new THREE.MeshStandardMaterial({ color: 0x2f3540, roughness: .8 }), [0, .035, 0], [-Math.PI / 2, 0, 0], O); pad.castShadow = false; // concrete landing spot
+  O.userData = { clouds, pad };
+  return O;
+}
+
 export function createGarage(canvas, opts = {}) {
   makeTextures(); makeMaterials();
   const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, preserveDrawingBuffer: !!opts.preserve });
@@ -865,8 +889,8 @@ export function createGarage(canvas, opts = {}) {
   Object.assign(sun.shadow.camera, { left: -3, right: 3, top: 3, bottom: -3, near: 1, far: 20 }); sun.shadow.bias = -.0004; scene.add(sun);
   const rimL = new THREE.SpotLight(0x5fb0ff, 18, 12, .6, .6); rimL.position.set(-3, 3.5, -2.5); scene.add(rimL); rimL.target.position.set(0, .4, 0); scene.add(rimL.target);
   const warm = new THREE.SpotLight(0xff9a3c, 10, 10, .5, .7); warm.position.set(3, 2.5, -3); scene.add(warm); warm.target.position.set(0, .3, 0); scene.add(warm.target);
-  for (const [x, z] of [[-10, -8], [10, -8], [0, -16], [-10, 0], [10, 0]]) { const p = new THREE.PointLight(0xfff0d8, 18, 16, 1.6); p.position.set(x, 8.5, z); scene.add(p); }
-  const fac = buildFactory(scene);
+  const facLights = []; for (const [x, z] of [[-10, -8], [10, -8], [0, -16], [-10, 0], [10, 0]]) { const p = new THREE.PointLight(0xfff0d8, 18, 16, 1.6); p.position.set(x, 8.5, z); scene.add(p); facLights.push(p); }
+  const fac = buildFactory(scene); const out = buildOutdoor(scene); let env = 'indoor';
   const stage = grp(scene, 'stage');
   let dockRun = false, dockT = 0, dockDy = 0; const DOCK_S = 9; // seconds per dock cycle
   let baseY = .37, lastBig = false; let drone = null, ground = null, risk = null, spin = false, pop = [], hover = 0, hoverT = 0, auto = true, riskViz = null;
@@ -885,14 +909,63 @@ export function createGarage(canvas, opts = {}) {
     const big = ground.userData.dockH > .3;
     baseY = drone.position.y + .28; const dist = big ? 3 + ground.userData.dockH * 1.2 : 2.2;
     if (big !== lastBig) { const dir = camera.position.clone().sub(controls.target).normalize(); controls.target.y = baseY; camera.position.copy(controls.target).addScaledVector(dir, dist); lastBig = big; }
-    if (riskViz) showRisk(riskViz);
+    if (riskViz) showRisk(riskViz, raCfg);
     if (dockRun && !ground.userData.dockAnim) dockRun = false;
   }
-  function showRisk(viz) {
-    riskViz = viz; if (risk) { stage.remove(risk); risk = null; }
+  /* risk story: 8 s loop, normal flight, the event at 4 s (when the bird or bullet arrives), then what happens to the drone */
+  const RP = 8, RT = .5, FLY = 9; let RA = null, raCfg = null;
+  const FXG = grp(stage, 'riskStory');
+  const chute = grp(FXG); { const cm = new THREE.MeshStandardMaterial({ color: 0xff5a1f, side: THREE.DoubleSide, roughness: .7 }); const c = mesh(new THREE.SphereGeometry(.7, 20, 8, 0, Math.PI * 2, 0, Math.PI / 2.4), cm, [0, 1.3, 0], null, chute); c.scale.y = .6; for (const [x, z] of [[.5, .5], [-.5, .5], [.5, -.5], [-.5, -.5]]) tube(V(0, .35, 0), V(x, 1.2, z), .004, M.black, chute, 3); } chute.visible = false;
+  const smoke = particles(60, 0x4a4a4a, .7, THREE.NormalBlending), flame = particles(40, 0xff7a1a, .35); FXG.add(smoke, flame);
+  const halo = mesh(new THREE.TorusGeometry(.75, .012, 6, 64), new THREE.MeshBasicMaterial({ color: 0xffb020, transparent: true, opacity: .8 }), [0, .3, 0], [Math.PI / 2, 0, 0], FXG); halo.visible = false;
+  const sky0 = scene.background.clone(), fog0 = [scene.fog.color.clone(), scene.fog.near, scene.fog.far];
+  function setEnv(e) {
+    if (env === 'outdoor_flight' && e !== 'outdoor_flight') { const d = baseY - controls.target.y; controls.target.y = baseY; camera.position.y = Math.max(.3, camera.position.y + d); } // re-centre after a fall
+    env = e || 'indoor'; const outd = env !== 'indoor';
+    fac.F.visible = !outd; fac.tt.visible = !outd; facLights.forEach(l => l.visible = !outd); out.visible = outd; out.position.y = env === 'outdoor_flight' ? -FLY : 0;
+    if (outd) { scene.background.setHex(0x9fd4f5); scene.fog.color.setHex(0xcfe9f7); scene.fog.near = 40; scene.fog.far = 220; controls.maxDistance = 14; }
+    else { scene.background.copy(sky0); scene.fog.color.copy(fog0[0]); scene.fog.near = fog0[1]; scene.fog.far = fog0[2]; controls.maxDistance = 9; }
+  }
+  function fxReset() {
+    chute.visible = false; smoke.visible = flame.visible = false; halo.visible = false;
+    if (!drone) return; drone.rotation.set(0, 0, 0); drone.position.x = 0; drone.position.z = 0;
+    const P = drone.userData.slots.payload; if (P) P.position.set(0, 0, 0);
+    drone.userData.props.forEach(p => { if (p.userData.home) { p.position.copy(p.userData.home); p.rotation.x = 0; p.rotation.z = 0; } });
+  }
+  function applyRA(t) {
+    const tc = t - RA.t0, k = (tc % RP) / RP, tau = Math.max(0, k - RT) * RP, cyc = Math.floor(tc / RP);
+    if (cyc !== RA.cyc) { RA.cyc = cyc; fxReset(); }
+    RA.k = k; if (k > .96) { fxReset(); RA.propsOn = true; return; }
+    const gy = env === 'outdoor_flight' ? -FLY : .085 + (ground ? ground.userData.dockH : 0); const y0 = drone.position.y, G = 9.81 * .5;
+    let oy = 0, ox = 0, oz = 0, rx = 0, ry = 0, rz = 0, props = true; const e = RA.effect; const hit = k > RT;
+    const freefall = (s) => -.5 * G * s * s;
+    if (hit) switch (e) {
+      case 'fall': oy = freefall(tau); rx = tau * 1.7; rz = tau * .6; props = false; break;
+      case 'spin_fall': oy = freefall(tau) * .7; ry = tau * tau * 5; rz = Math.min(.45, tau * .5); break;
+      case 'parachute': { const td = .45; oy = tau < td ? freefall(tau) : freefall(td) - (tau - td) * 1.1; chute.visible = tau > td; chute.scale.setScalar(Math.min(1, (tau - td) * 2.5) + .01); rz = tau > td ? .12 * Math.sin(tau * 2.6) : tau * 2; props = false; break; }
+      case 'forced_land': oy = (gy - y0) * seg(k, RT + .05, .9); rz = .05 * Math.sin(tau * 6); break;
+      case 'drift': ox = 2.8 * seg(k, RT, .8) + .15 * Math.sin(tau * 3); rz = -.3 * (seg(k, RT, .58) - seg(k, .72, .9)); break;
+      case 'yaw_wobble': ry = .55 * Math.sin(tau * 6) * Math.exp(-tau * .35); rz = .14 * Math.sin(tau * 10) * Math.exp(-tau * .3); oy = -.25 * Math.sin(Math.min(Math.PI, tau)); break;
+      case 'return_home': ry = Math.PI * seg(k, RT, .62); ox = -6 * seg(k, .62, .95); rz = .12 * seg(k, .6, .65); break;
+      case 'hover_hold': ox = .03 * Math.sin(tau * 5); oz = .03 * Math.cos(tau * 4); halo.visible = true; halo.material.opacity = .5 + .4 * Math.sin(tau * 6); break;
+      case 'part_detach': { const p = drone.userData.props[0]; if (p) { p.userData.home = p.userData.home || p.position.clone(); p.position.y = p.userData.home.y + freefall(tau); p.position.x = p.userData.home.x * (1 + tau * .4); p.rotation.x = tau * 6; } rz = .25 * Math.sin(tau * 5); oy = freefall(tau) * .35; break; }
+      case 'fire': smoke.visible = flame.visible = true; oy = (gy - y0) * seg(k, RT + .1, .92); props = oy > (gy - y0) + .01; break;
+      case 'shutdown_on_ground': props = false; oy = Math.max(gy - y0, freefall(tau)); break;
+      case 'payload_drop': { const P = drone.userData.slots.payload; if (P) P.position.y = Math.max(gy - y0 - partY(drone, 'payload').min, freefall(tau)); rz = .12 * Math.sin(tau * 4) * Math.exp(-tau); break; }
+    }
+    if (y0 + oy < gy) { oy = gy - y0; if (e === 'fall' || e === 'spin_fall') { rx = .4; rz = .25; ry = ry % (Math.PI * 2); } props = props && e !== 'fall' && e !== 'spin_fall' && e !== 'parachute'; if (e === 'parachute') { chute.scale.y = .25; chute.position.x = .6; } }
+    drone.position.set(ox, y0 + oy, oz); drone.rotation.set(rx, ry, rz); RA.propsOn = props;
+    if (smoke.visible) { const sp = smoke.geometry.attributes.position, fp = flame.geometry.attributes.position, by = drone.position.y + (drone.userData.topY || .4);
+      smoke.userData.seed.forEach((q, i) => { const a = (tau * .6 + q[0]) % 1; sp.setXYZ(i, ox + (q[1] - .5) * .3 + a * .8, by + a * 2.2, oz + (q[2] - .5) * .3); }); sp.needsUpdate = true;
+      flame.userData.seed.forEach((q, i) => { const a = (tau * 2 + q[0]) % 1; fp.setXYZ(i, ox + (q[1] - .5) * .25, by + a * .4, oz + (q[2] - .5) * .25); }); fp.needsUpdate = true; }
+    chute.position.set(drone.position.x, drone.position.y + (drone.userData.topY || .4), 0); halo.position.set(drone.position.x, drone.position.y + .3, drone.position.z);
+  }
+  function showRisk(viz, anim) {
+    riskViz = viz; raCfg = anim === undefined ? raCfg : anim; if (risk) { stage.remove(risk); risk = null; }
+    fxReset(); RA = raCfg && viz ? { ...raCfg, t0: clock.elapsedTime, cyc: 0, k: 0 } : null; setEnv(RA ? raCfg.env : 'indoor');
     if (viz && drone) { risk = buildRiskFX(viz, drone); placeRisk(); stage.add(risk); }
   }
-  function placeRisk() { if (risk && drone) risk.position.y = risk.userData.ground ? 0 : drone.position.y; }
+  function placeRisk() { if (risk && drone && !(RA && RA.k > RT && RA.k < .96)) risk.position.y = risk.userData.ground ? (env === 'outdoor_flight' ? -FLY : 0) : drone.position.y; }
   function setSpin(on) { spin = on; }
   function setHover(on) { hover = on ? 1 : 0; }
   function tickDock(u, t) { dockDy = 0; const a = ground && ground.userData.dockAnim; if (!a || !drone) return null; const r = a(u, t, drone, .085 + ground.userData.dockH) || {}; dockDy = r.dy || 0; return r; }
@@ -913,19 +986,20 @@ export function createGarage(canvas, opts = {}) {
       hoverT += ((dockRun ? 0 : hover) - hoverT) * dt * 2;
       let dr = null; if (dockRun) { dockT += dt / DOCK_S; dr = tickDock(dockT % 1, t); }
       drone.position.y = .085 + (ground ? ground.userData.dockH : 0) + hoverT * (.55 + Math.sin(t * 1.6) * .04) + dockDy;
-      const sp = spin || hover || (dr && dr.spin) ? 1 : 0; drone.userData.props.forEach((p, i) => { p.rotation.y += (i % 2 ? -1 : 1) * sp * dt * 40; });
+      const sp = RA && RA.propsOn === false ? 0 : spin || hover || (dr && dr.spin) || (RA && env === 'outdoor_flight') ? 1 : 0; drone.userData.props.forEach((p, i) => { p.rotation.y += (i % 2 ? -1 : 1) * sp * dt * 40; });
       drone.userData.strobes.forEach((s, i) => { s.material.opacity = (Math.sin(t * 6 + i) > .6) ? 1 : .15; });
-      if (risk) { placeRisk(); risk.userData.update(t); if (riskViz === 'wind') drone.rotation.z = Math.sin(t * 2) * .06 * (hoverT); else drone.rotation.z = 0; }
+      if (RA) applyRA(t);
+      if (risk) { placeRisk(); risk.userData.update(RA ? t - RA.t0 : t); if (!RA) { if (riskViz === 'wind') drone.rotation.z = Math.sin(t * 2) * .06 * (hoverT); else drone.rotation.z = 0; } }
     }
     if (ground) ground.userData.rings.forEach((r, i) => { r.rotation.z += dt * (i % 2 ? -.6 : .8); });
     pop.forEach(p => { p.t += dt * 2.2; const k = Math.min(1, p.t); const e = 1 + 2.7 * Math.pow(k - 1, 3) + 1.7 * Math.pow(k - 1, 2); p.o.scale.setScalar(Math.max(.01, e)); });
     pop = pop.filter(p => p.t < 1);
-    const ty = baseY + hoverT * .55; controls.target.y += (ty - controls.target.y) * Math.min(1, dt * 3);
+    const ty = RA && env === 'outdoor_flight' ? drone.position.y + .3 : baseY + hoverT * .55; const tdy = (ty - controls.target.y) * Math.min(1, dt * 3); controls.target.y += tdy; if (RA && env === 'outdoor_flight') camera.position.y += tdy; // follow a falling drone
     controls.update(); renderer.render(scene, camera);
   }
   if (!opts.noLoop) loop();
   function setOffset(px) { offX = px; resize(); }
-  return { setOffset, setBuild, showRisk, setSpin, setHover, setDock, hasDock, dockAt: (u) => { pop.forEach(p => p.o.scale.setScalar(1)); pop = []; controls.update(); tickDock(u, u * DOCK_S); if (drone) drone.position.y = .085 + ground.userData.dockH + dockDy; renderer.render(scene, camera); }, resetView, frameShot, renderOnce: () => { pop.forEach(p => p.o.scale.setScalar(1)); pop = []; if (drone) drone.position.y = .085 + (ground ? ground.userData.dockH : 0) + hover * .55; placeRisk(); if (risk) risk.userData.update(2.3); controls.target.y = baseY + hover * .55; controls.update(); renderer.render(scene, camera); }, stop: () => running = false, camera, controls, scene };
+  return { setOffset, setBuild, showRisk, riskPhase: () => RA ? RA.k : null, renderRiskAt: (u) => { if (!RA || !drone) return; pop.forEach(p => p.o.scale.setScalar(1)); pop = []; const t = RA.t0 + u * RP; RA.cyc = 0; fxReset(); drone.position.y = .085 + ground.userData.dockH + hover * .55; hoverT = hover; applyRA(t); if (risk) { placeRisk(); risk.userData.update(t - RA.t0); } const ny = env === 'outdoor_flight' ? drone.position.y + .3 : baseY + hover * .55; camera.position.y += ny - controls.target.y; controls.target.set(drone.position.x, ny, 0); controls.update(); renderer.render(scene, camera); }, riskAt: (u) => { if (!RA) return; RA.t0 = clock.elapsedTime - u * RP; RA.cyc = 0; fxReset(); }, setEnv, setSpin, setHover, setDock, hasDock, dockAt: (u) => { pop.forEach(p => p.o.scale.setScalar(1)); pop = []; controls.update(); tickDock(u, u * DOCK_S); if (drone) drone.position.y = .085 + ground.userData.dockH + dockDy; renderer.render(scene, camera); }, resetView, frameShot, renderOnce: () => { pop.forEach(p => p.o.scale.setScalar(1)); pop = []; if (drone) drone.position.y = .085 + (ground ? ground.userData.dockH : 0) + hover * .55; placeRisk(); if (risk) risk.userData.update(2.3); controls.target.y = baseY + hover * .55; controls.update(); renderer.render(scene, camera); }, stop: () => running = false, camera, controls, scene };
 }
 
 /* ---------- item thumbnails (mini 3D renders) ---------- */

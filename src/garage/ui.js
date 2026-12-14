@@ -232,7 +232,7 @@ function renderRisks() {
   const list = rr.filter(({ r }) => st.riskCat === 'All' || r.category === st.riskCat).sort((a, b) => { const [La, Sa] = LS(a), [Lb, Sb] = LS(b); return Lb * Sb - La * Sa; });
   $('#rList').innerHTML = list.map(e => { const { r, x } = e; const [L, S] = LS(e); const red = r.likelihood * r.severity - x.L * x.S;
     return `<button class="rt${st.risk === r.id ? ' on' : ''}" data-risk="${r.id}" style="--c:${cellCol(L, S)}"><i>${L * S}</i>${red && st.residual ? `<em>−${red}</em>` : ''}${ricon(r.viz)}<span class="tn">${esc(r.name)}</span></button>`; }).join('');
-  $('#resid').onchange = e => { st.residual = e.target.checked; renderRisks(); };
+  $('#resid').onchange = e => { st.residual = e.target.checked; pickRisk(st.risk); };
   fitNames('#rList'); renderRiskDetail();
 }
 function renderRiskDetail() {
@@ -241,7 +241,7 @@ function renderRiskDetail() {
   const x = residual(r); const mit = RMAP[r.id] || [];
   box.innerHTML = `<button class="ib x" data-close="risk" title="Close"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></svg></button>
   <div class="rh"><span style="--c:${cellCol(x.L, x.S)}">${ricon(r.viz)}</span><div><h3>${esc(r.name)}</h3><p class="mut">${esc(r.category)} · L${r.likelihood} × S${r.severity}${x.by.length ? ` → L${x.L} × S${x.S}` : ''}</p></div></div>
-  <p>${esc(r.what)}</p>${r.example ? `<p class="ex">Precedent (unverified): ${esc(r.example)}</p>` : ''}
+  <p>${esc(r.what)}</p>${r.example ? `<p class="ex">${r.example_url ? 'Precedent' : 'Why it can happen'}: ${esc(r.example)}${r.example_url ? ` <a href="${esc(r.example_url)}" target="_blank" rel="noopener">source ↗</a>` : ''}</p>` : ''}${r.anim ? `<h4>What happens to the drone</h4><ol class="steps">${r.anim.steps.map(x => `<li>${esc(x)}</li>`).join('')}</ol>${r.anim.with_mitigation ? `<p class="mut">With mitigation: ${esc(r.anim.with_mitigation)}</p>` : ''}` : ''}
   <h4>Mitigations</h4><ul class="pc">${r.mitigations.map(m => `<li class="p">${esc(m)}</li>`).join('')}</ul>
   ${r.mitigation_cost_eur ? `<p class="mut">Rough mitigation cost: ${eur(r.mitigation_cost_eur)}</p>` : ''}
   ${mit.length ? `<h4>Garage parts that lower it</h4><div class="eqs">${mit.map(([id, dL, dS]) => { if (id.startsWith('frame:')) { const f = FR[id.slice(6)]; return `<button class="eqb${st.frame === id.slice(6) ? ' on' : ''}" data-frame="${id.slice(6)}">${esc(f.short)} frame <small>${dL ? 'L' + dL : ''} ${dS ? 'S' + dS : ''}</small></button>`; } const o = OPT[id]; if (!o) return ''; const on = selected().some(s => s.id === id); return `<button class="eqb${on ? ' on' : ''}" data-equip="${id}">${THUMB[id] ? `<img src="${THUMB[id]}" alt="">` : ''}<span>${on ? '✓ ' : '+ '}${esc(o.name)}<small>${dL ? 'L' + dL : ''} ${dS ? 'S' + dS : ''} · ${sgn(delta(o, 'cost_eur'))} €</small></span></button>`; }).join('')}</div>` : ''}`;
@@ -254,9 +254,17 @@ function fitNames(sel) {
   requestAnimationFrame(() => $$(sel + ' .tn').forEach(el => { let f = 12; el.style.fontSize = f + 'px'; while (f > 8 && (el.scrollHeight > el.clientHeight + 1 || el.scrollWidth > el.clientWidth + 1)) { f -= .5; el.style.fontSize = f + 'px'; } }));
 }
 
+/* ---------- risk story captions ---------- */
+function tickCaption() {
+  requestAnimationFrame(tickCaption); const cap = $('#rCap'); if (!cap) return;
+  const S = st.tab === 'risks' && st.story; if (!S || !scene || scene.riskPhase() == null) { cap.hidden = true; return; }
+  const k = scene.riskPhase(), n = S.steps.length; const i = k < .5 ? 0 : Math.min(n - 1, 1 + Math.floor((k - .5) / .46 * (n - 1)));
+  if (cap.dataset.i !== String(i) || cap.dataset.r !== st.risk) { cap.dataset.i = i; cap.dataset.r = st.risk; cap.innerHTML = `<b>${i + 1}/${n}</b> ${esc(S.steps[i])}${S.mitig ? ' <em>with your fitted mitigation</em>' : ''}`; }
+  cap.hidden = false;
+}
 /* ---------- actions ---------- */
 let scene = null;
-function sync(changed) { if (scene) scene.setBuild(FR[st.frame], st.sel, OPT, changed, LOOKS); const db = $('#dockRun'); if (db) { const has = !!(scene && scene.hasDock()); db.disabled = !has; db.title = has ? 'Run dock' : 'Run dock (pick a dock first)'; if (!has) db.classList.remove('on'); } renderSlots(); renderItems(); renderStats(); if (st.tab === 'risks') renderRisks(); if ($('#report').classList.contains('open')) renderReport(); save(); }
+function sync(changed) { if (scene) scene.setBuild(FR[st.frame], st.sel, OPT, changed, LOOKS); const db = $('#dockRun'); if (db) { const has = !!(scene && scene.hasDock()); db.disabled = !has; db.title = has ? 'Run dock' : 'Run dock (pick a dock first)'; if (!has) db.classList.remove('on'); } renderSlots(); renderItems(); renderStats(); if (st.tab === 'risks') pickRisk(st.risk); if ($('#report').classList.contains('open')) renderReport(); save(); }
 function equip(id) {
   const o = OPT[id]; const s = SLOTS.find(x => x.id === o.slot);
   undoStack.push(JSON.stringify(st.sel));
@@ -269,7 +277,14 @@ function setFrame(k) { undoStack.push(JSON.stringify(st.sel)); const oldInc = FR
 function preset(p) { undoStack.push(JSON.stringify(st.sel)); st.frame = p.frame; st.sel = Object.assign(defaults(p.frame), JSON.parse(JSON.stringify(p.sel))); renderFrames(); sync(null); }
 function setOffset() { if (!scene) return; const wide = innerWidth > 900; scene.setOffset(wide ? $('#panel').offsetWidth + 24 : 0); }
 function setTab(t) { st.tab = t; root.dataset.tab = t; $$('.tab').forEach(b => b.classList.toggle('on', b.dataset.tab === t)); if (t === 'risks') { if (!st.risk) st.risk = RISKS.slice().sort((a, b) => b.likelihood * b.severity - a.likelihood * a.severity)[0].id; pickRisk(st.risk); } else { scene && scene.showRisk(null); scene && scene.setHover(false); $('#hover').classList.remove('on'); } try { window.history.replaceState(null, '', '#' + t); } catch (e) { } }
-function pickRisk(id) { st.risk = id; const r = RISKS.find(x => x.id === id); if (scene) { scene.showRisk(r ? r.viz : null); scene.setHover(r && r.phase.includes('flight')); } renderRisks(); }
+function riskStory(r) { // what the 3D scene should show for this risk on this build
+  if (!r || !r.anim) return null; const x = residual(r); const mitig = st.residual && x.by.length > 0; let e = r.anim.drone_effect;
+  if (mitig) { const has = id => selected().some(o => o.id === id); const hexa = /^(V1|H1)/.test(st.frame);
+    if (['fall', 'spin_fall', 'part_detach'].includes(e)) e = has('safety_parachute') || selected().some(o => /parachute|chute/i.test(o.id)) ? 'parachute' : hexa ? 'yaw_wobble' : 'forced_land';
+    else if (e === 'fire') e = 'forced_land'; else if (e === 'payload_drop') e = 'hover_hold'; else if (e === 'drift') e = 'yaw_wobble'; }
+  return { env: r.anim.env, effect: e, steps: mitig && r.anim.with_mitigation ? [r.anim.steps[0], r.anim.with_mitigation] : r.anim.steps, mitig };
+}
+function pickRisk(id) { st.risk = id; const r = RISKS.find(x => x.id === id); const story = riskStory(r); if (scene) { scene.setHover(story ? story.env === 'outdoor_flight' : r && r.phase.includes('flight')); scene.showRisk(r ? r.viz : null, story); } st.story = story; renderRisks(); }
 const undo = () => { const h = undoStack.pop(); if (h) { st.sel = JSON.parse(h); sync(null); } };
 
 root.addEventListener('change', e => { const t = e.target; if (t.id === 'sortSel') { st.sort = t.value; renderItems(); } else if (t.id === 'fVer') { fl(st.slot).ver = t.checked || null; renderItems(); } });
@@ -312,7 +327,7 @@ $('#items').addEventListener('dblclick', e => { const b = e.target.closest('.til
 document.addEventListener('keydown', e => { if (e.key === 'Escape') { $('#report').classList.remove('open'); renderCard(null); st.riskOpen = false; renderRiskDetail(); $('#loadouts').classList.remove('open'); } if ((e.ctrlKey || e.metaKey) && e.key === 'z') undo(); });
 $('#loadouts').innerHTML = DATA.presets.map((p, i) => `<button data-preset="${i}">${esc(p.name)}<small>${esc(p.note)}</small></button>`).join('');
 
-renderFrames(); renderSlots(); renderItems(); renderStats();
+renderFrames(); renderSlots(); renderItems(); renderStats(); tickCaption();
 const initTab = (location.hash || '').slice(1) === 'risks' ? 'risks' : 'garage';
 try {
   scene = createGarage($('#gl'), { preserve: !!window.__TEST__, noLoop: !!window.__TEST__ });
