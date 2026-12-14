@@ -214,7 +214,7 @@ function renderRiskDetail() {
   box.classList.add('open');
 }
 function fitCats() { // shrink each category caption until it fits its icon width
-  requestAnimationFrame(() => $$('#cats .cl').forEach(el => { let f = 10.5; el.style.fontSize = f + 'px'; while (f > 6.5 && el.scrollWidth > el.clientWidth + 1) { f -= .5; el.style.fontSize = f + 'px'; } }));
+  requestAnimationFrame(() => $$('#cats .cl').forEach(el => { let f = 10.5; el.style.fontSize = f + 'px'; while (f > 6 && el.scrollWidth > el.clientWidth + 1) { f -= .5; el.style.fontSize = f + 'px'; } }));
 }
 function fitNames(sel) {
   requestAnimationFrame(() => $$(sel + ' .tn').forEach(el => { let f = 12; el.style.fontSize = f + 'px'; while (f > 8 && (el.scrollHeight > el.clientHeight + 1 || el.scrollWidth > el.clientWidth + 1)) { f -= .5; el.style.fontSize = f + 'px'; } }));
