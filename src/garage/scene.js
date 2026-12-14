@@ -1,5 +1,6 @@
 // Cascabel Drone Garage — procedural three.js scene (factory hall + configurable drone + risk effects)
 import * as THREE from 'three';
+if (typeof window !== 'undefined' && window.__TEST__) window.__THREE = THREE;
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
 
@@ -442,7 +443,7 @@ export function buildDrone(frame, sel, opt, LK = {}) {
   const SE = slotG('sensors');
   const rtk = has('sensors', 'rtk_gps');
   const rl = lk('sensors', 'rtk_gps');
-  const mast = (z, P = SE) => {
+  const mast = (z, P0 = SE) => { const P = grp(P0, 'mast'); // one group so the clearance pass moves the whole mast
     tube(V(-.12, topY, z), V(-.12, topY + .13, z), .005, M.carbonTube, P, 6);
     if (rtk) { const r = mm(rl, 0, .06) / 2, h = mm(rl, 2, .07); cyl(r, r, h, rl.color ? matOf(rl) : M.white, [-.12, topY + .13 + h / 2, z], P, null, 24); cyl(r * .9, r * .6, .012, rl.accent ? matOf({ color: rl.accent }) : M.accent, [-.12, topY + .136 + h, z], P, null, 24); }
     else { cyl(.03, .03, .012, M.black, [-.12, topY + .136, z], P, null, 24); cyl(.02, .02, .004, M.blue, [-.12, topY + .143, z], P); }
@@ -464,12 +465,20 @@ export function buildDrone(frame, sel, opt, LK = {}) {
 
   /* camera */
   const CA = slotG('camera'); const cav = vizOf('camera') || 'cam_nose';
-  const noseX = .15; const cml = lk('camera'); const cbody = cml.color ? matOf(cml) : null;
-  if (cav === 'cam_nose') { box(.08, .003, .025, carbon, [noseX + .03, plateY - .004, 0], CA); const c = grp(CA); c.position.set(noseX + .065, plateY - .016, 0); c.rotation.z = -.52; box(.025, .024, .008, M.pcb, [0, 0, 0], c).rotation.y = Math.PI / 2; cyl(.006, .006, .008, M.lens, [.006, 0, 0], c, [0, 0, Math.PI / 2]); }
-  else if (cav === 'cam_gimbal') { const c = grp(CA); c.position.set(noseX + .02, plateY - .02, 0); cyl(.02, .02, .02, M.black, [0, 0, 0], c); box(.012, .05, .06, M.black, [0, -.035, 0], c); mesh(new THREE.SphereGeometry(Math.min(.04, mm(cml, 1, .06) / 2), 20, 14), cbody || M.white, [.0, -.065, 0], null, c); cyl(.014, .014, .012, M.lens, [.026, -.065, 0], c, [0, 0, Math.PI / 2]); }
-  else if (cav === 'cam_down') { box(mm(cml, 0, .03), .008, mm(cml, 1, .03), cbody || M.pcbBlack, [-.135, plateY - .006, 0], CA); cyl(.008, .008, .01, M.lens, [-.135, plateY - .015, 0], CA); box(.012, .006, .012, M.alu, [-.135, plateY - .001, .02], CA); }
+  // cameras mount clear of the payload: nose cams ahead of the box's front face, down cams behind its rear face (tilted back so the box never enters the view)
+  D.updateMatrixWorld(true); const plb = new THREE.Box3().setFromObject(S.payload || PL);
+  const boxFront = plb.isEmpty() ? .15 : plb.max.x, boxRear = plb.isEmpty() ? -.15 : plb.min.x;
+  const noseX = Math.max(.15, boxFront + .045); const cml = lk('camera');
+  if (noseX > .16) box(noseX - .12, .004, .022, carbon, [(noseX + .12) / 2, plateY - .003, 0], CA); /* nose boom */ const cbody = cml.color ? matOf(cml) : null;
+  if (cav === 'cam_nose') { box(.08, .003, .025, carbon, [noseX + .03, plateY - .004, 0], CA); const c = grp(CA, 'cam'); c.position.set(noseX + .065, plateY - .016, 0); c.rotation.z = -.52; box(.025, .024, .008, M.pcb, [0, 0, 0], c).rotation.y = Math.PI / 2; cyl(.006, .006, .008, M.lens, [.006, 0, 0], c, [0, 0, Math.PI / 2]); }
+  else if (cav === 'cam_gimbal') { const c = grp(CA, 'cam'); c.position.set(noseX + .02, plateY - .02, 0); cyl(.02, .02, .02, M.black, [0, 0, 0], c); box(.012, .05, .06, M.black, [0, -.035, 0], c); mesh(new THREE.SphereGeometry(Math.min(.04, mm(cml, 1, .06) / 2), 20, 14), cbody || M.white, [.0, -.065, 0], null, c); cyl(.014, .014, .012, M.lens, [.026, -.065, 0], c, [0, 0, Math.PI / 2]); }
+  else if (cav === 'cam_down') {
+    const dx = Math.min(-.16, boxRear - .07); box(Math.abs(dx) - .12, .004, .022, carbon, [(dx - .12) / 2, plateY - .003, 0], CA); // rear boom
+    const c = grp(CA, 'cam'); c.position.set(dx, plateY - .012, 0); c.rotation.z = -.44; // tilted 25° back, away from the box
+    box(mm(cml, 0, .03), .008, mm(cml, 1, .03), cbody || M.pcbBlack, [0, 0, 0], c); cyl(.008, .008, .01, M.lens, [0, -.009, 0], c); box(.012, .006, .012, M.alu, [0, .006, .02], c);
+  }
   else if (cav === 'cam_stereo') { const c = box(Math.min(mm(cml, 2, .022), .035), mm(cml, 1, .025), mm(cml, 0, .1), cbody || M.aluDark, [noseX + .02, topY + .02, 0], CA); for (const z of [-.035, 0, .035]) cyl(.006, .006, .006, M.lens, [noseX + .032, topY + .02, z], CA, [0, 0, Math.PI / 2]); }
-  else if (cav === 'cam_thermal') { box(.036, .036, .036, cbody || M.black, [noseX + .02, plateY - .025, 0], CA); mesh(new THREE.TorusGeometry(.011, .004, 8, 20), M.accent, [noseX + .039, plateY - .025, 0], [0, Math.PI / 2, 0], CA); cyl(.009, .009, .004, M.lens, [noseX + .04, plateY - .025, 0], CA, [0, 0, Math.PI / 2]); }
+  else if (cav === 'cam_thermal') { const c = grp(CA, 'cam'); box(.036, .036, .036, cbody || M.black, [noseX + .02, plateY - .025, 0], c); mesh(new THREE.TorusGeometry(.011, .004, 8, 20), M.accent, [noseX + .039, plateY - .025, 0], [0, Math.PI / 2, 0], c); cyl(.009, .009, .004, M.lens, [noseX + .04, plateY - .025, 0], c, [0, 0, Math.PI / 2]); }
 
   /* comms */
   const CO = slotG('comms');
@@ -489,12 +498,13 @@ export function buildDrone(frame, sel, opt, LK = {}) {
   /* safety */
   const SA = slotG('safety');
   const pl2 = lk('safety', 'parachute'); if (has('safety', 'parachute')) { const r = Math.min(.06, mm(pl2, 1, .09) / 2), h = Math.min(.2, mm(pl2, 0, .12)); cyl(r, r, h, pl2.color ? matOf(pl2) : M.black, [-.02, topY + .14 + h / 2, -.12], SA, null, 24); cyl(r + .002, r + .002, .02, pl2.accent ? matOf({ color: pl2.accent }) : M.red, [-.02, topY + .15 + h, -.12], SA, null, 24); tube(V(-.02, topY, -.12), V(-.02, topY + .14, -.12), .008, M.alu, SA, 6); }
-  if (has('safety', 'prop_guards')) motors.forEach(p => {
-    mesh(new THREE.TorusGeometry(propR + .02, .005, 6, 48), M.carbonTube, [p.x, armY + armR + .066, p.z], [Math.PI / 2, 0, 0], SA);
+  const buildGuards = (py) => { if (has('safety', 'prop_guards')) motors.forEach(p => { // built after the clearance pass
+    const gy = py - .026, gr = propR + .03; // ring just below the prop plane, outside the tips
+    mesh(new THREE.TorusGeometry(gr, .005, 6, 48), M.carbonTube, [p.x, gy, p.z], [Math.PI / 2, 0, 0], SA);
     const out = V(p.x, 0, p.z).normalize();
-    tube(V(p.x - out.x * propR * .3, armY + armR, p.z - out.z * propR * .3), V(p.x - out.x * (propR + .02), armY + armR + .066, p.z - out.z * (propR + .02)), .004, M.carbonTube, SA, 4);
-    tube(V(p.x, armY + armR, p.z), V(p.x + out.x * (propR + .02), armY + armR + .066, p.z + out.z * (propR + .02)), .004, M.carbonTube, SA, 4);
-  });
+    tube(V(p.x - out.x * propR * .3, armY + armR, p.z - out.z * propR * .3), V(p.x - out.x * gr, gy, p.z - out.z * gr), .004, M.carbonTube, SA, 4);
+    tube(V(p.x, armY + armR, p.z), V(p.x + out.x * gr, gy, p.z + out.z * gr), .004, M.carbonTube, SA, 4);
+  }); };
   const strobes = [];
   if (has('safety', 'strobes')) motors.forEach((p, i) => {
     const col = p.z > .05 ? 0x22ff66 : p.z < -.05 ? 0xff2a2a : 0xffffff;
@@ -506,6 +516,35 @@ export function buildDrone(frame, sel, opt, LK = {}) {
   if (has('safety', 'buzzer_beacon')) { box(.03, .02, .03, M.yellow, [-.03, topY + .012, .14], SA); }
   if (has('safety', 'gps2')) mast(-.11, SA);
 
+  /* ---------- clearance pass: nothing may sit inside a spinning prop disc ---------- */
+  let lift = 0;
+  {
+    const py0 = armY + armR + .066; const bb = new THREE.Box3();
+    const scan = Object.entries(S).filter(([k]) => !['props', 'frame', 'payload', 'gear'].includes(k));
+    const near = (b) => motors.some(p => Math.hypot(Math.max(b.min.x - p.x, 0, p.x - b.max.x), Math.max(b.min.z - p.z, 0, p.z - b.max.z)) < propR + .012);
+    const inDisc = (b, y) => b.max.y > y - .014 && b.min.y < y + .014 && near(b);
+    const thin = (b) => Math.max(b.max.x - b.min.x, b.max.z - b.min.z) < .12;
+    D.updateMatrixWorld(true);
+    // 1) wide parts under the discs (packs, cassettes, canopy, tall FC): raise the motors on risers above them
+    for (const [, G] of scan) for (const c of G.children) { bb.setFromObject(c); if (!bb.isEmpty() && !thin(bb) && bb.max.y > py0 - .014 && near(bb)) lift = Math.max(lift, bb.max.y + .02 - py0); }
+    lift = Math.min(lift, .16);
+    if (lift > 0) {
+      const mk = FR.children.filter(c => c.position.y >= armY + armR - .001 && motors.some(p => Math.abs(c.position.x - p.x) < .002 && Math.abs(c.position.z - p.z) < .002));
+      mk.forEach(c => c.position.y += lift); propMeshes.forEach(P => P.position.y += lift);
+      motors.forEach(p => cyl(.011, .011, lift, M.aluDark, [p.x, armY + armR + .006 + lift / 2, p.z], FR, null, 12)); // motor risers
+    }
+    const py = py0 + lift;
+    // 2) thin parts (masts, antennas, small modules): slide them in toward the centre until clear
+    D.updateMatrixWorld(true);
+    for (const c of [...scan.flatMap(([, G]) => G.children), ...FR.children.filter(c => c.name === 'mast')]) {
+      bb.setFromObject(c); if (bb.isEmpty() || !inDisc(bb, py)) continue;
+      const x0 = c.position.x, z0 = c.position.z, cx = (bb.min.x + bb.max.x) / 2, cz = (bb.min.z + bb.max.z) / 2; let f = 1; // pull its centre toward the drone's axis
+      while (f > 0 && inDisc(bb, py)) { f = Math.max(0, f - .08); c.position.x = x0 + cx * (f - 1); c.position.z = z0 + cz * (f - 1); c.updateMatrixWorld(true); bb.setFromObject(c); }
+      if (inDisc(bb, py)) { c.position.y -= bb.max.y - (py - .016); c.updateMatrixWorld(true); } // last resort: drop below the prop plane
+    }
+    buildGuards(py);
+  }
+  D.userData.motors.forEach(m => m.y += lift); D.userData.propLift = lift;
   // shadow/visibility tidy
   D.traverse(o => { if (o.isMesh) { o.castShadow = true; } });
   D.userData.slots = S; D.userData.gearH = gearH; D.userData.topY = topY;
@@ -645,6 +684,67 @@ function buildGround(frame, sel, opt, LK = {}) {
       return { dy: 0 };
     };
   }
+  else if (dv === 'tower' || dv === 'drop_box' || dv === 'lander_box') {
+    const L = LK[sel.dock] || {}; const dm = L.dims_mm || [1000, 1000, 1200]; const gH = (frame.geometry.landing_gear_height_mm || 340) / 1000;
+    const white = new THREE.MeshStandardMaterial({ color: L.color || '#f2f2f2', metalness: .2, roughness: .5 }), acc = new THREE.MeshStandardMaterial({ color: L.accent || '#1f6feb', metalness: .3, roughness: .45 });
+    const id = sel.dock;
+    if (dv === 'lander_box') { // open-top box the drone lands inside; one lid hinged at the back
+      const W = Math.max(dm[0] / 1000, 1.25), H = Math.max(dm[2] / 1000, gH + .3), t = .025, y0 = .085;
+      box(W, .04, W, white, [0, y0 + .02, 0], DK); for (const [x, z, w, d] of [[0, W / 2, W, t], [0, -W / 2, W, t], [W / 2, 0, t, W], [-W / 2, 0, t, W]]) box(w, H, d, white, [x, y0 + H / 2, z], DK);
+      box(W + .01, .03, .03, acc, [0, y0 + H, W / 2], DK); mesh(new THREE.PlaneGeometry(.5, .5), new THREE.MeshStandardMaterial({ map: TX.tag }), [0, y0 + .041, 0], [-Math.PI / 2, 0, 0], DK);
+      const lid = grp(DK); lid.position.set(0, y0 + H, -W / 2); box(W + .02, .025, W + .02, white, [0, .0125, W / 2], lid); box(.3, .03, .04, acc, [0, .03, W - .02], lid);
+      const led = box(.18, .02, .01, glowMat(0x223022), [0, y0 + H - .05, W / 2 + .014], DK);
+      h = .04; const OPEN = -1.95; lid.rotation.x = OPEN;
+      DK.userData.anim = (u, t) => {
+        if (u == null) { lid.rotation.x = OPEN; led.material.color.setHex(0x223022); return { dy: 0 }; }
+        const dy = u < .25 ? .7 * (1 - seg(u, 0, .25)) : u > .84 ? .7 * seg(u, .84, 1) : 0;
+        const shut = seg(u, .28, .4) * (1 - seg(u, .68, .8)); lid.rotation.x = OPEN * (1 - shut);
+        led.material.color.setHex(u > .4 && u < .7 ? (Math.sin(t * 6) > 0 ? 0x3fa9ff : 0x16324a) : u >= .7 && u < .84 ? 0x22ff66 : 0x223022);
+        return { dy, spin: u < .27 || u > .82 };
+      };
+    } else if (id === 'dock_pole_box_poc') { // parcel box on a post next to a landing mat
+      mesh(new THREE.PlaneGeometry(.9, .9), new THREE.MeshStandardMaterial({ map: TX.tag, roughness: .8 }), [0, .086, 0], [-Math.PI / 2, 0, 0], DK); h = .006;
+      const bxW = dm[0] / 1000, bxD = dm[1] / 1000, post = Math.max(.9, dm[2] / 1000 - .45), bx = .95, bz = -.15;
+      cyl(.04, .04, post, M.alu, [bx, .085 + post / 2, bz], DK); box(.35, .04, .35, M.aluDark, [bx, .105, bz], DK);
+      const by = .085 + post + .2; box(bxW, .4, bxD, white, [bx, by, bz], DK);
+      const door = grp(DK); door.position.set(bx - bxW / 2, by, bz + bxD / 2 + .006); box(bxW, .38, .012, acc, [bxW / 2, 0, 0], door); const pad = box(.06, .04, .005, glowMat(0x333333), [bx + .15, by + .1, bz + bxD / 2 + .015], DK);
+      DK.userData.anim = (u, t, drone, base) => {
+        const P = drone.userData.slots.payload; if (u == null) { door.rotation.y = 0; pad.material.color.setHex(0x333333); if (P) { P.position.set(0, 0, 0); P.scale.setScalar(1); } return { dy: 0 }; }
+        const dy = landCycle(u); door.rotation.y = -1.8 * seg(u, .3, .38) * (1 - seg(u, .6, .68));
+        if (P) { const py = partY(drone, 'payload'); const k = seg(u, .38, .58); P.position.set(bx * k, (by - .2 - (base + py.min)) * Math.sin(Math.PI * k * .5) , bz * k); P.scale.setScalar(u > .68 && u < .8 ? .01 : u >= .8 ? seg(u, .8, .88) : 1 - .55 * k); if (u >= .8) P.position.set(0, 0, 0); }
+        pad.material.color.setHex(u > .68 && u < .8 ? 0x22ff66 : 0x333333);
+        return { dy, spin: u < .3 || u > .8 };
+      };
+    } else { // tower / drop box: cabinet with a landing deck on top, hatch, internal lift and a front locker door
+      const W = dm[0] / 1000, D = dm[1] / 1000, H = Math.max(.8, dm[2] / 1000), deckW = Math.max(W, 1.35), y0 = .085, T = .03;
+      box(W, .06, D, M.aluDark, [0, y0 + .03, 0], DK);
+      for (const [x, z, w, d] of [[0, -D / 2, W, T], [W / 2, 0, T, D], [-W / 2, 0, T, D]]) box(w, H, d, white, [x, y0 + H / 2, z], DK);
+      box(W - .06, .02, D - .06, M.aluDark, [0, y0 + .35, 0], DK); // locker shelf / lift floor
+      const door = grp(DK); door.position.set(-W / 2, y0 + H / 2, D / 2); box(W, H - .02, T, white, [W / 2, 0, 0], door); box(.03, .25, .04, acc, [W - .08, 0, .03], door); box(W * .6, .02, .005, acc, [W / 2, H * .3, .018], door);
+      // deck with a two-leaf hatch in the middle
+      const deckY = y0 + H; const ring = new THREE.Shape(); ring.moveTo(-deckW / 2, -deckW / 2); ring.lineTo(deckW / 2, -deckW / 2); ring.lineTo(deckW / 2, deckW / 2); ring.lineTo(-deckW / 2, deckW / 2);
+      const hole = new THREE.Path(); hole.moveTo(-.25, -.2); hole.lineTo(.25, -.2); hole.lineTo(.25, .2); hole.lineTo(-.25, .2); ring.holes.push(hole);
+      const dg = new THREE.ExtrudeGeometry(ring, { depth: .04, bevelEnabled: false }); dg.rotateX(-Math.PI / 2); mesh(dg, new THREE.MeshStandardMaterial({ color: 0x1b2230, metalness: .5, roughness: .4 }), [0, deckY, 0], null, DK);
+      box(deckW + .02, .02, .03, acc, [0, deckY + .03, deckW / 2], DK); box(deckW + .02, .02, .03, acc, [0, deckY + .03, -deckW / 2], DK);
+      const leaves = [-1, 1].map(sx => box(.25, .015, .4, M.yellow, [sx * .125, deckY + .035, 0], DK));
+      if (dv === 'tower') { tube(V(-W / 2 + .05, deckY, -D / 2 + .05), V(-W / 2 + .05, deckY + .9, -D / 2 + .05), .02, M.alu, DK, 8); box(.14, .1, .14, M.white, [-W / 2 + .05, deckY + .95, -D / 2 + .05], DK); cyl(.03, .03, .04, glowMat(0x22ff66, .9), [-W / 2 + .05, deckY + 1.02, -D / 2 + .05], DK); for (let i = 0; i < 4; i++) box(.1, .012, .06, M.black, [W / 2 + .001, y0 + .5 + i * .05, -D / 2 + .15], DK, [0, 0, 0]); }
+      const lift = box(.46, .02, .36, M.alu, [0, deckY - .02, 0], DK);
+      h = H + .04;
+      DK.userData.anim = (u, t, drone, base) => {
+        const P = drone.userData.slots.payload; const rest = () => { leaves.forEach((l, i) => l.position.x = (i ? 1 : -1) * .125); door.rotation.y = 0; lift.position.y = deckY - .02; if (P) { P.position.set(0, 0, 0); P.scale.setScalar(1); } };
+        if (u == null) { rest(); return { dy: 0 }; }
+        const dy = u < .2 ? .6 * (1 - seg(u, 0, .2)) : u > .94 ? .6 * seg(u, .94, 1) : 0;
+        const open = seg(u, .22, .28) * (1 - seg(u, .5, .56)) + seg(u, .8, .84) * (1 - seg(u, .92, .95));
+        leaves.forEach((l, i) => l.position.x = (i ? 1 : -1) * (.125 + .26 * open));
+        const py = P ? partY(drone, 'payload') : { min: 0 }; const top = base + py.min, floor = y0 + .37; // box bottom when held, locker floor
+        const down = seg(u, .28, .48) * (1 - seg(u, .84, .92)); const yOff = -(top - floor) * down;
+        lift.position.y = lerp(deckY - .02, floor - .01, down);
+        door.rotation.y = -1.7 * seg(u, .56, .63) * (1 - seg(u, .74, .8));
+        if (P) { const out = seg(u, .62, .7) * (1 - seg(u, .79, .8)); P.position.set(0, yOff, out * (D / 2 + .1)); P.scale.setScalar(u > .7 && u < .8 ? Math.max(.01, 1 - seg(u, .7, .74)) : 1); } // collected at the door; a new parcel comes up the lift
+        return { dy, spin: u < .22 || u > .92 };
+      };
+    }
+  }
   // tools
   const tv = vz('tools') || 'wrench_kit'; const TL = grp(G, 'tools'); TL.position.set(1.05, .085, .9); TL.rotation.y = -.6;
   if (tv === 'wrench_kit') {
@@ -783,7 +883,7 @@ export function createGarage(canvas, opts = {}) {
     const target = changedSlot && (drone.userData.slots[changedSlot] || ground.getObjectByName(changedSlot));
     if (target) { target.scale.setScalar(.01); pop.push({ o: target, t: 0 }); }
     const big = ground.userData.dockH > .3;
-    baseY = drone.position.y + .28; const dist = big ? 3.9 : 2.2;
+    baseY = drone.position.y + .28; const dist = big ? 3 + ground.userData.dockH * 1.2 : 2.2;
     if (big !== lastBig) { const dir = camera.position.clone().sub(controls.target).normalize(); controls.target.y = baseY; camera.position.copy(controls.target).addScaledVector(dir, dist); lastBig = big; }
     if (riskViz) showRisk(riskViz);
     if (dockRun && !ground.userData.dockAnim) dockRun = false;

@@ -12,7 +12,7 @@ const rarity = o => { const c = Math.abs(o.cost_eur) + (o.ground_cost_eur || 0);
 
 /* ---------- state ---------- */
 const defaults = (fid) => { const s = {}; SLOTS.forEach(sl => { s[sl.id] = sl.multi ? [] : (DATA.options.find(o => o.slot === sl.id && o.default) || {}).id; }); Object.assign(s, FR[fid].included || {}); return s; };
-let st = { frame: 'P1', sel: defaults('P1'), payload: 2.0, slot: 'battery_swap', tab: 'garage', risk: null, riskCat: 'All', residual: true };
+let st = { sort: 'fit', flt: {}, frame: 'P1', sel: defaults('P1'), payload: 2.0, slot: 'battery_swap', tab: 'garage', risk: null, riskCat: 'All', residual: true };
 try { const s = JSON.parse(localStorage.getItem('cascabelGarage1') || 'null'); if (s && FR[s.frame]) { st = Object.assign(st, s, { tab: 'garage', risk: null }); SLOTS.forEach(sl => { if (!(sl.id in st.sel)) st.sel[sl.id] = defaults(st.frame)[sl.id]; }); } } catch (e) { }
 const save = () => { try { localStorage.setItem('cascabelGarage1', JSON.stringify({ frame: st.frame, sel: st.sel, payload: st.payload, slot: st.slot })); } catch (e) { } };
 const undoStack = [];
@@ -94,14 +94,44 @@ function renderSlots() {
 let focus = null;
 function renderItems() {
   const s = SLOTS.find(x => x.id === st.slot); const items = DATA.options.filter(o => o.slot === st.slot);
-  $('#slotTitle').textContent = s.label; $('#slotHint').textContent = s.multi ? 'stack several' : '';
-  $('#items').innerHTML = items.map(o => {
+  $('#slotTitle').textContent = s.label; $('#slotHint').innerHTML = (s.multi ? 'stack several' : '') + (DATA.notes && DATA.notes[s.id] ? ` <button class="chip" id="noteBtn" title="How these compare">Compare</button>` : '');
+  const nb = $('#slotNote'); if (nb) nb.textContent = (DATA.notes || {})[s.id] || '';
+  const shown = sortFilter(items, s); renderFilter(items, shown, s);
+  $('#items').innerHTML = shown.map(o => {
     const [, , rc] = rarity(o); const on = s.multi ? st.sel[s.id].includes(o.id) : st.sel[s.id] === o.id;
-    return `<button class="tile${on ? ' on' : ''}" data-opt="${o.id}" style="--r:${rc}" title="${esc(o.name)}">${img(o.id)}${on ? `<span class="ck">${ICK}</span>` : ''}<span class="tn">${esc(o.short || o.name)}</span></button>`;
-  }).join('');
+    return `<button class="tile${on ? ' on' : ''}" data-opt="${o.id}" style="--r:${rc}" title="${esc(o.name)}">${img(o.id)}${on ? `<span class="ck">${ICK}</span>` : ''}${st.sort === 'fit' && fitOf(o) != null ? `<span class="fs" title="Fit for this frame (0-100)">${fitOf(o)}</span>` : ''}<span class="tn">${esc(o.short || o.name)}</span></button>`;
+  }).join('') || '<p class="mut" style="grid-column:1/-1;padding:10px">Nothing matches these filters.</p>';
   fitNames('#items');
   focus = DATA.options.find(o => o.id === (s.multi ? st.sel[s.id][st.sel[s.id].length - 1] : st.sel[s.id])) || items[0];
   renderInfo(focus);
+}
+/* ---------- sort + filter ---------- */
+const SORTS = [['fit', 'Best for this drone'], ['cheap', 'Cheapest first'], ['dear', 'Most expensive first'], ['light', 'Lightest first'], ['heavy', 'Heaviest first'], ['az', 'A to Z'], ['fast', 'Fastest delivery'], ['easy', 'Least engineering']];
+const isBig = () => /^(V1|H1)/.test(st.frame);
+const fitOf = o => { const v = isBig() ? o.score_v1 : o.score_poc; return v == null ? null : Math.round(v); };
+const priceOf = o => o.price_abs != null ? o.price_abs : delta(o, 'cost_eur');
+const massOf = o => o.mass_abs != null ? o.mass_abs : delta(o, 'mass_g');
+const fl = (sid) => st.flt[sid] || (st.flt[sid] = {});
+function sortFilter(items, s) {
+  const f = fl(s.id); const isOn = o => s.multi ? st.sel[s.id].includes(o.id) : st.sel[s.id] === o.id;
+  let a = items.filter(o => isOn(o) || ((f.maxP == null || priceOf(o) <= f.maxP) && (f.maxM == null || massOf(o) <= f.maxM) && (!f.tier || o.supplier_tier === f.tier) && (!f.ver || o.estimate === false) && (!f.stage || (f.stage === 'POC' ? (o.score_poc || 0) >= 60 : (o.score_v1 || 0) >= 60))));
+  const k = { fit: o => -(fitOf(o) ?? (o.default ? 60 : 40)), cheap: priceOf, dear: o => -priceOf(o), light: massOf, heavy: o => -massOf(o), fast: o => o.lead_days || 0, easy: o => o.dev_weeks || 0 }[st.sort];
+  a = a.slice().sort(st.sort === 'az' ? (x, y) => x.name.localeCompare(y.name) : (x, y) => (k(x) - k(y)) || x.name.localeCompare(y.name));
+  return a;
+}
+function renderFilter(items, shown, s) {
+  const f = fl(s.id); const box = $('#flt'); const P = items.map(priceOf), Mm = items.map(massOf);
+  const pMin = Math.min(...P), pMax = Math.max(...P), mMin = Math.min(...Mm), mMax = Math.max(...Mm);
+  const tiers = [...new Set(items.map(o => o.supplier_tier).filter(Boolean))];
+  const n = ['maxP', 'maxM', 'tier', 'ver', 'stage'].filter(k => f[k] != null && f[k] !== '' && f[k] !== false).length;
+  const open = box.classList.contains('open');
+  const rng = (id, lab, lo, hi, v, fmt) => hi > lo ? `<label class="fr"><span>${lab} <b>${v == null ? 'any' : fmt(v)}</b></span><input type="range" id="${id}" min="${lo}" max="${hi}" step="${Math.max(1, Math.round((hi - lo) / 50))}" value="${v == null ? hi : v}"></label>` : '';
+  box.innerHTML = `<div class="fb"><select id="sortSel" aria-label="Sort">${SORTS.map(([k, l]) => `<option value="${k}"${st.sort === k ? ' selected' : ''}>${l}</option>`).join('')}</select>
+    <button class="chip${n ? ' on' : ''}" id="fltBtn" aria-expanded="${open}">Filter${n ? ' · ' + n : ''}</button><span class="mut">${shown.length}/${items.length}</span></div>
+    <div class="fp">${rng('fP', 'Max price', Math.floor(pMin), Math.ceil(pMax), f.maxP, v => (v < 0 ? '−€' : '€') + Math.abs(v).toLocaleString('en'))}${rng('fM', 'Max mass', Math.floor(mMin), Math.ceil(mMax), f.maxM, v => v + ' g')}
+    <div class="frc"><button class="chip${!f.stage ? ' on' : ''}" data-fstage="">Any stage</button><button class="chip${f.stage === 'POC' ? ' on' : ''}" data-fstage="POC">Good for POC</button><button class="chip${f.stage === 'V1' ? ' on' : ''}" data-fstage="V1">Good for V1</button></div>
+    ${tiers.length > 1 ? `<div class="frc"><button class="chip${!f.tier ? ' on' : ''}" data-ftier="">Any maker</button>${tiers.map(t => `<button class="chip${f.tier === t ? ' on' : ''}" data-ftier="${t}">${t[0].toUpperCase() + t.slice(1)}</button>`).join('')}</div>` : ''}
+    <div class="frc"><label class="tg"><input type="checkbox" id="fVer"${f.ver ? ' checked' : ''}> Verified prices only</label><button class="chip" id="fReset">Reset</button></div></div>`;
 }
 function renderInfo(o) {
   if (!o) { $('#info').innerHTML = ''; return; }
@@ -114,6 +144,10 @@ function renderCard(o) {
   ${LOOKS[o.id] && LOOKS[o.id].mount ? `<p>Mounts: ${esc(LOOKS[o.id].mount)}</p>` : ''}
   <div class="dk"><div><b>${sgn(delta(o, 'cost_eur')).replace(/^([+−±])/, '$1€')}</b><span>drone</span></div><div><b>${sgn(delta(o, 'mass_g'))} g</b><span>mass</span></div><div><b>${o.lead_days || 0} d</b><span>delivery</span></div><div><b>${o.dev_weeks || 0} wk</b><span>engineering</span></div></div>
   ${o.ground_cost_eur ? `<p class="gnote">Ground / hub equipment ${eur(o.ground_cost_eur)}</p>` : ''}${o.ground_note ? `<p class="gnote">${esc(o.ground_note)}</p>` : ''}
+  ${o.why ? `<p class="why">${esc(o.why)}</p>` : ''}
+  ${o.score_poc != null ? `<div class="fits"><span>POC fit <b>${o.score_poc}</b></span><span>V1 fit <b>${o.score_v1}</b></span>${o.maker ? `<span>${esc(o.maker)}${o.supplier_tier ? ' · ' + esc(o.supplier_tier) : ''}</span>` : ''}${o.price_abs != null ? `<span>Unit price <b>${eur(o.price_abs)}</b>${o.estimate ? ' (est.)' : ' ✓'}</span>` : ''}</div>` : ''}
+  ${o.specs && Object.keys(o.specs).length ? `<div class="specs">${Object.entries(o.specs).map(([k, v]) => `<span>${esc(k.replace(/_/g, ' '))} <b>${esc(v)}</b></span>`).join('')}</div>` : ''}
+  ${o.anim ? `<p class="mut">Scale ${o.scale}/5 · ${esc((o.functions || []).join(', '))} · ${esc(o.stage || '')}</p>` : ''}
   <ul class="pc">${o.pros.map(p => `<li class="p">${esc(p)}</li>`).join('')}${o.cons.map(p => `<li class="c">${esc(p)}</li>`).join('')}</ul>
   ${o.source ? `<a class="src" href="${esc(o.source)}" target="_blank" rel="noopener">Source ↗</a>` : ''}`;
   card.classList.add('open');
@@ -238,7 +272,12 @@ function setTab(t) { st.tab = t; root.dataset.tab = t; $$('.tab').forEach(b => b
 function pickRisk(id) { st.risk = id; const r = RISKS.find(x => x.id === id); if (scene) { scene.showRisk(r ? r.viz : null); scene.setHover(r && r.phase.includes('flight')); } renderRisks(); }
 const undo = () => { const h = undoStack.pop(); if (h) { st.sel = JSON.parse(h); sync(null); } };
 
+root.addEventListener('change', e => { const t = e.target; if (t.id === 'sortSel') { st.sort = t.value; renderItems(); } else if (t.id === 'fVer') { fl(st.slot).ver = t.checked || null; renderItems(); } });
+root.addEventListener('input', e => { const t = e.target; if (t.id !== 'fP' && t.id !== 'fM') return; const f = fl(st.slot); const v = +t.value; f[t.id === 'fP' ? 'maxP' : 'maxM'] = v >= +t.max ? null : v; renderItems(); const el = $('#' + t.id); if (el) el.focus(); });
 root.addEventListener('click', e => {
+  const fb = e.target.closest('#fltBtn,[data-fstage],[data-ftier],#fReset');
+  if (e.target.closest('#noteBtn')) { $('#slotNote').classList.toggle('open'); return; }
+  if (fb) { const f = fl(st.slot); if (fb.id === 'fltBtn') $('#flt').classList.toggle('open'); else if (fb.id === 'fReset') st.flt[st.slot] = {}; else if (fb.dataset.fstage != null) f.stage = fb.dataset.fstage || null; else f.tier = fb.dataset.ftier || null; renderItems(); return; }
   if (e.target.closest('#more')) return;
   if (e.target.closest('#hud')) { $('#hud').classList.toggle('open'); return; }
   if (!e.target.closest('#loadouts') && !e.target.closest('#lo')) $('#loadouts').classList.remove('open');
@@ -278,7 +317,7 @@ const initTab = (location.hash || '').slice(1) === 'risks' ? 'risks' : 'garage';
 try {
   scene = createGarage($('#gl'), { preserve: !!window.__TEST__, noLoop: !!window.__TEST__ });
   scene.setBuild(FR[st.frame], st.sel, OPT, null, LOOKS);
-  window.__garage = scene; setOffset(); addEventListener('resize', () => { setOffset(); fitNames('#items'); fitNames('#rList'); fitCats(); });
+  window.__garage = scene; if (window.__TEST__) window.__gdata = { DATA, FR, OPT, LOOKS, defaults }; setOffset(); addEventListener('resize', () => { setOffset(); fitNames('#items'); fitNames('#rList'); fitCats(); });
   $('#loading').remove();
   makeThumbs(FR.P1, defaults('P1'), OPT, LOOKS, SLOTS, (id, url) => {
     if (!id) { renderSlots(); window.__thumbsDone = true; return; }

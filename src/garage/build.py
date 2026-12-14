@@ -18,10 +18,11 @@ def frame(k, short, sub, cap, lead, asm, included):
 frames = {
   'P1': frame('P1', 'Santanero Uno', 'POC · quad 20″', 2500, 5, 7, {}),
   'P2': frame('P2', 'P2', 'POC · quad 18″', 2500, 5, 7, {'battery': 'pack_2x12'}),
+  'H1': frame('H1', 'H1', 'Mid · hexa 17″', 3500, 6, 8, {'fc': 'fc_pixhawk_6c'}),
   'V1-1': frame('V1-1', 'V1', 'Production · hexa 16″', 5000, 7, 10,
                 {'fc': 'fc_pixhawk_6c', 'battery': 'pack_2x22ss', 'battery_swap': 'swap_side_cassette', 'payload': 'payload_insulated_box'}),
 }
-frames['P2']['name'] = 'P2 · Quad 18″'; frames['V1-1']['name'] = 'V1 · Hexa 16″'
+frames['P2']['name'] = 'P2 · Quad 18″'; frames['H1']['name'] = 'H1 · Hexa 17″'; frames['V1-1']['name'] = 'V1 · Hexa 16″'
 
 slots = [
   ('battery_swap', 'Battery swap', 'BS', 0), ('battery', 'Battery', 'BA', 0), ('fc', 'Flight controller', 'FC', 0),
@@ -47,7 +48,7 @@ presets = [
 
 # risk -> [option id or frame:ID, dLikelihood, dSeverity]
 RM = {
- 'bird_strike': [['safety_strobes', -1, 0], ['safety_prop_guards', 0, -1], ['cam_stereo_oakd', -1, 0], ['frame:V1-1', 0, -1]],
+ 'bird_strike': [['safety_strobes', -1, 0], ['safety_prop_guards', 0, -1], ['cam_stereo_oakd', -1, 0], ['frame:V1-1', 0, -1], ['frame:H1', 0, -1]],
  'shot_at': [['safety_parachute', 0, -1], ['safety_fts_module', 0, -1]],
  'vandalism': [['dock_rooftop_hangar', -2, 0], ['safety_buzzer_beacon', -1, 0]],
  'theft_drone': [['safety_buzzer_beacon', -1, 0], ['comms_sat_iot', 0, -1], ['dock_rooftop_hangar', -2, 0]],
@@ -57,12 +58,12 @@ RM = {
  'gps_loss': [['sens_dual_gps', -1, 0], ['sens_rtk_f9p', -1, 0], ['sens_flow_matek', 0, -1], ['cam_down_cam3', 0, -1]],
  'gps_spoof': [['sens_dual_gps', -1, 0], ['sens_flow_hflow', 0, -1], ['cam_stereo_oakd', 0, -1]],
  'compass': [['sens_dual_gps', -1, 0], ['sens_rtk_f9p', -1, 0], ['fc_pixhawk_6x', -1, 0]],
- 'motor_fail': [['frame:V1-1', 0, -2], ['safety_parachute', 0, -2], ['safety_fts_module', 0, -1]],
+ 'motor_fail': [['frame:V1-1', 0, -2], ['frame:H1', 0, -2], ['safety_parachute', 0, -2], ['safety_fts_module', 0, -1]],
  'prop_fatigue': [['props_carbon', -1, 0], ['tools_field_case', -1, 0]],
  'battery_fire_flight': [['pack_liion', -1, 0], ['pack_2x22ss', -1, 0], ['safety_parachute', 0, -1]],
  'battery_fire_charge': [['dock_swap_dock', 0, -1], ['dock_rooftop_hangar', 0, -1], ['pack_2x22ss', -1, 0]],
- 'battery_sag': [['pack_2x22ss', -1, 0], ['pack_liion', -1, 0], ['frame:V1-1', -1, 0]],
- 'wind_gust': [['frame:V1-1', -1, 0], ['props_carbon', 0, -1]],
+ 'battery_sag': [['pack_2x22ss', -1, 0], ['pack_liion', -1, 0], ['frame:V1-1', -1, 0], ['frame:H1', -1, 0]],
+ 'wind_gust': [['frame:V1-1', -1, 0], ['frame:H1', -1, 0], ['props_carbon', 0, -1]],
  'rain_salt': [['prot_coating', -1, 0], ['prot_potted', -2, 0], ['prot_canopy_petg', -1, 0], ['prot_canopy_carbon', -1, 0], ['dock_rooftop_hangar', -1, 0]],
  'sand_dust': [['prot_canopy_petg', -1, 0], ['prot_canopy_carbon', -1, 0], ['prot_coating', -1, 0]],
  'heat_elec': [['dock_rooftop_hangar', -1, 0], ['fc_cube_orange', -1, 0], ['prot_canopy_petg', -1, 0]],
@@ -84,6 +85,12 @@ RM = {
  'vibration': [['tools_field_case', -1, 0], ['props_carbon', -1, 0]],
  'ship_damage': [['gear_fold_arms', -1, 0], ['tools_field_case', -1, 0]],
  'spares': [['tools_field_case', -1, 0]],
+ 'salt_motor': [['prot_coating', -1, 0], ['prot_potted', -2, 0], ['dock_rooftop_hangar', -1, 0]],
+ 'lipo_heat_soak': [['dock_rooftop_hangar', -1, 0], ['pack_2x22ss', -1, 0], ['prot_canopy_petg', -1, 0]],
+ 'med_temp': [['payload_insulated_box', -2, 0]],
+ 'crowd_drop': [['payload_winch', -2, 0], ['safety_buzzer_beacon', -1, 0], ['cam_down_cam3', -1, 0]],
+ 'tropical_squall': [['frame:V1-1', 0, -1], ['frame:H1', 0, -1], ['prot_canopy_carbon', -1, 0], ['autonomy_l2', -1, 0]],
+ 'headwind_range': [['pack_2x22ss', -1, 0], ['frame:V1-1', -1, 0], ['autonomy_l2', -1, 0]],
  'operator_error': [['autonomy_l3', -1, 0], ['autonomy_l4', -1, 0], ['tools_toolless', -1, 0]],
 }
 ids = {o['id'] for o in opts}
@@ -98,7 +105,8 @@ for f in frames.values():
 assert set(RM) <= {r['id'] for r in risks}
 
 looks = json.load(open(D / 'looks.json'))
-data = dict(looks=looks, frames=frames, slots=slots, options=opts, risks=risks, riskMap=RM, presets=presets)
+notes = json.load(open(D / 'slot_notes.json')) if (D / 'slot_notes.json').exists() else {}
+data = dict(notes=notes, looks=looks, frames=frames, slots=slots, options=opts, risks=risks, riskMap=RM, presets=presets)
 code = (H / 'scene.js').read_text().replace('export function', 'function') + '\n' + (H / 'ui.js').read_text()
 VER = json.load(open(ROOT / 'version.json', encoding='utf-8'))
 BUILD = {'version': VER['version'], 'built': VER['built']}

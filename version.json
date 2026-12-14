@@ -1,9 +1,9 @@
 {
- "version": "2026.12.14-0046-0e8b95",
- "built": "2026-12-14T00:46:36Z",
+ "version": "2026.12.14-0128-d2824e",
+ "built": "2026-12-14T01:28:56Z",
  "notes": [
+  "Garage: 176 researched parts with fit scores, filter + sort, H1 hexa, collision-free mounting, 16 dock concepts at 5 scales, 46 audited risks",
   "Garage: category labels always in front of icons",
-  "Garage: labelled category icons, animated docks + Run dock",
-  "New Drone garage section: swap Santanero Uno parts in 3D with cost, timeline and risks"
+  "Garage: labelled category icons, animated docks + Run dock"
  ]
 }

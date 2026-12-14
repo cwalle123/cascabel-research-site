@@ -3,197 +3,169 @@
   "dims_mm": [
    300,
    25,
-   3
+   5
   ],
-  "color": "#1a1a1a",
-  "accent": "#f2c500",
-  "finish": "plastic",
+  "color": "#111827",
+  "accent": "#fbbf24",
   "shape": "bar",
-  "count": 2,
-  "mount": "wrapped around battery and frame",
-  "features": "black Kevlar straps, buckle, yellow AS150U connector"
+  "mount": "over both packs on top plate",
+  "features": "black Velcro straps, yellow AS150U"
  },
  "swap_latch": {
   "dims_mm": [
    60,
-   25,
-   30
+   30,
+   25
   ],
-  "color": "#c0c4c8",
-  "accent": "#1b1b1d",
-  "finish": "metal",
+  "color": "#6b7280",
+  "accent": "#ef4444",
   "shape": "box",
-  "count": 2,
-  "mount": "battery tray side edges",
-  "features": "stainless over-centre latches on black PETG tray"
+  "mount": "pack end of top plate",
+  "features": "steel latch, red tab"
  },
  "swap_side_cassette": {
   "dims_mm": [
-   260,
-   120,
-   70
+   240,
+   100,
+   80
   ],
-  "color": "#2b2b2e",
-  "accent": "#c0c4c8",
-  "finish": "plastic",
+  "color": "#111827",
+  "accent": "#38bdf8",
   "shape": "box",
-  "count": 1,
-  "mount": "side of frame on linear rails",
-  "features": "black cassette on silver rails, SB120 grey/red plug, pogo block"
+  "mount": "side of body",
+  "features": "rail slot, release tab"
  },
  "swap_bottom_cassette": {
   "dims_mm": [
-   260,
-   120,
+   240,
+   100,
    70
   ],
-  "color": "#2b2b2e",
-  "accent": "#e0b000",
-  "finish": "plastic",
+  "color": "#111827",
+  "accent": "#38bdf8",
   "shape": "box",
-  "count": 1,
-  "mount": "underside of fuselage",
-  "features": "black PETG cassette, locking pin, yellow SB120 plug"
+  "mount": "belly under frame",
+  "features": "belly slot"
  },
  "swap_top_swap": {
   "dims_mm": [
-   260,
-   130,
-   60
+   220,
+   100,
+   40
   ],
-  "color": "#2b2b2e",
-  "accent": "#c0c4c8",
-  "finish": "plastic",
+  "color": "#111827",
+  "accent": "#fbbf24",
   "shape": "box",
-  "count": 1,
-  "mount": "top deck with guide rails",
-  "features": "printed rails, top handle bar, SB120 plugs"
+  "mount": "top plate",
+  "features": "handles on packs"
  },
  "swap_hot_swap": {
   "dims_mm": [
-   80,
-   50,
-   25
+   60,
+   40,
+   15
   ],
-  "color": "#1c3d2e",
-  "accent": "#c8a040",
-  "finish": "board",
-  "shape": "board",
-  "count": 2,
-  "mount": "inside bay beside bus bar",
-  "features": "green PCB, MOSFET row, copper 100 A bus bar, 2 SB120"
+  "color": "#065f46",
+  "accent": "#fbbf24",
+  "shape": "plate",
+  "mount": "under top plate",
+  "features": "green PCB"
  },
  "swap_contact_charge": {
   "dims_mm": [
-   200,
-   150,
+   80,
+   60,
    10
   ],
-  "color": "#2a2a2d",
-  "accent": "#c9a227",
-  "finish": "plastic",
-  "shape": "disc",
-  "count": 1,
-  "mount": "landing pad under skids",
-  "features": "flat pad with gold spring contacts, 6S charger lead"
+  "color": "#6b7280",
+  "accent": "#fbbf24",
+  "shape": "plate",
+  "mount": "landing legs",
+  "features": "gold pads"
  },
  "pack_2x16": {
   "dims_mm": [
-   167,
-   65,
-   50
+   200,
+   90,
+   70
   ],
-  "color": "#2e5aa8",
-  "accent": "#e8c200",
-  "finish": "plastic",
+  "color": "#c0392b",
+  "accent": "#f1c40f",
   "shape": "box",
-  "count": 2,
-  "mount": "side by side in battery tray",
-  "features": "blue shrink wrap, yellow XT90 lead, Turnigy label"
+  "mount": "two packs side by side on top plate under straps",
+  "features": "red LiPo bricks, yellow XT90 leads"
  },
  "pack_2x12": {
   "dims_mm": [
-   163,
-   52,
-   45
+   170,
+   70,
+   60
   ],
-  "color": "#2e5aa8",
-  "accent": "#e8c200",
-  "finish": "plastic",
+  "color": "#c0392b",
+  "accent": "#f1c40f",
   "shape": "box",
-  "count": 2,
-  "mount": "side by side in battery tray",
-  "features": "blue wrap, yellow XT90 lead, Turnigy label"
+  "mount": "two packs on top plate",
+  "features": "slim red LiPo"
  },
  "pack_2x22ss": {
   "dims_mm": [
-   180,
+   193,
    76,
-   50
+   59
   ],
-  "color": "#1a1a1c",
-  "accent": "#e63a2e",
-  "finish": "plastic",
+  "color": "#0f766e",
+  "accent": "#e5e7eb",
   "shape": "box",
-  "count": 2,
-  "mount": "side by side in battery tray",
-  "features": "black Tattu wrap, red accents, XT90S anti-spark plug"
+  "mount": "two packs on top plate",
+  "features": "teal G-Tech pack, XT90-S"
  },
  "pack_liion": {
   "dims_mm": [
-   150,
-   70,
-   65
+   160,
+   100,
+   75
   ],
-  "color": "#1d1d20",
-  "accent": "#e8c200",
-  "finish": "plastic",
+  "color": "#374151",
+  "accent": "#38bdf8",
   "shape": "box",
-  "count": 2,
-  "mount": "side by side in battery tray",
-  "features": "black heat-shrink Li-ion pack, BMS wires, yellow XT90"
+  "mount": "two packs on top plate",
+  "features": "bare 21700 shrink pack"
  },
  "pack_1x22": {
   "dims_mm": [
-   180,
+   193,
    76,
-   50
+   59
   ],
-  "color": "#1a1a1c",
-  "accent": "#e63a2e",
-  "finish": "plastic",
+  "color": "#0f766e",
+  "accent": "#e5e7eb",
   "shape": "box",
-  "count": 1,
-  "mount": "centre battery tray",
-  "features": "black Tattu wrap, red accents, XT90S"
+  "mount": "single pack on centre plate",
+  "features": "teal pack"
  },
  "pack_4x10": {
   "dims_mm": [
-   155,
-   50,
-   40
+   150,
+   60,
+   50
   ],
-  "color": "#1a1a1c",
-  "accent": "#e63a2e",
-  "finish": "plastic",
+  "color": "#c0392b",
+  "accent": "#f1c40f",
   "shape": "box",
-  "count": 4,
-  "mount": "stacked 2x2 in tray",
-  "features": "black Tattu wrap, red label, XT90 leads"
+  "mount": "4 packs two per side",
+  "features": "four bricks"
  },
  "pack_2x16_tattu": {
   "dims_mm": [
-   167,
-   65,
-   50
+   202,
+   88,
+   69
   ],
-  "color": "#1a1a1c",
-  "accent": "#e63a2e",
-  "finish": "plastic",
+  "color": "#1e3a8a",
+  "accent": "#e5e7eb",
   "shape": "box",
-  "count": 2,
-  "mount": "side by side in battery tray",
-  "features": "black Tattu Plus wrap, red logo, XT90S"
+  "mount": "two packs on top plate, straps",
+  "features": "blue Tattu sleeve, AS150U plug"
  },
  "fc_kakute": {
   "dims_mm": [
@@ -201,13 +173,11 @@
    36,
    8
   ],
-  "color": "#1b1b1d",
-  "accent": "#d4af37",
-  "finish": "board",
-  "shape": "board",
-  "count": 1,
-  "mount": "stack on top plate",
-  "features": "square dark PCB, 30.5 mm holes, gold pads"
+  "color": "#2d2f33",
+  "accent": "#c9a227",
+  "shape": "plate",
+  "mount": "Stack plate centre, soft-mounted",
+  "features": "Small square board, JST connectors"
  },
  "fc_pixhawk_6c": {
   "dims_mm": [
@@ -215,41 +185,35 @@
    44,
    16
   ],
-  "color": "#1b1b1d",
-  "accent": "#e86a1c",
-  "finish": "plastic",
+  "color": "#3a3d42",
+  "accent": "#d4af37",
   "shape": "box",
-  "count": 1,
-  "mount": "top plate rear, connectors facing back",
-  "features": "black case, orange Holybro label, JST-GH rows"
+  "mount": "Centre plate on foam isolators",
+  "features": "Aluminium case, GH connectors"
  },
  "fc_pixhawk_6x": {
   "dims_mm": [
-   85,
-   45,
-   17
+   84,
+   44,
+   16
   ],
-  "color": "#1b1b1d",
-  "accent": "#e86a1c",
-  "finish": "plastic",
+  "color": "#2b2e33",
+  "accent": "#d4af37",
   "shape": "box",
-  "count": 1,
-  "mount": "top plate on carrier board",
-  "features": "black case, orange label, Ethernet and JST-GH ports"
+  "mount": "Centre plate on isolators",
+  "features": "Baseboard with Ethernet/CAN ports"
  },
  "fc_cube_orange": {
   "dims_mm": [
-   38,
-   38,
-   22
+   94.5,
+   44,
+   31
   ],
-  "color": "#1d1d20",
-  "accent": "#e8e8e8",
-  "finish": "plastic",
-  "shape": "cube",
-  "count": 1,
-  "mount": "on black carrier board",
-  "features": "black cube, Cube logo, 2 board-to-board connectors"
+  "color": "#222",
+  "accent": "#e67e22",
+  "shape": "box",
+  "mount": "Centre plate",
+  "features": "Cube module on carrier"
  },
  "fc_pixhawk_6c_mini": {
   "dims_mm": [
@@ -257,27 +221,23 @@
    38,
    16
   ],
-  "color": "#1b1b1d",
-  "accent": "#e86a1c",
-  "finish": "plastic",
+  "color": "#3a3d42",
+  "accent": "#d4af37",
   "shape": "box",
-  "count": 1,
-  "mount": "top plate rear",
-  "features": "compact black case, orange label, JST-GH ports"
+  "mount": "Centre plate",
+  "features": "Small case"
  },
  "compute_none": {
   "dims_mm": [
-   64,
-   74,
-   25
+   40,
+   25,
+   10
   ],
-  "color": "#1a1a1c",
-  "accent": "#e2231a",
-  "finish": "plastic",
+  "color": "#444",
+  "accent": "#aaa",
   "shape": "box",
-  "count": 1,
-  "mount": "inside fuselage bay",
-  "features": "black Teltonika RUT241, red label, 2 LTE antennas"
+  "mount": "FC stack",
+  "features": "-"
  },
  "compute_pi3a": {
   "dims_mm": [
@@ -285,27 +245,23 @@
    56,
    12
   ],
-  "color": "#1e7a3c",
-  "accent": "#c0c4c8",
-  "finish": "board",
-  "shape": "board",
-  "count": 1,
-  "mount": "standoffs on compute deck",
-  "features": "green PCB, silver metal shield, 1 USB, GPIO header"
+  "color": "#2f7a3a",
+  "accent": "#c0c0c0",
+  "shape": "plate",
+  "mount": "On stack",
+  "features": "Green PCB"
  },
  "compute_pi5": {
   "dims_mm": [
    85,
    56,
-   28
+   25
   ],
-  "color": "#1e7a3c",
-  "accent": "#e8e8e8",
-  "finish": "board",
-  "shape": "board",
-  "count": 1,
-  "mount": "standoffs with active cooler",
-  "features": "green PCB, red/white cooler fan, USB-C power"
+  "color": "#2f7a3a",
+  "accent": "#c0c0c0",
+  "shape": "plate",
+  "mount": "On frame plate",
+  "features": "Green board with active cooler"
  },
  "compute_pi5_hailo": {
   "dims_mm": [
@@ -313,27 +269,23 @@
    56,
    40
   ],
-  "color": "#1e7a3c",
-  "accent": "#2a2a2d",
-  "finish": "board",
-  "shape": "board",
-  "count": 1,
-  "mount": "standoffs with M.2 HAT on top",
-  "features": "green Pi 5, black AI HAT plate, ribbon cable, cooler"
+  "color": "#2f7a3a",
+  "accent": "#e74c3c",
+  "shape": "plate",
+  "mount": "On frame plate",
+  "features": "AI hat on top"
  },
  "compute_jetson": {
   "dims_mm": [
    100,
    79,
-   35
+   45
   ],
-  "color": "#1b1b1d",
-  "accent": "#76b900",
-  "finish": "metal",
+  "color": "#76b900",
+  "accent": "#222",
   "shape": "box",
-  "count": 1,
-  "mount": "deck with heatsink fan",
-  "features": "black heatsink with fan, green NVIDIA accent, carrier board"
+  "mount": "On top plate w/ shroud",
+  "features": "Green heat-sink block"
  },
  "cam_nose_pi": {
   "dims_mm": [
@@ -341,13 +293,11 @@
    24,
    10
   ],
-  "color": "#1e7a3c",
-  "accent": "#2a2a2d",
-  "finish": "board",
-  "shape": "board",
-  "count": 1,
-  "mount": "nose front, lens forward",
-  "features": "small green PCB, black lens, flat ribbon cable"
+  "color": "#2b2b2b",
+  "accent": "#3aa655",
+  "shape": "box",
+  "mount": "Front nose plate 100 mm above the box top line, looking forward; box hangs below and behind the lens, so FOV is unobstructed",
+  "features": "Green PCB, small lens"
  },
  "cam_nose_cam3": {
   "dims_mm": [
@@ -355,69 +305,59 @@
    24,
    12
   ],
-  "color": "#1e7a3c",
-  "accent": "#2a2a2d",
-  "finish": "board",
-  "shape": "board",
-  "count": 1,
-  "mount": "nose front, lens forward",
-  "features": "green PCB, black autofocus lens barrel, ribbon cable"
+  "color": "#1f1f1f",
+  "accent": "#c51a4a",
+  "shape": "box",
+  "mount": "Front nose plate 100 mm above the box top line, looking forward; box hangs below and behind the lens, so FOV is unobstructed",
+  "features": "Square PCB, black lens barrel"
  },
  "cam_gimbal_a8": {
   "dims_mm": [
-   62,
-   51,
-   63
+   55,
+   55,
+   70
   ],
-  "color": "#1b1b1d",
-  "accent": "#6a6f75",
-  "finish": "metal",
-  "shape": "box",
-  "count": 1,
-  "mount": "under nose, 3-axis gimbal",
-  "features": "black aluminium 3-axis gimbal, SIYI logo, big lens"
+  "color": "#2a2a2e",
+  "accent": "#e8a317",
+  "shape": "cyl",
+  "mount": "Nose underside 120 mm ahead of the box front edge; the box lies behind the gimbal, tilt limited to -90..+45 deg so it never sees the box",
+  "features": "Round gimbal ball, yellow trim"
  },
  "cam_gimbal_a2": {
   "dims_mm": [
-   50,
-   45,
-   50
+   40,
+   40,
+   45
   ],
-  "color": "#1b1b1d",
-  "accent": "#6a6f75",
-  "finish": "metal",
-  "shape": "box",
-  "count": 1,
-  "mount": "under nose, 2-axis gimbal",
-  "features": "black compact gimbal ball, lens on front"
+  "color": "#2a2a2e",
+  "accent": "#e8a317",
+  "shape": "cyl",
+  "mount": "Nose underside 120 mm ahead of the box front edge; the box lies behind the gimbal, tilt limited to -90..+45 deg so it never sees the box",
+  "features": "Small round ball"
  },
  "cam_down_cam3": {
   "dims_mm": [
    25,
    24,
-   12
+   15
   ],
-  "color": "#1e7a3c",
-  "accent": "#2a2a2d",
-  "finish": "board",
-  "shape": "board",
-  "count": 1,
-  "mount": "belly pointing down on printed mount",
-  "features": "green PCB, lens down, black printed bracket"
+  "color": "#1f1f1f",
+  "accent": "#c51a4a",
+  "shape": "box",
+  "mount": "Belly plate 150 mm ahead of the box front edge, looking straight down; with 80 deg FOV the box edge stays outside the view cone",
+  "features": "Small PCB under belly"
  },
  "cam_down_gs": {
   "dims_mm": [
-   30,
-   30,
-   20
+   25,
+   24,
+   15
   ],
-  "color": "#1b1b1d",
-  "accent": "#1e7a3c",
-  "finish": "board",
-  "shape": "board",
-  "count": 1,
-  "mount": "belly pointing down",
-  "features": "small black lens block on green PCB, ribbon"
+  "color": "#222",
+  "accent": "#1d6fd6",
+  "shape": "box",
+  "mount": "Belly plate 150 mm ahead of the box front edge, looking straight down; with 80 deg FOV the box edge stays outside the view cone",
+  "features": "Small PCB, blue accent"
  },
  "cam_stereo_oakd": {
   "dims_mm": [
@@ -425,27 +365,23 @@
    28,
    17.5
   ],
-  "color": "#1b1b1d",
-  "accent": "#d9d9d9",
-  "finish": "plastic",
-  "shape": "box",
-  "count": 1,
-  "mount": "nose front facing forward",
-  "features": "black aluminium bar, 3 lenses, silver trim, USB-C"
+  "color": "#1b1b1b",
+  "accent": "#e04a3a",
+  "shape": "bar",
+  "mount": "Front nose plate 100 mm above the box top line, looking forward; box hangs below and behind the lens, so FOV is unobstructed, baseline horizontal",
+  "features": "Wide bar with 3 lenses"
  },
  "cam_thermal_lepton": {
   "dims_mm": [
-   40,
-   20,
+   12,
+   12,
    10
   ],
-  "color": "#1e7a3c",
-  "accent": "#c0c4c8",
-  "finish": "board",
-  "shape": "board",
-  "count": 1,
-  "mount": "nose front in printed holder",
-  "features": "small PureThermal PCB, tiny metal lens module, USB-C"
+  "color": "#333",
+  "accent": "#f08a1c",
+  "shape": "box",
+  "mount": "Nose underside 120 mm ahead of box front edge, tilted down 20 deg; box lies behind the lens, FOV clear",
+  "features": "Small socketed module"
  },
  "sens_lidar_tfmini": {
   "dims_mm": [
@@ -453,41 +389,35 @@
    15,
    16
   ],
-  "color": "#1b1b1d",
-  "accent": "#8a8d92",
-  "finish": "plastic",
+  "color": "#1e3a5f",
+  "accent": "#e74c3c",
   "shape": "box",
-  "count": 1,
-  "mount": "belly facing down",
-  "features": "small black box, two round lens windows, 4-pin lead"
+  "mount": "Under belly",
+  "features": "Small module"
  },
  "sens_lidar_lw20": {
   "dims_mm": [
-   64,
-   40,
-   32
+   30,
+   20,
+   20
   ],
-  "color": "#1d3b6e",
-  "accent": "#c0c4c8",
-  "finish": "plastic",
+  "color": "#222",
+  "accent": "#2ecc71",
   "shape": "box",
-  "count": 1,
-  "mount": "belly facing down",
-  "features": "blue-black housing, 2 round lenses, silver ring"
+  "mount": "Under belly",
+  "features": "Metal case"
  },
  "sens_rtk_f9p": {
   "dims_mm": [
-   60,
-   60,
-   22
+   35,
+   53,
+   13
   ],
-  "color": "#d9d9d9",
-  "accent": "#1b1b1d",
-  "finish": "plastic",
-  "shape": "cylinder",
-  "count": 1,
-  "mount": "on mast above frame",
-  "features": "white helical antenna dome, black base"
+  "color": "#2c3e50",
+  "accent": "#f1c40f",
+  "shape": "cyl",
+  "mount": "Mast on top",
+  "features": "GNSS puck"
  },
  "sens_dual_gps": {
   "dims_mm": [
@@ -495,41 +425,35 @@
    30,
    12
   ],
-  "color": "#1b1b1d",
-  "accent": "#e8e8e8",
-  "finish": "plastic",
-  "shape": "puck",
-  "count": 1,
-  "mount": "on mast above frame",
-  "features": "black M10 puck, compass module, 6-pin lead"
+  "color": "#222",
+  "accent": "#2ecc71",
+  "shape": "cyl",
+  "mount": "Mast on arm",
+  "features": "GNSS puck"
  },
  "sens_adsb": {
   "dims_mm": [
    50,
-   25,
+   30,
    10
   ],
-  "color": "#1b1b1d",
-  "accent": "#d4af37",
-  "finish": "plastic",
+  "color": "#222",
+  "accent": "#f1c40f",
   "shape": "box",
-  "count": 1,
-  "mount": "inside fuselage, antenna out",
-  "features": "small black box, uAvionix label, antenna lead"
+  "mount": "On frame",
+  "features": "Small box"
  },
  "sens_radar_front": {
   "dims_mm": [
-   40,
-   40,
-   5
+   60,
+   60,
+   15
   ],
-  "color": "#1e5a8a",
-  "accent": "#d9d9d9",
-  "finish": "board",
-  "shape": "board",
-  "count": 1,
-  "mount": "nose front facing forward",
-  "features": "blue TI EVM PCB with antenna array, white chip"
+  "color": "#222",
+  "accent": "#e74c3c",
+  "shape": "plate",
+  "mount": "Front",
+  "features": "Board"
  },
  "sens_flow_matek": {
   "dims_mm": [
@@ -547,286 +471,255 @@
  },
  "sens_flow_hflow": {
   "dims_mm": [
-   35,
-   22,
-   12
+   30,
+   30,
+   10
   ],
-  "color": "#1b1b1d",
-  "accent": "#e86a1c",
-  "finish": "board",
-  "shape": "board",
-  "count": 1,
-  "mount": "belly facing down",
-  "features": "black PCB, optical lens, orange Holybro accent"
+  "color": "#1e3a5f",
+  "accent": "#2ecc71",
+  "shape": "plate",
+  "mount": "Under belly",
+  "features": "Small board w/ camera"
  },
  "comms_sik": {
   "dims_mm": [
-   57,
-   26,
+   50,
+   25,
    10
   ],
-  "color": "#1b1b1d",
-  "accent": "#2e5aa8",
-  "finish": "plastic",
+  "color": "#1e3a5f",
+  "accent": "#2ecc71",
   "shape": "box",
-  "count": 2,
-  "mount": "airborne unit in bay, ground USB",
-  "features": "black radio modem, short whip antenna"
+  "mount": "On frame arm",
+  "features": "Black module with antenna"
  },
  "comms_elrs": {
   "dims_mm": [
    20,
-   10,
-   3
+   15,
+   5
   ],
-  "color": "#2a2a2d",
-  "accent": "#e8e8e8",
-  "finish": "board",
-  "shape": "board",
-  "count": 1,
-  "mount": "inside fuselage",
-  "features": "tiny black RX, dipole antenna wires"
+  "color": "#222",
+  "accent": "#f39c12",
+  "shape": "plate",
+  "mount": "Under canopy",
+  "features": "Small PCB w/ antenna"
  },
  "comms_sat_iot": {
   "dims_mm": [
    45,
    35,
-   13
+   10
   ],
-  "color": "#1b1b1d",
-  "accent": "#c0c4c8",
-  "finish": "plastic",
+  "color": "#444",
+  "accent": "#f1c40f",
   "shape": "box",
-  "count": 1,
-  "mount": "top deck with antenna",
-  "features": "small black module, silver patch antenna on top"
+  "mount": "On frame",
+  "features": "Module w/ antenna"
  },
  "comms_rfd900": {
   "dims_mm": [
-   57,
    30,
+   57,
    13
   ],
-  "color": "#1b1b1d",
-  "accent": "#8a8d92",
-  "finish": "metal",
+  "color": "#c0392b",
+  "accent": "#222",
   "shape": "box",
-  "count": 2,
-  "mount": "airborne unit in bay, ground unit",
-  "features": "black aluminium modem, SMA antenna, 6-pin port"
+  "mount": "On arm",
+  "features": "Metal box w/ SMA"
  },
  "comms_meshtastic": {
   "dims_mm": [
-   100,
-   33,
-   15
+   40,
+   30,
+   10
   ],
-  "color": "#1b1b1d",
-  "accent": "#e86a1c",
-  "finish": "plastic",
-  "shape": "box",
-  "count": 1,
-  "mount": "inside fuselage, antenna out",
-  "features": "black T-Beam, 18650 holder, stub antenna"
+  "color": "#444",
+  "accent": "#2ecc71",
+  "shape": "plate",
+  "mount": "On frame",
+  "features": "Small PCB"
  },
  "props_folding": {
   "dims_mm": [
-   508,
-   36,
-   10
+   508.0,
+   508.0,
+   15
   ],
-  "color": "#1b1b1d",
-  "accent": "#c0c4c8",
-  "finish": "plastic",
-  "shape": "stick",
-  "count": 8,
-  "mount": "4 motors, 2 blades each",
-  "features": "black polymer folding blades, silver hub"
+  "color": "#1a1a1a",
+  "accent": "#888",
+  "shape": "disc",
+  "mount": "4 motors, top of arms",
+  "features": "Slim blades, prop nut"
  },
  "props_carbon": {
   "dims_mm": [
-   508,
-   45,
-   8
+   508.0,
+   508.0,
+   15
   ],
-  "color": "#1b1b1d",
-  "accent": "#d9d9d9",
-  "finish": "glossy",
-  "shape": "stick",
-  "count": 8,
-  "mount": "4 motors, 2 blades each",
-  "features": "black glossy carbon blades, silver hub"
+  "color": "#111",
+  "accent": "#ddd",
+  "shape": "disc",
+  "mount": "4 motors, top of arms",
+  "features": "Slim blades, prop nut"
  },
  "props_lownoise": {
   "dims_mm": [
-   508,
-   45,
-   8
+   508.0,
+   508.0,
+   15
   ],
-  "color": "#1b1b1d",
-  "accent": "#6a6f75",
-  "finish": "glossy",
-  "shape": "stick",
-  "count": 8,
-  "mount": "4 motors, 2 blades each",
-  "features": "carbon blades with swept tips, dark hub"
+  "color": "#111",
+  "accent": "#ddd",
+  "shape": "disc",
+  "mount": "4 motors, top of arms",
+  "features": "Slim blades, prop nut"
  },
  "gear_tskid": {
   "dims_mm": [
-   400,
-   300,
-   200
+   600,
+   500,
+   300
   ],
-  "color": "#1b1b1d",
-  "accent": "#6a6f75",
-  "finish": "glossy",
-  "shape": "frame",
-  "count": 1,
-  "mount": "under fuselage straddling",
-  "features": "25 mm carbon tubes, T-shaped, black tee joints"
+  "color": "#111",
+  "accent": "#555",
+  "shape": "bar",
+  "mount": "Four legs on arm roots; footprint 700x500 mm wider than box 400x300; box between",
+  "features": "Carbon tubes"
  },
  "gear_tall": {
   "dims_mm": [
-   400,
-   300,
+   600,
+   500,
    400
   ],
-  "color": "#1b1b1d",
-  "accent": "#6a6f75",
-  "finish": "glossy",
-  "shape": "frame",
-  "count": 1,
-  "mount": "under fuselage straddling",
-  "features": "tall 25 mm carbon legs, twill weave"
+  "color": "#111",
+  "accent": "#555",
+  "shape": "bar",
+  "mount": "Four legs on arm roots; footprint 700x500 mm wider than box 400x300; box between",
+  "features": "Tall carbon legs"
  },
  "gear_retract": {
   "dims_mm": [
-   420,
-   300,
-   200
+   400,
+   400,
+   300
   ],
-  "color": "#1b1b1d",
-  "accent": "#8a8d92",
-  "finish": "metal",
-  "shape": "frame",
-  "count": 1,
-  "mount": "under fuselage with actuators",
-  "features": "carbon legs, black actuator motors, aluminium clamps"
+  "color": "#222",
+  "accent": "#e04a3a",
+  "shape": "bar",
+  "mount": "Under arms",
+  "features": "Motor and linkage"
  },
  "gear_fold_arms": {
   "dims_mm": [
-   45,
-   40,
-   40
+   180,
+   60,
+   60
   ],
-  "color": "#1b1b1d",
-  "accent": "#8a8d92",
-  "finish": "metal",
+  "color": "#222",
+  "accent": "#e8a317",
   "shape": "box",
-  "count": 4,
-  "mount": "arm roots",
-  "features": "black aluminium clamps, silver hex screws"
+  "mount": "Arm roots",
+  "features": "Clamps"
  },
  "prot_bare": {
-  "shape": "none"
+  "dims_mm": [
+   0,
+   0,
+   0
+  ],
+  "color": "#222",
+  "accent": "#555",
+  "shape": "box",
+  "mount": "-",
+  "features": "Exposed"
  },
  "prot_coating": {
   "dims_mm": [
-   90,
-   60,
-   40
+   0,
+   0,
+   0
   ],
-  "color": "#d9a400",
-  "accent": "#1b1b1d",
-  "finish": "plastic",
-  "shape": "cylinder",
-  "count": 1,
-  "mount": "spray can accessory",
-  "features": "yellow/black spray can, clear conformal coat on PCB"
+  "color": "#2a6",
+  "accent": "#fff",
+  "shape": "plate",
+  "mount": "Electronics",
+  "features": "Thin coat"
  },
  "prot_potted": {
   "dims_mm": [
-   60,
-   40,
-   25
+   0,
+   0,
+   0
   ],
-  "color": "#2a2a2d",
-  "accent": "#8a8d92",
-  "finish": "glossy",
-  "shape": "box",
-  "count": 4,
-  "mount": "on ESC modules",
-  "features": "dark silicone potting over ESCs, glossy"
+  "color": "#2a6",
+  "accent": "#fff",
+  "shape": "plate",
+  "mount": "ESCs",
+  "features": "Potting"
  },
  "prot_canopy_petg": {
   "dims_mm": [
-   300,
-   180,
-   90
+   250,
+   200,
+   80
   ],
-  "color": "#b0b4b8",
-  "accent": "#1b1b1d",
-  "finish": "plastic",
+  "color": "#e8e3d8",
+  "accent": "#222",
   "shape": "dome",
-  "count": 1,
-  "mount": "top deck cover",
-  "features": "semi-gloss grey PETG shell, black gasket, drip edge"
+  "mount": "Top",
+  "features": "Printed shell"
  },
  "prot_canopy_carbon": {
   "dims_mm": [
-   300,
-   180,
+   260,
+   200,
    90
   ],
-  "color": "#1b1b1d",
-  "accent": "#6a6f75",
-  "finish": "glossy",
+  "color": "#111",
+  "accent": "#888",
   "shape": "dome",
-  "count": 1,
-  "mount": "top deck cover",
-  "features": "glossy carbon twill shell, silicone gasket"
+  "mount": "Top",
+  "features": "Carbon shell"
  },
  "payload_servo_pin": {
   "dims_mm": [
-   60,
+   80,
    30,
-   35
+   40
   ],
-  "color": "#1b1b1d",
-  "accent": "#d9d9d9",
-  "finish": "plastic",
+  "color": "#888",
+  "accent": "#e8a317",
   "shape": "box",
-  "count": 1,
-  "mount": "belly centre",
-  "features": "black servo release, silver pin, small hook"
+  "mount": "Belly keel, centre of mass above box, 2 boxes straps",
+  "features": "Metal hook, servo on side"
  },
  "payload_winch": {
   "dims_mm": [
+   150,
    120,
-   80,
-   80
+   120
   ],
-  "color": "#1b1b1d",
-  "accent": "#e86a1c",
-  "finish": "metal",
-  "shape": "cylinder",
-  "count": 1,
-  "mount": "belly centre with spool",
-  "features": "black spool, orange line, aluminium motor"
+  "color": "#2a2a2a",
+  "accent": "#e04a3a",
+  "shape": "cyl",
+  "mount": "Belly centre, spool above box",
+  "features": "Spool housing, tether, hook"
  },
  "payload_cradle_hook": {
   "dims_mm": [
+   140,
    100,
-   80,
    60
   ],
-  "color": "#2b2b2e",
-  "accent": "#c0c4c8",
-  "finish": "plastic",
-  "shape": "box",
-  "count": 1,
-  "mount": "belly centre",
-  "features": "black printed funnel slot, steel loop, switch"
+  "color": "#444",
+  "accent": "#e8a317",
+  "shape": "plate",
+  "mount": "Belly keel, centre of mass above box, 2 boxes straps",
+  "features": "U-shaped cradle"
  },
  "payload_insulated_box": {
   "dims_mm": [
@@ -834,111 +727,95 @@
    300,
    250
   ],
-  "color": "#e8e8e8",
-  "accent": "#1b1b1d",
-  "finish": "plastic",
+  "color": "#e8e3d8",
+  "accent": "#2a8c4a",
   "shape": "box",
-  "count": 1,
-  "mount": "belly under fuselage",
-  "features": "white EPP shell, black straps, lid"
+  "mount": "Under belly, between skids",
+  "features": "White insulated shell"
  },
  "payload_belly_pod": {
   "dims_mm": [
    420,
-   260,
-   180
+   320,
+   260
   ],
-  "color": "#1b1b1d",
-  "accent": "#6a6f75",
-  "finish": "glossy",
-  "shape": "capsule",
-  "count": 1,
-  "mount": "belly under fuselage",
-  "features": "glossy black carbon pod, hatch seam, small servo"
+  "color": "#e8e3d8",
+  "accent": "#2a8c4a",
+  "shape": "dome",
+  "mount": "Under belly",
+  "features": "Fairing shell"
  },
  "payload_dual_hook": {
   "dims_mm": [
-   60,
-   30,
-   35
+   130,
+   40,
+   40
   ],
-  "color": "#1b1b1d",
-  "accent": "#d9d9d9",
-  "finish": "plastic",
+  "color": "#555",
+  "accent": "#e8a317",
   "shape": "box",
-  "count": 2,
-  "mount": "belly twin brackets",
-  "features": "two black servo releases, silver pins"
+  "mount": "Belly keel, centre of mass above box, 2 boxes straps",
+  "features": "Pair of hooks"
  },
  "safety_parachute": {
   "dims_mm": [
-   140,
-   100,
-   100
+   120,
+   120,
+   140
   ],
-  "color": "#e86a1c",
-  "accent": "#1b1b1d",
-  "finish": "plastic",
-  "shape": "cylinder",
-  "count": 1,
-  "mount": "top deck canister",
-  "features": "orange canister, black lid, cord"
+  "color": "#d8452b",
+  "accent": "#f2f2f2",
+  "shape": "cyl",
+  "mount": "Top plate centre, canopy bay above FC",
+  "features": "Orange canopy bag, bridle to 4 arm points"
  },
  "safety_prop_guards": {
   "dims_mm": [
-   560,
-   30,
+   520,
+   520,
    60
   ],
-  "color": "#1b1b1d",
-  "accent": "#8a8d92",
-  "finish": "glossy",
-  "shape": "frame",
-  "count": 4,
-  "mount": "around each prop",
-  "features": "black carbon rings, struts to arms"
+  "color": "#222",
+  "accent": "#555",
+  "shape": "disc",
+  "mount": "Around each prop",
+  "features": "Ring + 3 struts"
  },
  "safety_strobes": {
   "dims_mm": [
-   40,
-   25,
-   25
-  ],
-  "color": "#1b1b1d",
-  "accent": "#ffffff",
-  "finish": "plastic",
-  "shape": "box",
-  "count": 2,
-  "mount": "arm tips",
-  "features": "small black strobes, white lens"
- },
- "safety_fts_module": {
-  "dims_mm": [
-   50,
+   30,
    30,
    15
   ],
-  "color": "#1b1b1d",
-  "accent": "#d92b2b",
-  "finish": "board",
-  "shape": "board",
-  "count": 1,
-  "mount": "inside fuselage",
-  "features": "black box, red relay, separate RX"
+  "color": "#fff",
+  "accent": "#e33",
+  "shape": "box",
+  "mount": "Arm tips",
+  "features": "Small LED bar"
+ },
+ "safety_fts_module": {
+  "dims_mm": [
+   40,
+   25,
+   15
+  ],
+  "color": "#222",
+  "accent": "#e33",
+  "shape": "box",
+  "mount": "Next to FC",
+  "features": "Relay board"
  },
  "safety_buzzer_beacon": {
   "dims_mm": [
-   60,
-   40,
-   18
+   30,
+   20,
+   12
   ],
-  "color": "#1b1b1d",
-  "accent": "#d9d9d9",
-  "finish": "plastic",
+  "color": "#111",
+  "accent": "#ffd400",
   "shape": "box",
-  "count": 1,
-  "mount": "rear of frame",
-  "features": "black buzzer, tiny GPS tag, short lead"
+  "mount": "Rear arm",
+  "features": "Piezo + board"
  },
  "safety_second_gps": {
   "dims_mm": [
@@ -957,132 +834,170 @@
  "tools_wrench_kit": {
   "dims_mm": [
    200,
-   60,
-   20
+   120,
+   40
   ],
-  "color": "#c0c4c8",
-  "accent": "#e8c200",
-  "finish": "metal",
-  "shape": "bar",
-  "count": 1,
-  "mount": "carried loose",
-  "features": "hex drivers, yellow handles, prop wrench"
+  "color": "#333",
+  "accent": "#f90",
+  "shape": "box",
+  "mount": "Ground station / case",
+  "features": "Ground tool"
  },
  "tools_toolless": {
   "dims_mm": [
-   40,
-   40,
-   25
+   100,
+   100,
+   30
   ],
-  "color": "#1b1b1d",
-  "accent": "#c0c4c8",
-  "finish": "metal",
-  "shape": "cylinder",
-  "count": 8,
-  "mount": "motor and arm joints",
-  "features": "black quick-release prop adapters, silver clamp levers"
+  "color": "#333",
+  "accent": "#f90",
+  "shape": "box",
+  "mount": "Ground station / case",
+  "features": "Ground tool"
  },
  "tools_field_case": {
   "dims_mm": [
-   460,
+   500,
    350,
-   170
+   200
   ],
-  "color": "#1b1b1d",
-  "accent": "#e86a1c",
-  "finish": "plastic",
+  "color": "#333",
+  "accent": "#f90",
   "shape": "box",
-  "count": 1,
-  "mount": "carried on site",
-  "features": "black hard case, orange foam, latches"
+  "mount": "Ground station / case",
+  "features": "Ground tool"
  },
  "autonomy_l0": {
-  "shape": "none"
+  "dims_mm": [
+   1,
+   1,
+   1
+  ],
+  "color": "#999",
+  "accent": "#999",
+  "shape": "plate",
+  "mount": "n/a",
+  "features": "n/a"
  },
  "autonomy_l1": {
-  "shape": "none"
+  "dims_mm": [
+   1,
+   1,
+   1
+  ],
+  "color": "#999",
+  "accent": "#999",
+  "shape": "plate",
+  "mount": "FC",
+  "features": "n/a"
  },
  "autonomy_l2": {
-  "shape": "none"
+  "dims_mm": [
+   40,
+   40,
+   20
+  ],
+  "color": "#222",
+  "accent": "#ddd",
+  "shape": "plate",
+  "mount": "Nose bottom",
+  "features": "Down cam + tag"
  },
  "autonomy_l3": {
-  "shape": "none"
+  "dims_mm": [
+   60,
+   60,
+   40
+  ],
+  "color": "#222",
+  "accent": "#0af",
+  "shape": "plate",
+  "mount": "Underside",
+  "features": "Winch + camera"
  },
  "autonomy_l4": {
-  "shape": "none"
+  "dims_mm": [
+   90,
+   60,
+   25
+  ],
+  "color": "#222",
+  "accent": "#7ad",
+  "shape": "box",
+  "mount": "FC bay",
+  "features": "Skynode board"
  },
  "dock_none": {
-  "shape": "none"
+  "dims_mm": [
+   0,
+   0,
+   0
+  ],
+  "color": "#000000",
+  "accent": "#000000",
+  "shape": "plate",
+  "mount": "none",
+  "features": "nothing"
  },
  "dock_cardboard": {
   "dims_mm": [
-   1000,
-   1000,
-   10
+   800,
+   800,
+   5
   ],
-  "color": "#b08a5a",
+  "color": "#c8a574",
   "accent": "#ffffff",
-  "finish": "plastic",
-  "shape": "disc",
-  "count": 1,
-  "mount": "ground pad",
-  "features": "brown cardboard pad, white H marker, weights"
+  "shape": "plate",
+  "mount": "ground",
+  "features": "brown cardboard with white H"
  },
  "dock_marker_mat": {
   "dims_mm": [
-   900,
-   900,
-   5
+   1200,
+   1200,
+   4
   ],
-  "color": "#e8e8e8",
-  "accent": "#1b1b1d",
-  "finish": "plastic",
-  "shape": "board",
-  "count": 1,
-  "mount": "ground mat",
-  "features": "white mat, black AprilTag grid, aluminium edge"
+  "color": "#2b2b2b",
+  "accent": "#ffffff",
+  "shape": "plate",
+  "mount": "ground or rooftop, bolted",
+  "features": "black aluminium composite sheet with large AprilTag and 4 bolts, IR beacon in centre"
  },
  "dock_charge_pad": {
   "dims_mm": [
-   600,
-   600,
+   500,
+   500,
    30
   ],
-  "color": "#2a2a2d",
-  "accent": "#c9a227",
-  "finish": "plastic",
-  "shape": "board",
-  "count": 1,
-  "mount": "ground pad",
-  "features": "dark pad, gold contacts, charger box"
+  "color": "#555555",
+  "accent": "#d4af37",
+  "shape": "plate",
+  "mount": "under the landing legs",
+  "features": "aluminium plate with four spring-loaded gold pins, status LED"
  },
  "dock_cradle": {
   "dims_mm": [
    1000,
    1000,
-   300
+   150
   ],
-  "color": "#2b2b2e",
-  "accent": "#d9d9d9",
-  "finish": "plastic",
-  "shape": "frame",
-  "count": 1,
-  "mount": "ground capture cradle",
-  "features": "dark cone funnels, light rim, hook loop"
+  "color": "#9aa0a6",
+  "accent": "#ffffff",
+  "shape": "dish",
+  "mount": "ground or roof",
+  "features": "grey shallow cone with a centre slot for the legs"
  },
  "dock_swap_dock": {
   "dims_mm": [
-   1200,
-   1000,
-   900
+   1600,
+   1600,
+   800
   ],
-  "color": "#d9d9d9",
-  "accent": "#1b1b1d",
-  "finish": "metal",
+  "color": "#ffffff",
+  "accent": "#0b3d91",
   "shape": "box",
-  "count": 1,
-  "mount": "ground station",
-  "features": "white cabinet, black doors, rails, connector"
+  "mount": "rooftop",
+  "features": "enclosed box with a swap carriage and a battery magazine"
  },
  "dock_rooftop_hangar": {
   "dims_mm": [
@@ -1097,5 +1012,1121 @@
   "count": 1,
   "mount": "rooftop station",
   "features": "white shell, twin roof flaps, charge pad inside"
+ },
+ "pack_liion_p50b": {
+  "dims_mm": [
+   150,
+   95,
+   70
+  ],
+  "color": "#374151",
+  "accent": "#38bdf8",
+  "shape": "box",
+  "mount": "two packs on top plate",
+  "features": "21700 pack, balance lead"
+ },
+ "pack_2x17ss": {
+  "dims_mm": [
+   185,
+   70,
+   55
+  ],
+  "color": "#0f766e",
+  "accent": "#e5e7eb",
+  "shape": "box",
+  "mount": "two packs on top plate",
+  "features": "teal pack"
+ },
+ "pack_1x33ss": {
+  "dims_mm": [
+   230,
+   100,
+   60
+  ],
+  "color": "#0f766e",
+  "accent": "#e5e7eb",
+  "shape": "box",
+  "mount": "centre plate",
+  "features": "teal pack"
+ },
+ "pack_2x16_gensace": {
+  "dims_mm": [
+   200,
+   88,
+   68
+  ],
+  "color": "#111827",
+  "accent": "#ef4444",
+  "shape": "box",
+  "mount": "two packs on top plate",
+  "features": "black pack, red label"
+ },
+ "swap_tattu_smart_plate": {
+  "dims_mm": [
+   120,
+   60,
+   20
+  ],
+  "color": "#1e3a8a",
+  "accent": "#e5e7eb",
+  "shape": "plate",
+  "mount": "top plate",
+  "features": "blue plate"
+ },
+ "swap_xt90_strap": {
+  "dims_mm": [
+   300,
+   25,
+   5
+  ],
+  "color": "#111827",
+  "accent": "#fbbf24",
+  "shape": "bar",
+  "mount": "top plate",
+  "features": "yellow XT90"
+ },
+ "swap_blind_mate": {
+  "dims_mm": [
+   60,
+   40,
+   40
+  ],
+  "color": "#6b7280",
+  "accent": "#ef4444",
+  "shape": "box",
+  "mount": "rear of cassette",
+  "features": "floating pins"
+ },
+ "swap_cam_buckle": {
+  "dims_mm": [
+   300,
+   25,
+   8
+  ],
+  "color": "#111827",
+  "accent": "#fbbf24",
+  "shape": "bar",
+  "mount": "over packs",
+  "features": "black cam buckle"
+ },
+ "pack_2x12_tattu": {
+  "dims_mm": [
+   170,
+   70,
+   60
+  ],
+  "color": "#c0392b",
+  "accent": "#f1c40f",
+  "shape": "box",
+  "mount": "two packs on top plate",
+  "features": "slim red LiPo"
+ },
+ "fc_arkv6x": {
+  "dims_mm": [
+   40,
+   40,
+   12
+  ],
+  "color": "#111",
+  "accent": "#e74c3c",
+  "shape": "plate",
+  "mount": "Centre plate",
+  "features": "Black PCB w/ red accents"
+ },
+ "fc_cuav_v6x": {
+  "dims_mm": [
+   84,
+   44,
+   16
+  ],
+  "color": "#3a3d42",
+  "accent": "#2ecc71",
+  "shape": "box",
+  "mount": "Centre plate",
+  "features": "Alu case"
+ },
+ "fc_cuav_x7": {
+  "dims_mm": [
+   88,
+   57,
+   15
+  ],
+  "color": "#2c3e50",
+  "accent": "#2ecc71",
+  "shape": "box",
+  "mount": "Centre plate",
+  "features": "Large box w/ connectors"
+ },
+ "fc_matek_h743": {
+  "dims_mm": [
+   50,
+   25,
+   12
+  ],
+  "color": "#1e3a5f",
+  "accent": "#f1c40f",
+  "shape": "plate",
+  "mount": "Plate",
+  "features": "Matek blue PCB"
+ },
+ "fc_voxl2": {
+  "dims_mm": [
+   70,
+   36,
+   13
+  ],
+  "color": "#1c1c1c",
+  "accent": "#00a8e8",
+  "shape": "plate",
+  "mount": "Stack plate",
+  "features": "Stacked board with heatsink"
+ },
+ "compute_pizero2w": {
+  "dims_mm": [
+   65,
+   30,
+   5
+  ],
+  "color": "#2f7a3a",
+  "accent": "#c0c0c0",
+  "shape": "plate",
+  "mount": "On stack",
+  "features": "Small green PCB"
+ },
+ "compute_cm5": {
+  "dims_mm": [
+   55,
+   40,
+   10
+  ],
+  "color": "#2f7a3a",
+  "accent": "#c0c0c0",
+  "shape": "plate",
+  "mount": "On frame plate",
+  "features": "Module on mini carrier"
+ },
+ "compute_rock5c": {
+  "dims_mm": [
+   85,
+   56,
+   15
+  ],
+  "color": "#222",
+  "accent": "#00a8e8",
+  "shape": "plate",
+  "mount": "On frame plate",
+  "features": "Black PCB"
+ },
+ "compute_ark_jetson": {
+  "dims_mm": [
+   116,
+   72,
+   37
+  ],
+  "color": "#111",
+  "accent": "#e74c3c",
+  "shape": "box",
+  "mount": "On top plate",
+  "features": "Carrier + heatsink + fan"
+ },
+ "compute_voxl2mini": {
+  "dims_mm": [
+   40,
+   30,
+   12
+  ],
+  "color": "#1c1c1c",
+  "accent": "#00a8e8",
+  "shape": "plate",
+  "mount": "Stack plate",
+  "features": "Tiny board with heatsink"
+ },
+ "comms_lte": {
+  "dims_mm": [
+   50,
+   30,
+   8
+  ],
+  "color": "#2c3e50",
+  "accent": "#e74c3c",
+  "shape": "plate",
+  "mount": "Top plate",
+  "features": "Small module + 2 antennas"
+ },
+ "comms_herelink": {
+  "dims_mm": [
+   100,
+   60,
+   25
+  ],
+  "color": "#222",
+  "accent": "#e74c3c",
+  "shape": "box",
+  "mount": "Top",
+  "features": "Air unit"
+ },
+ "comms_siyi": {
+  "dims_mm": [
+   100,
+   60,
+   25
+  ],
+  "color": "#222",
+  "accent": "#00a8e8",
+  "shape": "box",
+  "mount": "Top",
+  "features": "Air unit"
+ },
+ "comms_doodle": {
+  "dims_mm": [
+   90,
+   50,
+   20
+  ],
+  "color": "#444",
+  "accent": "#e67e22",
+  "shape": "box",
+  "mount": "Top",
+  "features": "Heatsinked box"
+ },
+ "comms_microhard": {
+  "dims_mm": [
+   40,
+   30,
+   10
+  ],
+  "color": "#222",
+  "accent": "#f1c40f",
+  "shape": "box",
+  "mount": "On frame",
+  "features": "Metal case"
+ },
+ "comms_starlink_mini": {
+  "dims_mm": [
+   300,
+   250,
+   30
+  ],
+  "color": "#fff",
+  "accent": "#222",
+  "shape": "plate",
+  "mount": "Ground station",
+  "features": "Flat panel"
+ },
+ "sens_lidar_tfluna": {
+  "dims_mm": [
+   35,
+   21,
+   13
+  ],
+  "color": "#1e3a5f",
+  "accent": "#e74c3c",
+  "shape": "box",
+  "mount": "Under belly",
+  "features": "Small module"
+ },
+ "sens_lidar_tf02": {
+  "dims_mm": [
+   69,
+   32,
+   32
+  ],
+  "color": "#1e3a5f",
+  "accent": "#e74c3c",
+  "shape": "box",
+  "mount": "Under belly",
+  "features": "Bigger module"
+ },
+ "sens_radar_usd1": {
+  "dims_mm": [
+   60,
+   50,
+   15
+  ],
+  "color": "#222",
+  "accent": "#00a8e8",
+  "shape": "box",
+  "mount": "Under belly",
+  "features": "Flat radar module"
+ },
+ "sens_ark_flow": {
+  "dims_mm": [
+   26,
+   20,
+   8
+  ],
+  "color": "#111",
+  "accent": "#e74c3c",
+  "shape": "plate",
+  "mount": "Under belly",
+  "features": "Small PCB"
+ },
+ "sens_ark_rtk": {
+  "dims_mm": [
+   40,
+   40,
+   15
+  ],
+  "color": "#111",
+  "accent": "#e74c3c",
+  "shape": "cyl",
+  "mount": "Mast on top",
+  "features": "GNSS puck"
+ },
+ "sens_here4": {
+  "dims_mm": [
+   60,
+   60,
+   20
+  ],
+  "color": "#c0392b",
+  "accent": "#222",
+  "shape": "cyl",
+  "mount": "Mast on top",
+  "features": "Round puck"
+ },
+ "sens_um982": {
+  "dims_mm": [
+   40,
+   40,
+   10
+  ],
+  "color": "#222",
+  "accent": "#2ecc71",
+  "shape": "plate",
+  "mount": "Top plate",
+  "features": "Two antennas"
+ },
+ "cam_gimbal_zr10": {
+  "dims_mm": [
+   80,
+   75,
+   100
+  ],
+  "color": "#2a2a2e",
+  "accent": "#e8a317",
+  "shape": "cyl",
+  "mount": "Nose underside 120 mm ahead of the box front edge; the box lies behind the gimbal, tilt limited to -90..+45 deg so it never sees the box",
+  "features": "Larger gimbal with long lens"
+ },
+ "cam_stereo_oakd_pro": {
+  "dims_mm": [
+   97,
+   28,
+   17.5
+  ],
+  "color": "#1b1b1b",
+  "accent": "#e04a3a",
+  "shape": "bar",
+  "mount": "Front nose plate 100 mm above the box top line, looking forward; box hangs below and behind the lens, so FOV is unobstructed, baseline horizontal",
+  "features": "Bar with IR emitters"
+ },
+ "cam_stereo_rs_d435i": {
+  "dims_mm": [
+   90,
+   25,
+   25
+  ],
+  "color": "#444",
+  "accent": "#1ba1e2",
+  "shape": "bar",
+  "mount": "Front nose plate 100 mm above the box top line, looking forward; box hangs below and behind the lens, so FOV is unobstructed, baseline horizontal",
+  "features": "Silver/black bar"
+ },
+ "cam_nose_caddx_ratel2": {
+  "dims_mm": [
+   19,
+   19,
+   20
+  ],
+  "color": "#222",
+  "accent": "#d9a521",
+  "shape": "box",
+  "mount": "Front nose plate 100 mm above the box top line, looking forward; box hangs below and behind the lens, so FOV is unobstructed",
+  "features": "Small black FPV cam"
+ },
+ "cam_nose_runcam_phoenix2": {
+  "dims_mm": [
+   19,
+   19,
+   21
+  ],
+  "color": "#222",
+  "accent": "#d82b2b",
+  "shape": "box",
+  "mount": "Front nose plate 100 mm above the box top line, looking forward; box hangs below and behind the lens, so FOV is unobstructed",
+  "features": "Compact FPV cam"
+ },
+ "payload_da_dropper": {
+  "dims_mm": [
+   100,
+   50,
+   45
+  ],
+  "color": "#2a2a2a",
+  "accent": "#2a8c4a",
+  "shape": "box",
+  "mount": "Belly keel, centre of mass above box, 2 boxes straps",
+  "features": "Black housing with pin"
+ },
+ "payload_f10_winch": {
+  "dims_mm": [
+   130,
+   110,
+   100
+  ],
+  "color": "#2a2a2a",
+  "accent": "#e04a3a",
+  "shape": "cyl",
+  "mount": "Belly centre",
+  "features": "Spool and tether"
+ },
+ "payload_wing_diy": {
+  "dims_mm": [
+   130,
+   100,
+   100
+  ],
+  "color": "#444",
+  "accent": "#e04a3a",
+  "shape": "cyl",
+  "mount": "Belly centre",
+  "features": "Spool"
+ },
+ "payload_parachute_box": {
+  "dims_mm": [
+   200,
+   120,
+   120
+  ],
+  "color": "#d1382e",
+  "accent": "#fff",
+  "shape": "dome",
+  "mount": "Belly",
+  "features": "Chute canister"
+ },
+ "payload_electromagnet": {
+  "dims_mm": [
+   40,
+   40,
+   30
+  ],
+  "color": "#555",
+  "accent": "#e8a317",
+  "shape": "cyl",
+  "mount": "Belly keel, centre of mass above box, 2 boxes straps",
+  "features": "Round magnet"
+ },
+ "gear_carbon_skid_fixed": {
+  "dims_mm": [
+   650,
+   100,
+   280
+  ],
+  "color": "#111",
+  "accent": "#555",
+  "shape": "bar",
+  "mount": "Four legs on arm roots; footprint 700x500 mm wider than box 400x300; box between",
+  "features": "Carbon rails"
+ },
+ "gear_nylon_legs": {
+  "dims_mm": [
+   600,
+   500,
+   320
+  ],
+  "color": "#444",
+  "accent": "#f08a1c",
+  "shape": "bar",
+  "mount": "Four legs on arm roots; footprint 700x500 mm wider than box 400x300; box between",
+  "features": "Printed legs"
+ },
+ "gear_box_landing": {
+  "dims_mm": [
+   400,
+   300,
+   100
+  ],
+  "color": "#888",
+  "accent": "#2a8c4a",
+  "shape": "plate",
+  "mount": "Box base",
+  "features": "Foam pad"
+ },
+ "gear_fold_legs_tarot": {
+  "dims_mm": [
+   500,
+   400,
+   400
+  ],
+  "color": "#222",
+  "accent": "#555",
+  "shape": "bar",
+  "mount": "Four legs on arm roots; footprint 700x500 mm wider than box 400x300; box between",
+  "features": "Folding struts"
+ },
+ "gear_wide_stance": {
+  "dims_mm": [
+   700,
+   600,
+   350
+  ],
+  "color": "#111",
+  "accent": "#555",
+  "shape": "bar",
+  "mount": "Four legs on arm roots; footprint 700x500 mm wider than box 400x300; box between",
+  "features": "Wide legs"
+ },
+ "gear_foam_feet": {
+  "dims_mm": [
+   60,
+   60,
+   40
+  ],
+  "color": "#111",
+  "accent": "#d9a521",
+  "shape": "disc",
+  "mount": "Under each leg",
+  "features": "Rubber pads"
+ },
+ "props_g22": {
+  "dims_mm": [
+   558.8,
+   558.8,
+   15
+  ],
+  "color": "#111",
+  "accent": "#ddd",
+  "shape": "disc",
+  "mount": "4 motors, top of arms",
+  "features": "Slim blades, prop nut"
+ },
+ "props_p20x6": {
+  "dims_mm": [
+   508.0,
+   508.0,
+   15
+  ],
+  "color": "#222",
+  "accent": "#aaa",
+  "shape": "disc",
+  "mount": "4 motors, top of arms",
+  "features": "Slim blades, prop nut"
+ },
+ "props_hepl20": {
+  "dims_mm": [
+   508.0,
+   508.0,
+   15
+  ],
+  "color": "#111",
+  "accent": "#ddd",
+  "shape": "disc",
+  "mount": "4 motors, top of arms",
+  "features": "Slim blades, prop nut"
+ },
+ "props_hobbywing_msc20": {
+  "dims_mm": [
+   508.0,
+   508.0,
+   15
+  ],
+  "color": "#111",
+  "accent": "#d94a2a",
+  "shape": "disc",
+  "mount": "4 motors, top of arms",
+  "features": "Slim blades, prop nut"
+ },
+ "props_tiger20": {
+  "dims_mm": [
+   508.0,
+   508.0,
+   15
+  ],
+  "color": "#111",
+  "accent": "#ddd",
+  "shape": "disc",
+  "mount": "4 motors, top of arms",
+  "features": "Slim blades, prop nut"
+ },
+ "props_tarot1855": {
+  "dims_mm": [
+   457.2,
+   457.2,
+   15
+  ],
+  "color": "#111",
+  "accent": "#888",
+  "shape": "disc",
+  "mount": "4 motors, top of arms",
+  "features": "Slim blades, prop nut"
+ },
+ "props_gemfan20": {
+  "dims_mm": [
+   508.0,
+   508.0,
+   15
+  ],
+  "color": "#111",
+  "accent": "#ddd",
+  "shape": "disc",
+  "mount": "4 motors, top of arms",
+  "features": "Slim blades, prop nut"
+ },
+ "props_apc19x12e": {
+  "dims_mm": [
+   482.59999999999997,
+   482.59999999999997,
+   15
+  ],
+  "color": "#222",
+  "accent": "#ccc",
+  "shape": "disc",
+  "mount": "4 motors, top of arms",
+  "features": "Slim blades, prop nut"
+ },
+ "props_g18": {
+  "dims_mm": [
+   457.2,
+   457.2,
+   15
+  ],
+  "color": "#111",
+  "accent": "#ddd",
+  "shape": "disc",
+  "mount": "4 motors, top of arms",
+  "features": "Slim blades, prop nut"
+ },
+ "prot_corrosionx": {
+  "dims_mm": [
+   0,
+   0,
+   0
+  ],
+  "color": "#555",
+  "accent": "#fff",
+  "shape": "plate",
+  "mount": "Connectors",
+  "features": "Thin film"
+ },
+ "prot_ss_hardware": {
+  "dims_mm": [
+   0,
+   0,
+   0
+  ],
+  "color": "#aaa",
+  "accent": "#fff",
+  "shape": "plate",
+  "mount": "Frame",
+  "features": "Bolts"
+ },
+ "prot_gore_vent": {
+  "dims_mm": [
+   10,
+   10,
+   5
+  ],
+  "color": "#fff",
+  "accent": "#2a8c4a",
+  "shape": "disc",
+  "mount": "On canopy",
+  "features": "Vent"
+ },
+ "prot_sunshade": {
+  "dims_mm": [
+   200,
+   100,
+   5
+  ],
+  "color": "#ddd",
+  "accent": "#fff",
+  "shape": "plate",
+  "mount": "Over battery",
+  "features": "Mylar"
+ },
+ "prot_cooling_duct": {
+  "dims_mm": [
+   100,
+   50,
+   30
+  ],
+  "color": "#888",
+  "accent": "#222",
+  "shape": "plate",
+  "mount": "ESC",
+  "features": "Fins"
+ },
+ "prot_silicone_gasket": {
+  "dims_mm": [
+   0,
+   0,
+   0
+  ],
+  "color": "#fff",
+  "accent": "#222",
+  "shape": "plate",
+  "mount": "Battery bay",
+  "features": "Seals"
+ },
+ "sf_skycat": {
+  "dims_mm": [
+   130,
+   130,
+   150
+  ],
+  "color": "#c93a22",
+  "accent": "#222",
+  "shape": "cyl",
+  "mount": "Top plate centre",
+  "features": "Orange pod with controller"
+ },
+ "sf_mars": {
+  "dims_mm": [
+   100,
+   100,
+   120
+  ],
+  "color": "#e8a21c",
+  "accent": "#222",
+  "shape": "cyl",
+  "mount": "Top plate",
+  "features": "Yellow bag"
+ },
+ "sf_parazero": {
+  "dims_mm": [
+   150,
+   150,
+   120
+  ],
+  "color": "#1f6feb",
+  "accent": "#fff",
+  "shape": "box",
+  "mount": "Top plate",
+  "features": "Blue pod with LED"
+ },
+ "sf_drs": {
+  "dims_mm": [
+   110,
+   110,
+   160
+  ],
+  "color": "#333",
+  "accent": "#e33",
+  "shape": "cyl",
+  "mount": "Top plate",
+  "features": "Black tube with cap"
+ },
+ "sf_lume": {
+  "dims_mm": [
+   50,
+   30,
+   25
+  ],
+  "color": "#111",
+  "accent": "#fff",
+  "shape": "box",
+  "mount": "Underside",
+  "features": "Cube with lens"
+ },
+ "sf_rid_dronetag": {
+  "dims_mm": [
+   45,
+   25,
+   12
+  ],
+  "color": "#f0f0f0",
+  "accent": "#0a7",
+  "shape": "box",
+  "mount": "Top plate, strapped",
+  "features": "White puck"
+ },
+ "sf_rid_holybro": {
+  "dims_mm": [
+   30,
+   18,
+   6
+  ],
+  "color": "#111",
+  "accent": "#ff6a00",
+  "shape": "plate",
+  "mount": "FC stack",
+  "features": "Orange label"
+ },
+ "sf_geofence": {
+  "dims_mm": [
+   1,
+   1,
+   1
+  ],
+  "color": "#999",
+  "accent": "#999",
+  "shape": "plate",
+  "mount": "FC",
+  "features": "n/a"
+ },
+ "au_px4": {
+  "dims_mm": [
+   1,
+   1,
+   1
+  ],
+  "color": "#999",
+  "accent": "#999",
+  "shape": "plate",
+  "mount": "FC",
+  "features": "n/a"
+ },
+ "au_irlock": {
+  "dims_mm": [
+   30,
+   30,
+   15
+  ],
+  "color": "#111",
+  "accent": "#c00",
+  "shape": "plate",
+  "mount": "Underside",
+  "features": "IR sensor + beacon"
+ },
+ "au_flytbase": {
+  "dims_mm": [
+   1,
+   1,
+   1
+  ],
+  "color": "#999",
+  "accent": "#999",
+  "shape": "plate",
+  "mount": "cloud",
+  "features": "n/a"
+ },
+ "au_unifly": {
+  "dims_mm": [
+   1,
+   1,
+   1
+  ],
+  "color": "#999",
+  "accent": "#999",
+  "shape": "plate",
+  "mount": "cloud",
+  "features": "n/a"
+ },
+ "tools_nanuk": {
+  "dims_mm": [
+   500,
+   350,
+   200
+  ],
+  "color": "#333",
+  "accent": "#f90",
+  "shape": "box",
+  "mount": "Ground station / case",
+  "features": "Ground tool"
+ },
+ "tools_isdt608": {
+  "dims_mm": [
+   130,
+   100,
+   50
+  ],
+  "color": "#333",
+  "accent": "#f90",
+  "shape": "box",
+  "mount": "Ground station / case",
+  "features": "Ground tool"
+ },
+ "tools_hota": {
+  "dims_mm": [
+   200,
+   140,
+   50
+  ],
+  "color": "#333",
+  "accent": "#f90",
+  "shape": "box",
+  "mount": "Ground station / case",
+  "features": "Ground tool"
+ },
+ "tools_skyrc": {
+  "dims_mm": [
+   190,
+   100,
+   60
+  ],
+  "color": "#333",
+  "accent": "#f90",
+  "shape": "box",
+  "mount": "Ground station / case",
+  "features": "Ground tool"
+ },
+ "tools_skyrc_t1000": {
+  "dims_mm": [
+   240,
+   160,
+   80
+  ],
+  "color": "#333",
+  "accent": "#f90",
+  "shape": "box",
+  "mount": "Ground station / case",
+  "features": "Ground tool"
+ },
+ "tools_balancer": {
+  "dims_mm": [
+   200,
+   100,
+   50
+  ],
+  "color": "#333",
+  "accent": "#f90",
+  "shape": "box",
+  "mount": "Ground station / case",
+  "features": "Ground tool"
+ },
+ "tools_torque": {
+  "dims_mm": [
+   200,
+   40,
+   40
+  ],
+  "color": "#333",
+  "accent": "#f90",
+  "shape": "box",
+  "mount": "Ground station / case",
+  "features": "Ground tool"
+ },
+ "au_mavsdk": {
+  "dims_mm": [
+   1,
+   1,
+   1
+  ],
+  "color": "#999",
+  "accent": "#999",
+  "shape": "plate",
+  "mount": "FC",
+  "features": "n/a"
+ },
+ "dock_irlock_beacon": {
+  "dims_mm": [
+   80,
+   80,
+   30
+  ],
+  "color": "#222222",
+  "accent": "#ff3b30",
+  "shape": "box",
+  "mount": "centre of the mat",
+  "features": "small black beacon box with IR LEDs"
+ },
+ "dock_lander_box_poc": {
+  "dims_mm": [
+   1200,
+   1200,
+   500
+  ],
+  "color": "#ffffff",
+  "accent": "#1f6feb",
+  "shape": "box",
+  "mount": "ground or roof, bolted",
+  "features": "white sealed ply box with hinged lid, vent louver, tag on floor"
+ },
+ "dock_lander_box_v1": {
+  "dims_mm": [
+   1500,
+   1500,
+   650
+  ],
+  "color": "#ffffff",
+  "accent": "#0b3d91",
+  "shape": "box",
+  "mount": "rooftop or parking pad",
+  "features": "white powder-coated aluminium box, two flap roof, vent louvers, antenna mast and a camera"
+ },
+ "dock_dji_dock3": {
+  "dims_mm": [
+   1760,
+   745,
+   485
+  ],
+  "color": "#d9d9d9",
+  "accent": "#1f1f1f",
+  "shape": "box",
+  "mount": "rooftop",
+  "features": "grey box with a flip cover, antenna mast"
+ },
+ "dock_heisha_d50": {
+  "dims_mm": [
+   916,
+   700,
+   447
+  ],
+  "color": "#e6e6e6",
+  "accent": "#2a2a2a",
+  "shape": "box",
+  "mount": "rooftop",
+  "features": "white box with a rising canopy"
+ },
+ "dock_swap_rack_poc": {
+  "dims_mm": [
+   600,
+   400,
+   150
+  ],
+  "color": "#3a3a3a",
+  "accent": "#ffcc00",
+  "shape": "box",
+  "mount": "bench next to the mat",
+  "features": "metal shelf with 2 charger bays and a yellow release handle"
+ },
+ "dock_drop_box": {
+  "dims_mm": [
+   900,
+   900,
+   1100
+  ],
+  "color": "#e8e8e8",
+  "accent": "#2e7d32",
+  "shape": "box",
+  "mount": "pharmacy roof edge",
+  "features": "tall white cabinet, top landing deck with tag, roof hatch, front locker door with lock, small cooling unit"
+ },
+ "dock_drop_box_poc": {
+  "dims_mm": [
+   1000,
+   1000,
+   900
+  ],
+  "color": "#ffffff",
+  "accent": "#1f6feb",
+  "shape": "box",
+  "mount": "roof or parking pad",
+  "features": "white ply cabinet with a floor hatch and bin"
+ },
+ "dock_tower": {
+  "dims_mm": [
+   1000,
+   1000,
+   1800
+  ],
+  "color": "#f4f4f4",
+  "accent": "#0b3d91",
+  "shape": "box",
+  "mount": "pharmacy parking lot or roof, bolted",
+  "features": "white insulated weatherproof cabinet on a plinth, flat top landing deck with tag, roof hatch, front locker door with keypad/lock, small AC unit on the side, antenna and weather mast"
+ },
+ "dock_pole_box_poc": {
+  "dims_mm": [
+   500,
+   400,
+   1600
+  ],
+  "color": "#ffffff",
+  "accent": "#1f6feb",
+  "shape": "box",
+  "mount": "concrete base or parking-lot ballast",
+  "features": "white sealed ply box on a post, lockable front door, small vent, tag mat on ground next to it"
  }
 }
