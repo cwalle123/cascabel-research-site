@@ -254,9 +254,29 @@ function fitNames(sel) {
   requestAnimationFrame(() => $$(sel + ' .tn').forEach(el => { let f = 12; el.style.fontSize = f + 'px'; while (f > 8 && (el.scrollHeight > el.clientHeight + 1 || el.scrollWidth > el.clientWidth + 1)) { f -= .5; el.style.fontSize = f + 'px'; } }));
 }
 
+/* ---------- mission ---------- */
+const LV = ['L0 Manual RC', 'L1 Auto mission, pilot on site', 'L2 Remote pilot (1:1)', 'L3 Supervised fleet (1:5)', 'L4 Fully autonomous'];
+const DOCKFN = { swap_dock: ['land', 'charge', 'swap'], rooftop_hangar: ['land', 'charge', 'shelter'], charge_pad: ['land', 'charge'], cradle: ['land', 'guide'], marker_mat: ['land', 'guide'], cardboard: ['land'], none: [] };
+const levelOf = () => +(((OPT[st.sel.autonomy] || {}).viz || 'L1').slice(1)) || 0;
+function missionCfg() { const d = OPT[st.sel.dock] || {}, p = OPT[st.sel.payload] || {}; return { level: levelOf(), dockFns: d.functions || DOCKFN[d.viz] || [], dockViz: d.viz, payloadViz: p.viz, dockName: d.name, payloadName: p.name }; }
+function setLevel(n) { const pick = DATA.options.find(o => o.id === 'autonomy_l' + n) || DATA.options.find(o => o.slot === 'autonomy' && o.viz === 'L' + n); if (pick) equip(pick.id); }
+function renderMission() {
+  const box = $('#mPanel'); if (!box || !scene) return; const c = missionCfg(); const ms = scene.missionState(); if (!ms) return;
+  const staff = ms.plan.reduce((a, p) => a + (p.staff || 0), 0);
+  box.innerHTML = `<h2>Mission</h2><p class="mut">Botica di Servicio Maria → customer, shortened in the scene (real hop ≈ 2–3 km). Pharmacy shapes are approximate.</p>
+  <h4>Autonomy level</h4><div class="frc">${LV.map((l, i) => `<button class="chip${c.level === i ? ' on' : ''}" data-level="${i}" title="${esc(l)}">L${i}</button>`).join('')}</div><p class="mut">${esc(LV[c.level])}</p>
+  <div class="fits"><span>Dock <b>${esc(c.dockName || 'none')}</b></span><span>Payload <b>${esc(c.payloadName || '')}</b></span><button class="chip" data-goslot="dock">Change dock</button><button class="chip" data-goslot="payload">Change payload</button></div>
+  <div class="frc"><button class="chip" id="mPlay">${ms.playing ? 'Pause' : 'Play'}</button><button class="chip" id="mRestart">Restart</button>${[1, 2, 4].map(v => `<button class="chip${ms.speed === v ? ' on' : ''}" data-speed="${v}">${v}×</button>`).join('')}</div>
+  <ol class="mph">${ms.plan.map(p => `<li data-ph="${p.id}" data-t0="${p.t0}"><b>${esc(p.t)}</b><span class="who ${/Dock|Auto/.test(p.who) ? 'a' : 'h'}">${esc(p.who)}</span>${p.staff ? `<small>${p.staff} staff-min</small>` : ''}</li>`).join('')}</ol>
+  <p class="tot">Staff time per delivery ≈ <b>${Math.round(staff * 10) / 10} min</b>${c.level <= 1 ? ' · <span style="color:var(--bad)">pilot must keep line of sight: not BVLOS</span>' : ''}</p>`;
+}
 /* ---------- risk story captions ---------- */
 function tickCaption() {
   requestAnimationFrame(tickCaption); const cap = $('#rCap'); if (!cap) return;
+  if (st.tab === 'mission' && scene && scene.missionState()) { const ms = scene.missionState(); const ph = ms.plan.find(p => p.id === ms.ph) || ms.plan[0];
+    if (cap.dataset.m !== ph.id) { cap.dataset.m = ph.id; cap.dataset.r = ''; cap.innerHTML = `<b>${ms.plan.indexOf(ph) + 1}/${ms.plan.length}</b> ${esc(ph.t)} <em>${esc(ph.who)}</em>`; $$('.mph li').forEach(li => li.classList.toggle('on', li.dataset.ph === ph.id)); }
+    cap.hidden = false; return; }
+  cap.dataset.m = '';
   const S = st.tab === 'risks' && st.story; if (!S || !scene || scene.riskPhase() == null) { cap.hidden = true; return; }
   const k = scene.riskPhase(), n = S.steps.length; const i = k < .5 ? 0 : Math.min(n - 1, 1 + Math.floor((k - .5) / .46 * (n - 1)));
   if (cap.dataset.i !== String(i) || cap.dataset.r !== st.risk) { cap.dataset.i = i; cap.dataset.r = st.risk; cap.innerHTML = `<b>${i + 1}/${n}</b> ${esc(S.steps[i])}${S.mitig ? ' <em>with your fitted mitigation</em>' : ''}`; }
@@ -264,7 +284,7 @@ function tickCaption() {
 }
 /* ---------- actions ---------- */
 let scene = null;
-function sync(changed) { if (scene) scene.setBuild(FR[st.frame], st.sel, OPT, changed, LOOKS); const db = $('#dockRun'); if (db) { const has = !!(scene && scene.hasDock()); db.disabled = !has; db.title = has ? 'Run dock' : 'Run dock (pick a dock first)'; if (!has) db.classList.remove('on'); } renderSlots(); renderItems(); renderStats(); if (st.tab === 'risks') pickRisk(st.risk); if ($('#report').classList.contains('open')) renderReport(); save(); }
+function sync(changed) { if (scene) scene.setBuild(FR[st.frame], st.sel, OPT, changed, LOOKS); const db = $('#dockRun'); if (db) { const has = !!(scene && scene.hasDock()); db.disabled = !has; db.title = has ? 'Run dock' : 'Run dock (pick a dock first)'; if (!has) db.classList.remove('on'); } renderSlots(); renderItems(); renderStats(); if (st.tab === 'risks') pickRisk(st.risk); if (st.tab === 'mission' && scene) { scene.setMission(missionCfg()); renderMission(); } if ($('#report').classList.contains('open')) renderReport(); save(); }
 function equip(id) {
   const o = OPT[id]; const s = SLOTS.find(x => x.id === o.slot);
   undoStack.push(JSON.stringify(st.sel));
@@ -276,7 +296,7 @@ function equip(id) {
 function setFrame(k) { undoStack.push(JSON.stringify(st.sel)); const oldInc = FR[st.frame].included || {}; st.frame = k; const inc = defaults(k); Object.keys({ ...oldInc, ...(FR[k].included || {}) }).forEach(sl => st.sel[sl] = inc[sl]); renderFrames(); sync('frame'); }
 function preset(p) { undoStack.push(JSON.stringify(st.sel)); st.frame = p.frame; st.sel = Object.assign(defaults(p.frame), JSON.parse(JSON.stringify(p.sel))); renderFrames(); sync(null); }
 function setOffset() { if (!scene) return; const wide = innerWidth > 900; scene.setOffset(wide ? $('#panel').offsetWidth + 24 : 0); }
-function setTab(t) { st.tab = t; root.dataset.tab = t; $$('.tab').forEach(b => b.classList.toggle('on', b.dataset.tab === t)); if (t === 'risks') { if (!st.risk) st.risk = RISKS.slice().sort((a, b) => b.likelihood * b.severity - a.likelihood * a.severity)[0].id; pickRisk(st.risk); } else { scene && scene.showRisk(null); scene && scene.setHover(false); $('#hover').classList.remove('on'); } try { window.history.replaceState(null, '', '#' + t); } catch (e) { } }
+function setTab(t) { const was = st.tab; st.tab = t; if (was === 'mission' && t !== 'mission' && scene) scene.setMission(null); root.dataset.tab = t; $$('.tab').forEach(b => b.classList.toggle('on', b.dataset.tab === t)); if (t === 'risks') { if (!st.risk) st.risk = RISKS.slice().sort((a, b) => b.likelihood * b.severity - a.likelihood * a.severity)[0].id; pickRisk(st.risk); } else { scene && scene.showRisk(null); if (t === 'mission') { scene && scene.setMission(missionCfg()); renderMission(); } scene && scene.setHover(false); $('#hover').classList.remove('on'); } try { window.history.replaceState(null, '', '#' + t); } catch (e) { } }
 function riskStory(r) { // what the 3D scene should show for this risk on this build
   if (!r || !r.anim) return null; const x = residual(r); const mitig = st.residual && x.by.length > 0; let e = r.anim.drone_effect;
   if (mitig) { const has = id => selected().some(o => o.id === id); const hexa = /^(V1|H1)/.test(st.frame);
@@ -291,6 +311,15 @@ root.addEventListener('change', e => { const t = e.target; if (t.id === 'sortSel
 root.addEventListener('input', e => { const t = e.target; if (t.id !== 'fP' && t.id !== 'fM') return; const f = fl(st.slot); const v = +t.value; f[t.id === 'fP' ? 'maxP' : 'maxM'] = v >= +t.max ? null : v; renderItems(); const el = $('#' + t.id); if (el) el.focus(); });
 root.addEventListener('click', e => {
   const fb = e.target.closest('#fltBtn,[data-fstage],[data-ftier],#fReset');
+  const mb = e.target.closest('[data-level],#mPlay,#mRestart,[data-speed],[data-goslot],.mph li');
+  if (mb && scene) { const ms = scene.missionState();
+    if (mb.dataset.level) setLevel(+mb.dataset.level);
+    else if (mb.id === 'mPlay') scene.missionCtl({ playing: !ms.playing });
+    else if (mb.id === 'mRestart') scene.missionCtl({ t: 0, playing: true });
+    else if (mb.dataset.speed) scene.missionCtl({ speed: +mb.dataset.speed });
+    else if (mb.dataset.t0) scene.missionCtl({ t: +mb.dataset.t0 + .01 });
+    else if (mb.dataset.goslot) { st.slot = mb.dataset.goslot; setTab('garage'); renderSlots(); renderItems(); return; }
+    renderMission(); return; }
   if (e.target.closest('#noteBtn')) { $('#slotNote').classList.toggle('open'); return; }
   if (fb) { const f = fl(st.slot); if (fb.id === 'fltBtn') $('#flt').classList.toggle('open'); else if (fb.id === 'fReset') st.flt[st.slot] = {}; else if (fb.dataset.fstage != null) f.stage = fb.dataset.fstage || null; else f.tier = fb.dataset.ftier || null; renderItems(); return; }
   if (e.target.closest('#more')) return;
@@ -330,7 +359,7 @@ $('#loadouts').innerHTML = DATA.presets.map((p, i) => `<button data-preset="${i}
 renderFrames(); renderSlots(); renderItems(); renderStats(); tickCaption();
 const initTab = (location.hash || '').slice(1) === 'risks' ? 'risks' : 'garage';
 try {
-  scene = createGarage($('#gl'), { preserve: !!window.__TEST__, noLoop: !!window.__TEST__ });
+  scene = createGarage($('#gl'), { preserve: !!window.__TEST__, noLoop: !!window.__TEST__, site: DATA.site });
   scene.setBuild(FR[st.frame], st.sel, OPT, null, LOOKS);
   window.__garage = scene; if (window.__TEST__) window.__gdata = { DATA, FR, OPT, LOOKS, defaults }; setOffset(); addEventListener('resize', () => { setOffset(); fitNames('#items'); fitNames('#rList'); fitCats(); });
   $('#loading').remove();

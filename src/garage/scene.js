@@ -860,9 +860,9 @@ function buildOutdoor(scene) {
   mesh(new THREE.PlaneGeometry(400, 10), new THREE.MeshStandardMaterial({ color: 0xf2e6c8, roughness: 1 }), [0, .015, -36], [-Math.PI / 2, 0, 0], O).castShadow = false; // beach
   mesh(new THREE.PlaneGeometry(400, 6), new THREE.MeshStandardMaterial({ color: 0x3a3d42, roughness: .9 }), [0, .03, 9], [-Math.PI / 2, 0, 0], O).castShadow = false; // road
   for (let i = -20; i < 20; i++) box(2, .005, .15, new THREE.MeshBasicMaterial({ color: 0xeeeeee }), [i * 6, .04, 9], O);
-  const pastel = [0xf7d26a, 0x9fd8c8, 0xf2a7a0, 0xa9c8f0, 0xf5efe0, 0xe3b5e0, 0xffb877];
+  const houses = []; const pastel = [0xf7d26a, 0x9fd8c8, 0xf2a7a0, 0xa9c8f0, 0xf5efe0, 0xe3b5e0, 0xffb877];
   for (let i = 0; i < 46; i++) { const x = (r() - .5) * 120, z = 14 + r() * 40 + (r() < .4 ? -38 * r() : 0); if (Math.abs(x) < 6 && Math.abs(z) < 14) continue; const w = 5 + r() * 6, d = 5 + r() * 7, h = 2.8 + r() * 3.5;
-    const hm = box(w, h, d, new THREE.MeshStandardMaterial({ color: pastel[i % pastel.length], roughness: .85 }), [x, h / 2, z], O); hm.rotation.y = (r() - .5) * .4; box(w + .3, .25, d + .3, new THREE.MeshStandardMaterial({ color: 0xf4f4f0 }), [x, h + .12, z], O).rotation.y = hm.rotation.y; }
+    const hm = grp(O); hm.position.set(x, 0, z); hm.rotation.y = (r() - .5) * .4; box(w, h, d, new THREE.MeshStandardMaterial({ color: pastel[i % pastel.length], roughness: .85 }), [0, h / 2, 0], hm); box(w + .3, .25, d + .3, new THREE.MeshStandardMaterial({ color: 0xf4f4f0 }), [0, h + .12, 0], hm); houses.push(hm); }
   const cac = new THREE.MeshStandardMaterial({ color: 0x4f7a3a, roughness: .8 });
   for (let i = 0; i < 70; i++) { const x = (r() - .5) * 140, z = (r() - .5) * 60; if (Math.hypot(x, z) < 5) continue; const h = 1 + r() * 2.5; cyl(.12, .14, h, cac, [x, h / 2, z], O, null, 8); if (r() < .6) cyl(.09, .1, h * .6, cac, [x + .25, h * .55, z], O, null, 8); }
   const trunk = new THREE.MeshStandardMaterial({ color: 0x6b5338 }), leaf = new THREE.MeshStandardMaterial({ color: 0x5f8f3e, roughness: .9, flatShading: true });
@@ -871,8 +871,41 @@ function buildOutdoor(scene) {
   const hill = mesh(new THREE.ConeGeometry(28, 30, 18, 1), new THREE.MeshStandardMaterial({ color: 0x8a8a5a, roughness: 1, flatShading: true }), [60, 15, 120], null, O); hill.castShadow = false; // Hooiberg-ish
   const clouds = grp(O); for (let i = 0; i < 9; i++) { const c = mesh(new THREE.SphereGeometry(1, 10, 8), new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 1, transparent: true, opacity: .9 }), [(r() - .5) * 160, 32 + r() * 10, (r() - .5) * 140], null, clouds); c.scale.set(8 + r() * 6, 2, 4 + r() * 3); c.castShadow = false; }
   const pad = mesh(new THREE.CircleGeometry(1.3, 40), new THREE.MeshStandardMaterial({ color: 0x2f3540, roughness: .8 }), [0, .035, 0], [-Math.PI / 2, 0, 0], O); pad.castShadow = false; // concrete landing spot
-  O.userData = { clouds, pad };
+  O.userData = { clouds, pad, houses };
   return O;
+}
+
+/* ---------- mission world: pharmacy (shapes + colours only from the traced model), customer house ---------- */
+function buildPharmacy(site) {
+  const G = grp(null, 'pharmacy'); if (!site) return G;
+  const inside = (pt, poly) => { let c = false; for (let i = 0, j = poly.length - 1; i < poly.length; j = i++) { const [xi, zi] = poly[i], [xj, zj] = poly[j]; if ((zi > pt[1]) !== (zj > pt[1]) && pt[0] < (xj - xi) * (pt[1] - zi) / (zj - zi) + xi) c = !c; } return c; };
+  site.parts.forEach(pt => {
+    const sh = new THREE.Shape(pt.p.map(([x, y]) => new THREE.Vector2(x, -y)));
+    const wall = new THREE.ExtrudeGeometry(sh, { depth: pt.h, bevelEnabled: false }); wall.rotateX(-Math.PI / 2);
+    mesh(wall, new THREE.MeshStandardMaterial({ color: pt.c, roughness: .85 }), [0, 0, 0], null, G);
+    const roof = new THREE.ExtrudeGeometry(sh, { depth: .12, bevelEnabled: false }); roof.rotateX(-Math.PI / 2);
+    mesh(roof, new THREE.MeshStandardMaterial({ color: pt.roof || '#9a9ea3', roughness: .9 }), [0, pt.h, 0], null, G);
+    const n = pt.p.length;
+    (pt.items || []).forEach(it => {
+      const a = pt.p[it.e % n], b = pt.p[(it.e + 1) % n]; const ex = b[0] - a[0], ez = b[1] - a[1], L = Math.hypot(ex, ez); if (!L) return;
+      let nx = ez / L, nz = -ex / L; const mx = (a[0] + b[0]) / 2, mz = (a[1] + b[1]) / 2; if (inside([mx + nx * .3, mz + nz * .3], pt.p)) { nx = -nx; nz = -nz; }
+      const u0 = it.u[0], u1 = it.u[1], w = L * (u1 - u0), hgt = it.y[1] - it.y[0], d = Math.max(.04, Math.min(.6, it.d || .05));
+      const cx = a[0] + ex * (u0 + u1) / 2 + nx * d / 2, cz = a[1] + ez * (u0 + u1) / 2 + nz * d / 2, yaw = Math.atan2(-ez, ex);
+      const col = it.k === 'glass' ? '#7fa9bd' : it.k === 'door' ? '#3b4a55' : it.c || '#e8e8e8';
+      if (it.k === 'cross') { const c = grp(G); c.position.set(cx, (it.y[0] + it.y[1]) / 2, cz); c.rotation.y = yaw; const g = new THREE.MeshBasicMaterial({ color: 0x2fae4a }); box(Math.min(w, hgt), hgt * .3, .05, g, [0, 0, 0], c); box(Math.min(w, hgt) * .3, hgt, .05, g, [0, 0, 0], c); return; }
+      const m = box(w, hgt, d, new THREE.MeshStandardMaterial({ color: col, roughness: it.k === 'glass' ? .15 : .8, metalness: it.k === 'glass' ? .4 : 0 }), [cx, (it.y[0] + it.y[1]) / 2, cz], G); m.rotation.y = yaw;
+      if (it.k === 'glass' && it.n > 1) for (let i = 1; i < it.n; i++) { const f = u0 + (u1 - u0) * i / it.n; const mb = box(.05, hgt, d + .02, new THREE.MeshStandardMaterial({ color: 0xdfe5e8 }), [a[0] + ex * f + nx * d / 2, (it.y[0] + it.y[1]) / 2, a[1] + ez * f + nz * d / 2], G); mb.rotation.y = yaw; }
+    });
+  });
+  return G;
+}
+function buildHouse() {
+  const H = grp(null, 'customer'); const wall = new THREE.MeshStandardMaterial({ color: 0xf2a7a0, roughness: .85 });
+  box(9, 3.4, 7, wall, [0, 1.7, 0], H); box(9.4, .25, 7.4, new THREE.MeshStandardMaterial({ color: 0xf6f3ea }), [0, 3.5, 0], H);
+  box(1.1, 2.1, .08, new THREE.MeshStandardMaterial({ color: 0x5a3b28 }), [-1.5, 1.05, 3.52], H); for (const x of [1, 3]) box(1.2, 1.1, .06, new THREE.MeshStandardMaterial({ color: 0x7fa9bd, metalness: .4, roughness: .2 }), [x, 1.7, 3.52], H);
+  const fence = new THREE.MeshStandardMaterial({ color: 0xffffff }); for (let i = 0; i <= 10; i++) box(.08, .9, .08, fence, [-5 + i, .45, 10], H); box(10, .06, .06, fence, [0, .8, 10], H); box(.06, .9, 6.5, fence, [-5, .45, 6.75], H); box(.06, .9, 6.5, fence, [5, .45, 6.75], H);
+  const spot = mesh(new THREE.RingGeometry(.7, .85, 40), new THREE.MeshBasicMaterial({ color: 0xff8a1f }), [1.5, .05, 6.5], [-Math.PI / 2, 0, 0], H); spot.castShadow = false;
+  return H;
 }
 
 export function createGarage(canvas, opts = {}) {
@@ -966,6 +999,98 @@ export function createGarage(canvas, opts = {}) {
     if (viz && drone) { risk = buildRiskFX(viz, drone); placeRisk(); stage.add(risk); }
   }
   function placeRisk() { if (risk && drone && !(RA && RA.k > RT && RA.k < .96)) risk.position.y = risk.userData.ground ? (env === 'outdoor_flight' ? -FLY : 0) : drone.position.y; }
+  /* ---------- mission: order -> load -> fly -> deliver -> return -> battery -> ready ---------- */
+  const MW = grp(scene, 'missionWorld'); MW.visible = false; let MS = null; if (window.__TEST__) window.__MW = MW;
+  const PHARM_OFF = V(0, 0, -21), DROP = V(49.5, 0, 42.5), HOUSE = V(48, 0, 36), ALT = 22, DOOR = V(-6, 0, -5.4);
+  { const ph = buildPharmacy(opts.site); ph.position.copy(PHARM_OFF); MW.add(ph);
+    mesh(new THREE.PlaneGeometry(34, 12), new THREE.MeshStandardMaterial({ color: 0x45484e, roughness: .95 }), [-2, .02, 0.5], [-Math.PI / 2, 0, 0], MW).castShadow = false;
+    for (let i = 0; i < 9; i++) box(.1, .006, 4.5, new THREE.MeshBasicMaterial({ color: 0xffffff }), [-17 + i * 3.2, .03, 3.4], MW);
+    const h = buildHouse(); h.position.copy(HOUSE); MW.add(h); }
+  const people = { pharm: person(1, 0xf2f2f2), pilot: person(1, 0x24426e), tech: person(1, 0x2e7d32), cust: person(1, 0xc0392b) }; Object.values(people).forEach(p => { MW.add(p); p.visible = false; });
+  const rc = box(.22, .12, .06, M.black, [0, 1.12, .28], people.pilot); const tab = box(.26, .18, .02, new THREE.MeshBasicMaterial({ color: 0x3fa9ff }), [0, 1.15, .3], people.pilot);
+  const parcelHand = box(.3, .2, .25, M.cardboard, [0, 1.0, .35], people.pharm), parcelCust = box(.4, .25, .3, M.cardboard, [0, 1.0, .35], people.cust), packHand = box(.25, .12, .16, M.blue, [0, 1.05, .35], people.tech);
+  const groundParcel = box(.4, .25, .3, M.cardboard, [0, .125, 0], MW); groundParcel.visible = false;
+  const tether = new THREE.Line(new THREE.BufferGeometry().setFromPoints([V(), V()]), new THREE.LineBasicMaterial({ color: 0x222222 })); MW.add(tether); tether.visible = false;
+  const route = new THREE.Line(new THREE.BufferGeometry(), new THREE.LineDashedMaterial({ color: 0x3fa9ff, dashSize: 1.2, gapSize: .8 })); MW.add(route);
+  const los = new THREE.Line(new THREE.BufferGeometry().setFromPoints([V(), V()]), new THREE.LineDashedMaterial({ color: 0x22ff66, dashSize: .6, gapSize: .5 })); MW.add(los);
+  const daa = mesh(new THREE.ConeGeometry(4, 9, 24, 1, true), new THREE.MeshBasicMaterial({ color: 0x2ee6c9, transparent: true, opacity: .12, side: THREE.DoubleSide, depthWrite: false }), [0, 0, 0], null, MW); daa.visible = false;
+  const intruder = grp(MW); { const bm = new THREE.MeshStandardMaterial({ color: 0x333333 }); box(.5, .12, .5, bm, [0, 0, 0], intruder); for (const [x, z] of [[.4, .4], [-.4, .4], [.4, -.4], [-.4, -.4]]) cyl(.25, .25, .01, new THREE.MeshBasicMaterial({ color: 0x888888, transparent: true, opacity: .5 }), [x, .06, z], intruder); } intruder.visible = false;
+  const guide = mesh(new THREE.RingGeometry(.9, 1.0, 48), new THREE.MeshBasicMaterial({ color: 0x2ee6c9, transparent: true, opacity: .8, side: THREE.DoubleSide }), [0, .2, 0], [-Math.PI / 2, 0, 0], MW); guide.visible = false;
+  const walk = (p, a, b, k) => { p.visible = true; p.position.lerpVectors(a, b, k); const d = b.clone().sub(a); if (d.lengthSq() > .01) p.rotation.y = Math.atan2(d.x, d.z); p.position.y = Math.abs(Math.sin(k * 40)) * .04 * (k > 0 && k < 1 ? 1 : 0); };
+  function missionPlan(c) { // phase list; who does each step depends on the autonomy level, dock and payload
+    const L = c.level, autoLoad = L >= 3 && c.dockFns.includes('payload_load'), autoSwap = c.dockFns.includes('swap') && L >= 2, charge = !autoSwap && c.dockFns.includes('charge');
+    const winch = /winch/.test(c.payloadViz || '');
+    return [
+      { id: 'load', d: 6, who: autoLoad ? 'Dock' : 'Pharmacist', t: autoLoad ? 'Dock lifts the parcel into the drone' : 'Pharmacist brings the order out and clips the box on', staff: autoLoad ? 0 : 3 },
+      { id: 'check', d: 3, who: L === 0 ? 'Pilot' : L === 1 ? 'Pilot' : 'Remote ops', t: L === 0 ? 'Pilot on site: pre-flight check, RC in hand' : L === 1 ? 'Pilot on site uploads the planned mission' : L === 2 ? 'Remote operator approves take-off (1 drone per operator)' : L === 3 ? 'Remote operator supervises (about 5 drones each)' : 'System self-checks; no human sign-off', staff: [5, 3, 1, .5, 0][L] },
+      { id: 'takeoff', d: 3, who: L === 0 ? 'Pilot' : 'Auto', t: L === 0 ? 'Manual take-off' : 'Automatic take-off to cruise height', staff: 0 },
+      { id: 'out', d: 10, who: L <= 1 ? 'Pilot (line of sight)' : L === 2 ? 'Auto + 1:1 operator' : 'Auto + supervisor', t: L === 0 ? 'Pilot flies it by hand and must keep it in sight' : L === 1 ? 'Waypoint mission; pilot watches, must keep it in sight' : L === 2 ? 'Flies the route; remote operator watches live video' : 'Flies the route and avoids traffic on its own', staff: [3, 3, 3, .6, .15][L], daa: L >= 3 },
+      { id: 'deliver', d: winch ? 7 : 6, who: 'Auto', t: winch ? 'Hovers at 8 m and lowers the box on a tether' : 'Lands in the yard and releases the box', staff: 0, winch },
+      { id: 'back', d: 9, who: L <= 1 ? 'Pilot (line of sight)' : 'Auto', t: 'Flies back to the pharmacy', staff: [3, 3, 3, .6, .15][L] },
+      { id: 'land', d: 3.5, who: L === 0 ? 'Pilot' : 'Auto', t: L === 0 ? 'Manual landing on the pad' : L >= 2 ? 'Precision landing on the tag' : 'GPS landing (±1 m), pilot ready to take over', staff: 0 },
+      { id: 'service', d: 7, who: autoSwap ? 'Dock' : charge ? 'Dock' : 'Technician', t: autoSwap ? 'Dock swaps the battery automatically' : charge ? 'Dock charges the pack through the contacts (~60 min)' : 'Staff member swaps the battery by hand', staff: autoSwap || charge ? 0 : 4, autoSwap, charge },
+      { id: 'ready', d: 2.5, who: 'Auto', t: 'Ready for the next order', staff: 0 },
+    ];
+  }
+  function setMission(cfg) {
+    if (!cfg) { MS = null; MW.visible = false; Object.values(people).forEach(p => p.visible = false); if (drone) { drone.position.set(0, .085 + (ground ? ground.userData.dockH : 0), 0); drone.rotation.set(0, 0, 0); const P = drone.userData.slots.payload; if (P) { P.position.set(0, 0, 0); P.scale.setScalar(1); } } setEnv('indoor'); auto = true; camera.position.set(1.45, .85, 1.6); controls.target.set(0, baseY, 0); return; }
+    const plan = missionPlan(cfg); let acc = 0; plan.forEach(p => { p.t0 = acc; acc += p.d; });
+    MS = { cfg, plan, T: acc, t: 0, speed: MS ? MS.speed : 1, playing: true };
+    setEnv('outdoor_dock'); out.userData.houses && out.userData.houses.forEach(hm => { const q = hm.position; const segD = (() => { const ax = 0, az = 0, bx = DROP.x, bz = DROP.z, t2 = Math.max(0, Math.min(1, ((q.x - ax) * (bx - ax) + (q.z - az) * (bz - az)) / ((bx - ax) ** 2 + (bz - az) ** 2))); return Math.hypot(q.x - (ax + t2 * (bx - ax)), q.z - (az + t2 * (bz - az))); })();
+      hm.visible = q.distanceTo(V(-2, 0, -10)) > 28 && q.distanceTo(HOUSE) > 20 && segD > 12; }); // keep the pharmacy, the route and the customer's plot clear
+    MW.visible = true; stage.rotation.y = 0; auto = false; tickDock(null, 0); dockRun = false;
+    const top = .085 + ground.userData.dockH; route.geometry.setFromPoints([V(0, top, 0), V(0, ALT, 0), V(DROP.x, ALT, DROP.z), V(DROP.x, 1, DROP.z)]); route.computeLineDistances(); route.visible = cfg.level >= 1;
+    camera.position.set(-9, 7, 14); controls.target.set(0, 1.5, 0);
+  }
+  function missionTick(dt) {
+    if (!MS || !drone) return; if (MS.playing) MS.t = (MS.t + dt * MS.speed) % MS.T;
+    const t = MS.t, ph = MS.plan.find(p => t >= p.t0 && t < p.t0 + p.d) || MS.plan[0], k = (t - ph.t0) / ph.d; MS.ph = ph; MS.k = k;
+    const top = .085 + ground.userData.dockH, P = drone.userData.slots.payload, BT = drone.userData.slots.battery, SW = drone.userData.slots.battery_swap;
+    const hover = V(DROP.x, ALT, DROP.z), L = MS.cfg.level; let pos = V(0, top, 0), yaw = 0, pitch = 0, roll = 0, spinOn = false;
+    Object.values(people).forEach(p => p.visible = false); parcelHand.visible = parcelCust.visible = packHand.visible = false; rc.visible = tab.visible = false;
+    tether.visible = false; daa.visible = false; intruder.visible = false; guide.visible = false; los.visible = false; groundParcel.visible = false;
+    if (P) { P.position.set(0, 0, 0); P.scale.setScalar(1); } [BT, SW].forEach(g => g && g.position.set(0, 0, 0));
+    const after = (id) => MS.plan.findIndex(p => p.id === id) < MS.plan.indexOf(ph);
+    if (after('deliver')) { if (P) P.scale.setScalar(.01); if (!after('service') || ph.id === 'ready') { groundParcel.visible = false; } }
+    const pilotAt = V(-4.5, 0, -1.2);
+    if (L <= 1 && ['check', 'takeoff', 'out', 'deliver', 'back', 'land'].includes(ph.id)) { people.pilot.visible = true; people.pilot.position.copy(pilotAt); people.pilot.rotation.y = Math.atan2(drone.position.x - pilotAt.x, drone.position.z - pilotAt.z); (L === 0 ? rc : tab).visible = true; }
+    switch (ph.id) {
+      case 'load': {
+        if (ph.who === 'Dock') { if (P) P.scale.setScalar(Math.max(.01, seg(k, .3, .8))); }
+        else { const near = V(-1.2, 0, .9); if (k < .45) { walk(people.pharm, DOOR, near, k / .45); parcelHand.visible = true; if (P) P.scale.setScalar(.01); } else if (k < .6) { walk(people.pharm, near, near, 1); if (P) P.scale.setScalar(Math.max(.01, seg(k, .45, .6))); } else walk(people.pharm, near, DOOR, (k - .6) / .4); }
+        break; }
+      case 'check': spinOn = k > .6; break;
+      case 'takeoff': pos.y = lerp(top, ALT, seg(k, 0, 1)); spinOn = true; if (L === 0) roll = .04 * Math.sin(k * 20); break;
+      case 'out': case 'back': {
+        const a = ph.id === 'out' ? V(0, ALT, 0) : hover, b = ph.id === 'out' ? hover : V(0, ALT, 0); const e = seg(k, 0, 1); pos.lerpVectors(a, b, e); spinOn = true;
+        const dir = b.clone().sub(a); yaw = Math.atan2(dir.x, dir.z) - Math.PI / 2; pitch = -.16 * Math.sin(Math.PI * Math.min(1, k * 1.15));
+        if (ph.daa && ph.id === 'out') { // detect & avoid: another drone crosses, ours yields and sidesteps
+          const m = a.clone().lerp(b, .5); const side = V(-dir.z, 0, dir.x).normalize(); intruder.visible = k > .25 && k < .75; intruder.position.copy(m).addScaledVector(side, lerp(14, -14, seg(k, .25, .75))).add(V(0, .5, 0));
+          const dodge = Math.sin(Math.PI * seg(k, .3, .62)); pos.addScaledVector(side, -dodge * 4); daa.visible = k > .2 && k < .7; daa.position.copy(pos).addScaledVector(dir.clone().normalize(), 4.5); daa.quaternion.setFromUnitVectors(V(0, 1, 0), dir.clone().normalize().negate()); }
+        break; }
+      case 'deliver': {
+        const g = V(DROP.x, 0, DROP.z); spinOn = true;
+        if (ph.winch) { pos.copy(hover).setY(lerp(ALT, 8, seg(k, 0, .25))); if (k > .7) pos.y = lerp(8, ALT, seg(k, .8, 1));
+          if (P) { const py = partY(drone, 'payload'); const drop = -(pos.y + py.min) * seg(k, .25, .55); const up = seg(k, .62, .78); P.position.y = drop * (1 - up); P.scale.setScalar(k > .58 ? .01 : 1);
+            if (k > .25 && k < .78) { tether.visible = true; tether.geometry.setFromPoints([V(pos.x, pos.y + .05, pos.z), V(pos.x, pos.y + py.max + P.position.y, pos.z)]); } }
+          if (k > .58) groundParcel.visible = true;
+        } else { pos.copy(hover).setY(k < .4 ? lerp(ALT, 0, seg(k, 0, .4)) : k < .6 ? 0 : lerp(0, ALT, seg(k, .6, 1))); spinOn = k < .38 || k > .6; if (P && k > .45) P.scale.setScalar(.01); if (k > .45) groundParcel.visible = true; }
+        groundParcel.position.set(DROP.x + (ph.winch ? 0 : 1.2), .125, DROP.z);
+        const door = V(HOUSE.x - 1.5, 0, HOUSE.z + 3.9); if (k > .6) { const kk = (k - .6) / .4; const at = V(groundParcel.position.x, 0, groundParcel.position.z + .5); if (kk < .5) walk(people.cust, door, at, kk / .5); else { walk(people.cust, at, door, (kk - .5) / .5); groundParcel.visible = false; parcelCust.visible = true; } }
+        break; }
+      case 'land': { pos.y = lerp(ALT, top, seg(k, 0, .9)); spinOn = k < .92; if (L >= 2) { guide.visible = true; guide.position.set(0, top + .02, 0); guide.scale.setScalar(1 + (1 - k) * 2); } if (L === 0) roll = .05 * Math.sin(k * 25) * (1 - k); break; }
+      case 'service': {
+        if (ph.autoSwap && ground.userData.dockAnim && MS.cfg.dockViz === 'swap_dock') ground.userData.dockAnim(lerp(.02, .95, k), t, drone, top);
+        else if (ph.autoSwap || ph.charge) { guide.visible = true; guide.position.set(0, top + .02, 0); guide.material.color.setHex(ph.charge ? 0x3fa9ff : 0x22ff66); guide.scale.setScalar(1 + .15 * Math.sin(t * 6)); }
+        else { const near = V(-1.1, 0, .8); if (k < .35) walk(people.tech, DOOR, near, k / .35); else if (k < .7) { walk(people.tech, near, near, 1); const kk = (k - .35) / .35; const off = Math.sin(Math.PI * kk) * .9; [BT, SW].forEach(g2 => g2 && g2.position.set(-off * .8, off * .35, off * .5)); packHand.visible = kk > .5; } else walk(people.tech, near, DOOR, (k - .7) / .3); }
+        break; }
+    }
+    if (ph.id !== 'service') guide.material.color.setHex(0x2ee6c9);
+    drone.position.copy(pos); drone.rotation.set(0, 0, 0); drone.rotation.y = yaw; drone.rotateZ(pitch); drone.rotation.x += roll;
+    if (L <= 1 && people.pilot.visible) { los.visible = true; los.geometry.setFromPoints([people.pilot.position.clone().setY(1.5), drone.position.clone()]); los.computeLineDistances(); const far = people.pilot.position.distanceTo(drone.position) > 45; los.material.color.setHex(far ? 0xff4d4d : 0x22ff66); }
+    drone.userData.props.forEach((p, i) => { p.rotation.y += (i % 2 ? -1 : 1) * (spinOn ? 1 : 0) * dt * 40; });
+    MS.spin = spinOn;
+  }
   function setSpin(on) { spin = on; }
   function setHover(on) { hover = on ? 1 : 0; }
   function tickDock(u, t) { dockDy = 0; const a = ground && ground.userData.dockAnim; if (!a || !drone) return null; const r = a(u, t, drone, .085 + ground.userData.dockH) || {}; dockDy = r.dy || 0; return r; }
@@ -982,6 +1107,7 @@ export function createGarage(canvas, opts = {}) {
     // robot idle
     fac.robot.turret.rotation.y = Math.sin(t * .4) * .8; fac.robot.lower.rotation.z = -.35 + Math.sin(t * .6) * .15; fac.robot.upper.rotation.z = 1.6 + Math.sin(t * .5 + 1) * .25;
     fac.convBoxes.forEach((b, i) => { b.position.z = ((t * .35 + i * 2) % 10) - 5; });
+    if (drone && MS) { missionTick(dt); const ty = drone.position.clone().add(V(0, .4, 0)); const dlt = ty.sub(controls.target).multiplyScalar(Math.min(1, dt * 2.5)); controls.target.add(dlt); camera.position.add(dlt); controls.update(); renderer.render(scene, camera); return; }
     if (drone) {
       hoverT += ((dockRun ? 0 : hover) - hoverT) * dt * 2;
       let dr = null; if (dockRun) { dockT += dt / DOCK_S; dr = tickDock(dockT % 1, t); }
@@ -999,7 +1125,7 @@ export function createGarage(canvas, opts = {}) {
   }
   if (!opts.noLoop) loop();
   function setOffset(px) { offX = px; resize(); }
-  return { setOffset, setBuild, showRisk, riskPhase: () => RA ? RA.k : null, renderRiskAt: (u) => { if (!RA || !drone) return; pop.forEach(p => p.o.scale.setScalar(1)); pop = []; const t = RA.t0 + u * RP; RA.cyc = 0; fxReset(); drone.position.y = .085 + ground.userData.dockH + hover * .55; hoverT = hover; applyRA(t); if (risk) { placeRisk(); risk.userData.update(t - RA.t0); } const ny = env === 'outdoor_flight' ? drone.position.y + .3 : baseY + hover * .55; camera.position.y += ny - controls.target.y; controls.target.set(drone.position.x, ny, 0); controls.update(); renderer.render(scene, camera); }, riskAt: (u) => { if (!RA) return; RA.t0 = clock.elapsedTime - u * RP; RA.cyc = 0; fxReset(); }, setEnv, setSpin, setHover, setDock, hasDock, dockAt: (u) => { pop.forEach(p => p.o.scale.setScalar(1)); pop = []; controls.update(); tickDock(u, u * DOCK_S); if (drone) drone.position.y = .085 + ground.userData.dockH + dockDy; renderer.render(scene, camera); }, resetView, frameShot, renderOnce: () => { pop.forEach(p => p.o.scale.setScalar(1)); pop = []; if (drone) drone.position.y = .085 + (ground ? ground.userData.dockH : 0) + hover * .55; placeRisk(); if (risk) risk.userData.update(2.3); controls.target.y = baseY + hover * .55; controls.update(); renderer.render(scene, camera); }, stop: () => running = false, camera, controls, scene };
+  return { setMission, missionState: () => MS && { t: MS.t, T: MS.T, ph: MS.ph && MS.ph.id, k: MS.k, plan: MS.plan, playing: MS.playing, speed: MS.speed }, missionCtl: (o) => { if (!MS) return; Object.assign(MS, o); }, missionAt: (sec) => { if (!MS) return; MS.t = sec; MS.playing = false; missionTick(0); const ty = drone.position.clone().add(V(0, .4, 0)); const dlt = ty.sub(controls.target); controls.target.add(dlt); camera.position.add(dlt); controls.update(); renderer.render(scene, camera); }, setBuildMission: () => MS && setMission(MS.cfg), setOffset, setBuild, showRisk, riskPhase: () => RA ? RA.k : null, renderRiskAt: (u) => { if (!RA || !drone) return; pop.forEach(p => p.o.scale.setScalar(1)); pop = []; const t = RA.t0 + u * RP; RA.cyc = 0; fxReset(); drone.position.y = .085 + ground.userData.dockH + hover * .55; hoverT = hover; applyRA(t); if (risk) { placeRisk(); risk.userData.update(t - RA.t0); } const ny = env === 'outdoor_flight' ? drone.position.y + .3 : baseY + hover * .55; camera.position.y += ny - controls.target.y; controls.target.set(drone.position.x, ny, 0); controls.update(); renderer.render(scene, camera); }, riskAt: (u) => { if (!RA) return; RA.t0 = clock.elapsedTime - u * RP; RA.cyc = 0; fxReset(); }, setEnv, setSpin, setHover, setDock, hasDock, dockAt: (u) => { pop.forEach(p => p.o.scale.setScalar(1)); pop = []; controls.update(); tickDock(u, u * DOCK_S); if (drone) drone.position.y = .085 + ground.userData.dockH + dockDy; renderer.render(scene, camera); }, resetView, frameShot, renderOnce: () => { pop.forEach(p => p.o.scale.setScalar(1)); pop = []; if (drone) drone.position.y = .085 + (ground ? ground.userData.dockH : 0) + hover * .55; placeRisk(); if (risk) risk.userData.update(2.3); controls.target.y = baseY + hover * .55; controls.update(); renderer.render(scene, camera); }, stop: () => running = false, camera, controls, scene };
 }
 
 /* ---------- item thumbnails (mini 3D renders) ---------- */

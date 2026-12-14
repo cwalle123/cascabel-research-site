@@ -106,7 +106,8 @@ assert set(RM) <= {r['id'] for r in risks}
 
 looks = json.load(open(D / 'looks.json'))
 notes = json.load(open(D / 'slot_notes.json')) if (D / 'slot_notes.json').exists() else {}
-data = dict(notes=notes, looks=looks, frames=frames, slots=slots, options=opts, risks=risks, riskMap=RM, presets=presets)
+site_model = json.load(open(D / 'pharmacy.json'))
+data = dict(site=site_model, notes=notes, looks=looks, frames=frames, slots=slots, options=opts, risks=risks, riskMap=RM, presets=presets)
 code = (H / 'scene.js').read_text().replace('export function', 'function') + '\n' + (H / 'ui.js').read_text()
 VER = json.load(open(ROOT / 'version.json', encoding='utf-8'))
 BUILD = {'version': VER['version'], 'built': VER['built']}
