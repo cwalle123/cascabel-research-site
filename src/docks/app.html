@@ -1,0 +1,121 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Cascabel Dock Lab · V1</title>
+<meta name="claude:search" content="Gallery of animated 3D drone docking-station concepts for the Cascabel V1 hexacopter: landing and locking, automatic battery swap, package exchange, and extravagant multi-drone and mobile docks, each with automation and wildness scores, cost, turnaround and a POC simplification path, with a shortlist.">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--bg:#0b1020;--pn:#121a2e;--pn2:#18223a;--ln:rgba(140,165,220,.2);--ink:#eef2fc;--mut:#93a0bc;--ac:#ff8a1f;--a:#3fa9ff;--w:#ff5d8f;--ok:#33d18f;--bad:#ff6b6b}
+*{box-sizing:border-box;min-width:0}[hidden]{display:none!important}html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:14px/1.45 Inter,system-ui,sans-serif;display:grid;grid-template-rows:auto 1fr;overflow:hidden}
+button,select{font:inherit;color:inherit;cursor:pointer;border:0;background:none}
+button:focus-visible,select:focus-visible,summary:focus-visible{outline:2px solid var(--a);outline-offset:2px}
+h1,h2{font-family:'Chakra Petch',sans-serif;margin:0}.mut{color:var(--mut)}
+header{display:flex;align-items:center;gap:10px;padding:10px 14px;border-bottom:1px solid var(--ln);flex-wrap:wrap}
+header h1{font-size:19px;display:flex;gap:8px;align-items:center}header h1 i{width:24px;height:24px;border-radius:7px;background:var(--ac);color:#111;display:grid;place-items:center;font-style:normal;font-size:13px}
+header .sub{color:var(--mut);font-size:13px}.sp{flex:1}
+header a{color:var(--mut);font-size:12.5px;text-decoration:none;border:1px solid var(--ln);padding:5px 9px;border-radius:8px}header a:hover{color:var(--ink);border-color:var(--a)}
+main{display:grid;grid-template-columns:minmax(340px,440px) 1fr;min-height:0}
+aside{display:flex;flex-direction:column;border-right:1px solid var(--ln);min-height:0;background:var(--pn)}
+.flt{padding:12px 14px;display:grid;gap:10px;border-bottom:1px solid var(--ln)}
+.fl{font:600 12px 'Chakra Petch';color:var(--mut);letter-spacing:.03em}
+.row{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.chip{padding:6px 12px;border-radius:9px;background:var(--pn2);border:1px solid var(--ln);font-size:14px;display:inline-flex;gap:6px;align-items:center;min-height:40px}
+.chip:hover{border-color:var(--a)}.chip.on{border-color:var(--ac);background:rgba(255,138,31,.18);color:#fff}
+select{background:var(--pn2);border:1px solid var(--ln);border-radius:9px;padding:6px 10px;min-height:40px;font-size:14px}
+#count{font-size:13px;color:var(--mut);margin-left:auto}
+#list{overflow-y:auto;padding:12px 14px 24px;display:flex;flex-direction:column;gap:12px;flex:1;min-height:0}#list>*{flex:none}
+.card{text-align:left;background:var(--pn2);border:1px solid var(--ln);border-radius:14px;overflow:hidden;display:grid;grid-template-columns:150px minmax(0,1fr);cursor:pointer}
+.card:hover{border-color:var(--a)}.card.sel{border-color:var(--ac);box-shadow:0 0 0 2px var(--ac)}
+.th{position:relative;background:#1c2742;min-height:100%}.th img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block}
+.ph{position:absolute;inset:0;background:linear-gradient(90deg,#1c2742,#25335a,#1c2742);background-size:200%;animation:sh 1.4s infinite linear}@keyframes sh{to{background-position:-200% 0}}
+.cb{padding:10px 12px 12px;display:grid;gap:5px}
+.cf{font:600 12px 'Chakra Petch';color:var(--ac);letter-spacing:.03em}
+.new{background:var(--ok);color:#111;border-radius:5px;padding:0 5px;font-size:10.5px;margin-left:4px}.new.fin{background:var(--ac)}.cn{font:700 17px/1.2 'Chakra Petch';margin:0}
+.ct{margin:0;font-size:13.5px;line-height:1.4;color:#c4cde2;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+.cs{display:grid;grid-template-columns:1fr 1fr;gap:4px 10px;margin-top:3px}
+.cs{grid-template-columns:repeat(4,auto);justify-content:start;gap:4px 12px}.cs span{display:grid;gap:3px;font-size:14px}.cs em{font-style:normal;color:var(--mut);font-size:11.5px}.cs b{font-weight:600;line-height:1.1}.cs .dots{display:flex;height:16px;align-items:center}
+.dots{display:inline-flex;gap:3px}.dots i{width:9px;height:9px;border-radius:2px;background:rgba(255,255,255,.14)}.dots.a i.on{background:var(--a)}.dots.w i.on{background:var(--w)}
+.st{justify-self:start;margin-top:4px;min-height:40px;padding:0 14px;border-radius:9px;border:1px solid var(--ln);background:rgba(255,255,255,.04);font-size:14px;color:var(--mut)}
+.st:hover{border-color:var(--ac);color:var(--ink)}.st.on{color:#111;background:var(--ac);border-color:var(--ac);font-weight:600}
+@media (max-width:1100px){.card{grid-template-columns:1fr}.th{aspect-ratio:16/9}.cs{grid-template-columns:1fr 1fr}}
+#stage{position:relative;min-height:0}
+#view{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:none}
+#loading{position:absolute;inset:0;display:grid;place-items:center;color:#344;font:600 15px 'Chakra Petch'}
+.glass{background:rgba(11,16,32,.8);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);border:1px solid var(--ln);border-radius:13px}
+#info{position:absolute;right:12px;top:12px;width:min(370px,calc(100% - 24px));padding:12px 14px;max-height:calc(100% - 140px);overflow-y:auto}
+.ih{display:flex;gap:8px;align-items:flex-start;justify-content:space-between}.fam{font:600 11.5px 'Chakra Petch';color:var(--ac);letter-spacing:.04em}
+#info h2{font-size:21px;line-height:1.15}.tag{margin:5px 0 8px;color:#c9d2e6;font-size:13.5px}
+.ib{width:36px;height:36px;border-radius:9px;background:var(--pn2);font-size:17px;color:var(--mut);flex:none}.ib.on{color:var(--ac)}
+.fx{display:flex;flex-wrap:wrap;gap:4px;margin-bottom:9px}.fx span{display:inline-flex;gap:4px;align-items:center;font-size:11.5px;background:rgba(63,169,255,.13);color:#a9d3ff;border-radius:6px;padding:2px 7px}
+.kp{display:grid;grid-template-columns:repeat(3,1fr);gap:5px}.kp div{background:rgba(255,255,255,.05);border-radius:8px;padding:5px 8px}.kp b{display:block;font:700 15px 'Chakra Petch';min-height:20px}.kp span{font-size:11px;color:var(--mut)}
+details{margin-top:9px}summary{cursor:pointer;color:var(--a);font:600 13px 'Chakra Petch'}
+.poc{font-size:13px;margin:7px 0;background:rgba(51,209,143,.1);border-radius:8px;padding:6px 8px}
+.pc{display:grid;grid-template-columns:1fr 1fr;gap:8px}.pc ul{margin:0;padding-left:16px;font-size:12.5px}.pro li::marker{color:var(--ok)}.con li::marker{color:var(--bad)}
+.how{font-size:12.5px;padding-left:18px;margin:8px 0 0;display:grid;gap:3px}
+#bar{position:absolute;left:12px;right:12px;bottom:12px;padding:8px 10px;display:grid;gap:6px}
+#cap{font-size:13.5px;min-height:20px}#cap b{color:var(--ac);font-family:'Chakra Petch';margin-right:6px}
+.tl{display:flex;gap:6px;align-items:center}
+#steps{position:relative;flex:1;display:flex;gap:2px;height:30px}
+.sg{border-radius:6px;background:rgba(255,255,255,.08);overflow:hidden;padding:0 5px;font-size:11px;color:var(--mut);white-space:nowrap;text-overflow:ellipsis}.sg span{overflow:hidden;text-overflow:ellipsis;display:block}
+.sg.on{background:rgba(255,138,31,.25);color:var(--ink)}
+#ph{position:absolute;top:-3px;bottom:-3px;width:2px;background:#fff;border-radius:2px;pointer-events:none;box-shadow:0 0 6px #fff}
+.tb{min-width:36px;height:30px;border-radius:8px;background:var(--pn2);font-size:13px;padding:0 8px}
+.mode{display:flex;gap:2px;padding:3px;border:1px solid var(--ln);border-radius:11px}.mode button{min-height:36px;padding:0 14px;border-radius:8px;font:600 14px 'Chakra Petch';color:var(--mut)}.mode button.on{background:var(--ac);color:#111}
+body.sw aside,body.sw #info{display:none}body.sw main{grid-template-columns:1fr}body.sw #bar{top:12px;bottom:auto}
+#swipe{position:absolute;left:50%;bottom:16px;transform:translateX(-50%);width:min(560px,calc(100% - 24px));display:grid;gap:10px;justify-items:center;z-index:3}
+#scard{width:100%;padding:14px 16px;touch-action:none;cursor:grab;user-select:none;position:relative;overflow:hidden}#scard.drag{cursor:grabbing}#scard.fly{transition:transform .28s ease-in,opacity .28s}
+#scard h2{font-size:24px}#scard .tag{font-size:14.5px}
+.stamp{position:absolute;top:14px;font:700 26px 'Chakra Petch';padding:2px 12px;border:3px solid;border-radius:10px;opacity:0;pointer-events:none}.stamp.l{right:16px;color:var(--ok);transform:rotate(12deg)}.stamp.n{left:16px;color:var(--bad);transform:rotate(-12deg)}.stamp.m{left:50%;top:auto;bottom:14px;translate:-50% 0;color:var(--warn,#ffc53d)}
+.sbtn{display:flex;gap:18px}.sb{width:72px;height:72px;border-radius:50%;background:rgba(11,16,32,.88);border:2px solid;font-size:28px;display:grid;place-items:center;align-content:center;line-height:1}.sb span{font:600 11px Inter;margin-top:2px}
+.sb.nope{color:var(--bad);border-color:var(--bad)}.sb.maybe{color:#ffc53d;border-color:#ffc53d;width:60px;height:60px;align-self:center;font-size:22px}.sb.love{color:var(--ok);border-color:var(--ok)}.sb:hover{background:rgba(255,255,255,.08)}
+.sfoot{display:flex;gap:8px;align-items:center;background:rgba(11,16,32,.8);border-radius:10px;padding:4px 6px 4px 12px;font-size:13px;color:var(--mut)}
+#sdone{position:absolute;inset:12px;margin:auto;width:min(760px,calc(100% - 24px));height:fit-content;max-height:calc(100% - 24px);overflow:auto;padding:18px 20px;z-index:4;display:grid;gap:12px}
+#sdone h2{font-size:26px}.cols{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}.cols div{background:rgba(255,255,255,.04);border-radius:10px;padding:10px}.cols h3{margin:0 0 6px;font:700 16px 'Chakra Petch'}.cols ul{margin:0;padding-left:16px;font-size:13.5px}
+.cols .l h3{color:var(--ok)}.cols .m h3{color:#ffc53d}.cols .n h3{color:var(--bad)}.drow{display:flex;gap:8px;flex-wrap:wrap}.drow button{min-height:42px;padding:0 16px;border-radius:10px;background:var(--pn2);border:1px solid var(--ln);font-weight:600}.drow .pri{background:var(--ac);color:#111;border-color:var(--ac)}
+.rb{display:inline-flex;align-items:center;gap:4px;font:600 12px Inter;padding:2px 8px;border-radius:7px}.rb.love{background:rgba(51,209,143,.18);color:#7ff0bd}.rb.maybe{background:rgba(255,197,61,.18);color:#ffd77a}.rb.nope{background:rgba(255,107,107,.16);color:#ff9a9a}
+.rate3{display:flex;gap:6px;margin-top:4px}.rate3 button{min-height:40px;padding:0 12px;border-radius:9px;border:1px solid var(--ln);background:rgba(255,255,255,.04);font-size:13.5px;color:var(--mut)}.rate3 button.on.love{background:var(--ok);color:#111;border-color:var(--ok)}.rate3 button.on.maybe{background:#ffc53d;color:#111;border-color:#ffc53d}.rate3 button.on.nope{background:var(--bad);color:#111;border-color:var(--bad)}
+@media (max-width:820px){body.sw #stage{height:calc(100vh - 60px)}.cols{grid-template-columns:1fr}}
+@media (max-width:820px){
+html,body{height:auto}body{overflow:visible;display:block}
+header{padding:8px 10px;gap:6px}header .sub,header a{display:none}header h1{font-size:17px}.mode button{min-height:38px;padding:0 12px}
+main{display:flex;flex-direction:column}aside{order:2;border-right:0;border-top:1px solid var(--ln)}#stage{order:1}
+#stage{display:flex;flex-direction:column;height:auto;min-height:0}
+#view{position:relative;inset:auto;height:52vh;flex:none;order:1}
+#bar{position:static;order:2;margin:8px 8px 0;border-radius:12px}
+#info{position:static;order:3;width:auto;max-height:none;margin:8px;border-radius:12px}
+.sg span{display:none}.sg{min-width:6px}#steps{height:26px}
+.flt{padding:10px}.flt .row#fams,.flt .row#needs,.flt .row#rates,.flt .row#rounds{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;padding-bottom:2px}
+.chip{flex:none}#list{overflow:visible;padding:10px}
+.card{grid-template-columns:118px minmax(0,1fr)}.th{aspect-ratio:auto}.cb{padding:9px 10px 10px;gap:4px}.cn{font-size:16px}.ct{font-size:13px;-webkit-line-clamp:2}
+.cs{grid-template-columns:1fr 1fr;gap:4px 10px}.rate3{flex-wrap:wrap}.rate3 button{min-height:38px;padding:0 10px;font-size:13px}
+body.sw{height:100dvh;overflow:hidden;display:grid;grid-template-rows:auto 1fr}body.sw main{min-height:0}
+body.sw #stage{height:100%;position:relative}body.sw #view{height:auto;flex:1;min-height:0}
+body.sw #bar{position:absolute;top:8px;left:8px;right:8px;margin:0;z-index:3}body.sw #bar #cap{font-size:12.5px}
+#swipe{bottom:8px;gap:8px;width:calc(100% - 16px)}#scard{padding:11px 13px}#scard h2{font-size:19px}#scard .tag{font-size:13px;margin:3px 0 6px;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+#scard .poc2{display:none}.sb{width:62px;height:62px;font-size:24px}.sb.maybe{width:54px;height:54px}.sfoot{font-size:12px}
+#sdone{inset:8px;width:auto}.cols{grid-template-columns:1fr}}
+
+@media (prefers-reduced-motion:reduce){.ph{animation:none}}
+</style></head><body>
+<header><h1><i>C</i>Dock Lab</h1><span class="sub">V1 · Hexa 16″ · 1.3×1.18 m · 9.3 kg · side battery cassette · 40×30×25 cm box</span><span class="sp"></span><nav class="mode"><button id="mBrowse" class="on">Browse</button><button id="mSwipe">Swipe &amp; rate</button></nav>
+<a href="https://claude.ai/artifact/AvoZneDZCfZ5eizry4W2Cw" target="_blank" rel="noopener">Earlier: 100 dock combos</a>
+<a href="https://cwalle123.github.io/cascabel-research-site/garage/" target="_blank" rel="noopener">Garage docks</a></header>
+<main>
+<aside><div class="flt"><div class="row" id="rounds"></div><div class="fl">Group</div><div class="row" id="fams"></div><div class="fl">Must be able to</div><div class="row" id="needs"></div><div class="fl">My rating</div><div class="row" id="rates"></div>
+<div class="row"><select id="sort" aria-label="Sort"><option value="auto">Most automated</option><option value="wild">Wildest</option><option value="cost">Cheapest</option><option value="turn">Fastest turnaround</option><option value="id">By ID</option></select>
+<span id="count"></span></div><div class="row"><small id="sync" class="mut"></small></div></div>
+<div id="list"></div></aside>
+<section id="stage"><canvas id="view" aria-label="3D view of the selected dock concept"></canvas><div id="loading">Building docks…</div>
+<div id="info" class="glass"></div>
+<div id="swipe" hidden><div id="scard" class="glass"></div>
+<div class="sbtn"><button id="sNope" class="sb nope" title="Nope (←)">✕<span>Nope</span></button><button id="sMaybe" class="sb maybe" title="Maybe later (↑)">◐<span>Maybe</span></button><button id="sLove" class="sb love" title="Love (→)">♥<span>Love</span></button></div>
+<div class="sfoot"><span id="sprog"></span><button id="sUndo" class="tb">↶ Undo</button><button id="sSkip" class="tb">Skip ↓</button></div></div>
+<div id="sdone" class="glass" hidden></div>
+<div id="bar" class="glass"><div id="cap"></div><div class="tl"><button class="tb" id="play" title="Play / pause">❚❚</button><div id="steps"></div><button class="tb" id="spd" title="Speed">1×</button><button class="tb" id="recam" title="Reset view">⟲</button><button class="tb" id="ppl" title="Scale person" hidden></button></div></div>
+</section></main>
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"}}</script>
+<script type="module">
+import * as THREE from 'three';
+import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+/*__CODE__*/
+</script></body></html>

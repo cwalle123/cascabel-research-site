@@ -1,0 +1,18 @@
+# Dock Lab handoff (Cascabel, 14 Dec 2026)
+
+**Goal now:** Round 3 = many variations of the **V1 Cube** dock (CJ's favourite finalist; it may be a rectangle/box too) → CJ picks the best V1 dock → then simplify that pick into the cheapest reliable, easy-to-build **POC dock** (Gamma supplies or parts realistically available on Aruba).
+
+**Page:** "Cascabel Dock Lab · V1" artifact, slug `ddaeaa97-e451-4ac0-a729-5aaf46a94e56` (https://claude.ai/artifact/UNi4QqTwymdBN8HerJyzWH). It is **public**: every publish needs `shared_live:"public"` + `artifact_title:"Cascabel Dock Lab · V1"` (get_artifact first for base_version). Declares `db`; CJ's ratings live in doc `ratings/main` ({rate:{id:'love'|'maybe'|'nope'}, t}) → read with db_get, never ask him to paste.
+
+**Source:** this folder (`src/docks/` of cwalle123/cascabel-research-site). Not linked on the site yet (add to the site only when CJ says everything is done).
+- `core.js` kit K (V1 hexa model, helpers, concept contract at bottom) · `app.js`/`app.html` player + UI (browse, swipe & rate, filters, phone layout, cloud ratings) · `concepts/*.js` one DL.add per concept (66 now).
+- Setup: `npm i three@0.160.0` here; `python3 -m playwright install chromium` if needed.
+- Build: `python3 -I build.py` → out/index.html (publish this file with publish_files). Check all: `python3 -I chk.py` (prints `[] []` when clean). Family contact sheet: `python3 -I test.py <FAM> [ids]` → out/sheet_*.png. Page shot: `python3 -I shotfull.py out/x.png 1280 760 7000 '#V01'`.
+
+**What CJ likes (2 rounds of ratings):** compact fixed docks, full automation, fast turnaround, mechanical locks, revolver battery drum (B01/E01/E08), two-box exchange (C06/E03/E08), self-cleaning deck (G02), rooftop winch (C05/E05). Lock chosen for V1: **push-bars** (A02). Dislikes: mobile docks, mid-air capture, tall shafts, fold-out arms, bus shelter/twin poles/kitchen window, salt rinse.
+**Finalists (fam 'V', round 3):** V01 Cube (picked), V02 Belly, V03 Roof. V01 = `concepts/V01_cube.js` (1.5 m cube, push-bars, 6-pack revolver on +x, two-box shuttle, front staff door, self-clean deck).
+
+**Round 3 plan (cheap):** 2–3 Sonnet agents, ~6 variants each, fam `'K'` "Cube variants", meta `round: 4`, `from:['V01',...]`; each agent reads `BRIEF_R3.md` + `concepts/V01_cube.js` and varies one axis: shape/size (rectangle, low-wide, tall-narrow, 1.2 m mini), battery store (revolver vs rack vs magazine, 4–12 packs), parcel path (front door vs side locker vs through-wall vs customer drawer), roof/cover (open frame vs sliding lid vs none), multi-drone (2 pads on one long box). In app.js add `K: 'Cube variants'` to FAM and a rounds chip `['4','Cube variants']`, make round 4 sort first and auto-select. Publish, then ask CJ to rate (swipe) and read the db.
+**Then POC:** strip the chosen V1 variant to hand-operated/cheap parts (plywood/MDF, aluminium angle, drawer slides, hinges, bolts, 12 V bits); keep push-bar idea if simple (hand lever) or replace by V-rails; give a parts list with € prices and where to buy (Gamma NL / Aruba stores — verify by searching, don't guess), build steps, and a 3D POC concept in the same page.
+
+**CJ's working style:** token-saver skill (ultra-short replies, cheapest capable model for agents), short progress update + ETA after each milestone, brief visuals first (drop weak ideas, no long polishing), phone-friendly page, euros, log Cascabel results to the team log (cwalle123/cascabel-founders-team-log, `log/clifton/2026-12-14-1530-dock-lab-v1.md` holds today's entry), never mix Wallé Trust topics into Cascabel.
