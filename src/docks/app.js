@@ -1,5 +1,5 @@
 // ===== Dock Lab player + UI =====
-const FAM = { A: 'Land & lock', B: 'Battery swap', C: 'Package handling', D: 'Wild systems', E: 'Best-of hybrids', F: 'Street & building', G: 'Best-case details', V: 'V1 finalists' };
+const FAM = { A: 'Land & lock', B: 'Battery swap', C: 'Package handling', D: 'Wild systems', E: 'Best-of hybrids', F: 'Street & building', G: 'Best-case details', V: 'V1 finalists', K: 'Cube variants' };
 const FUN = { land: 'Land', center: 'Centre', lock: 'Lock', battery: 'Battery swap', package: 'Package', charge: 'Charge', shelter: 'Shelter', multi: 'Multi-drone', mobile: 'Mobile', weather: 'Weather' };
 const FICON = { land: 'M4 18h16M12 4v10m-4-4 4 4 4-4', center: 'M12 3v4m0 10v4M3 12h4m10 0h4M12 9a3 3 0 1 0 0 6 3 3 0 0 0 0-6', lock: 'M6 11h12v9H6zM8 11V7a4 4 0 0 1 8 0v4', battery: 'M3 8h15v8H3zM18 11h3v2h-3M7 10v4m3-4v4', package: 'M4 8l8-4 8 4v8l-8 4-8-4zM4 8l8 4 8-4M12 12v8', charge: 'M13 2 5 14h6l-1 8 8-12h-6z', shelter: 'M3 12 12 4l9 8M5 11v9h14v-9', multi: 'M4 6h6v6H4zM14 6h6v6h-6zM9 15h6v6H9z', mobile: 'M3 15h13l3-4h2v4M6 19a2 2 0 1 0 0-.1M17 19a2 2 0 1 0 0-.1', weather: 'M7 16a4 4 0 0 1 0-8 5 5 0 0 1 9.5 1.5A3.5 3.5 0 0 1 17 16zM9 19l-1 2m5-2-1 2' };
 const ico = (k, s = 16) => `<svg width="${s}" height="${s}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="${FICON[k] || ''}"/></svg>`;
@@ -82,7 +82,7 @@ const state = { fam: 'all', sort: 'auto', rate: 'all', round: 'all', need: {} };
 function visible() {
   let L = DL.list.filter(c => (state.round === 'all' || String(c.round || 1) === state.round) && (state.fam === 'all' || c.fam === state.fam) && (state.rate === 'all' || (store.rate[c.id] || 'none') === state.rate) && Object.keys(state.need).every(k => !state.need[k] || (c.func || []).includes(k)));
   const key = { auto: c => -(c.auto * 10 + c.wild), wild: c => -(c.wild * 10 + c.auto), cost: c => c.cost, turn: c => c.turn, id: c => c.id };
-  const f = key[state.sort] || key.id; return L.sort((a, b) => ((b.round === 3) - (a.round === 3)) || f(a) - f(b) || (a.id < b.id ? -1 : 1));
+  const f = key[state.sort] || key.id; return L.sort((a, b) => ((b.round || 1) >= 3 && (a.round || 1) >= 3 ? (b.round - a.round) : ((b.round || 1) >= 3) - ((a.round || 1) >= 3)) || f(a) - f(b) || (a.id < b.id ? -1 : 1));
 }
 const dots = (n, cls) => `<span class="dots ${cls}">${[1, 2, 3, 4, 5].map(i => `<i class="${i <= n ? 'on' : ''}"></i>`).join('')}</span>`;
 const rate3 = id => `<div class="rate3">${['love', 'maybe', 'nope'].map(r => `<button class="${r}${store.rate[id] === r ? ' on' : ''}" data-r="${r}" data-rid="${id}">${RL[r]}</button>`).join('')}</div>`;
@@ -93,7 +93,7 @@ function renderList() {
   const tt = x => x < 120 ? x + ' s' : Math.round(x / 60) + ' min';
   $('#list').innerHTML = L.map(c => `<article class="card${cur && cur.id === c.id ? ' sel' : ''}" data-id="${c.id}" tabindex="0">
     <div class="th">${thumbs[c.id] ? `<img src="${thumbs[c.id]}" alt="">` : '<div class="ph"></div>'}</div>
-    <div class="cb"><div class="cf">${c.id} · ${FAM[c.fam] || c.fam}${c.round === 3 ? ' <span class="new fin">FINALIST</span>' : ''}</div>
+    <div class="cb"><div class="cf">${c.id} · ${FAM[c.fam] || c.fam}${c.round === 4 ? ' <span class="new fin">CUBE VARIANT</span>' : c.round === 3 ? ' <span class="new fin">FINALIST</span>' : ''}</div>
     <h3 class="cn">${c.name}</h3><p class="ct">${c.tag}</p>
     <div class="cs"><span><em>Automation</em>${dots(c.auto, 'a')}</span><span><em>Wildness</em>${dots(c.wild, 'w')}</span><span><em>Cost</em><b>${k(c.cost)}</b></span><span><em>Turnaround</em><b>${tt(c.turn)}</b></span></div>
     ${rate3(c.id)}</div></article>`).join('') || '<p class="mut" style="padding:12px">Nothing matches. Clear a filter.</p>';
@@ -106,7 +106,7 @@ $('#list').addEventListener('keydown', e => { const b = e.target.closest('.card'
 function chips() {
   $('#fams').innerHTML = ['all', ...Object.keys(FAM)].map(k => `<button class="chip${state.fam === k ? ' on' : ''}" data-fam="${k}">${k === 'all' ? 'All' : FAM[k]}</button>`).join('');
   $('#needs').innerHTML = ['battery', 'package', 'lock', 'shelter', 'multi', 'mobile'].map(k => `<button class="chip ic${state.need[k] ? ' on' : ''}" data-need="${k}" title="Must have: ${FUN[k]}">${ico(k, 16)}<span>${FUN[k]}</span></button>`).join('') ;
-  $('#rounds').innerHTML = [['all', 'All'], ['3', '★ V1 finalists'], ['2', 'Round 2'], ['1', 'Round 1']].map(([k, l]) => `<button class="chip${state.round === k ? ' on' : ''}" data-rd="${k}">${l}</button>`).join('');
+  $('#rounds').innerHTML = [['all', 'All'], ['4', '★ Cube variants'], ['3', '★ V1 finalists'], ['2', 'Round 2'], ['1', 'Round 1']].map(([k, l]) => `<button class="chip${state.round === k ? ' on' : ''}" data-rd="${k}">${l}</button>`).join('');
   $('#rates').innerHTML = ['all', 'love', 'maybe', 'nope', 'none'].map(k => `<button class="chip${state.rate === k ? ' on' : ''}" data-rf="${k}">${k === 'all' ? 'All' : k === 'none' ? 'Not rated' : RL[k]} <small class="mut">${k === 'all' ? DL.list.length : DL.list.filter(c => (store.rate[c.id] || 'none') === k).length}</small></button>`).join('');
 }
 document.addEventListener('click', e => {
@@ -239,7 +239,7 @@ function makeThumbs(ids, done) {
 // ---------- boot ----------
 chips(); resize();
 const start = (location.hash || '').slice(1);
-const fin = DL.list.find(c => c.round === 3);
+const fin = DL.list.find(c => c.round === 4) || DL.list.find(c => c.round === 3);
 select(DL.list.find(c => c.id === start) ? start : fin ? fin.id : (DL.list[0] && DL.list[0].id));
 if (!TEST) { cloud(); requestAnimationFrame(loop); setTimeout(() => makeThumbs(DL.list.map(c => c.id)), 400); }
 else { $('#loading').remove(); }

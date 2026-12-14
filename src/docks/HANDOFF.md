@@ -16,3 +16,9 @@
 **Then POC:** strip the chosen V1 variant to hand-operated/cheap parts (plywood/MDF, aluminium angle, drawer slides, hinges, bolts, 12 V bits); keep push-bar idea if simple (hand lever) or replace by V-rails; give a parts list with € prices and where to buy (Gamma NL / Aruba stores — verify by searching, don't guess), build steps, and a 3D POC concept in the same page.
 
 **CJ's working style:** token-saver skill (ultra-short replies, cheapest capable model for agents), short progress update + ETA after each milestone, brief visuals first (drop weak ideas, no long polishing), phone-friendly page, euros, log Cascabel results to the team log (cwalle123/cascabel-founders-team-log, `log/clifton/2026-12-14-1530-dock-lab-v1.md` holds today's entry), never mix Wallé Trust topics into Cascabel.
+
+## Status 14 Dec 23:45 — round 4 published
+- 18 Cube variants live on the page (fam `K`, round 4, `concepts/K01..K18_*.js`, brief `BRIEF_R4.md`): K01–06 shape/size/cover, K07–12 battery store, K13–18 parcel path + twin pad.
+- app.js: `K: 'Cube variants'`, chip `★ Cube variants`, rounds ≥3 sort newest first, round 4 auto-selects. test.py temp shot is per-process (parallel agents).
+- Last published version `1797288321-2213`.
+- **Next:** CJ rates (swipe) → read db `ratings/main` → CJ picks V1 winner → POC dock. POC drone is **Santanero Uno** (P1, Quad 20"), see team-log `notes/poc-market-research.md`; size the POC dock for it, not the V1 hexa.

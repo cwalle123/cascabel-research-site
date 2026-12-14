@@ -39,7 +39,7 @@ async def main():
             row = []
             for f in FR:
                 lab = await pg.evaluate(f'(()=>{{__DL.frac({f});__DL.render();return document.querySelector("#cap b")?.textContent||""}})()')
-                fn = H / 'out' / f'_s_{fam}.png'
+                fn = H / 'out' / f'_s_{fam}_{__import__("os").getpid()}.png'
                 await pg.locator('#view').screenshot(path=str(fn))
                 im = Image.open(fn).convert('RGB').resize((380, 260)); d = ImageDraw.Draw(im)
                 d.rectangle([0, 0, 380, 18], fill=(0, 0, 0)); d.text((4, 3), f'{cid} {f:.2f} {lab}', fill=(255, 255, 255))
