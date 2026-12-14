@@ -87,8 +87,9 @@ const repOf = (s) => { const v = st.sel[s.id]; const pick = s.multi ? v[v.length
 function renderSlots() {
   $('#cats').innerHTML = SLOTS.map(s => {
     const v = st.sel[s.id]; const changed = s.multi ? v.length : (v && !isIncluded(OPT[v]));
-    return `<button class="cat${st.slot === s.id ? ' on' : ''}" data-slot="${s.id}" title="${esc(s.label)}">${img(repOf(s))}${changed ? '<em></em>' : ''}</button>`;
+    return `<button class="cat${st.slot === s.id ? ' on' : ''}" data-slot="${s.id}" title="${esc(s.label)}" aria-label="${esc(s.label)}"><span class="ci">${img(repOf(s))}</span><span class="cl">${esc(s.tag || s.label)}</span>${changed ? '<em></em>' : ''}</button>`;
   }).join('');
+  fitCats();
 }
 let focus = null;
 function renderItems() {
@@ -212,13 +213,16 @@ function renderRiskDetail() {
   ${mit.length ? `<h4>Garage parts that lower it</h4><div class="eqs">${mit.map(([id, dL, dS]) => { if (id.startsWith('frame:')) { const f = FR[id.slice(6)]; return `<button class="eqb${st.frame === id.slice(6) ? ' on' : ''}" data-frame="${id.slice(6)}">${esc(f.short)} frame <small>${dL ? 'L' + dL : ''} ${dS ? 'S' + dS : ''}</small></button>`; } const o = OPT[id]; if (!o) return ''; const on = selected().some(s => s.id === id); return `<button class="eqb${on ? ' on' : ''}" data-equip="${id}">${THUMB[id] ? `<img src="${THUMB[id]}" alt="">` : ''}<span>${on ? '✓ ' : '+ '}${esc(o.name)}<small>${dL ? 'L' + dL : ''} ${dS ? 'S' + dS : ''} · ${sgn(delta(o, 'cost_eur'))} €</small></span></button>`; }).join('')}</div>` : ''}`;
   box.classList.add('open');
 }
+function fitCats() { // shrink each category caption until it fits its icon width
+  requestAnimationFrame(() => $$('#cats .cl').forEach(el => { let f = 10.5; el.style.fontSize = f + 'px'; while (f > 6.5 && el.scrollWidth > el.clientWidth + 1) { f -= .5; el.style.fontSize = f + 'px'; } }));
+}
 function fitNames(sel) {
   requestAnimationFrame(() => $$(sel + ' .tn').forEach(el => { let f = 12; el.style.fontSize = f + 'px'; while (f > 8 && (el.scrollHeight > el.clientHeight + 1 || el.scrollWidth > el.clientWidth + 1)) { f -= .5; el.style.fontSize = f + 'px'; } }));
 }
 
 /* ---------- actions ---------- */
 let scene = null;
-function sync(changed) { if (scene) scene.setBuild(FR[st.frame], st.sel, OPT, changed, LOOKS); renderSlots(); renderItems(); renderStats(); if (st.tab === 'risks') renderRisks(); if ($('#report').classList.contains('open')) renderReport(); save(); }
+function sync(changed) { if (scene) scene.setBuild(FR[st.frame], st.sel, OPT, changed, LOOKS); const db = $('#dockRun'); if (db) { const has = !!(scene && scene.hasDock()); db.disabled = !has; db.title = has ? 'Run dock' : 'Run dock (pick a dock first)'; if (!has) db.classList.remove('on'); } renderSlots(); renderItems(); renderStats(); if (st.tab === 'risks') renderRisks(); if ($('#report').classList.contains('open')) renderReport(); save(); }
 function equip(id) {
   const o = OPT[id]; const s = SLOTS.find(x => x.id === o.slot);
   undoStack.push(JSON.stringify(st.sel));
@@ -255,6 +259,7 @@ root.addEventListener('click', e => {
   else if (b.id === 'reset') preset({ frame: st.frame, sel: {} });
   else if (b.id === 'spin') { b.classList.toggle('on'); scene && scene.setSpin(b.classList.contains('on')); }
   else if (b.id === 'hover') { b.classList.toggle('on'); scene && scene.setHover(b.classList.contains('on')); }
+  else if (b.id === 'dockRun') { const on = !b.classList.contains('on') && scene && scene.setDock(true); if (!on && scene) scene.setDock(false); b.classList.toggle('on', !!on); }
   else if (b.id === 'cam') scene && scene.resetView();
   else if (b.id === 'openReport') { renderReport(); $('#report').classList.add('open'); }
   else if (b.id === 'closeReport') $('#report').classList.remove('open');
@@ -273,7 +278,7 @@ const initTab = (location.hash || '').slice(1) === 'risks' ? 'risks' : 'garage';
 try {
   scene = createGarage($('#gl'), { preserve: !!window.__TEST__, noLoop: !!window.__TEST__ });
   scene.setBuild(FR[st.frame], st.sel, OPT, null, LOOKS);
-  window.__garage = scene; setOffset(); addEventListener('resize', () => { setOffset(); fitNames('#items'); fitNames('#rList'); });
+  window.__garage = scene; setOffset(); addEventListener('resize', () => { setOffset(); fitNames('#items'); fitNames('#rList'); fitCats(); });
   $('#loading').remove();
   makeThumbs(FR.P1, defaults('P1'), OPT, LOOKS, SLOTS, (id, url) => {
     if (!id) { renderSlots(); window.__thumbsDone = true; return; }

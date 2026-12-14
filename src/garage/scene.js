@@ -514,21 +514,78 @@ export function buildDrone(frame, sel, opt, LK = {}) {
 }
 
 /* ---------- dock / tools / autonomy ---------- */
+const clamp01 = (x) => Math.max(0, Math.min(1, x));
+const seg = (u, a, b) => { const k = clamp01((u - a) / (b - a)); return k * k * (3 - 2 * k); };
+const lerp = (a, b, k) => a + (b - a) * k;
+const _bb = new THREE.Box3();
+function partY(drone, name, key) { // local y-extent of a drone slot group, cached per drone
+  const c = drone.userData._yc || (drone.userData._yc = {}); if (c[name]) return c[name];
+  const g = drone.userData.slots[name]; if (!g) return c[name] = { min: 0, max: .1 };
+  drone.updateWorldMatrix(true, true); const y0 = drone.matrixWorld.elements[13]; _bb.setFromObject(g); return c[name] = { min: _bb.min.y - y0, max: _bb.max.y - y0 };
+}
+// shared land / work / lift-off cycle for flat docks: returns drone height offset
+const landCycle = (u) => u < .25 ? .45 * (1 - seg(u, 0, .25)) : u > .8 ? .45 * seg(u, .8, 1) : 0;
+const glowMat = (c, o = 1) => new THREE.MeshBasicMaterial({ color: c, transparent: true, opacity: o, depthWrite: false });
 function buildGround(frame, sel, opt, LK = {}) {
   const G = grp(null, 'ground'); const vz = s => { const v = sel[s]; return v && opt[v] ? opt[v].viz : null; };
   const dv = vz('dock') || 'none'; let h = 0;
   const DK = grp(G, 'dock');
-  if (dv === 'cardboard') { box(.9, .008, .9, M.cardboard, [0, .085, 0], DK); h = .009; }
-  else if (dv === 'marker_mat') { mesh(new THREE.PlaneGeometry(.9, .9), new THREE.MeshStandardMaterial({ map: TX.tag, roughness: .8 }), [0, .086, 0], [-Math.PI / 2, 0, 0], DK); h = .006; }
+  if (dv === 'cardboard') {
+    box(.9, .008, .9, M.cardboard, [0, .085, 0], DK); h = .009;
+    const dust = mesh(new THREE.RingGeometry(.3, .42, 40), glowMat(0xc8a46a, 0), [0, .092, 0], [-Math.PI / 2, 0, 0], DK);
+    DK.userData.anim = (u) => { if (u == null) { dust.material.opacity = 0; return { dy: 0 }; } const dy = landCycle(u); const k = seg(u, .2, .45); dust.scale.setScalar(1 + k * 1.2); dust.material.opacity = u > .2 && u < .45 ? .35 * (1 - k) : 0; return { dy, spin: u < .3 || u > .78 }; };
+  }
+  else if (dv === 'marker_mat') {
+    mesh(new THREE.PlaneGeometry(.9, .9), new THREE.MeshStandardMaterial({ map: TX.tag, roughness: .8 }), [0, .086, 0], [-Math.PI / 2, 0, 0], DK); h = .006;
+    // detection box (4 corner brackets), camera cone, guide rings
+    const det = grp(DK); det.position.y = .09; const dm = glowMat(0xffb020, 0);
+    for (const [x, z, r] of [[1, 1, 0], [-1, 1, Math.PI / 2], [-1, -1, Math.PI], [1, -1, -Math.PI / 2]]) { const c = grp(det); c.position.set(x * .5, 0, z * .5); c.rotation.y = r; box(.12, .006, .018, dm, [-.06, 0, 0], c); box(.018, .006, .12, dm, [0, 0, -.06], c); }
+    const cone = mesh(new THREE.ConeGeometry(.5, 1, 4, 1, true), glowMat(0x3fa9ff, 0), [0, 0, 0], [0, Math.PI / 4, 0], DK); cone.material.blending = THREE.AdditiveBlending; cone.material.side = THREE.DoubleSide;
+    const rings = [0, 1, 2].map(i => mesh(new THREE.RingGeometry(.2 + i * .14, .215 + i * .14, 48), glowMat(0x2ee6c9, 0), [0, .088 + i * .001, 0], [-Math.PI / 2, 0, 0], DK));
+    DK.userData.anim = (u, t, drone, base) => {
+      if (u == null) { dm.opacity = 0; cone.material.opacity = 0; rings.forEach(r => r.material.opacity = 0); return { dy: 0 }; }
+      const dy = u < .1 ? .5 : u < .5 ? .5 * (1 - seg(u, .3, .5)) : u > .82 ? .5 * seg(u, .82, 1) : 0;
+      const look = u < .55 || u > .8; const lock = seg(u, .1, .28);
+      dm.opacity = look ? .95 : 0; dm.color.setHex(lock > .98 ? 0x22ff88 : 0xffb020); det.scale.setScalar(lerp(1.5, .62, lock)); det.rotation.y = (1 - lock) * .5;
+      const bottom = base + dy + partY(drone, 'payload', 0).min; const H = Math.max(.05, bottom - .09);
+      cone.scale.set(1, H, 1); cone.position.y = .09 + H / 2; cone.rotation.x = Math.PI; cone.material.opacity = look ? .13 + .05 * Math.sin(t * 9) : 0;
+      rings.forEach((r, i) => { const ph = ((t * .9 + i / 3) % 1); r.scale.setScalar(1.6 - ph * .9); r.material.opacity = u > .25 && u < .55 ? .7 * ph : 0; });
+      return { dy, spin: u < .55 || u > .8 };
+    };
+  }
   else if (dv === 'charge_pad') {
     roundBox(1.1, .04, 1.1, .05, new THREE.MeshStandardMaterial({ color: 0x2a3140, metalness: .7, roughness: .35 }), [0, .1, 0], DK);
-    for (const x of [-.24, .24]) for (const z of [-.2, .2]) box(.07, .004, .14, M.copper, [x, .123, z], DK);
+    const cu = M.copper.clone(); cu.emissive = C(0xff7a20); cu.emissiveIntensity = 0;
+    for (const x of [-.24, .24]) for (const z of [-.2, .2]) box(.07, .004, .14, cu, [x, .123, z], DK);
     box(.25, .06, .12, M.black, [.62, .11, 0], DK); mesh(new THREE.PlaneGeometry(.35, .35), new THREE.MeshStandardMaterial({ map: TX.tag }), [0, .1225, 0], [-Math.PI / 2, 0, 0], DK); h = .042;
+    const leds = [0, 1, 2, 3, 4].map(i => box(.03, .012, .05, glowMat(0x223022), [.53 + i * .045, .145, 0], DK));
+    const pulse = mesh(new THREE.RingGeometry(.4, .46, 56), glowMat(0x3fa9ff, 0), [0, .126, 0], [-Math.PI / 2, 0, 0], DK); pulse.material.blending = THREE.AdditiveBlending;
+    DK.userData.anim = (u, t) => {
+      if (u == null) { cu.emissiveIntensity = 0; pulse.material.opacity = 0; leds.forEach(l => l.material.color.setHex(0x223022)); return { dy: 0 }; }
+      const dy = landCycle(u); const on = u > .25 && u < .8; const lvl = seg(u, .27, .75);
+      cu.emissiveIntensity = on ? .6 + .5 * Math.sin(t * 8) : 0;
+      const ph = (t * 1.2) % 1; pulse.scale.setScalar(.6 + ph * .9); pulse.material.opacity = on ? .8 * (1 - ph) : 0;
+      leds.forEach((l, i) => { const lit = lvl * 5 > i + .02; const blink = !lit && lvl * 5 > i - 1 && on && Math.sin(t * 10) > 0; l.material.color.setHex(lit ? (lvl > .99 ? 0x22ff66 : 0x3fa9ff) : blink ? 0x3fa9ff : 0x223022); });
+      return { dy, spin: u < .3 || u > .78 };
+    };
   } else if (dv === 'cradle') {
     box(1, .05, .9, M.aluDark, [0, .11, 0], DK);
     for (const x of [-.24, .24]) { box(.1, .04, .7, M.petg, [x, .155, 0], DK); }
     const f = mesh(new THREE.CylinderGeometry(.14, .05, .12, 4, 1, true), M.petg, [0, .2, 0], [0, Math.PI / 4, 0], DK); f.material = M.petg.clone(); f.material.side = THREE.DoubleSide;
     box(.4, .02, .3, M.yellow, [0, .14, .35], DK); h = .075;
+    const fm = f.material; fm.emissive = C(0x2ee6c9); fm.emissiveIntensity = 0;
+    DK.userData.anim = (u, t, drone, base) => {
+      const P = drone.userData.slots.payload; if (u == null) { fm.emissiveIntensity = 0; if (P) { P.position.set(0, 0, 0); P.scale.setScalar(1); } return { dy: 0 }; }
+      const dy = landCycle(u); fm.emissiveIntensity = u > .22 && u < .3 ? .8 : 0;
+      if (P) {
+        const py = partY(drone, 'payload'); const drop = .15 - (base + py.min); // land the box on the yellow plate
+        const k = seg(u, .3, .55); P.position.set(0, lerp(0, drop, k), lerp(0, .45, k));
+        if (u > .55 && u < .8) P.position.set(0, drop, .45);
+        P.scale.setScalar(u > .7 && u < .8 ? 1 - seg(u, .7, .8) * .99 : u >= .8 && u < .86 ? .01 : u >= .86 ? seg(u, .86, .95) : 1);
+        if (u >= .8) P.position.set(0, 0, 0);
+      }
+      return { dy, spin: u < .3 || u > .8 };
+    };
   } else if (dv === 'swap_dock') {
     const base = new THREE.MeshStandardMaterial({ color: 0xe9ecf0, metalness: .3, roughness: .4 });
     roundBox(1.7, .5, 1.5, .06, base, [0, .33, 0], DK); box(1.71, .06, 1.51, M.accent, [0, .5, 0], DK);
@@ -536,17 +593,57 @@ function buildGround(frame, sel, opt, LK = {}) {
     box(1.2, .006, 1.2, new THREE.MeshStandardMaterial({ color: 0x1b2230, metalness: .6, roughness: .3 }), [0, .583, 0], DK);
     // battery rack + gantry arm
     const rack = grp(DK); rack.position.set(-1.15, .08, 0); box(.5, 1.0, 1.1, M.aluDark, [0, .5, 0], rack);
-    for (let i = 0; i < 3; i++) for (let j = 0; j < 2; j++) { box(.2, .07, .075, new THREE.MeshStandardMaterial({ color: 0x2b4a8c }), [.15, .2 + i * .28, -.2 + j * .4], rack); box(.02, .02, .02, new THREE.MeshBasicMaterial({ color: i === 2 ? 0xffaa00 : 0x22ff66 }), [.26, .26 + i * .28, -.2 + j * .4], rack); }
+    const leds = [];
+    for (let i = 0; i < 3; i++) for (let j = 0; j < 2; j++) { box(.2, .07, .075, new THREE.MeshStandardMaterial({ color: 0x2b4a8c }), [.15, .2 + i * .28, -.2 + j * .4], rack); leds.push(box(.02, .02, .02, new THREE.MeshBasicMaterial({ color: i === 2 ? 0xffaa00 : 0x22ff66 }), [.26, .26 + i * .28, -.2 + j * .4], rack)); }
     box(.06, .9, .06, M.alu, [-.75, 1.0, .65], DK); box(.06, .9, .06, M.alu, [-.75, 1.0, -.65], DK); box(.06, .06, 1.36, M.alu, [-.75, 1.45, 0], DK);
-    box(.7, .05, .05, M.accent, [-.45, 1.4, 0], DK); box(.05, .25, .05, M.alu, [-.12, 1.25, 0], DK); box(.1, .04, .12, M.black, [-.12, 1.1, 0], DK);
+    const car = grp(DK, 'gantry'); box(.7, .05, .05, M.accent, [-.45, 1.4, 0], car);
+    const vert = box(.05, 1, .05, M.alu, [-.12, 1.25, 0], car); vert.scale.y = .25;
+    const grip = grp(car); grip.position.set(-.12, 1.1, 0); box(.1, .04, .12, M.black, [0, 0, 0], grip);
+    const claws = [-1, 1].map(s => box(.014, .06, .1, M.alu, [s * .05, -.04, 0], grip));
+    const strip = box(1.22, .008, .02, glowMat(0x3fa9ff, .25), [0, .584, .61], DK);
+    const REST = 1.1, RACK = -1.0;
+    DK.userData.anim = (u, t, drone, base) => {
+      const BT = drone.userData.slots.battery, SW = drone.userData.slots.battery_swap;
+      const setG = (gx, gy) => { car.position.x = gx + .12; grip.position.y = gy; const L = 1.375 - (gy + .02); vert.scale.y = L; vert.position.y = 1.375 - L / 2; };
+      const holdAt = (gx, gy, g0) => [BT, SW].forEach(g => g && g.position.set(gx, gy - g0, 0));
+      if (u == null) { setG(-.12, REST); holdAt(0, 0, 0); leds.forEach((l, i) => l.material.color.setHex(i >= 4 ? 0xffaa00 : 0x22ff66)); strip.material.opacity = .25; claws.forEach((c, i) => c.position.x = (i ? 1 : -1) * .05); return { dy: 0 }; }
+      const g0 = base + partY(drone, 'battery').max + .035; // gripper height when it holds the pack
+      let gx = -.12, gy = REST, held = false;
+      if (u < .1) gx = lerp(-.12, 0, seg(u, 0, .1));
+      else if (u < .18) { gx = 0; gy = lerp(REST, g0, seg(u, .1, .18)); }
+      else if (u < .32) { held = true; gx = lerp(0, -.6, seg(u, .18, .32)); gy = g0; }                     // pull cassette out sideways
+      else if (u < .42) { held = true; gx = lerp(-.6, RACK, seg(u, .32, .42)); gy = lerp(g0, REST, seg(u, .32, .38)); }
+      else if (u < .56) { held = true; gx = RACK; gy = REST - .1 * Math.sin(Math.PI * seg(u, .42, .56)); }  // dock old pack, take fresh one
+      else if (u < .66) { held = true; gx = lerp(RACK, -.6, seg(u, .56, .66)); gy = lerp(REST, g0, seg(u, .6, .66)); }
+      else if (u < .78) { held = true; gx = lerp(-.6, 0, seg(u, .66, .78)); gy = g0; }                     // push fresh pack in
+      else if (u < .86) { gx = 0; gy = lerp(g0, REST, seg(u, .78, .86)); }
+      else gx = lerp(0, -.12, seg(u, .86, .95));
+      setG(gx, gy); if (held) holdAt(gx, gy, g0); else holdAt(0, 0, 0);
+      claws.forEach((c, i) => c.position.x = (i ? 1 : -1) * (held ? .035 : .05));
+      leds.forEach((l, i) => l.material.color.setHex(i >= 4 ? 0xffaa00 : 0x22ff66));
+      if (u > .49) leds[2].material.color.setHex(0xffaa00);
+      if (u > .42 && u < .56) leds[2].material.color.setHex(Math.sin(t * 14) > 0 ? 0xffffff : 0x22ff66);
+      strip.material.color.setHex(u > .8 ? 0x22ff66 : 0x3fa9ff); strip.material.opacity = u > .8 ? .5 + .4 * Math.sin(t * 10) : .3 + .2 * Math.sin(t * 4);
+      return { dy: 0 };
+    };
     h = .58;
   } else if (dv === 'rooftop_hangar') {
     const base = new THREE.MeshStandardMaterial({ color: 0xd9dde3, metalness: .4, roughness: .4 });
     roundBox(1.9, .45, 1.9, .05, base, [0, .3, 0], DK);
     box(1.4, .006, 1.4, new THREE.MeshStandardMaterial({ map: TX.tag }), [0, .526, 0], DK);
-    for (const s of [-1, 1]) { const lid = grp(DK); lid.position.set(s * .95, .52, 0); lid.rotation.z = s * -1.9; const sh = mesh(new THREE.CylinderGeometry(.95, .95, 1.9, 24, 1, true, 0, Math.PI / 2), base, [s * -.0, 0, 0], [Math.PI / 2, 0, s > 0 ? Math.PI : 0], lid); sh.material = base.clone(); sh.material.side = THREE.DoubleSide; sh.scale.set(.5, 1, .5); }
+    const lidM = base.clone(); lidM.side = THREE.DoubleSide; const lids = []; const OPEN = Math.PI / 2;
+    for (const s of [-1, 1]) { const lid = grp(DK); lid.position.set(s * .95, .525, 0); lid.rotation.z = s * -OPEN; mesh(new THREE.CylinderGeometry(.95, .95, 1.9, 28, 1, true, s > 0 ? Math.PI / 2 : Math.PI, Math.PI / 2), lidM, [-s * .95, 0, 0], [Math.PI / 2, 0, 0], lid);
+      for (const z of [-.95, .95]) mesh(new THREE.CircleGeometry(.95, 20, s > 0 ? 0 : Math.PI / 2, Math.PI / 2), lidM, [-s * .95, 0, z], null, lid); /* end caps */ box(.012, .012, 1.9, M.accent, [-s * .95, .95, 0], lid); lids.push([lid, s]); }
     tube(V(.85, .5, -.85), V(.85, 1.7, -.85), .015, M.alu, DK, 6); box(.12, .1, .12, M.white, [.85, 1.75, -.85], DK); cyl(.08, .08, .01, M.black, [.85, 1.82, -.85], DK);
+    const beacon = cyl(.03, .03, .04, glowMat(0x22ff66, .9), [.85, 1.84, -.85], DK);
     h = .53;
+    DK.userData.anim = (u, t) => {
+      if (u == null) { lids.forEach(([l, s]) => l.rotation.z = s * -OPEN); beacon.material.color.setHex(0x22ff66); beacon.material.opacity = .9; return { dy: 0 }; }
+      const open = u < .2 ? 1 - seg(u, .02, .2) : u < .6 ? 0 : seg(u, .6, .8);
+      lids.forEach(([l, s]) => l.rotation.z = s * -OPEN * open);
+      const busy = open < .99; beacon.material.color.setHex(busy ? 0xffaa00 : 0x22ff66); beacon.material.opacity = busy ? (Math.sin(t * 8) > 0 ? 1 : .2) : .9;
+      return { dy: 0 };
+    };
   }
   // tools
   const tv = vz('tools') || 'wrench_kit'; const TL = grp(G, 'tools'); TL.position.set(1.05, .085, .9); TL.rotation.y = -.6;
@@ -569,7 +666,7 @@ function buildGround(frame, sel, opt, LK = {}) {
     const r = mesh(new THREE.TorusGeometry(1.25 + i * .07, .006, 6, 96, Math.PI * (1.2 + i * .15)), new THREE.MeshBasicMaterial({ color: lc, transparent: true, opacity: .75 }), [0, .2 + i * .22, 0], [Math.PI / 2, 0, i], AU);
     r.castShadow = false; rings.push(r);
   }
-  G.userData = { dockH: h, rings, lvl, lc };
+  G.userData = { dockH: h, rings, lvl, lc, dockAnim: DK.userData.anim || null };
   return G;
 }
 
@@ -671,6 +768,7 @@ export function createGarage(canvas, opts = {}) {
   for (const [x, z] of [[-10, -8], [10, -8], [0, -16], [-10, 0], [10, 0]]) { const p = new THREE.PointLight(0xfff0d8, 18, 16, 1.6); p.position.set(x, 8.5, z); scene.add(p); }
   const fac = buildFactory(scene);
   const stage = grp(scene, 'stage');
+  let dockRun = false, dockT = 0, dockDy = 0; const DOCK_S = 9; // seconds per dock cycle
   let baseY = .37, lastBig = false; let drone = null, ground = null, risk = null, spin = false, pop = [], hover = 0, hoverT = 0, auto = true, riskViz = null;
   const clock = new THREE.Clock();
   let offX = 0;
@@ -688,6 +786,7 @@ export function createGarage(canvas, opts = {}) {
     baseY = drone.position.y + .28; const dist = big ? 3.9 : 2.2;
     if (big !== lastBig) { const dir = camera.position.clone().sub(controls.target).normalize(); controls.target.y = baseY; camera.position.copy(controls.target).addScaledVector(dir, dist); lastBig = big; }
     if (riskViz) showRisk(riskViz);
+    if (dockRun && !ground.userData.dockAnim) dockRun = false;
   }
   function showRisk(viz) {
     riskViz = viz; if (risk) { stage.remove(risk); risk = null; }
@@ -696,6 +795,9 @@ export function createGarage(canvas, opts = {}) {
   function placeRisk() { if (risk && drone) risk.position.y = risk.userData.ground ? 0 : drone.position.y; }
   function setSpin(on) { spin = on; }
   function setHover(on) { hover = on ? 1 : 0; }
+  function tickDock(u, t) { dockDy = 0; const a = ground && ground.userData.dockAnim; if (!a || !drone) return null; const r = a(u, t, drone, .085 + ground.userData.dockH) || {}; dockDy = r.dy || 0; return r; }
+  function setDock(on) { dockRun = !!on && !!(ground && ground.userData.dockAnim); dockT = 0; if (!dockRun) tickDock(null, 0); return dockRun; }
+  const hasDock = () => !!(ground && ground.userData.dockAnim);
   function resetView() { auto = true; camera.position.set(1.45, .85, 1.6); }
   function frameShot() { renderer.render(scene, camera); return canvas.toDataURL('image/jpeg', .85); }
   let running = true;
@@ -708,9 +810,10 @@ export function createGarage(canvas, opts = {}) {
     fac.robot.turret.rotation.y = Math.sin(t * .4) * .8; fac.robot.lower.rotation.z = -.35 + Math.sin(t * .6) * .15; fac.robot.upper.rotation.z = 1.6 + Math.sin(t * .5 + 1) * .25;
     fac.convBoxes.forEach((b, i) => { b.position.z = ((t * .35 + i * 2) % 10) - 5; });
     if (drone) {
-      hoverT += (hover - hoverT) * dt * 2;
-      drone.position.y = .085 + (ground ? ground.userData.dockH : 0) + hoverT * (.55 + Math.sin(t * 1.6) * .04);
-      const sp = spin || hover ? 1 : 0; drone.userData.props.forEach((p, i) => { p.rotation.y += (i % 2 ? -1 : 1) * sp * dt * 40; });
+      hoverT += ((dockRun ? 0 : hover) - hoverT) * dt * 2;
+      let dr = null; if (dockRun) { dockT += dt / DOCK_S; dr = tickDock(dockT % 1, t); }
+      drone.position.y = .085 + (ground ? ground.userData.dockH : 0) + hoverT * (.55 + Math.sin(t * 1.6) * .04) + dockDy;
+      const sp = spin || hover || (dr && dr.spin) ? 1 : 0; drone.userData.props.forEach((p, i) => { p.rotation.y += (i % 2 ? -1 : 1) * sp * dt * 40; });
       drone.userData.strobes.forEach((s, i) => { s.material.opacity = (Math.sin(t * 6 + i) > .6) ? 1 : .15; });
       if (risk) { placeRisk(); risk.userData.update(t); if (riskViz === 'wind') drone.rotation.z = Math.sin(t * 2) * .06 * (hoverT); else drone.rotation.z = 0; }
     }
@@ -722,7 +825,7 @@ export function createGarage(canvas, opts = {}) {
   }
   if (!opts.noLoop) loop();
   function setOffset(px) { offX = px; resize(); }
-  return { setOffset, setBuild, showRisk, setSpin, setHover, resetView, frameShot, renderOnce: () => { pop.forEach(p => p.o.scale.setScalar(1)); pop = []; if (drone) drone.position.y = .085 + (ground ? ground.userData.dockH : 0) + hover * .55; placeRisk(); if (risk) risk.userData.update(2.3); controls.target.y = baseY + hover * .55; controls.update(); renderer.render(scene, camera); }, stop: () => running = false, camera, controls, scene };
+  return { setOffset, setBuild, showRisk, setSpin, setHover, setDock, hasDock, dockAt: (u) => { pop.forEach(p => p.o.scale.setScalar(1)); pop = []; controls.update(); tickDock(u, u * DOCK_S); if (drone) drone.position.y = .085 + ground.userData.dockH + dockDy; renderer.render(scene, camera); }, resetView, frameShot, renderOnce: () => { pop.forEach(p => p.o.scale.setScalar(1)); pop = []; if (drone) drone.position.y = .085 + (ground ? ground.userData.dockH : 0) + hover * .55; placeRisk(); if (risk) risk.userData.update(2.3); controls.target.y = baseY + hover * .55; controls.update(); renderer.render(scene, camera); }, stop: () => running = false, camera, controls, scene };
 }
 
 /* ---------- item thumbnails (mini 3D renders) ---------- */

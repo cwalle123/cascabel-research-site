@@ -29,7 +29,9 @@ slots = [
   ('comms', 'Radio links', 'RL', 1), ('payload', 'Payload release', 'PL', 0), ('dock', 'Dock', 'DK', 0),
   ('autonomy', 'Autonomy', 'AU', 0), ('safety', 'Safety', 'SA', 1), ('protection', 'Weather', 'WX', 0),
   ('gear', 'Landing gear', 'LG', 0), ('props', 'Propellers', 'PR', 0), ('tools', 'Tools', 'TL', 0)]
-slots = [dict(id=a, label=b, short=c, multi=bool(d)) for a, b, c, d in slots]
+TAG = dict(battery_swap='Swap', battery='Battery', fc='FC', compute='Computer', camera='Camera', sensors='Sensors', comms='Radio', payload='Payload',
+           dock='Dock', autonomy='Autonomy', safety='Safety', protection='Weather', gear='Gear', props='Props', tools='Tools')
+slots = [dict(id=a, label=b, short=c, tag=TAG.get(a, b), multi=bool(d)) for a, b, c, d in slots]
 
 presets = [
   dict(name='Stock', note='Santanero Uno as ordered', frame='P1', sel={}),
