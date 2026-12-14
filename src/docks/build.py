@@ -2,7 +2,8 @@
 """Build Dock Lab: core.js + concepts/*.js (sorted) + app.js -> out/index.html.  Usage: python3 build.py [FAM letters to include, e.g. A]"""
 import pathlib, sys
 H = pathlib.Path(__file__).resolve().parent
-only = sys.argv[1] if len(sys.argv) > 1 else ''
+args = sys.argv[1:]; site = 'site' in args; args = [x for x in args if x != 'site']
+only = args[0] if args else ''
 parts = [(H / 'core.js').read_text()]
 for f in sorted((H / 'concepts').glob('*.js')):
     if only and f.name[0] not in only: continue
@@ -12,3 +13,6 @@ out = H / 'out'; out.mkdir(exist_ok=True)
 name = 'index.html' if not only else f'test_{only}.html'
 (out / name).write_text((H / 'app.html').read_text().replace('/*__CODE__*/', '\n'.join(parts)))
 print('built', out / name)
+if site and not only:
+    dest = H.parent.parent / 'garage' / 'docks'; dest.mkdir(parents=True, exist_ok=True)
+    (dest / 'index.html').write_text((out / name).read_text()); print('site', dest / 'index.html')

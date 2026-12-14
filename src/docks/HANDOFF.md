@@ -22,3 +22,9 @@
 - app.js: `K: 'Cube variants'`, chip `★ Cube variants`, rounds ≥3 sort newest first, round 4 auto-selects. test.py temp shot is per-process (parallel agents).
 - Last published version `1797288321-2213`.
 - **Next:** CJ rates (swipe) → read db `ratings/main` → CJ picks V1 winner → POC dock. POC drone is **Santanero Uno** (P1, Quad 20"), see team-log `notes/poc-market-research.md`; size the POC dock for it, not the V1 hexa.
+
+## Status 15 Dec 00:30 — best case + on the site
+- CJ's round-4 loves: K01, K13, K16, K18 → built **W01 'V1 Best Case'** (fam W, round 5): long low box + push-bars + self-clean + 6-pack revolver + roof winch → chute → 4 side lockers.
+- Live on the site: https://cwalle123.github.io/cascabel-research-site/garage/docks/ (Garage top bar → "Dock Lab"). Curated mode by default (`BEST` in app.js: W01, K01, K18, K16, K13, V01); "Show all explored options" reveals the rest.
+- Build for site: `cd src/docks && python3 -I build.py site` (writes garage/docks/index.html).
+- **Next:** simplify W01 into a cheap POC dock for Santanero Uno (Gamma / Aruba parts, verified € prices).
