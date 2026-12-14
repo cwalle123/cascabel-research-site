@@ -260,21 +260,42 @@ const DOCKFN = { swap_dock: ['land', 'charge', 'swap'], rooftop_hangar: ['land',
 const levelOf = () => +(((OPT[st.sel.autonomy] || {}).viz || 'L1').slice(1)) || 0;
 function missionCfg() { const d = OPT[st.sel.dock] || {}, p = OPT[st.sel.payload] || {}; return { level: levelOf(), dockFns: d.functions || DOCKFN[d.viz] || [], dockViz: d.viz, payloadViz: p.viz, dockName: d.name, payloadName: p.name }; }
 function setLevel(n) { const pick = DATA.options.find(o => o.id === 'autonomy_l' + n) || DATA.options.find(o => o.slot === 'autonomy' && o.viz === 'L' + n); if (pick) equip(pick.id); }
+function svcInfo(ms) { const sv = ms.plan.find(p => p.id === 'service') || {};
+  return sv.autoSwap ? { k: 'swap', t: 'Dock swaps the pack by itself', d: 'Empty pack out, full pack in, about 2 min. The empty one charges in the dock for the next flight.' }
+    : sv.charge ? { k: 'charge', t: 'Dock charges the drone through its contacts', d: 'No one touches it, but a full charge takes about 60 min (sped up in the scene). Needs a 2nd drone or an L2+ swap dock for back-to-back orders.' }
+    : { k: 'hand', t: 'Staff swaps the pack by hand', d: 'About 4 staff-min. Empty packs charge on a bench charger in a LiPo-safe box.' }; }
+const MI = { swap: '<svg viewBox="0 0 24 24"><path d="M4 9h13l-3-3M20 15H7l3 3"/></svg>', charge: '<svg viewBox="0 0 24 24"><path d="M13 2 4 14h7l-1 8 9-12h-7z"/></svg>', hand: '<svg viewBox="0 0 24 24"><path d="M7 11V5a2 2 0 0 1 4 0v5m0-1V4a2 2 0 0 1 4 0v6m0-3a2 2 0 0 1 4 0v7a7 7 0 0 1-14 0v-3a2 2 0 0 1 4 0"/></svg>' };
+const FNS = [['land', 'Land'], ['guide', 'Guided'], ['charge', 'Charge'], ['swap', 'Swap'], ['payload_load', 'Loads box'], ['shelter', 'Shelter']];
 function renderMission() {
   const box = $('#mPanel'); if (!box || !scene) return; const c = missionCfg(); const ms = scene.missionState(); if (!ms) return;
-  const staff = ms.plan.reduce((a, p) => a + (p.staff || 0), 0);
-  box.innerHTML = `<h2>Mission</h2><p class="mut">Botica di Servicio Maria → customer, shortened in the scene (real hop ≈ 2–3 km). Pharmacy shapes are approximate.</p>
-  <h4>Autonomy level</h4><div class="frc">${LV.map((l, i) => `<button class="chip${c.level === i ? ' on' : ''}" data-level="${i}" title="${esc(l)}">L${i}</button>`).join('')}</div><p class="mut">${esc(LV[c.level])}</p>
-  <div class="fits"><span>Dock <b>${esc(c.dockName || 'none')}</b></span><span>Payload <b>${esc(c.payloadName || '')}</b></span><button class="chip" data-goslot="dock">Change dock</button><button class="chip" data-goslot="payload">Change payload</button></div>
-  <div class="frc"><button class="chip" id="mPlay">${ms.playing ? 'Pause' : 'Play'}</button><button class="chip" id="mRestart">Restart</button>${[1, 2, 4].map(v => `<button class="chip${ms.speed === v ? ' on' : ''}" data-speed="${v}">${v}×</button>`).join('')}</div>
-  <ol class="mph">${ms.plan.map(p => `<li data-ph="${p.id}" data-t0="${p.t0}"><b>${esc(p.t)}</b><span class="who ${/Dock|Auto/.test(p.who) ? 'a' : 'h'}">${esc(p.who)}</span>${p.staff ? `<small>${p.staff} staff-min</small>` : ''}</li>`).join('')}</ol>
-  <p class="tot">Staff time per delivery ≈ <b>${Math.round(staff * 10) / 10} min</b>${c.level <= 1 ? ' · <span style="color:var(--bad)">pilot must keep line of sight: not BVLOS</span>' : ''}</p>`;
+  const staff = Math.round(ms.plan.reduce((a, p) => a + (p.staff || 0), 0) * 10) / 10, sv = svcInfo(ms), humans = new Set(ms.plan.filter(p => !/Dock|Auto/.test(p.who)).map(p => p.who.replace(/ \(.*/, ''))).size;
+  box.innerHTML = `<div class="mh"><h2>Mission</h2><div class="frc"><button class="chip ic" id="mPlay" title="${ms.playing ? 'Pause' : 'Play'}">${ms.playing ? '❚❚' : '▶'}</button><button class="chip ic" id="mRestart" title="Restart">↺</button>${[1, 2, 4].map(v => `<button class="chip${ms.speed === v ? ' on' : ''}" data-speed="${v}">${v}×</button>`).join('')}</div></div>
+  <p class="mut sm">Pharmacy → customer, distance shortened in the scene (real ≈ 2–3 km).</p>
+  <div class="mlv">${LV.map((l, i) => `<button class="chip${c.level === i ? ' on' : ''}" data-level="${i}" title="${esc(l)}">L${i}</button>`).join('')}</div><p class="sm"><b>${esc(LV[c.level])}</b></p>
+  <div class="mstrip">${ms.plan.map((p, i) => `<button class="mseg ${/Dock|Auto/.test(p.who) ? 'a' : 'h'}" data-ph="${p.id}" data-t0="${p.t0}" style="flex:${p.d}" title="${i + 1}. ${esc(p.t)} (${esc(p.who)})"><i></i></button>`).join('')}<span id="mProg"></span></div>
+  <div class="mlg"><span class="a">Machine</span><span class="h">Person</span></div>
+  <div id="mNow" class="mnow"></div>
+  <div class="mk"><div><b>${staff}</b><span>staff-min / order</span></div><div><b>${humans}</b><span>people involved</span></div><div class="${c.level <= 1 ? 'bad' : 'ok'}"><b>${c.level <= 1 ? 'No' : 'Yes'}</b><span>beyond sight</span></div></div>
+  <div class="mdk"><div class="mdh"><span class="mi">${MI[sv.k]}</span><div><b>${esc(sv.t)}</b><small>${esc(c.dockName || 'No dock')}</small></div><button class="chip" data-goslot="dock">Change</button></div>
+    <div class="mbat"><i id="mBatF"></i><em id="mBatT">100%</em></div>
+    <div class="mfn">${FNS.map(([k, l]) => `<span class="${c.dockFns.includes(k) ? 'y' : 'n'}">${c.dockFns.includes(k) ? '✓' : '✗'} ${l}</span>`).join('')}</div>
+    <p class="sm mut">${esc(sv.d)}</p>
+    <div class="mdh pl"><span class="sm">Payload <b>${esc(c.payloadName || '')}</b></span><button class="chip" data-goslot="payload">Change</button></div></div>
+  <details class="mall"${st.mOpen ? ' open' : ''}><summary>All ${ms.plan.length} steps</summary><ol class="mph">${ms.plan.map(p => `<li data-ph="${p.id}" data-t0="${p.t0}"><b>${esc(p.t)}</b><span class="who ${/Dock|Auto/.test(p.who) ? 'a' : 'h'}">${esc(p.who)}</span>${p.staff ? `<small>${p.staff} staff-min</small>` : ''}</li>`).join('')}</ol></details>`;
+  const d = box.querySelector('.mall'); d.addEventListener('toggle', () => { st.mOpen = d.open; });
+  const cap = $('#rCap'); if (cap) cap.dataset.m = '';
+}
+function batAt(ms) { // state of charge for the live bar: drains in flight, refilled by the swap or the charge
+  const P = (id) => ms.plan.find(p => p.id === id), sv = P('service'), t = ms.t, LOW = 34;
+  const f0 = P('takeoff').t0, f1 = P('land').t0 + P('land').d; if (t < f0) return 100; if (t < f1) return 100 - (100 - LOW) * (t - f0) / (f1 - f0);
+  if (t < sv.t0) return LOW; const k = (t - sv.t0) / sv.d; if (sv.charge) return LOW + (100 - LOW) * Math.min(1, k / .9); return k < .5 ? LOW : 100;
 }
 /* ---------- risk story captions ---------- */
 function tickCaption() {
   requestAnimationFrame(tickCaption); const cap = $('#rCap'); if (!cap) return;
   if (st.tab === 'mission' && scene && scene.missionState()) { const ms = scene.missionState(); const ph = ms.plan.find(p => p.id === ms.ph) || ms.plan[0];
-    if (cap.dataset.m !== ph.id) { cap.dataset.m = ph.id; cap.dataset.r = ''; cap.innerHTML = `<b>${ms.plan.indexOf(ph) + 1}/${ms.plan.length}</b> ${esc(ph.t)} <em>${esc(ph.who)}</em>`; $$('.mph li').forEach(li => li.classList.toggle('on', li.dataset.ph === ph.id)); }
+    if (cap.dataset.m !== ph.id) { cap.dataset.m = ph.id; cap.dataset.r = ''; cap.innerHTML = `<b>${ms.plan.indexOf(ph) + 1}/${ms.plan.length}</b> ${esc(ph.t)} <em>${esc(ph.who)}</em>`; $$('.mph li,.mseg').forEach(li => li.classList.toggle('on', li.dataset.ph === ph.id)); const nw = $('#mNow'); if (nw) nw.innerHTML = `<span>${ms.plan.indexOf(ph) + 1}/${ms.plan.length}</span><b>${esc(ph.t)}</b><em class="${/Dock|Auto/.test(ph.who) ? 'a' : 'h'}">${esc(ph.who)}</em>`; }
+    { const pr = $('#mProg'); if (pr) pr.style.left = (100 * ms.t / ms.T) + '%'; const bf = $('#mBatF'), bt = $('#mBatT'); if (bf) { const v = batAt(ms); bf.style.width = v + '%'; bf.style.background = v < 40 ? 'var(--warn)' : 'var(--ok)'; bt.textContent = Math.round(v) + '%' + (ms.ph === 'service' ? (svcInfo(ms).k === 'charge' ? ' · charging' : ' · swapping') : ms.ph === 'ready' ? ' · ready' : ''); } }
     cap.hidden = false; return; }
   cap.dataset.m = '';
   const S = st.tab === 'risks' && st.story; if (!S || !scene || scene.riskPhase() == null) { cap.hidden = true; return; }
@@ -302,7 +323,7 @@ function riskStory(r) { // what the 3D scene should show for this risk on this b
   if (mitig) { const has = id => selected().some(o => o.id === id); const hexa = /^(V1|H1)/.test(st.frame);
     if (['fall', 'spin_fall', 'part_detach'].includes(e)) e = has('safety_parachute') || selected().some(o => /parachute|chute/i.test(o.id)) ? 'parachute' : hexa ? 'yaw_wobble' : 'forced_land';
     else if (e === 'fire') e = 'forced_land'; else if (e === 'payload_drop') e = 'hover_hold'; else if (e === 'drift') e = 'yaw_wobble'; }
-  return { env: r.anim.env, effect: e, steps: mitig && r.anim.with_mitigation ? [r.anim.steps[0], r.anim.with_mitigation] : r.anim.steps, mitig };
+  return { env: r.anim.env, loc: r.anim.loc, effect: e, steps: mitig && r.anim.with_mitigation ? [r.anim.steps[0], r.anim.with_mitigation] : r.anim.steps, mitig };
 }
 function pickRisk(id) { st.risk = id; const r = RISKS.find(x => x.id === id); const story = riskStory(r); if (scene) { scene.setHover(story ? story.env === 'outdoor_flight' : r && r.phase.includes('flight')); scene.showRisk(r ? r.viz : null, story); } st.story = story; renderRisks(); }
 const undo = () => { const h = undoStack.pop(); if (h) { st.sel = JSON.parse(h); sync(null); } };
@@ -311,7 +332,7 @@ root.addEventListener('change', e => { const t = e.target; if (t.id === 'sortSel
 root.addEventListener('input', e => { const t = e.target; if (t.id !== 'fP' && t.id !== 'fM') return; const f = fl(st.slot); const v = +t.value; f[t.id === 'fP' ? 'maxP' : 'maxM'] = v >= +t.max ? null : v; renderItems(); const el = $('#' + t.id); if (el) el.focus(); });
 root.addEventListener('click', e => {
   const fb = e.target.closest('#fltBtn,[data-fstage],[data-ftier],#fReset');
-  const mb = e.target.closest('[data-level],#mPlay,#mRestart,[data-speed],[data-goslot],.mph li');
+  const mb = e.target.closest('[data-level],#mPlay,#mRestart,[data-speed],[data-goslot],.mph li,.mseg');
   if (mb && scene) { const ms = scene.missionState();
     if (mb.dataset.level) setLevel(+mb.dataset.level);
     else if (mb.id === 'mPlay') scene.missionCtl({ playing: !ms.playing });

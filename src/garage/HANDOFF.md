@@ -38,6 +38,19 @@ A Rocket League-style garage for the POC drone **Santanero Uno** (P1, Quad 20").
 - **Mission tab**: `setMission()/missionTick()` in `scene.js`, pharmacy from `data/pharmacy.json` (Botica di Servicio Maria: shapes/colours only, no text/photos: the source must stay private), autonomy L0-L4 changes who does what + staff-min per delivery.
 - Test hooks (`window.__TEST__`): `__garage.dockAt(u)`, `renderRiskAt(u)`, `missionAt(sec)`, `__gdata`, `__THREE`.
 
+## Done 2026-12-14 (fixes)
+- Inventory tiles no longer overlap in long slots (sensors, dock): `.tile` is square by padding (`height:0;padding-bottom:100%`), not aspect-ratio.
+- Risks: each risk has `anim.loc` = `air` (flying, dock hidden), `drop` (on the ground at the customer, no dock), `base` (home base, its dock if fitted), `indoor`. `applyLoc()`/`dH()` in `scene.js`. Fixed stories: salt_motor and no_customer now play in the air, rain_salt at base, landing_people holds instead of landing, wrong_address lands at the wrong house.
+- Mission panel: no scroll (fits 1280×720). Phase strip (machine vs person, click to jump), "now" card, 3 KPIs, Dock & energy card (swap / charge / by hand, live battery bar, dock functions), all steps in a collapsed `<details>`. Service phase plays the dock's own animation for auto-swap and charging docks.
+- Outdoor scene: no cacti/trees on the road, in houses, in the car park, the pharmacy, the street or the customer's yard; houses no longer overlap.
+
+## Next: prop vs dock clearance (audit found clashes)
+Run `src/garage/test/audit.js` through `src/garage/test/shot.py` (headless; see Test headless). It checks every frame × dock × dock-animation step for prop discs touching dock meshes. Found 2026-12-14:
+- `dock_tower` (P1, H1): a thin guide pole (0.04 × 0.9 m) passes through a prop disc.
+- `dock_swap_dock`, `dock_swap_rack_poc` (P2): gripper head (0.10 × 0.04 × 0.12 m) at prop height when parked and at u=0.75.
+- `dock_lander_box_poc` (H1): lid (1.27 × 1.19 m) overlaps the hexa props, open and while closing.
+- Hangars (`rooftop_hangar` viz: DJI Dock 3, Heisha D50, lander box V1, rooftop hangar) flagged by bounding box only; needs a hollow-shell test (prop tips inside the closed shell radius/length) before fixing.
+
 ## Known caveats
 - About 35 prices are verified (estimate:false); the rest are agent estimates (many sites blocked scraping). Arrive Point size/price are not public. Risk precedents are unverified.
 - Flight time and range are scaled from the research-site model, so they're estimates.

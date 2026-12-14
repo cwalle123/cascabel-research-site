@@ -28,7 +28,8 @@
     "Quad rolls right and spins, thrust lost on one corner",
     "Falls to ground with box swinging"
    ],
-   "with_mitigation": "Hexa re-mixes on five motors and keeps flying, or a parachute opens; spare props are carried."
+   "with_mitigation": "Hexa re-mixes on five motors and keeps flying, or a parachute opens; spare props are carried.",
+   "loc": "air"
   }
  },
  {
@@ -61,7 +62,8 @@
     "Drone tilts and loses thrust",
     "Falls to ground"
    ],
-   "with_mitigation": "Flying above 60 m and avoiding crowds makes a hit much less likely; hexa survives one lost motor; parachute opens on a fault."
+   "with_mitigation": "Flying above 60 m and avoiding crowds makes a hit much less likely; hexa survives one lost motor; parachute opens on a fault.",
+   "loc": "air"
   }
  },
  {
@@ -94,7 +96,8 @@
     "Drone tips on its side",
     "Box latch bent, mission aborted"
    ],
-   "with_mitigation": "Landing only with a person present and a geofenced camera watching; a short ground time reduces exposure."
+   "with_mitigation": "Landing only with a person present and a geofenced camera watching; a short ground time reduces exposure.",
+   "loc": "drop"
   }
  },
  {
@@ -127,7 +130,8 @@
     "Grabs the drone and walks away",
     "Drone disappears from the dock map"
    ],
-   "with_mitigation": "Handover needs an app PIN; tracker and kill-switch make the drone unusable."
+   "with_mitigation": "Handover needs an app PIN; tracker and kill-switch make the drone unusable.",
+   "loc": "drop"
   }
  },
  {
@@ -159,7 +163,8 @@
     "Customer is shown no confirmation",
     "Box goes missing"
    ],
-   "with_mitigation": "PIN or ID check unlocks the box; only the right person can open it."
+   "with_mitigation": "PIN or ID check unlocks the box; only the right person can open it.",
+   "loc": "drop"
   }
  },
  {
@@ -192,7 +197,8 @@
     "Alarm sounds, lights flash",
     "Dock is empty"
    ],
-   "with_mitigation": "Lock, alarm and camera at the dock; batteries stored in a locked fire-safe cabinet."
+   "with_mitigation": "Lock, alarm and camera at the dock; batteries stored in a locked fire-safe cabinet.",
+   "loc": "indoor"
   }
  },
  {
@@ -224,7 +230,8 @@
     "Drone holds position, then flies return-to-launch",
     "Climbs to safe altitude and heads home"
    ],
-   "with_mitigation": "A second link (RFD 900 or other SIM) keeps control; failsafe still returns home."
+   "with_mitigation": "A second link (RFD 900 or other SIM) keeps control; failsafe still returns home.",
+   "loc": "air"
   }
  },
  {
@@ -258,7 +265,8 @@
     "Drone drifts sideways in the wind",
     "Switches to attitude or land mode"
    ],
-   "with_mitigation": "Optical flow, barometer and a second GNSS receiver hold position; the drone lands in place safely."
+   "with_mitigation": "Optical flow, barometer and a second GNSS receiver hold position; the drone lands in place safely.",
+   "loc": "air"
   }
  },
  {
@@ -291,7 +299,8 @@
     "Corrects against a phantom error and veers away",
     "Flies off the planned corridor"
    ],
-   "with_mitigation": "Multi-constellation checks and an IMU consistency monitor flag the spoof and trigger land mode."
+   "with_mitigation": "Multi-constellation checks and an IMU consistency monitor flag the spoof and trigger land mode.",
+   "loc": "air"
   }
  },
  {
@@ -324,7 +333,8 @@
     "Drone yaws and circles in a toilet bowl",
     "Pilot or autopilot must land"
    ],
-   "with_mitigation": "Pre-arm compass check refuses launch; an external compass away from power wires gives a clean heading."
+   "with_mitigation": "Pre-arm compass check refuses launch; an external compass away from power wires gives a clean heading.",
+   "loc": "air"
   }
  },
  {
@@ -356,7 +366,8 @@
     "Spins on yaw as torque is lost",
     "Falls to ground"
    ],
-   "with_mitigation": "Hexa keeps flying on five motors with a degraded yaw and lands under control; parachute opens on the quad."
+   "with_mitigation": "Hexa keeps flying on five motors with a degraded yaw and lands under control; parachute opens on the quad.",
+   "loc": "air"
   }
  },
  {
@@ -389,7 +400,8 @@
     "Part flies off the drone",
     "Quad tilts and spins into the ground"
    ],
-   "with_mitigation": "Pre-flight inspection and a hard retirement hour limit remove the cracked part before failure; hexa tolerates one lost prop."
+   "with_mitigation": "Pre-flight inspection and a hard retirement hour limit remove the cracked part before failure; hexa tolerates one lost prop.",
+   "loc": "air"
   }
  },
  {
@@ -421,7 +433,8 @@
     "Flames engulf the underside",
     "Drone falls burning"
    ],
-   "with_mitigation": "Fire-safe battery bay and a pack temperature cutoff land the drone early; parachute slows the fall away from people."
+   "with_mitigation": "Fire-safe battery bay and a pack temperature cutoff land the drone early; parachute slows the fall away from people.",
+   "loc": "air"
   }
  },
  {
@@ -454,7 +467,8 @@
     "Flames spread to the drone",
     "Fire is contained in the fire-safe box"
    ],
-   "with_mitigation": "Charging in a LiPo bag or ammo-box with a smoke alarm keeps the fire inside; no one is at risk."
+   "with_mitigation": "Charging in a LiPo bag or ammo-box with a smoke alarm keeps the fire inside; no one is at risk.",
+   "loc": "base"
   }
  },
  {
@@ -486,7 +500,8 @@
     "Low-battery warning triggers",
     "Drone lands short of the destination"
    ],
-   "with_mitigation": "Larger battery margin and a 30 percent reserve rule; hexa spreads load over six motors."
+   "with_mitigation": "Larger battery margin and a 30 percent reserve rule; hexa spreads load over six motors.",
+   "loc": "air"
   }
  },
  {
@@ -519,7 +534,8 @@
     "Is pushed off its track toward a wall",
     "Recovers or crashes into the edge"
    ],
-   "with_mitigation": "Hexa has more thrust margin; a wind limit of about 36 km/h (10 m/s) cancels launch."
+   "with_mitigation": "Hexa has more thrust margin; a wind limit of about 36 km/h (10 m/s) cancels launch.",
+   "loc": "air"
   }
  },
  {
@@ -545,7 +561,7 @@
   "example_url": null,
   "rating_note": "Salt air on Aruba is constant, not just in rain: likelihood 4->5.",
   "anim": {
-   "env": "outdoor_flight",
+   "env": "outdoor_dock",
    "drone_effect": "shutdown_on_ground",
    "steps": [
     "Drone sits in salt spray at the dock",
@@ -553,7 +569,8 @@
     "Motor draws extra current",
     "Drone fails its pre-flight check and stays grounded"
    ],
-   "with_mitigation": "Conformal coating, sealed connectors and a post-flight freshwater wipe keep it flying."
+   "with_mitigation": "Conformal coating, sealed connectors and a post-flight freshwater wipe keep it flying.",
+   "loc": "base"
   }
  },
  {
@@ -588,7 +605,8 @@
     "Motor grinds and stalls",
     "Drone aborts take-off"
    ],
-   "with_mitigation": "Landing mat and bearing seals keep grit out; spare motors are on site."
+   "with_mitigation": "Landing mat and bearing seals keep grit out; spare motors are on site.",
+   "loc": "base"
   }
  },
  {
@@ -621,7 +639,8 @@
     "Autopilot reports a thermal fault",
     "Mission is blocked until it cools"
    ],
-   "with_mitigation": "Shade canopy and a vented compute bay hold temperatures down."
+   "with_mitigation": "Shade canopy and a vented compute bay hold temperatures down.",
+   "loc": "base"
   }
  },
  {
@@ -654,7 +673,8 @@
     "Line wraps the arm",
     "Drone drops, hanging or falling"
    ],
-   "with_mitigation": "Route survey and a 20 m clearance above obstacles, plus a lidar or camera avoidance, prevent contact."
+   "with_mitigation": "Route survey and a 20 m clearance above obstacles, plus a lidar or camera avoidance, prevent contact.",
+   "loc": "air"
   }
  },
  {
@@ -686,7 +706,8 @@
     "Rotor wash flips the quad",
     "Falls to ground"
    ],
-   "with_mitigation": "ADS-B receiver and a dedicated corridor warn the drone to descend or hold."
+   "with_mitigation": "ADS-B receiver and a dedicated corridor warn the drone to descend or hold.",
+   "loc": "air"
   }
  },
  {
@@ -718,7 +739,8 @@
     "Drone jumps upward and tilts",
     "Box hits ground, drone lands light"
    ],
-   "with_mitigation": "A redundant latch and tether keep the box attached; without the load the quad stays stable."
+   "with_mitigation": "A redundant latch and tether keep the box attached; without the load the quad stays stable.",
+   "loc": "air"
   }
  },
  {
@@ -750,7 +772,8 @@
     "Swing grows into a pendulum",
     "Drone wobbles and slows"
    ],
-   "with_mitigation": "A rigid mount and damping, plus gentler braking, cut the swing."
+   "with_mitigation": "A rigid mount and damping, plus gentler braking, cut the swing.",
+   "loc": "air"
   }
  },
  {
@@ -775,14 +798,15 @@
   "example_url": "https://techcrunch.com/2019/07/30/drone-crash-near-kids-leads-swiss-post-and-matternet-to-suspend-autonomous-deliveries",
   "anim": {
    "env": "outdoor_flight",
-   "drone_effect": "forced_land",
+   "drone_effect": "hover_hold",
    "steps": [
     "Drone descends over a drop site",
     "A person walks under it",
     "Drone sensors detect them",
     "Aborts and climbs to hold"
    ],
-   "with_mitigation": "Camera person-detection stops the descent and holds above the crowd; parachute covers a fault."
+   "with_mitigation": "Camera person-detection stops the descent and holds above the crowd; parachute covers a fault.",
+   "loc": "air"
   }
  },
  {
@@ -814,7 +838,8 @@
     "Props slow to idle at once",
     "Drone disarms before contact"
    ],
-   "with_mitigation": "Auto-disarm on landing and a landing detection ring stop props before anyone reaches them."
+   "with_mitigation": "Auto-disarm on landing and a landing detection ring stop props before anyone reaches them.",
+   "loc": "drop"
   }
  },
  {
@@ -847,7 +872,8 @@
     "Veers off route",
     "Flies toward the attacker"
    ],
-   "with_mitigation": "An encrypted, authenticated link rejects the commands; drone continues the mission."
+   "with_mitigation": "An encrypted, authenticated link rejects the commands; drone continues the mission.",
+   "loc": "air"
   }
  },
  {
@@ -880,7 +906,8 @@
     "Controller goes unstable in the air",
     "Flips and falls"
    ],
-   "with_mitigation": "A bench test and parameter check before each release catch the fault; a parachute opens on the failure."
+   "with_mitigation": "A bench test and parameter check before each release catch the fault; a parachute opens on the failure.",
+   "loc": "air"
   }
  },
  {
@@ -913,7 +940,8 @@
     "Geofence or pre-flight check flags it",
     "Drone returns home or lands"
    ],
-   "with_mitigation": "Mission validation against the map rejects the bad plan before arming."
+   "with_mitigation": "Mission validation against the map rejects the bad plan before arming.",
+   "loc": "air"
   }
  },
  {
@@ -946,7 +974,8 @@
     "Drone stops at the line",
     "Flies back to launch"
    ],
-   "with_mitigation": "Hard geofence in firmware blocks the route; the drone cannot enter the zone."
+   "with_mitigation": "Hard geofence in firmware blocks the route; the drone cannot enter the zone.",
+   "loc": "air"
   }
  },
  {
@@ -979,7 +1008,8 @@
     "Flights are blocked",
     "Operations pause"
    ],
-   "with_mitigation": "Safety case, insurance and permits on file avoid a grounding."
+   "with_mitigation": "Safety case, insurance and permits on file avoid a grounding.",
+   "loc": "indoor"
   }
  },
  {
@@ -1011,7 +1041,8 @@
     "Complaint reaches the authority",
     "Route is changed"
    ],
-   "with_mitigation": "Routes over water and roads avoid yards; no camera recording stored over homes."
+   "with_mitigation": "Routes over water and roads avoid yards; no camera recording stored over homes.",
+   "loc": "air"
   }
  },
  {
@@ -1044,7 +1075,8 @@
     "Dog barks",
     "Complaint is filed"
    ],
-   "with_mitigation": "Slow descent, higher cruise altitude and quieter props cut the noise."
+   "with_mitigation": "Slow descent, higher cruise altitude and quieter props cut the noise.",
+   "loc": "air"
   }
  },
  {
@@ -1077,7 +1109,8 @@
     "Claim is refused",
     "Operator pays the bill"
    ],
-   "with_mitigation": "A documented safety case and logbook lets the insurer accept the cover."
+   "with_mitigation": "A documented safety case and logbook lets the insurer accept the cover.",
+   "loc": "indoor"
   }
  },
  {
@@ -1101,15 +1134,16 @@
   "viz": "people",
   "example_url": null,
   "anim": {
-   "env": "outdoor_dock",
-   "drone_effect": "forced_land",
+   "env": "outdoor_flight",
+   "drone_effect": "return_home",
    "steps": [
     "Drone arrives at the drop point",
     "Nobody is there",
     "Drone hovers and waits",
     "Battery reserve runs low so it returns home"
    ],
-   "with_mitigation": "App confirms the customer is ready before launch; box stays at the pharmacy otherwise."
+   "with_mitigation": "App confirms the customer is ready before launch; box stays at the pharmacy otherwise.",
+   "loc": "air"
   }
  },
  {
@@ -1134,14 +1168,15 @@
   "example_url": null,
   "anim": {
    "env": "outdoor_flight",
-   "drone_effect": "payload_drop",
+   "drone_effect": "forced_land",
    "steps": [
     "Drone flies to a wrong coordinate",
     "Lands at a different house",
     "Box is released",
     "Wrong person takes it"
    ],
-   "with_mitigation": "Pin-drop confirmation and a customer PIN stop a mis-delivery."
+   "with_mitigation": "Pin-drop confirmation and a customer PIN stop a mis-delivery.",
+   "loc": "air"
   }
  },
  {
@@ -1174,7 +1209,8 @@
     "Motor tears off",
     "Quad flips and falls"
    ],
-   "with_mitigation": "Thread-lock and torque checks keep screws tight; hexa can fly on five motors if one is lost."
+   "with_mitigation": "Thread-lock and torque checks keep screws tight; hexa can fly on five motors if one is lost.",
+   "loc": "air"
   }
  },
  {
@@ -1206,7 +1242,8 @@
     "Part is marked unusable",
     "Flight is delayed until replaced"
    ],
-   "with_mitigation": "Shock-proof packing and an arrival inspection find damage before the first flight."
+   "with_mitigation": "Shock-proof packing and an arrival inspection find damage before the first flight.",
+   "loc": "indoor"
   }
  },
  {
@@ -1238,7 +1275,8 @@
     "Crate is returned",
     "Flight tests slip"
    ],
-   "with_mitigation": "Using a certified DG forwarder or local batteries removes the refusal."
+   "with_mitigation": "Using a certified DG forwarder or local batteries removes the refusal.",
+   "loc": "indoor"
   }
  },
  {
@@ -1271,7 +1309,8 @@
     "Waits for freight",
     "Drone stays grounded"
    ],
-   "with_mitigation": "A spare kit on Aruba keeps the drone flying."
+   "with_mitigation": "A spare kit on Aruba keeps the drone flying.",
+   "loc": "base"
   }
  },
  {
@@ -1305,7 +1344,8 @@
     "Drone lifts off",
     "Battery falls out and the drone drops"
    ],
-   "with_mitigation": "Checklist enforced in the app blocks launch until all checks pass."
+   "with_mitigation": "Checklist enforced in the app blocks launch until all checks pass.",
+   "loc": "air"
   }
  },
  {
@@ -1330,7 +1370,7 @@
   "option_ids": [],
   "viz": "rain",
   "anim": {
-   "env": "outdoor_dock",
+   "env": "outdoor_flight",
    "drone_effect": "spin_fall",
    "steps": [
     "Drone flies after weeks of salt exposure",
@@ -1338,7 +1378,8 @@
     "Motor stalls mid-flight",
     "Quad spins and falls"
    ],
-   "with_mitigation": "Sealed motors and scheduled bearing swaps remove the stall; hexa would keep flying on five motors."
+   "with_mitigation": "Sealed motors and scheduled bearing swaps remove the stall; hexa would keep flying on five motors.",
+   "loc": "air"
   }
  },
  {
@@ -1372,7 +1413,8 @@
     "Pack begins to swell",
     "Pre-flight check refuses launch"
    ],
-   "with_mitigation": "Shade and a temperature gate keep packs cool, so the check passes and the drone flies."
+   "with_mitigation": "Shade and a temperature gate keep packs cool, so the check passes and the drone flies.",
+   "loc": "base"
   }
  },
  {
@@ -1406,7 +1448,8 @@
     "Medicine logger turns red",
     "Order is flagged for replacement"
    ],
-   "with_mitigation": "Insulated box and a cold pack keep the logger in range for the whole flight."
+   "with_mitigation": "Insulated box and a cold pack keep the logger in range for the whole flight.",
+   "loc": "base"
   }
  },
  {
@@ -1438,7 +1481,8 @@
     "Drone camera counts people under it",
     "Drone holds at height or aborts"
    ],
-   "with_mitigation": "Person detection and a keep-out ring make the drone hold or divert to a clear site."
+   "with_mitigation": "Person detection and a keep-out ring make the drone hold or divert to a clear site.",
+   "loc": "air"
   }
  },
  {
@@ -1471,7 +1515,8 @@
     "Drone is tossed and drops altitude",
     "Autopilot lands at the nearest safe pad"
    ],
-   "with_mitigation": "IP-rated hexa with a larger thrust margin rides the gust and lands at the divert pad."
+   "with_mitigation": "IP-rated hexa with a larger thrust margin rides the gust and lands at the divert pad.",
+   "loc": "air"
   }
  },
  {
@@ -1503,7 +1548,8 @@
     "Low-battery alarm sounds",
     "Drone lands at a divert site short of home"
    ],
-   "with_mitigation": "A larger battery and a planned divert site keep the return inside reserve."
+   "with_mitigation": "A larger battery and a planned divert site keep the return inside reserve.",
+   "loc": "air"
   }
  }
 ]

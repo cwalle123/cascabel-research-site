@@ -860,18 +860,20 @@ function buildOutdoor(scene) {
   mesh(new THREE.PlaneGeometry(400, 10), new THREE.MeshStandardMaterial({ color: 0xf2e6c8, roughness: 1 }), [0, .015, -36], [-Math.PI / 2, 0, 0], O).castShadow = false; // beach
   mesh(new THREE.PlaneGeometry(400, 6), new THREE.MeshStandardMaterial({ color: 0x3a3d42, roughness: .9 }), [0, .03, 9], [-Math.PI / 2, 0, 0], O).castShadow = false; // road
   for (let i = -20; i < 20; i++) box(2, .005, .15, new THREE.MeshBasicMaterial({ color: 0xeeeeee }), [i * 6, .04, 9], O);
-  const houses = []; const pastel = [0xf7d26a, 0x9fd8c8, 0xf2a7a0, 0xa9c8f0, 0xf5efe0, 0xe3b5e0, 0xffb877];
+  const houses = [], lots = [], flora = []; const pastel = [0xf7d26a, 0x9fd8c8, 0xf2a7a0, 0xa9c8f0, 0xf5efe0, 0xe3b5e0, 0xffb877];
   for (let i = 0; i < 46; i++) { const x = (r() - .5) * 120, z = 14 + r() * 40 + (r() < .4 ? -38 * r() : 0); if (Math.abs(x) < 6 && Math.abs(z) < 14) continue; const w = 5 + r() * 6, d = 5 + r() * 7, h = 2.8 + r() * 3.5;
+    const rd = Math.hypot(w, d) / 2; if (Math.abs(z - 9) < rd + 3.3 || lots.some(q => Math.abs(q.x - x) < (q.w + w) / 2 + 2 && Math.abs(q.z - z) < (q.d + d) / 2 + 2)) continue; lots.push({ x, z, w, d, r: rd }); // not on the road, not inside another house
     const hm = grp(O); hm.position.set(x, 0, z); hm.rotation.y = (r() - .5) * .4; box(w, h, d, new THREE.MeshStandardMaterial({ color: pastel[i % pastel.length], roughness: .85 }), [0, h / 2, 0], hm); box(w + .3, .25, d + .3, new THREE.MeshStandardMaterial({ color: 0xf4f4f0 }), [0, h + .12, 0], hm); houses.push(hm); }
+  const blocked = (x, z, m) => lots.some(q => Math.hypot(q.x - x, q.z - z) < q.r + m); // plant would stand inside a house
   const cac = new THREE.MeshStandardMaterial({ color: 0x4f7a3a, roughness: .8 });
-  for (let i = 0; i < 70; i++) { const x = (r() - .5) * 140, z = (r() - .5) * 60; if (Math.hypot(x, z) < 5) continue; const h = 1 + r() * 2.5; cyl(.12, .14, h, cac, [x, h / 2, z], O, null, 8); if (r() < .6) cyl(.09, .1, h * .6, cac, [x + .25, h * .55, z], O, null, 8); }
+  for (let i = 0; i < 70; i++) { const x = (r() - .5) * 140, z = (r() - .5) * 60; if (Math.hypot(x, z) < 5) continue; const h = 1 + r() * 2.5; const cg = grp(O); cg.position.set(x, 0, z); cyl(.12, .14, h, cac, [0, h / 2, 0], cg, null, 8); if (r() < .6) cyl(.09, .1, h * .6, cac, [.25, h * .55, 0], cg, null, 8); if (Math.abs(z - 9) < 3.6 || blocked(x, z, .5)) cg.visible = cg.userData.off = true; flora.push(cg); }
   const trunk = new THREE.MeshStandardMaterial({ color: 0x6b5338 }), leaf = new THREE.MeshStandardMaterial({ color: 0x5f8f3e, roughness: .9, flatShading: true });
-  for (let i = 0; i < 18; i++) { const x = (r() - .5) * 100, z = (r() - .5) * 50; if (Math.hypot(x, z) < 6) continue; const t = grp(O); t.position.set(x, 0, z); t.rotation.y = -.6 + (r() - .5) * .3; // divi-divi: trunk bent downwind
+  for (let i = 0; i < 18; i++) { const x = (r() - .5) * 100, z = (r() - .5) * 50; if (Math.hypot(x, z) < 6) continue; const t = grp(O); t.position.set(x, 0, z); t.rotation.y = -.6 + (r() - .5) * .3; flora.push(t); if (Math.abs(z - 9) < 5.5 || blocked(x, z, 2.6)) t.visible = !(t.userData.off = true); // divi-divi: trunk bent downwind
     tube(V(0, 0, 0), V(.6, 1.6, 0), .12, trunk, t, 6); tube(V(.6, 1.6, 0), V(2.4, 2.1, 0), .09, trunk, t, 6); const c = mesh(new THREE.SphereGeometry(1, 10, 6), leaf, [2.2, 2.2, 0], null, t); c.scale.set(1.6, .45, 1.1); }
   const hill = mesh(new THREE.ConeGeometry(28, 30, 18, 1), new THREE.MeshStandardMaterial({ color: 0x8a8a5a, roughness: 1, flatShading: true }), [60, 15, 120], null, O); hill.castShadow = false; // Hooiberg-ish
   const clouds = grp(O); for (let i = 0; i < 9; i++) { const c = mesh(new THREE.SphereGeometry(1, 10, 8), new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 1, transparent: true, opacity: .9 }), [(r() - .5) * 160, 32 + r() * 10, (r() - .5) * 140], null, clouds); c.scale.set(8 + r() * 6, 2, 4 + r() * 3); c.castShadow = false; }
   const pad = mesh(new THREE.CircleGeometry(1.3, 40), new THREE.MeshStandardMaterial({ color: 0x2f3540, roughness: .8 }), [0, .035, 0], [-Math.PI / 2, 0, 0], O); pad.castShadow = false; // concrete landing spot
-  O.userData = { clouds, pad, houses };
+  flora.forEach(f => { if (f.userData.off) f.visible = false; }); O.userData = { clouds, pad, houses, flora };
   return O;
 }
 
@@ -925,9 +927,17 @@ export function createGarage(canvas, opts = {}) {
   const facLights = []; for (const [x, z] of [[-10, -8], [10, -8], [0, -16], [-10, 0], [10, 0]]) { const p = new THREE.PointLight(0xfff0d8, 18, 16, 1.6); p.position.set(x, 8.5, z); scene.add(p); facLights.push(p); }
   const fac = buildFactory(scene); const out = buildOutdoor(scene); let env = 'indoor';
   const stage = grp(scene, 'stage');
-  let dockRun = false, dockT = 0, dockDy = 0; const DOCK_S = 9; // seconds per dock cycle
+  let dockRun = false, dockT = 0, dockDy = 0, loc = 'indoor'; const DOCK_S = 9; // seconds per dock cycle
   let baseY = .37, lastBig = false; let drone = null, ground = null, risk = null, spin = false, pop = [], hover = 0, hoverT = 0, auto = true, riskViz = null;
   const clock = new THREE.Clock();
+  // where the drone is in a risk story: 'air' (flying, no dock under it), 'drop' (on the ground at the customer, no dock), 'base' (home base: its dock if it has one), 'indoor'
+  const dH = () => ground && ground.visible ? ground.userData.dockH : 0;
+  function applyLoc() {
+    if (!ground) return; loc = RA ? (RA.loc || (env === 'outdoor_flight' ? 'air' : env === 'outdoor_dock' ? 'base' : 'indoor')) : 'indoor';
+    ground.visible = loc !== 'air' && loc !== 'drop';
+    ['tools', 'autonomy'].forEach(n => { const g = ground.getObjectByName(n); if (g) g.visible = loc === 'indoor'; });
+    if (drone) { const nb = .085 + dH() + .28, d = nb - baseY; if (Math.abs(d) > 1e-3) { baseY = nb; controls.target.y += d; camera.position.y += d; } }
+  }
   let offX = 0;
   function resize() { const w = canvas.clientWidth, h = canvas.clientHeight; if (!w || !h) return; renderer.setSize(w, h, false); camera.aspect = (w + offX) / h; if (offX) camera.setViewOffset(w + offX, h, 0, 0, w, h); else camera.clearViewOffset(); camera.updateProjectionMatrix(); }
   new ResizeObserver(resize).observe(canvas); resize();
@@ -942,7 +952,7 @@ export function createGarage(canvas, opts = {}) {
     const big = ground.userData.dockH > .3;
     baseY = drone.position.y + .28; const dist = big ? 3 + ground.userData.dockH * 1.2 : 2.2;
     if (big !== lastBig) { const dir = camera.position.clone().sub(controls.target).normalize(); controls.target.y = baseY; camera.position.copy(controls.target).addScaledVector(dir, dist); lastBig = big; }
-    if (riskViz) showRisk(riskViz, raCfg);
+    applyLoc(); if (riskViz) showRisk(riskViz, raCfg);
     if (dockRun && !ground.userData.dockAnim) dockRun = false;
   }
   /* risk story: 8 s loop, normal flight, the event at 4 s (when the bird or bullet arrives), then what happens to the drone */
@@ -969,7 +979,7 @@ export function createGarage(canvas, opts = {}) {
     const tc = t - RA.t0, k = (tc % RP) / RP, tau = Math.max(0, k - RT) * RP, cyc = Math.floor(tc / RP);
     if (cyc !== RA.cyc) { RA.cyc = cyc; fxReset(); }
     RA.k = k; if (k > .96) { fxReset(); RA.propsOn = true; return; }
-    const gy = env === 'outdoor_flight' ? -FLY : .085 + (ground ? ground.userData.dockH : 0); const y0 = drone.position.y, G = 9.81 * .5;
+    const gy = env === 'outdoor_flight' ? -FLY : .085 + dH(); const y0 = drone.position.y, G = 9.81 * .5;
     let oy = 0, ox = 0, oz = 0, rx = 0, ry = 0, rz = 0, props = true; const e = RA.effect; const hit = k > RT;
     const freefall = (s) => -.5 * G * s * s;
     if (hit) switch (e) {
@@ -995,17 +1005,19 @@ export function createGarage(canvas, opts = {}) {
   }
   function showRisk(viz, anim) {
     riskViz = viz; raCfg = anim === undefined ? raCfg : anim; if (risk) { stage.remove(risk); risk = null; }
-    fxReset(); RA = raCfg && viz ? { ...raCfg, t0: clock.elapsedTime, cyc: 0, k: 0 } : null; setEnv(RA ? raCfg.env : 'indoor');
+    fxReset(); RA = raCfg && viz ? { ...raCfg, t0: clock.elapsedTime, cyc: 0, k: 0 } : null; setEnv(RA ? raCfg.env : 'indoor'); applyLoc();
     if (viz && drone) { risk = buildRiskFX(viz, drone); placeRisk(); stage.add(risk); }
   }
   function placeRisk() { if (risk && drone && !(RA && RA.k > RT && RA.k < .96)) risk.position.y = risk.userData.ground ? (env === 'outdoor_flight' ? -FLY : 0) : drone.position.y; }
   /* ---------- mission: order -> load -> fly -> deliver -> return -> battery -> ready ---------- */
   const MW = grp(scene, 'missionWorld'); MW.visible = false; let MS = null; if (window.__TEST__) window.__MW = MW;
   const PHARM_OFF = V(0, 0, -21), DROP = V(49.5, 0, 42.5), HOUSE = V(48, 0, 36), ALT = 22, DOOR = V(-6, 0, -5.4);
-  { const ph = buildPharmacy(opts.site); ph.position.copy(PHARM_OFF); MW.add(ph);
+  const keepOut = []; { const ph = buildPharmacy(opts.site); ph.position.copy(PHARM_OFF); MW.add(ph); keepOut.push(new THREE.Box3().setFromObject(ph));
     mesh(new THREE.PlaneGeometry(34, 12), new THREE.MeshStandardMaterial({ color: 0x45484e, roughness: .95 }), [-2, .02, 0.5], [-Math.PI / 2, 0, 0], MW).castShadow = false;
     for (let i = 0; i < 9; i++) box(.1, .006, 4.5, new THREE.MeshBasicMaterial({ color: 0xffffff }), [-17 + i * 3.2, .03, 3.4], MW);
-    const h = buildHouse(); h.position.copy(HOUSE); MW.add(h); }
+    const h = buildHouse(); h.position.copy(HOUSE); MW.add(h); keepOut.push(new THREE.Box3().setFromObject(h)); keepOut.push(new THREE.Box3(V(-19, -1, -5.5), V(15, 5, 6.5))); keepOut.push(new THREE.Box3(V(DROP.x - 3, -1, DROP.z - 3), V(DROP.x + 3, 5, DROP.z + 3))); keepOut.forEach(b => b.expandByScalar(1.2)); }
+  const inKeepOut = (o, m) => { const q = o.position; return keepOut.some(b => q.x > b.min.x - m && q.x < b.max.x + m && q.z > b.min.z - m && q.z < b.max.z + m); };
+  const floraReset = () => { (out.userData.flora || []).forEach(f => f.visible = !f.userData.off); (out.userData.houses || []).forEach(hm => hm.visible = true); };
   const people = { pharm: person(1, 0xf2f2f2), pilot: person(1, 0x24426e), tech: person(1, 0x2e7d32), cust: person(1, 0xc0392b) }; Object.values(people).forEach(p => { MW.add(p); p.visible = false; });
   const rc = box(.22, .12, .06, M.black, [0, 1.12, .28], people.pilot); const tab = box(.26, .18, .02, new THREE.MeshBasicMaterial({ color: 0x3fa9ff }), [0, 1.15, .3], people.pilot);
   const parcelHand = box(.3, .2, .25, M.cardboard, [0, 1.0, .35], people.pharm), parcelCust = box(.4, .25, .3, M.cardboard, [0, 1.0, .35], people.cust), packHand = box(.25, .12, .16, M.blue, [0, 1.05, .35], people.tech);
@@ -1033,11 +1045,12 @@ export function createGarage(canvas, opts = {}) {
     ];
   }
   function setMission(cfg) {
-    if (!cfg) { MS = null; MW.visible = false; Object.values(people).forEach(p => p.visible = false); if (drone) { drone.position.set(0, .085 + (ground ? ground.userData.dockH : 0), 0); drone.rotation.set(0, 0, 0); const P = drone.userData.slots.payload; if (P) { P.position.set(0, 0, 0); P.scale.setScalar(1); } } setEnv('indoor'); auto = true; camera.position.set(1.45, .85, 1.6); controls.target.set(0, baseY, 0); return; }
+    if (!cfg) { MS = null; MW.visible = false; floraReset(); Object.values(people).forEach(p => p.visible = false); if (drone) { drone.position.set(0, .085 + dH(), 0); drone.rotation.set(0, 0, 0); const P = drone.userData.slots.payload; if (P) { P.position.set(0, 0, 0); P.scale.setScalar(1); } } setEnv('indoor'); auto = true; camera.position.set(1.45, .85, 1.6); controls.target.set(0, baseY, 0); return; }
     const plan = missionPlan(cfg); let acc = 0; plan.forEach(p => { p.t0 = acc; acc += p.d; });
     MS = { cfg, plan, T: acc, t: 0, speed: MS ? MS.speed : 1, playing: true };
     setEnv('outdoor_dock'); out.userData.houses && out.userData.houses.forEach(hm => { const q = hm.position; const segD = (() => { const ax = 0, az = 0, bx = DROP.x, bz = DROP.z, t2 = Math.max(0, Math.min(1, ((q.x - ax) * (bx - ax) + (q.z - az) * (bz - az)) / ((bx - ax) ** 2 + (bz - az) ** 2))); return Math.hypot(q.x - (ax + t2 * (bx - ax)), q.z - (az + t2 * (bz - az))); })();
-      hm.visible = q.distanceTo(V(-2, 0, -10)) > 28 && q.distanceTo(HOUSE) > 20 && segD > 12; }); // keep the pharmacy, the route and the customer's plot clear
+      hm.visible = q.distanceTo(V(-2, 0, -10)) > 28 && q.distanceTo(HOUSE) > 20 && segD > 12; });
+    (out.userData.flora || []).forEach(f => { f.visible = !f.userData.off && !inKeepOut(f, f.children.length > 2 ? 3.5 : 2); }); // no cacti or trees in the car park, the shop, the street or the customer's yard // keep the pharmacy, the route and the customer's plot clear
     MW.visible = true; stage.rotation.y = 0; auto = false; tickDock(null, 0); dockRun = false;
     const top = .085 + ground.userData.dockH; route.geometry.setFromPoints([V(0, top, 0), V(0, ALT, 0), V(DROP.x, ALT, DROP.z), V(DROP.x, 1, DROP.z)]); route.computeLineDistances(); route.visible = cfg.level >= 1;
     camera.position.set(-9, 7, 14); controls.target.set(0, 1.5, 0);
@@ -1057,7 +1070,7 @@ export function createGarage(canvas, opts = {}) {
     switch (ph.id) {
       case 'load': {
         if (ph.who === 'Dock') { if (P) P.scale.setScalar(Math.max(.01, seg(k, .3, .8))); }
-        else { const near = V(-1.2, 0, .9); if (k < .45) { walk(people.pharm, DOOR, near, k / .45); parcelHand.visible = true; if (P) P.scale.setScalar(.01); } else if (k < .6) { walk(people.pharm, near, near, 1); if (P) P.scale.setScalar(Math.max(.01, seg(k, .45, .6))); } else walk(people.pharm, near, DOOR, (k - .6) / .4); }
+        else { const near = V(-1.7, 0, 1.2); if (k < .45) { walk(people.pharm, DOOR, near, k / .45); parcelHand.visible = true; if (P) P.scale.setScalar(.01); } else if (k < .6) { walk(people.pharm, near, near, 1); if (P) P.scale.setScalar(Math.max(.01, seg(k, .45, .6))); } else walk(people.pharm, near, DOOR, (k - .6) / .4); }
         break; }
       case 'check': spinOn = k > .6; break;
       case 'takeoff': pos.y = lerp(top, ALT, seg(k, 0, 1)); spinOn = true; if (L === 0) roll = .04 * Math.sin(k * 20); break;
@@ -1080,12 +1093,13 @@ export function createGarage(canvas, opts = {}) {
         break; }
       case 'land': { pos.y = lerp(ALT, top, seg(k, 0, .9)); spinOn = k < .92; if (L >= 2) { guide.visible = true; guide.position.set(0, top + .02, 0); guide.scale.setScalar(1 + (1 - k) * 2); } if (L === 0) roll = .05 * Math.sin(k * 25) * (1 - k); break; }
       case 'service': {
-        if (ph.autoSwap && ground.userData.dockAnim && MS.cfg.dockViz === 'swap_dock') ground.userData.dockAnim(lerp(.02, .95, k), t, drone, top);
-        else if (ph.autoSwap || ph.charge) { guide.visible = true; guide.position.set(0, top + .02, 0); guide.material.color.setHex(ph.charge ? 0x3fa9ff : 0x22ff66); guide.scale.setScalar(1 + .15 * Math.sin(t * 6)); }
-        else { const near = V(-1.1, 0, .8); if (k < .35) walk(people.tech, DOOR, near, k / .35); else if (k < .7) { walk(people.tech, near, near, 1); const kk = (k - .35) / .35; const off = Math.sin(Math.PI * kk) * .9; [BT, SW].forEach(g2 => g2 && g2.position.set(-off * .8, off * .35, off * .5)); packHand.visible = kk > .5; } else walk(people.tech, near, DOOR, (k - .7) / .3); }
+        const DA = ground.userData.dockAnim, useDA = DA && (ph.autoSwap || (ph.charge && MS.cfg.dockViz !== 'swap_dock'));
+        if (useDA) { DA(lerp(.02, .95, k), t, drone, top); MS.dockDirty = true; } // the dock's own cycle: gantry swap, hangar close + charge, pad contacts glow
+        if (ph.autoSwap || ph.charge) { if (!useDA || ph.charge) { guide.visible = true; guide.position.set(0, top + .02, 0); guide.material.color.setHex(ph.charge ? 0x3fa9ff : 0x22ff66); guide.scale.setScalar(1 + .15 * Math.sin(t * 6)); } }
+        else { const near = V(-1.7, 0, 1.2); if (k < .35) walk(people.tech, DOOR, near, k / .35); else if (k < .7) { walk(people.tech, near, near, 1); const kk = (k - .35) / .35; const off = Math.sin(Math.PI * kk) * .9; [BT, SW].forEach(g2 => g2 && g2.position.set(-off * .8, off * .35, off * .5)); packHand.visible = kk > .5; } else walk(people.tech, near, DOOR, (k - .7) / .3); }
         break; }
     }
-    if (ph.id !== 'service') guide.material.color.setHex(0x2ee6c9);
+    if (ph.id !== 'service') { guide.material.color.setHex(0x2ee6c9); if (MS.dockDirty && ground.userData.dockAnim) { ground.userData.dockAnim(null, 0, drone, top); MS.dockDirty = false; } }
     drone.position.copy(pos); drone.rotation.set(0, 0, 0); drone.rotation.y = yaw; drone.rotateZ(pitch); drone.rotation.x += roll;
     if (L <= 1 && people.pilot.visible) { los.visible = true; los.geometry.setFromPoints([people.pilot.position.clone().setY(1.5), drone.position.clone()]); los.computeLineDistances(); const far = people.pilot.position.distanceTo(drone.position) > 45; los.material.color.setHex(far ? 0xff4d4d : 0x22ff66); }
     drone.userData.props.forEach((p, i) => { p.rotation.y += (i % 2 ? -1 : 1) * (spinOn ? 1 : 0) * dt * 40; });
@@ -1110,8 +1124,8 @@ export function createGarage(canvas, opts = {}) {
     if (drone && MS) { missionTick(dt); const ty = drone.position.clone().add(V(0, .4, 0)); const dlt = ty.sub(controls.target).multiplyScalar(Math.min(1, dt * 2.5)); controls.target.add(dlt); camera.position.add(dlt); controls.update(); renderer.render(scene, camera); return; }
     if (drone) {
       hoverT += ((dockRun ? 0 : hover) - hoverT) * dt * 2;
-      let dr = null; if (dockRun) { dockT += dt / DOCK_S; dr = tickDock(dockT % 1, t); }
-      drone.position.y = .085 + (ground ? ground.userData.dockH : 0) + hoverT * (.55 + Math.sin(t * 1.6) * .04) + dockDy;
+      let dr = null; if (dockRun && !RA) { dockT += dt / DOCK_S; dr = tickDock(dockT % 1, t); }
+      drone.position.y = .085 + dH() + hoverT * (.55 + Math.sin(t * 1.6) * .04) + dockDy;
       const sp = RA && RA.propsOn === false ? 0 : spin || hover || (dr && dr.spin) || (RA && env === 'outdoor_flight') ? 1 : 0; drone.userData.props.forEach((p, i) => { p.rotation.y += (i % 2 ? -1 : 1) * sp * dt * 40; });
       drone.userData.strobes.forEach((s, i) => { s.material.opacity = (Math.sin(t * 6 + i) > .6) ? 1 : .15; });
       if (RA) applyRA(t);
@@ -1125,7 +1139,7 @@ export function createGarage(canvas, opts = {}) {
   }
   if (!opts.noLoop) loop();
   function setOffset(px) { offX = px; resize(); }
-  return { setMission, missionState: () => MS && { t: MS.t, T: MS.T, ph: MS.ph && MS.ph.id, k: MS.k, plan: MS.plan, playing: MS.playing, speed: MS.speed }, missionCtl: (o) => { if (!MS) return; Object.assign(MS, o); }, missionAt: (sec) => { if (!MS) return; MS.t = sec; MS.playing = false; missionTick(0); const ty = drone.position.clone().add(V(0, .4, 0)); const dlt = ty.sub(controls.target); controls.target.add(dlt); camera.position.add(dlt); controls.update(); renderer.render(scene, camera); }, setBuildMission: () => MS && setMission(MS.cfg), setOffset, setBuild, showRisk, riskPhase: () => RA ? RA.k : null, renderRiskAt: (u) => { if (!RA || !drone) return; pop.forEach(p => p.o.scale.setScalar(1)); pop = []; const t = RA.t0 + u * RP; RA.cyc = 0; fxReset(); drone.position.y = .085 + ground.userData.dockH + hover * .55; hoverT = hover; applyRA(t); if (risk) { placeRisk(); risk.userData.update(t - RA.t0); } const ny = env === 'outdoor_flight' ? drone.position.y + .3 : baseY + hover * .55; camera.position.y += ny - controls.target.y; controls.target.set(drone.position.x, ny, 0); controls.update(); renderer.render(scene, camera); }, riskAt: (u) => { if (!RA) return; RA.t0 = clock.elapsedTime - u * RP; RA.cyc = 0; fxReset(); }, setEnv, setSpin, setHover, setDock, hasDock, dockAt: (u) => { pop.forEach(p => p.o.scale.setScalar(1)); pop = []; controls.update(); tickDock(u, u * DOCK_S); if (drone) drone.position.y = .085 + ground.userData.dockH + dockDy; renderer.render(scene, camera); }, resetView, frameShot, renderOnce: () => { pop.forEach(p => p.o.scale.setScalar(1)); pop = []; if (drone) drone.position.y = .085 + (ground ? ground.userData.dockH : 0) + hover * .55; placeRisk(); if (risk) risk.userData.update(2.3); controls.target.y = baseY + hover * .55; controls.update(); renderer.render(scene, camera); }, stop: () => running = false, camera, controls, scene };
+  return { setMission, missionState: () => MS && { t: MS.t, T: MS.T, ph: MS.ph && MS.ph.id, k: MS.k, plan: MS.plan, playing: MS.playing, speed: MS.speed }, missionCtl: (o) => { if (!MS) return; Object.assign(MS, o); }, missionAt: (sec) => { if (!MS) return; MS.t = sec; MS.playing = false; missionTick(0); const ty = drone.position.clone().add(V(0, .4, 0)); const dlt = ty.sub(controls.target); controls.target.add(dlt); camera.position.add(dlt); controls.update(); renderer.render(scene, camera); }, setBuildMission: () => MS && setMission(MS.cfg), setOffset, setBuild, showRisk, riskPhase: () => RA ? RA.k : null, renderRiskAt: (u) => { if (!RA || !drone) return; pop.forEach(p => p.o.scale.setScalar(1)); pop = []; const t = RA.t0 + u * RP; RA.cyc = 0; fxReset(); drone.position.y = .085 + dH() + hover * .55; hoverT = hover; applyRA(t); if (risk) { placeRisk(); risk.userData.update(t - RA.t0); } const ny = env === 'outdoor_flight' ? drone.position.y + .3 : baseY + hover * .55; camera.position.y += ny - controls.target.y; controls.target.set(drone.position.x, ny, 0); controls.update(); renderer.render(scene, camera); }, riskAt: (u) => { if (!RA) return; RA.t0 = clock.elapsedTime - u * RP; RA.cyc = 0; fxReset(); }, setEnv, setSpin, setHover, setDock, hasDock, dockAt: (u) => { pop.forEach(p => p.o.scale.setScalar(1)); pop = []; controls.update(); tickDock(u, u * DOCK_S); if (drone) drone.position.y = .085 + ground.userData.dockH + dockDy; renderer.render(scene, camera); }, resetView, frameShot, renderOnce: () => { pop.forEach(p => p.o.scale.setScalar(1)); pop = []; if (drone) drone.position.y = .085 + dH() + hover * .55; placeRisk(); if (risk) risk.userData.update(2.3); controls.target.y = baseY + hover * .55; controls.update(); renderer.render(scene, camera); }, stop: () => running = false, camera, controls, scene };
 }
 
 /* ---------- item thumbnails (mini 3D renders) ---------- */
