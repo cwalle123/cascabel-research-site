@@ -46,7 +46,7 @@ header>*{pointer-events:auto}
 <div id="loading">Rolling the drone out of the hangar…</div>
 <header>
   <a class="ib" href="https://cwalle123.github.io/cascabel-research-site/" id="homeBtn" title="Home"><svg viewBox="0 0 24 24"><path d="M3 11 12 4l9 7"/><path d="M5 10v10h14V10"/></svg></a>
-  <a class="logo" href="https://cwalle123.github.io/cascabel-research-site/" style="color:inherit;text-decoration:none"><i>C</i>Cascabel</a>
+  <a class="logo" href="https://cwalle123.github.io/cascabel-research-site/" style="color:inherit;text-decoration:none">Cascabel</a>
   <nav class="tabs glass"><button class="tab on" data-tab="garage">Garage</button><button class="tab" data-tab="risks">Risks</button><button class="tab" data-tab="mission">Mission</button></nav>
   <div id="frames" class="glass"></div>
   <div class="hsp"></div>
@@ -759,10 +759,29 @@ function partY(drone, name, key) { // local y-extent of a drone slot group, cach
   const g = drone.userData.slots[name]; if (!g) return c[name] = { min: 0, max: .1 };
   drone.updateWorldMatrix(true, true); const y0 = drone.matrixWorld.elements[13]; _bb.setFromObject(g); return c[name] = { min: _bb.min.y - y0, max: _bb.max.y - y0 };
 }
+// drone envelope in its own frame (y = 0 at the landing surface): prop discs, square reach, prop height, top. Docks size themselves from it.
+function droneFit(drone, frame) {
+  const g = frame.geometry || {}, pr = (g.prop_diameter_mm || 508) / 2000, mp = g.motor_positions_m || [[.28, .28]];
+  const F = { discs: mp.map(([x, z]) => ({ x, z, r: pr })), pMin: .4, pMax: .45, top: .6 };
+  if (drone && drone.userData.props) {
+    drone.updateWorldMatrix(true, true); const inv = drone.matrixWorld.clone().invert(), b = new THREE.Box3(), s = new THREE.Vector3(), c = new THREE.Vector3();
+    F.discs = []; F.pMin = 9; F.pMax = -9;
+    for (const p of drone.userData.props) { // disc = hub + farthest vertex, so it does not depend on the blade angle
+      p.getWorldPosition(c).applyMatrix4(inv); let r = pr; const v = new THREE.Vector3();
+      p.traverse(m => { if (!m.isMesh) return; const P = m.geometry.attributes.position; for (let i = 0; i < P.count; i++) { v.fromBufferAttribute(P, i).applyMatrix4(m.matrixWorld).applyMatrix4(inv); r = Math.max(r, Math.hypot(v.x - c.x, v.z - c.z)); } });
+      b.setFromObject(p).applyMatrix4(inv); F.discs.push({ x: c.x, z: c.z, r }); F.pMin = Math.min(F.pMin, b.min.y); F.pMax = Math.max(F.pMax, b.max.y); }
+    b.setFromObject(drone).applyMatrix4(inv); F.top = b.max.y;
+  }
+  F.tip = Math.max(...F.discs.map(d => Math.hypot(d.x, d.z) + d.r));          // radial reach of the prop tips
+  F.sq = Math.max(...F.discs.map(d => Math.max(Math.abs(d.x), Math.abs(d.z)) + d.r)); // half-size of the square the props fit in
+  F.clear = (x, z) => Math.min(...F.discs.map(d => Math.hypot(x - d.x, z - d.z) - d.r)); // gap from a point to the nearest prop disc
+  return F;
+}
 // shared land / work / lift-off cycle for flat docks: returns drone height offset
 const landCycle = (u) => u < .25 ? .45 * (1 - seg(u, 0, .25)) : u > .8 ? .45 * seg(u, .8, 1) : 0;
 const glowMat = (c, o = 1) => new THREE.MeshBasicMaterial({ color: c, transparent: true, opacity: o, depthWrite: false });
-function buildGround(frame, sel, opt, LK = {}) {
+function buildGround(frame, sel, opt, LK = {}, drone = null) {
+  const F = droneFit(drone, frame); // props must never touch the dock (audit: src/garage/test/audit.js)
   const G = grp(null, 'ground'); const vz = s => { const v = sel[s]; return v && opt[v] ? opt[v].viz : null; };
   const dv = vz('dock') || 'none'; let h = 0;
   const DK = grp(G, 'dock');
@@ -831,30 +850,28 @@ function buildGround(frame, sel, opt, LK = {}) {
     const rack = grp(DK); rack.position.set(-1.15, .08, 0); box(.5, 1.0, 1.1, M.aluDark, [0, .5, 0], rack);
     const leds = [];
     for (let i = 0; i < 3; i++) for (let j = 0; j < 2; j++) { box(.2, .07, .075, new THREE.MeshStandardMaterial({ color: 0x2b4a8c }), [.15, .2 + i * .28, -.2 + j * .4], rack); leds.push(box(.02, .02, .02, new THREE.MeshBasicMaterial({ color: i === 2 ? 0xffaa00 : 0x22ff66 }), [.26, .26 + i * .28, -.2 + j * .4], rack)); }
-    box(.06, .9, .06, M.alu, [-.75, 1.0, .65], DK); box(.06, .9, .06, M.alu, [-.75, 1.0, -.65], DK); box(.06, .06, 1.36, M.alu, [-.75, 1.45, 0], DK);
-    const car = grp(DK, 'gantry'); box(.7, .05, .05, M.accent, [-.45, 1.4, 0], car);
-    const vert = box(.05, 1, .05, M.alu, [-.12, 1.25, 0], car); vert.scale.y = .25;
-    const grip = grp(car); grip.position.set(-.12, 1.1, 0); box(.1, .04, .12, M.black, [0, 0, 0], grip);
+    // side-loader: a telescopic arm runs out of the rack at pack height, under the props (an overhead gantry rod cannot pass between the prop discs)
+    const car = grp(DK, 'gantry'); const FACE = -.9, PARK = -.75, RACK = -1.0;
+    const arm = box(1, .035, .05, M.alu, [0, 0, 0], car); const armB = box(.12, .06, .09, M.accent, [FACE - .04, 0, 0], car);
+    const grip = grp(car); box(.1, .04, .12, M.black, [0, 0, 0], grip);
     const claws = [-1, 1].map(s => box(.014, .06, .1, M.alu, [s * .05, -.04, 0], grip));
     const strip = box(1.22, .008, .02, glowMat(0x3fa9ff, .25), [0, .584, .61], DK);
-    const REST = 1.1, RACK = -1.0;
     DK.userData.anim = (u, t, drone, base) => {
       const BT = drone.userData.slots.battery, SW = drone.userData.slots.battery_swap;
-      const setG = (gx, gy) => { car.position.x = gx + .12; grip.position.y = gy; const L = 1.375 - (gy + .02); vert.scale.y = L; vert.position.y = 1.375 - L / 2; };
-      const holdAt = (gx, gy, g0) => [BT, SW].forEach(g => g && g.position.set(gx, gy - g0, 0));
-      if (u == null) { setG(-.12, REST); holdAt(0, 0, 0); leds.forEach((l, i) => l.material.color.setHex(i >= 4 ? 0xffaa00 : 0x22ff66)); strip.material.opacity = .25; claws.forEach((c, i) => c.position.x = (i ? 1 : -1) * .05); return { dy: 0 }; }
-      const g0 = base + partY(drone, 'battery').max + .035; // gripper height when it holds the pack
-      let gx = -.12, gy = REST, held = false;
-      if (u < .1) gx = lerp(-.12, 0, seg(u, 0, .1));
-      else if (u < .18) { gx = 0; gy = lerp(REST, g0, seg(u, .1, .18)); }
-      else if (u < .32) { held = true; gx = lerp(0, -.6, seg(u, .18, .32)); gy = g0; }                     // pull cassette out sideways
-      else if (u < .42) { held = true; gx = lerp(-.6, RACK, seg(u, .32, .42)); gy = lerp(g0, REST, seg(u, .32, .38)); }
-      else if (u < .56) { held = true; gx = RACK; gy = REST - .1 * Math.sin(Math.PI * seg(u, .42, .56)); }  // dock old pack, take fresh one
-      else if (u < .66) { held = true; gx = lerp(RACK, -.6, seg(u, .56, .66)); gy = lerp(REST, g0, seg(u, .6, .66)); }
-      else if (u < .78) { held = true; gx = lerp(-.6, 0, seg(u, .66, .78)); gy = g0; }                     // push fresh pack in
-      else if (u < .86) { gx = 0; gy = lerp(g0, REST, seg(u, .78, .86)); }
-      else gx = lerp(0, -.12, seg(u, .86, .95));
-      setG(gx, gy); if (held) holdAt(gx, gy, g0); else holdAt(0, 0, 0);
+      const g0 = Math.min(base + partY(drone, 'battery').max + .035, base + F.pMin - .05); // gripper height when it holds the pack, kept under the prop discs
+      const setG = (gx, gy) => { grip.position.set(gx, gy, 0); armB.position.y = gy; const L = Math.max(.01, gx - FACE); arm.scale.x = L; arm.position.set(FACE + L / 2, gy + .01, 0); arm.visible = gx > FACE + .01; };
+      const holdAt = (gx, gy) => [BT, SW].forEach(g => g && g.position.set(gx, gy - g0, 0));
+      if (u == null) { setG(PARK, g0); holdAt(0, g0); leds.forEach((l, i) => l.material.color.setHex(i >= 4 ? 0xffaa00 : 0x22ff66)); strip.material.opacity = .25; claws.forEach((c, i) => c.position.x = (i ? 1 : -1) * .05); return { dy: 0 }; }
+      let gx = PARK, gy = g0, held = false;
+      if (u < .18) gx = lerp(PARK, 0, seg(u, 0, .16));                                                  // arm runs in under the drone
+      else if (u < .32) { held = true; gx = lerp(0, -.6, seg(u, .18, .32)); }                           // pull cassette out sideways
+      else if (u < .42) { held = true; gx = lerp(-.6, RACK, seg(u, .32, .42)); }
+      else if (u < .56) { held = true; gx = RACK; gy = g0 - .1 * Math.sin(Math.PI * seg(u, .42, .56)); } // dock old pack in the rack, take fresh one
+      else if (u < .66) { held = true; gx = lerp(RACK, -.6, seg(u, .56, .66)); }
+      else if (u < .78) { held = true; gx = lerp(-.6, 0, seg(u, .66, .78)); }                           // push fresh pack in
+      else if (u < .86) gx = 0;
+      else gx = lerp(0, PARK, seg(u, .86, .95));
+      setG(gx, gy); holdAt(held ? gx : 0, held ? gy : g0);
       claws.forEach((c, i) => c.position.x = (i ? 1 : -1) * (held ? .035 : .05));
       leds.forEach((l, i) => l.material.color.setHex(i >= 4 ? 0xffaa00 : 0x22ff66));
       if (u > .49) leds[2].material.color.setHex(0xffaa00);
@@ -865,13 +882,17 @@ function buildGround(frame, sel, opt, LK = {}) {
     h = .58;
   } else if (dv === 'rooftop_hangar') {
     const base = new THREE.MeshStandardMaterial({ color: 0xd9dde3, metalness: .4, roughness: .4 });
-    roundBox(1.9, .45, 1.9, .05, base, [0, .3, 0], DK);
+    const hz = .615 - .525; // drone surface above the hinge axis
+    const Rs = Math.max(.95, Math.hypot(F.tip, F.pMax + hz) + .06, F.top + hz + .05), D2 = 2 * Rs;
+    roundBox(D2, .45, D2, .05, base, [0, .3, 0], DK);
     box(1.4, .006, 1.4, new THREE.MeshStandardMaterial({ map: TX.tag }), [0, .526, 0], DK);
     const lidM = base.clone(); lidM.side = THREE.DoubleSide; const lids = []; const OPEN = Math.PI / 2;
-    for (const s of [-1, 1]) { const lid = grp(DK); lid.position.set(s * .95, .525, 0); lid.rotation.z = s * -OPEN; mesh(new THREE.CylinderGeometry(.95, .95, 1.9, 28, 1, true, s > 0 ? Math.PI / 2 : Math.PI, Math.PI / 2), lidM, [-s * .95, 0, 0], [Math.PI / 2, 0, 0], lid);
-      for (const z of [-.95, .95]) mesh(new THREE.CircleGeometry(.95, 20, s > 0 ? 0 : Math.PI / 2, Math.PI / 2), lidM, [-s * .95, 0, z], null, lid); /* end caps */ box(.012, .012, 1.9, M.accent, [-s * .95, .95, 0], lid); lids.push([lid, s]); }
-    tube(V(.85, .5, -.85), V(.85, 1.7, -.85), .015, M.alu, DK, 6); box(.12, .1, .12, M.white, [.85, 1.75, -.85], DK); cyl(.08, .08, .01, M.black, [.85, 1.82, -.85], DK);
-    const beacon = cyl(.03, .03, .04, glowMat(0x22ff66, .9), [.85, 1.84, -.85], DK);
+    for (const s of [-1, 1]) { const lid = grp(DK); lid.position.set(s * Rs, .525, 0); lid.rotation.z = s * -OPEN; mesh(new THREE.CylinderGeometry(Rs, Rs, D2, 28, 1, true, s > 0 ? Math.PI / 2 : Math.PI, Math.PI / 2), lidM, [-s * Rs, 0, 0], [Math.PI / 2, 0, 0], lid);
+      for (const z of [-Rs, Rs]) mesh(new THREE.CircleGeometry(Rs, 20, s > 0 ? 0 : Math.PI / 2, Math.PI / 2), lidM, [-s * Rs, 0, z], null, lid); /* end caps */ box(.012, .012, D2, M.accent, [-s * Rs, Rs, 0], lid); lids.push([lid, s]); }
+    // weather mast behind the shell (it used to stand inside the closed lid)
+    const mx = Rs - .1, mz = -Rs - .07, mT = Math.max(1.7, .525 + Rs + .2);
+    box(.1, .03, .14, M.alu, [mx, .5, mz + .05], DK); tube(V(mx, .3, mz), V(mx, mT, mz), .015, M.alu, DK, 6); box(.12, .1, .12, M.white, [mx, mT + .05, mz], DK); cyl(.08, .08, .01, M.black, [mx, mT + .12, mz], DK);
+    const beacon = cyl(.03, .03, .04, glowMat(0x22ff66, .9), [mx, mT + .14, mz], DK);
     h = .53;
     DK.userData.anim = (u, t) => {
       if (u == null) { lids.forEach(([l, s]) => l.rotation.z = s * -OPEN); beacon.material.color.setHex(0x22ff66); beacon.material.opacity = .9; return { dy: 0 }; }
@@ -886,7 +907,7 @@ function buildGround(frame, sel, opt, LK = {}) {
     const white = new THREE.MeshStandardMaterial({ color: L.color || '#f2f2f2', metalness: .2, roughness: .5 }), acc = new THREE.MeshStandardMaterial({ color: L.accent || '#1f6feb', metalness: .3, roughness: .45 });
     const id = sel.dock;
     if (dv === 'lander_box') { // open-top box the drone lands inside; one lid hinged at the back
-      const W = Math.max(dm[0] / 1000, 1.25), H = Math.max(dm[2] / 1000, gH + .3), t = .025, y0 = .085;
+      const W = Math.max(dm[0] / 1000, 1.25, 2 * (F.sq + .07)), H = Math.max(dm[2] / 1000, gH + .3, F.pMax + .1, F.top + .05), t = .025, y0 = .085;
       box(W, .04, W, white, [0, y0 + .02, 0], DK); for (const [x, z, w, d] of [[0, W / 2, W, t], [0, -W / 2, W, t], [W / 2, 0, t, W], [-W / 2, 0, t, W]]) box(w, H, d, white, [x, y0 + H / 2, z], DK);
       box(W + .01, .03, .03, acc, [0, y0 + H, W / 2], DK); mesh(new THREE.PlaneGeometry(.5, .5), new THREE.MeshStandardMaterial({ map: TX.tag }), [0, y0 + .041, 0], [-Math.PI / 2, 0, 0], DK);
       const lid = grp(DK); lid.position.set(0, y0 + H, -W / 2); box(W + .02, .025, W + .02, white, [0, .0125, W / 2], lid); box(.3, .03, .04, acc, [0, .03, W - .02], lid);
@@ -924,7 +945,9 @@ function buildGround(frame, sel, opt, LK = {}) {
       const dg = new THREE.ExtrudeGeometry(ring, { depth: .04, bevelEnabled: false }); dg.rotateX(-Math.PI / 2); mesh(dg, new THREE.MeshStandardMaterial({ color: 0x1b2230, metalness: .5, roughness: .4 }), [0, deckY, 0], null, DK);
       box(deckW + .02, .02, .03, acc, [0, deckY + .03, deckW / 2], DK); box(deckW + .02, .02, .03, acc, [0, deckY + .03, -deckW / 2], DK);
       const leaves = [-1, 1].map(sx => box(.25, .015, .4, M.yellow, [sx * .125, deckY + .035, 0], DK));
-      if (dv === 'tower') { tube(V(-W / 2 + .05, deckY, -D / 2 + .05), V(-W / 2 + .05, deckY + .9, -D / 2 + .05), .02, M.alu, DK, 8); box(.14, .1, .14, M.white, [-W / 2 + .05, deckY + .95, -D / 2 + .05], DK); cyl(.03, .03, .04, glowMat(0x22ff66, .9), [-W / 2 + .05, deckY + 1.02, -D / 2 + .05], DK); for (let i = 0; i < 4; i++) box(.1, .012, .06, M.black, [W / 2 + .001, y0 + .5 + i * .05, -D / 2 + .15], DK, [0, 0, 0]); }
+      if (dv === 'tower') { let a = deckW / 2 - .05, pc = [-1, -1]; const cs = [[-1, -1], [1, -1], [-1, 1], [1, 1]], gap = c => F.clear(c[0] * a, c[1] * a) - .09; pc = cs.reduce((b, c) => gap(c) > gap(b) ? c : b); while (gap(pc) < .04 && a < 1.5) a += .02; // pole + head (0.14 m) clear of every prop disc
+        const px = pc[0] * a, pz = pc[1] * a; if (a > deckW / 2 - .05) box(Math.abs(px) - deckW / 2 + .08, .03, .08, M.aluDark, [Math.sign(px) * (deckW / 2 + Math.abs(px)) / 2, deckY + .02, pz], DK);
+        tube(V(px, deckY, pz), V(px, deckY + .9, pz), .02, M.alu, DK, 8); box(.14, .1, .14, M.white, [px, deckY + .95, pz], DK); cyl(.03, .03, .04, glowMat(0x22ff66, .9), [px, deckY + 1.02, pz], DK); for (let i = 0; i < 4; i++) box(.1, .012, .06, M.black, [W / 2 + .001, y0 + .5 + i * .05, -D / 2 + .15], DK, [0, 0, 0]); }
       const lift = box(.46, .02, .36, M.alu, [0, deckY - .02, 0], DK);
       h = H + .04;
       DK.userData.anim = (u, t, drone, base) => {
@@ -1141,7 +1164,7 @@ function createGarage(canvas, opts = {}) {
   controls.addEventListener('start', () => { auto = false; });
   function setBuild(frame, sel, opt, changedSlot, LK) {
     if (drone) stage.remove(drone); if (ground) stage.remove(ground);
-    ground = buildGround(frame, sel, opt, LK); drone = buildDrone(frame, sel, opt, LK);
+    drone = buildDrone(frame, sel, opt, LK); ground = buildGround(frame, sel, opt, LK, drone);
     drone.position.y = .085 + ground.userData.dockH; stage.add(ground); stage.add(drone);
     pop = [];
     const target = changedSlot && (drone.userData.slots[changedSlot] || ground.getObjectByName(changedSlot));
@@ -1367,7 +1390,7 @@ function makeThumbs(frame, baseSel, opt, LK, slots, onEach) {
     const sel = JSON.parse(JSON.stringify(baseSel)); slots.forEach(s => { if (s.multi) sel[s.id] = []; });
     sel[o.slot] = multi[o.slot] ? [id] : id;
     const holder = new THREE.Group(); let parts = [];
-    if (['dock', 'tools'].includes(o.slot)) { const G = buildGround(frame, sel, opt, LK); parts = [G.getObjectByName(o.slot)]; }
+    if (['dock', 'tools'].includes(o.slot)) { const G = buildGround(frame, sel, opt, LK, buildDrone(frame, sel, opt, LK)); parts = [G.getObjectByName(o.slot)]; }
     else {
       const D = buildDrone(frame, sel, opt, LK), S = D.userData.slots;
       if (o.slot === 'props') parts = [D.userData.props[0]];
@@ -1785,7 +1808,7 @@ setTab(initTab);
 addEventListener('hashchange', () => setTab((location.hash || '').slice(1) === 'risks' ? 'risks' : 'garage'));
 
 </script>
-<style>#upPanel{position:fixed;top:64px;right:12px;width:230px;padding:12px 14px;z-index:6;font:13px Inter,sans-serif}#upPanel h4{font:600 14px "Chakra Petch";margin:0 0 6px}#upPanel p{margin:0 0 8px}#upPanel .uf{color:var(--mut);font-size:11px;margin:8px 0 0}.upb{padding:7px 10px;border-radius:9px;background:var(--ac);color:#111;font:600 13px "Chakra Petch";margin:0 4px 4px 0}</style><script>const BUILD = {"version": "2026.12.14-0155-8e07f4", "built": "2026-12-14T01:55:57Z"};
+<style>#upPanel{position:fixed;top:64px;right:12px;width:230px;padding:12px 14px;z-index:6;font:13px Inter,sans-serif}#upPanel h4{font:600 14px "Chakra Petch";margin:0 0 6px}#upPanel p{margin:0 0 8px}#upPanel .uf{color:var(--mut);font-size:11px;margin:8px 0 0}.upb{padding:7px 10px;border-radius:9px;background:var(--ac);color:#111;font:600 13px "Chakra Petch";margin:0 4px 4px 0}</style><script>const BUILD = {"version": "2026.12.14-0230-54cc9a", "built": "2026-12-14T02:30:30Z"};
 // Garage Update button: same behaviour as the other sections (reads the site-wide version.json, no-cache).
 (() => {
   const $ = id => document.getElementById(id), btn = $('upBtn'), panel = $('upPanel'), dot = $('upDot');

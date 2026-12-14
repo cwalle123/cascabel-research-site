@@ -97,7 +97,7 @@ page = f'''<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans+Condensed:wght@500;600&family=IBM+Plex+Sans:wght@400;500;600&display=swap">
 <style>{CSS}{EXTRA}</style></head><body>
 <header class="nav"><div class="nav-in">
-  <a class="brand" href="{HOME}"><i>C</i>Cascabel · Home</a>
+  <a class="brand" href="{HOME}">Cascabel · Home</a>
   <div class="nav-tools"><span class="up-wrap"><button class="btn up-btn" id="upBtn" type="button" aria-expanded="false" aria-controls="upPanel" title="Check for a newer version of every section, and see what's new">Update<i class="up-dot" id="upDot" hidden></i></button><div class="up-panel" id="upPanel" role="dialog" aria-label="Site updates" hidden></div><div class="up-panel wn-panel" id="wnPanel" role="dialog" aria-label="Recent changes" hidden></div></span><button class="btn" id="tourBtn" type="button">Tutorial</button><a class="btn" href="{HOME}design/">Design research</a><a class="btn" href="{HOME}build/">Build &amp; manufacturing</a><a class="btn" href="{HOME}garage/">Drone garage</a></div>
 </div></header>
 <main><div class="page">

@@ -74,7 +74,7 @@ details.more details.more > summary::after { width: 28px; height: 28px; backgrou
 .hero .callout.rd-clamp3 { padding-block: 0 !important; border-block: 18px solid var(--soft) !important; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 3; overflow: hidden }
 tr.rd-x { display: none } table.rd-open tr.rd-x { display: table-row }
 .rd-tmore { margin-top: -6px }
-@media (max-width: 1520px) { .brand { font-size: 0 !important; gap: 0 !important } .brand i { font-size: 13px } .tab { padding: 0 11px } }
+@media (max-width: 1520px) { .brand .bs { display: none } .tab { padding: 0 11px } }
 .rd-adj[hidden] { display: none !important }
 
 /* --- details.note → "Learn more" link that opens a sheet --- */
@@ -217,7 +217,7 @@ body { background-image: radial-gradient(color-mix(in oklab, var(--ink) 9%, tran
 .rd-pager em { font-style: normal }
 @media (max-width: 480px) { .rd-pager .rp-side .rp-nm { display: none } .rd-pager .rp-side small { display: inline } }
 /* r8: eight tabs (Alternatives) fit without scrolling: brand icon-only on wide screens, tab row of its own up to 1180 px, numbers hidden up to 880 px */
-@media (min-width: 1521px) { .brand { font-size: 0 !important; gap: 0 !important } .brand i { font-size: 13px } }
+@media (min-width: 1521px) { .brand .bs { display: none } }
 @media (max-width: 880px) { .tab b { display: none !important } .tab { font-size: 13px !important } }
 /* r9: Alternatives, visual version: tiles that open, who-does-what grid, pipeline, timeline */
 .alt-group { margin: 6px 0 10px; font: 500 12px var(--mono); letter-spacing: .08em; text-transform: uppercase; color: var(--muted) }

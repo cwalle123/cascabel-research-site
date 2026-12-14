@@ -153,7 +153,7 @@ footer{max-width:1240px;margin:0 auto;padding:20px;color:var(--dim);font-size:12
 .tour-card label{font-size:12.5px;color:var(--muted);display:flex;gap:6px;align-items:center}
 .tour-row .go{display:flex;gap:6px}
 
-@media (max-width:1400px){.brand .bt{display:none}}
+@media (max-width:1400px){.brand .bs{display:none}}
 @media (max-width:1000px){
  .hero{grid-template-columns:1fr;gap:20px}
  .grid3{grid-template-columns:1fr}
@@ -172,6 +172,7 @@ footer{max-width:1240px;margin:0 auto;padding:20px;color:var(--dim);font-size:12
 
 /* update + what's new (same as Design research) */
 .up-wrap{position:relative;display:inline-block}
+.btn.ico{padding:6px 8px;line-height:0;display:inline-flex;align-items:center;justify-content:center}.btn.ico svg{width:19px;height:19px;display:block;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
 .up-btn{position:relative}
 .up-btn.up-has{border-color:var(--accent);color:var(--accent)}
 .up-dot{position:absolute;top:-3px;right:-3px;width:8px;height:8px;border-radius:50%;background:var(--accent);box-shadow:0 0 0 2px var(--bg)}

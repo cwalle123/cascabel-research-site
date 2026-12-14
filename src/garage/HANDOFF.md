@@ -44,12 +44,13 @@ A Rocket League-style garage for the POC drone **Santanero Uno** (P1, Quad 20").
 - Mission panel: no scroll (fits 1280×720). Phase strip (machine vs person, click to jump), "now" card, 3 KPIs, Dock & energy card (swap / charge / by hand, live battery bar, dock functions), all steps in a collapsed `<details>`. Service phase plays the dock's own animation for auto-swap and charging docks.
 - Outdoor scene: no cacti/trees on the road, in houses, in the car park, the pharmacy, the street or the customer's yard; houses no longer overlap.
 
-## Next: prop vs dock clearance (audit found clashes)
-Run `src/garage/test/audit.js` through `src/garage/test/shot.py` (headless; see Test headless). It checks every frame × dock × dock-animation step for prop discs touching dock meshes. Found 2026-12-14:
-- `dock_tower` (P1, H1): a thin guide pole (0.04 × 0.9 m) passes through a prop disc.
-- `dock_swap_dock`, `dock_swap_rack_poc` (P2): gripper head (0.10 × 0.04 × 0.12 m) at prop height when parked and at u=0.75.
-- `dock_lander_box_poc` (H1): lid (1.27 × 1.19 m) overlaps the hexa props, open and while closing.
-- Hangars (`rooftop_hangar` viz: DJI Dock 3, Heisha D50, lander box V1, rooftop hangar) flagged by bounding box only; needs a hollow-shell test (prop tips inside the closed shell radius/length) before fixing.
+## Done 2026-12-14: prop vs dock clearance (audit clean)
+`src/garage/test/audit.js` (run through `shot.py`, ~8 min headless) checks every frame (P1, P2, H1, V1-1) × 16 docks × 20 dock-animation steps. Prop disc = hub + farthest blade vertex (blade-angle independent), ±2 cm, 1 cm margin; a dock mesh only counts if its real triangles enter a disc, so hollow hangar shells are tested properly (the old bounding-box check flagged them falsely). **Result: 0 clashes** (was 16 pairs).
+- `droneFit(drone, frame)` in `scene.js` measures the drone (prop discs, square reach, prop height, top); `buildGround(..., drone)` now gets the built drone and docks size themselves from it.
+- Tower: guide pole on the deck corner with the most room from the props (pushed out on a bracket if needed).
+- Swap dock / quick-swap rack: overhead gantry replaced by a side-loader arm that runs out of the rack at pack height, under the props (a vertical rod can't pass between prop discs: ~2 cm gap).
+- Lander box: walls and lid sized to the props (`2·(sq+0.07)` wide, lid above prop plane and drone top).
+- Hangars: clamshell radius from the drone; the weather mast moved behind the shell (it stood inside the closed lid).
 
 ## Known caveats
 - About 35 prices are verified (estimate:false); the rest are agent estimates (many sites blocked scraping). Arrive Point size/price are not public. Risk precedents are unverified.

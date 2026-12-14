@@ -307,9 +307,9 @@ page = f'''<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans+Condensed:wght@500;600&family=IBM+Plex+Sans:wght@400;500;600&display=swap">
 <style>{CSS}</style></head><body>
 <header class="nav"><div class="nav-in">
-  <a class="brand" href="{HOME}" title="Cascabel home"><i>C</i><span class="bt">Cascabel · Build &amp; manufacturing</span></a>
+  <a class="brand" href="{HOME}" title="Cascabel home"><span class="bt">Cascabel<span class="bs"> · Build &amp; manufacturing</span></span></a>
   <nav class="tabs" role="tablist" aria-label="Sections">{tabs_html}</nav>
-  <div class="nav-tools"><span class="up-wrap"><button class="btn up-btn" id="upBtn" type="button" aria-expanded="false" aria-controls="upPanel" title="Check for a newer version of every section, and see what's new">Update<i class="up-dot" id="upDot" hidden></i></button><div class="up-panel" id="upPanel" role="dialog" aria-label="Site updates" hidden></div><div class="up-panel wn-panel" id="wnPanel" role="dialog" aria-label="Recent changes" hidden></div></span><button class="btn" id="tourBtn" type="button">Tutorial</button><a class="btn primary" href="{HOME}" title="Cascabel home">Home</a></div>
+  <div class="nav-tools"><span class="up-wrap"><button class="btn ico up-btn" id="upBtn" aria-label="Update" type="button" aria-expanded="false" aria-controls="upPanel" title="Check for a newer version of every section, and see what's new"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 18a4 4 0 0 1-.6-7.96A6 6 0 0 1 18 9a4.5 4.5 0 0 1-.5 9"/><path d="M12 12v8"/><path d="m9 15 3-3 3 3"/></svg><i class="up-dot" id="upDot" hidden></i></button><div class="up-panel" id="upPanel" role="dialog" aria-label="Site updates" hidden></div><div class="up-panel wn-panel" id="wnPanel" role="dialog" aria-label="Recent changes" hidden></div></span><button class="btn" id="tourBtn" type="button">Tutorial</button><a class="btn ico primary" href="{HOME}" title="Cascabel home" aria-label="Home"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 11 12 4l9 7"/><path d="M5 10v10h14V10"/></svg></a></div>
 </div></header>
 <main>
 {overview}{plan}{routes_page}{suppliers}{workshops}{testing}{sources}

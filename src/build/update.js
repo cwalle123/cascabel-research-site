@@ -16,7 +16,7 @@
   const close = () => { panel.hidden = true; wn.hidden = true; btn.setAttribute('aria-expanded', 'false'); };
   const open = el => { panel.hidden = el !== panel; wn.hidden = el !== wn; btn.setAttribute('aria-expanded', 'true'); };
   const WN = `<button class="btn up-wn" type="button" data-up="wn">What's new</button>`;
-  const mark = () => { const has = newer(remote); dot.hidden = !has; btn.classList.toggle('up-has', has); btn.firstChild.textContent = has ? 'Update available' : 'Update'; };
+  const mark = () => { const has = newer(remote); dot.hidden = !has; btn.classList.toggle('up-has', has); const lbl = has ? 'Update available' : 'Update'; if (btn.querySelector('svg')) { btn.title = has ? 'Update available: click to get it' : 'Check for a newer version of every section, and see what\'s new'; btn.setAttribute('aria-label', lbl); } else btn.firstChild.textContent = lbl; };
   function render(s) {
     clearTimeout(timer);
     if (s === 'checking') panel.innerHTML = `<h4>Updates</h4><p class="sub">Checking GitHub for a newer version…</p>`;
