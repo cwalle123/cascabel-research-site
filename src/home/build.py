@@ -10,22 +10,22 @@ UPJS = open(os.path.join(ROOT, "src/build/update.js"), encoding="utf-8").read().
 CSS = open(os.path.join(ROOT, "src/build/style.css"), encoding="utf-8").read()
 
 sections = [
-    ("01", "design/", "Design research", "Island market → drone design",
-     "Which drone Cascabel should fly, from what island stores sell to a costed design under the €2,500 cap.",
-     ["Market: 51,653 products, 1,404 serviceable businesses", "Requirements and 24,476 compared concepts", "Sensitivity, POC pick and autonomy alternatives", "V1 top 3 with parts lists and Word/PDF exports"],
-     [("95.2%", "of purchases fit 2 kg"), ("€2,485", "Santanero Uno, landed"), ("€3,996+", "V1 drones")]),
-    ("02", "build/", "Build &amp; manufacturing", "Parts → a flying Santanero Uno",
-     "How the chosen drone gets built and tested: six build routes, suppliers, workshops near Delft and a test ladder.",
-     ["Build plan: 13 steps, parts by supplier, arrival dates", "Six build routes compared, POC and V1 picks", "Suppliers, workshops near Delft and Rotterdam", "Test ladder, metrics and open risks"],
-     [("Route 4", "POC: outsourced plates"), ("54.5 h", "first build"), ("~21 Dec", "last part arrives")]),
+    ("01", "design/", "Design research", "Market → drone design",
+     "Which drone to fly, under the €2,500 cap.",
+     ["Island market and requirements", "24,476 concepts compared", "POC pick and V1 top 3"],
+     [("€2,485", "Santanero Uno"), ("95.2%", "orders ≤ 2 kg")]),
+    ("02", "build/", "Build &amp; manufacturing", "Parts → flying drone",
+     "How Santanero Uno gets built and tested.",
+     ["13-step build plan", "Suppliers and workshops", "Test ladder and risks"],
+     [("54.5 h", "first build"), ("~21 Dec", "last part")]),
     ("03", "garage/", "Drone garage", "Swap parts in 3D",
-     "Build your own Santanero Uno: swap parts in 3D, see cost, timeline and risks.",
-     ["3D drone you can reconfigure part by part", "Live cost and timeline for every loadout", "Risks that change with your choices", "Presets from stock to full autonomy"],
-     [("3", "frames: P1, P2, V1"), ("15", "part slots"), ("5", "presets")]),
-    ("04", "https://claude.ai/artifact/HWone3vzFGAEg7zq4XMX5Z", "Simulator", "Stores, docks and missions in 3D",
-     "Real Aruba pharmacies in 3D: find dock spots, place the drone and dock, run a full delivery loop. Private: opens for team accounts only.",
-     ["16 pharmacies rebuilt from real imagery", "Spot finder: ground and flat roofs, fit check", "Drag and rotate drone + dock per store", "Animated loop: restock, swap, launch, deliver, return"],
-     [("16", "stores"), ("≤6.1 km", "delivery radius"), ("Private", "team access")]),
+     "Try your own build: cost, timeline, risks.",
+     ["Swap any part in 3D", "Live cost and timeline", "Presets up to full autonomy"],
+     [("15", "part slots"), ("3", "frames")]),
+    ("04", "https://claude.ai/artifact/HWone3vzFGAEg7zq4XMX5Z", "Simulator", "Stores + missions in 3D",
+     "Real pharmacies, dock spots, full delivery loop.",
+     ["Spot finder: ground and roofs", "Drag and rotate drone + dock", "Animated delivery loop"],
+     [("16", "stores"), ("Private", "team only")]),
 ]
 cards = "".join(f'''<a class="card route" href="{path if path.startswith('http') else HOME+path}">
   <div class="row"><span class="step-no">{no}</span><span class="label">{route}</span></div>
@@ -55,7 +55,15 @@ news = [("15 Dec", "https://claude.ai/artifact/HWone3vzFGAEg7zq4XMX5Z", "Simulat
         ("12 Dec", "design/#alternatives", "Design research", "Alternatives tab: semi- and fully autonomous POC variants")]
 news_html = '<ol class="todo news">' + "".join(f'<li><span><span class="mono dim">{d}</span> · <a href="{u if u.startswith('http') else HOME+u}">{s}</a> — {t}</span></li>' for d, u, s, t in news) + "</ol>"
 
-EXTRA = """
+EXTRA = """.grid4{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px;align-items:stretch}
+@media (max-width:1180px){.grid4{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media (max-width:620px){.grid4{grid-template-columns:1fr}}
+.grid4 .card{padding:18px;gap:8px}.grid4 .card.route h2{font-size:clamp(20px,1.7vw,24px);line-height:1.15;margin:2px 0 0}.grid4 .go{align-self:stretch}
+.grid4 .card .sub.big{font-size:14.5px;min-height:2.6em}.grid4 .card ul.tidy{font-size:14px;margin:2px 0;flex:1}
+.grid4 .mini{display:grid;grid-template-columns:1fr 1fr;gap:8px}.grid4 .mini b{font-size:18px}
+.grid4 .go{margin-top:auto;text-align:center}
+.side-research{margin:6px 0 0}
+
 a.card.route{color:var(--ink);text-decoration:none;gap:14px;padding:26px;transition:border-color .15s,transform .15s}
 a.card.route:hover{border-color:color-mix(in oklab,var(--accent) 60%,var(--line));transform:translateY(-2px)}
 a.card.route:hover .go{background:var(--accent);color:var(--on-accent)}
@@ -112,7 +120,7 @@ page = f'''<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name
   <div class="callout"><b>Answer in one line.</b> The POC is <b>Santanero Uno</b> (Quad 20", 2.0 kg payload, ~28 min, 6.1 km radius, €2,485 landed). <b>Design research</b> explains why this drone; <b>Build &amp; manufacturing</b> explains how it gets built and tested; the <b>Drone garage</b> lets you try other parts.</div>
 </div>
 <section class="block"><div class="bh"><h2>Choose a section</h2><p>Each section has its own tabs and tutorial.</p></div>
-<div class="grid2">{cards}</div></section>
+<div class="grid4">{cards}</div></section>
 <section class="block"><div class="bh"><h2>How they connect</h2><p>Design research ends with the POC pick; Build &amp; manufacturing picks up from there.</p></div>{chain_html}</section>
 <p class="sub side-research">Side research: <a href="{HOME}garage/docks/">Dock Lab</a> · 85 animated dock concepts, scoped for V1. The best six feed the garage's Dock slot.</p>
 <details class="more"><summary>Latest updates<span class="hint">{len(news)} changes · newest first</span></summary><div class="in">{news_html}<p class="sub">Full list: Update → What's new, here or in each section.</p></div></details>

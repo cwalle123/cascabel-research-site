@@ -205,6 +205,14 @@ footer{max-width:1240px;margin:0 auto;padding:20px;color:var(--dim);font-size:12
 .wn-item b{display:block;font-weight:600;margin-bottom:2px}
 .wn-item small{color:var(--muted);font:11px var(--mono)}
 @media (max-width:720px){.up-panel{position:fixed;left:12px;right:12px;top:100px;width:auto}}
+.grid4{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px;align-items:stretch}
+@media (max-width:1180px){.grid4{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media (max-width:620px){.grid4{grid-template-columns:1fr}}
+.grid4 .card{padding:18px;gap:8px}.grid4 .card.route h2{font-size:clamp(20px,1.7vw,24px);line-height:1.15;margin:2px 0 0}.grid4 .go{align-self:stretch}
+.grid4 .card .sub.big{font-size:14.5px;min-height:2.6em}.grid4 .card ul.tidy{font-size:14px;margin:2px 0;flex:1}
+.grid4 .mini{display:grid;grid-template-columns:1fr 1fr;gap:8px}.grid4 .mini b{font-size:18px}
+.grid4 .go{margin-top:auto;text-align:center}
+.side-research{margin:6px 0 0}
 
 a.card.route{color:var(--ink);text-decoration:none;gap:14px;padding:26px;transition:border-color .15s,transform .15s}
 a.card.route:hover{border-color:color-mix(in oklab,var(--accent) 60%,var(--line));transform:translateY(-2px)}
@@ -241,26 +249,26 @@ ol.news a{text-decoration:none}
   <div class="callout"><b>Answer in one line.</b> The POC is <b>Santanero Uno</b> (Quad 20", 2.0 kg payload, ~28 min, 6.1 km radius, €2,485 landed). <b>Design research</b> explains why this drone; <b>Build &amp; manufacturing</b> explains how it gets built and tested; the <b>Drone garage</b> lets you try other parts.</div>
 </div>
 <section class="block"><div class="bh"><h2>Choose a section</h2><p>Each section has its own tabs and tutorial.</p></div>
-<div class="grid2"><a class="card route" href="https://cwalle123.github.io/cascabel-research-site/design/">
-  <div class="row"><span class="step-no">01</span><span class="label">Island market → drone design</span></div>
-  <h2>Design research</h2><p class="sub big">Which drone Cascabel should fly, from what island stores sell to a costed design under the €2,500 cap.</p>
-  <ul class="tidy"><li>Market: 51,653 products, 1,404 serviceable businesses</li><li>Requirements and 24,476 compared concepts</li><li>Sensitivity, POC pick and autonomy alternatives</li><li>V1 top 3 with parts lists and Word/PDF exports</li></ul>
-  <div class="mini"><div><b>95.2%</b><span>of purchases fit 2 kg</span></div><div><b>€2,485</b><span>Santanero Uno, landed</span></div><div><b>€3,996+</b><span>V1 drones</span></div></div>
+<div class="grid4"><a class="card route" href="https://cwalle123.github.io/cascabel-research-site/design/">
+  <div class="row"><span class="step-no">01</span><span class="label">Market → drone design</span></div>
+  <h2>Design research</h2><p class="sub big">Which drone to fly, under the €2,500 cap.</p>
+  <ul class="tidy"><li>Island market and requirements</li><li>24,476 concepts compared</li><li>POC pick and V1 top 3</li></ul>
+  <div class="mini"><div><b>€2,485</b><span>Santanero Uno</span></div><div><b>95.2%</b><span>orders ≤ 2 kg</span></div></div>
   <span class="btn primary go">Open Design research &rarr;</span></a><a class="card route" href="https://cwalle123.github.io/cascabel-research-site/build/">
-  <div class="row"><span class="step-no">02</span><span class="label">Parts → a flying Santanero Uno</span></div>
-  <h2>Build &amp; manufacturing</h2><p class="sub big">How the chosen drone gets built and tested: six build routes, suppliers, workshops near Delft and a test ladder.</p>
-  <ul class="tidy"><li>Build plan: 13 steps, parts by supplier, arrival dates</li><li>Six build routes compared, POC and V1 picks</li><li>Suppliers, workshops near Delft and Rotterdam</li><li>Test ladder, metrics and open risks</li></ul>
-  <div class="mini"><div><b>Route 4</b><span>POC: outsourced plates</span></div><div><b>54.5 h</b><span>first build</span></div><div><b>~21 Dec</b><span>last part arrives</span></div></div>
+  <div class="row"><span class="step-no">02</span><span class="label">Parts → flying drone</span></div>
+  <h2>Build &amp; manufacturing</h2><p class="sub big">How Santanero Uno gets built and tested.</p>
+  <ul class="tidy"><li>13-step build plan</li><li>Suppliers and workshops</li><li>Test ladder and risks</li></ul>
+  <div class="mini"><div><b>54.5 h</b><span>first build</span></div><div><b>~21 Dec</b><span>last part</span></div></div>
   <span class="btn primary go">Open Build &amp; manufacturing &rarr;</span></a><a class="card route" href="https://cwalle123.github.io/cascabel-research-site/garage/">
   <div class="row"><span class="step-no">03</span><span class="label">Swap parts in 3D</span></div>
-  <h2>Drone garage</h2><p class="sub big">Build your own Santanero Uno: swap parts in 3D, see cost, timeline and risks.</p>
-  <ul class="tidy"><li>3D drone you can reconfigure part by part</li><li>Live cost and timeline for every loadout</li><li>Risks that change with your choices</li><li>Presets from stock to full autonomy</li></ul>
-  <div class="mini"><div><b>3</b><span>frames: P1, P2, V1</span></div><div><b>15</b><span>part slots</span></div><div><b>5</b><span>presets</span></div></div>
+  <h2>Drone garage</h2><p class="sub big">Try your own build: cost, timeline, risks.</p>
+  <ul class="tidy"><li>Swap any part in 3D</li><li>Live cost and timeline</li><li>Presets up to full autonomy</li></ul>
+  <div class="mini"><div><b>15</b><span>part slots</span></div><div><b>3</b><span>frames</span></div></div>
   <span class="btn primary go">Open Drone garage &rarr;</span></a><a class="card route" href="https://claude.ai/artifact/HWone3vzFGAEg7zq4XMX5Z">
-  <div class="row"><span class="step-no">04</span><span class="label">Stores, docks and missions in 3D</span></div>
-  <h2>Simulator</h2><p class="sub big">Real Aruba pharmacies in 3D: find dock spots, place the drone and dock, run a full delivery loop. Private: opens for team accounts only.</p>
-  <ul class="tidy"><li>16 pharmacies rebuilt from real imagery</li><li>Spot finder: ground and flat roofs, fit check</li><li>Drag and rotate drone + dock per store</li><li>Animated loop: restock, swap, launch, deliver, return</li></ul>
-  <div class="mini"><div><b>16</b><span>stores</span></div><div><b>≤6.1 km</b><span>delivery radius</span></div><div><b>Private</b><span>team access</span></div></div>
+  <div class="row"><span class="step-no">04</span><span class="label">Stores + missions in 3D</span></div>
+  <h2>Simulator</h2><p class="sub big">Real pharmacies, dock spots, full delivery loop.</p>
+  <ul class="tidy"><li>Spot finder: ground and roofs</li><li>Drag and rotate drone + dock</li><li>Animated delivery loop</li></ul>
+  <div class="mini"><div><b>16</b><span>stores</span></div><div><b>Private</b><span>team only</span></div></div>
   <span class="btn primary go">Open Simulator &rarr;</span></a></div></section>
 <section class="block"><div class="bh"><h2>How they connect</h2><p>Design research ends with the POC pick; Build &amp; manufacturing picks up from there.</p></div><ol class="chain"><li class="design"><span class="label">Design research</span><b>Island market</b></li><li class="design"><span class="label">Design research</span><b>Requirements</b></li><li class="design"><span class="label">Design research</span><b>Concepts</b></li><li class="design"><span class="label">Design research</span><b>POC pick</b></li><li class="build"><span class="label">Build &amp; manufacturing</span><b>Build route</b></li><li class="build"><span class="label">Build &amp; manufacturing</span><b>Build + bench tests</b></li><li class="build"><span class="label">Build &amp; manufacturing</span><b>First flights in Aruba</b></li></ol></section>
 <p class="sub side-research">Side research: <a href="https://cwalle123.github.io/cascabel-research-site/garage/docks/">Dock Lab</a> · 85 animated dock concepts, scoped for V1. The best six feed the garage's Dock slot.</p>
