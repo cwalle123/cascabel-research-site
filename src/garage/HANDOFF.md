@@ -56,3 +56,7 @@ A Rocket League-style garage for the POC drone **Santanero Uno** (P1, Quad 20").
 - About 35 prices are verified (estimate:false); the rest are agent estimates (many sites blocked scraping). Arrive Point size/price are not public. Risk precedents are unverified.
 - Flight time and range are scaled from the research-site model, so they're estimates.
 - Engineering time counts the longest task plus half of the rest (overlap assumed).
+
+## Tutorial (15 Dec 2026)
+- 16-step spotlight tutorial: steps in `src/garage/tour.js`, engine in `src/common/tour.js` (shared with the Dock Lab), injected by `build.py`. **?** button in the top-right bar; opens by itself on the first visit (localStorage `cascabel-garage-tour-seen`), never with `__TEST__` or `?notour`.
+- Covers frames, slots, Compare, sort/filter, tiles, ⓘ details, the Dock slot (incl. Dock Lab docks), HUD, timeline, tools, Update/Loadouts/Undo/Reset, Risks, Mission, Dock Lab. **When you add a feature, add or edit a step there.** It restores the tab and slot it changed.

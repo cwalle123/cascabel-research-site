@@ -33,3 +33,6 @@
 - Dock Lab UI restyled to the garage look; "Dock Lab" is a tab in the garage tab bar.
 - `clear.py` = prop/skid clearance checker for the 6 BEST docks (0 issues, min prop gap 6.3 cm). Cube family frames grew to ~2.0×1.7 m; W01 2.2×1.6 m, deck 0.68 m.
 - Garage Dock slot has 6 `dock_lab_*` options (viz `lab_box`), lean V1 costs in `src/garage/data/dock_lab_costs.json` (estimates, not yet supplier-verified): W01 €2.450, K01 €2.150, K18 €2.000, K16 €1.900, K13 €2.150, V01 €2.050 — also set as `cost` in those concepts.
+
+## Tutorial (15 Dec 2026)
+- 10-step tutorial: steps in `src/docks/tour.js`, engine `src/common/tour.js`, injected by `build.py`; **Tutorial** button in the header (just "?" under 440 px). First visit opens it once (localStorage `cascabel-docks-tour-seen`). Covers best list, info chips/dots, rating, More details, animation bar, all concepts + filters, Swipe & rate, back to the garage. Update the steps when the UI changes.

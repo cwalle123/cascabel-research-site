@@ -94,9 +94,10 @@ body.sw #bar{position:fixed;top:56px;left:8px;right:8px;margin:0;z-index:3}body.
 #swipe{bottom:8px;gap:8px;width:calc(100% - 16px)}#scard{padding:11px 13px}#scard h2{font-size:19px}#scard .tag{font-size:13px;margin:3px 0 6px;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
 #scard .poc2{display:none}.sb{width:62px;height:62px;font-size:24px}.sb.maybe{width:54px;height:54px}.sfoot{font-size:12px}
 #sdone{inset:56px 8px 8px;width:auto}}
+@media (max-width:440px){#tourBtn{padding:0 13px}#tourBtn .tl{display:none}#tourBtn::before{content:'?';font-size:17px}}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style></head><body>
-<header><a class="glass hback" href="../">← Drone garage</a><span class="logo"><i>C</i><b>Dock Lab</b></span><span class="sp"></span><nav class="mode glass"><button id="mBrowse" class="on">Browse</button><button id="mSwipe">Swipe &amp; rate</button></nav></header>
+<header><a class="glass hback" href="../">← Drone garage</a><span class="logo"><i>C</i><b>Dock Lab</b></span><span class="sp"></span><button class="glass hback" id="tourBtn" type="button" title="How the Dock Lab works" aria-label="Tutorial"><span class="tl">Tutorial</span></button><nav class="mode glass"><button id="mBrowse" class="on">Browse</button><button id="mSwipe">Swipe &amp; rate</button></nav></header>
 <main>
 <aside class="glass"><div class="flt"><button id="bestBtn" class="bestbtn" type="button">Show all explored options</button><div class="row" id="rounds"></div><div class="fl">Group</div><div class="row" id="fams"></div><div class="fl">Must be able to</div><div class="row" id="needs"></div><div class="fl">My rating</div><div class="row" id="rates"></div>
 <div class="row"><select id="sort" aria-label="Sort"><option value="auto">Most automated</option><option value="wild">Wildest</option><option value="cost">Cheapest</option><option value="turn">Fastest turnaround</option><option value="id">By ID</option></select>

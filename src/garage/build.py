@@ -116,7 +116,8 @@ snippet = '<script>const BUILD = ' + json.dumps(BUILD) + ';\n' + upjs.replace('<
 snippet = '<style>#upPanel{position:fixed;top:64px;right:12px;width:230px;padding:12px 14px;z-index:6;font:13px Inter,sans-serif}#upPanel h4{font:600 14px "Chakra Petch";margin:0 0 6px}#upPanel p{margin:0 0 8px}#upPanel .uf{color:var(--mut);font-size:11px;margin:8px 0 0}.upb{padding:7px 10px;border-radius:9px;background:var(--ac);color:#111;font:600 13px "Chakra Petch";margin:0 4px 4px 0}</style>' + snippet
 
 page = (H / 'app.html').read_text().replace('__DATA__', json.dumps(data, ensure_ascii=False).replace('</', '<\\/')).replace('__CODE__', code)
-page = page.replace('__HOME__', HOME).replace('__UPDATE__', snippet)
+tour = '<script>' + ((ROOT / 'src/common/tour.js').read_text() + '\n' + (H / 'tour.js').read_text()).replace('</', '<\\/') + '</script>'
+page = page.replace('__HOME__', HOME).replace('__UPDATE__', snippet + '\n' + tour)
 out = ROOT / 'garage'; out.mkdir(exist_ok=True); (out / 'index.html').write_text(page, encoding='utf-8')
 json.dump(VER, open(out / 'version.json', 'w', encoding='utf-8'), ensure_ascii=False, indent=1)
 print('wrote', out / 'index.html', len(page), 'bytes, version', VER['version'])

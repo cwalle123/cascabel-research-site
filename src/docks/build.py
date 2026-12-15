@@ -11,7 +11,8 @@ for f in sorted((H / 'concepts').glob('*.js')):
 parts.append((H / 'app.js').read_text())
 out = H / 'out'; out.mkdir(exist_ok=True)
 name = 'index.html' if not only else f'test_{only}.html'
-(out / name).write_text((H / 'app.html').read_text().replace('/*__CODE__*/', '\n'.join(parts)))
+tour = '<script>' + ((H.parent / 'common' / 'tour.js').read_text() + '\n' + (H / 'tour.js').read_text()).replace('</', '<\\/') + '</script>'
+(out / name).write_text((H / 'app.html').read_text().replace('/*__CODE__*/', '\n'.join(parts)).replace('</body></html>', tour + '</body></html>'))
 print('built', out / name)
 if site and not only:
     dest = H.parent.parent / 'garage' / 'docks'; dest.mkdir(parents=True, exist_ok=True)

@@ -51,6 +51,7 @@ header>*{pointer-events:auto}
   <div id="frames" class="glass"></div>
   <div class="hsp"></div>
   <div class="hb glass">
+    <button class="ib" id="tourBtn" type="button" title="Tutorial" aria-label="Tutorial"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M9.6 9.2a2.5 2.5 0 1 1 3.4 2.3c-.6.3-1 .8-1 1.5v.5"/><path d="M12 16.8v.2"/></svg></button>
     <button class="ib" id="upBtn" type="button" title="Check for updates" aria-expanded="false"><svg viewBox="0 0 24 24"><path d="M7 18a4 4 0 0 1-.6-7.96A6 6 0 0 1 18 9a4.5 4.5 0 0 1-.5 9"/><path d="M12 12v8"/><path d="m9 15 3-3 3 3"/></svg><b id="upDot" hidden style="min-width:9px;width:9px;height:9px;padding:0;background:var(--ac)"></b></button>
     <button class="ib" id="lo" title="Loadouts"><svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="4" rx="1"/><rect x="3" y="10" width="18" height="4" rx="1"/><rect x="3" y="16" width="18" height="4" rx="1"/></svg></button>
     <button class="ib" id="undo" title="Undo"><svg viewBox="0 0 24 24"><path d="M9 14 4 9l5-5"/><path d="M4 9h10a6 6 0 0 1 0 12h-3"/></svg></button>
@@ -1873,7 +1874,7 @@ setTab(initTab);
 addEventListener('hashchange', () => setTab((location.hash || '').slice(1) === 'risks' ? 'risks' : 'garage'));
 
 </script>
-<style>#upPanel{position:fixed;top:64px;right:12px;width:230px;padding:12px 14px;z-index:6;font:13px Inter,sans-serif}#upPanel h4{font:600 14px "Chakra Petch";margin:0 0 6px}#upPanel p{margin:0 0 8px}#upPanel .uf{color:var(--mut);font-size:11px;margin:8px 0 0}.upb{padding:7px 10px;border-radius:9px;background:var(--ac);color:#111;font:600 13px "Chakra Petch";margin:0 4px 4px 0}</style><script>const BUILD = {"version": "2026.12.14-0230-54cc9a", "built": "2026-12-14T02:30:30Z"};
+<style>#upPanel{position:fixed;top:64px;right:12px;width:230px;padding:12px 14px;z-index:6;font:13px Inter,sans-serif}#upPanel h4{font:600 14px "Chakra Petch";margin:0 0 6px}#upPanel p{margin:0 0 8px}#upPanel .uf{color:var(--mut);font-size:11px;margin:8px 0 0}.upb{padding:7px 10px;border-radius:9px;background:var(--ac);color:#111;font:600 13px "Chakra Petch";margin:0 4px 4px 0}</style><script>const BUILD = {"version": "2026.12.15-0024-177033", "built": "2026-12-15T00:24:54Z"};
 // Garage Update button: same behaviour as the other sections (reads the site-wide version.json, no-cache).
 (() => {
   const $ = id => document.getElementById(id), btn = $('upBtn'), panel = $('upPanel'), dot = $('upDot');
@@ -1911,6 +1912,128 @@ addEventListener('hashchange', () => setTab((location.hash || '').slice(1) === '
   document.addEventListener('keydown', e => { if (e.key === 'Escape') close(); });
   setTimeout(() => check(false), 1200);
   document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') check(false); });
+})();
+</script>
+<script>// Shared spotlight tutorial for the 3D sections (Drone garage, Dock Lab). Same idea as the Home and Build tutorials.
+// CTour({ key, steps:[{sel, h, p, pre}], start(), end() }) -> { open, close }. sel: CSS selector or list (first visible wins);
+// p may be a function. pre() runs before the step is shown (switch tab, open a panel). Missing target = centred card.
+window.CTour = function (cfg) {
+  if (!document.getElementById('ct-css')) {
+    const css = document.createElement('style'); css.id = 'ct-css';
+    css.textContent = `.ct-block{position:fixed;inset:0;z-index:1000}
+.ct-spot{position:fixed;z-index:1001;border-radius:12px;box-shadow:0 0 0 9999px rgba(4,7,16,.72),0 0 0 2px var(--ac,#ff8a1f),0 0 24px 2px rgba(255,138,31,.35);pointer-events:none;transition:top .25s,left .25s,width .25s,height .25s}
+.ct-spot.none{width:0!important;height:0!important;top:50%!important;left:50%!important;box-shadow:0 0 0 9999px rgba(4,7,16,.72)}
+.ct-card{position:fixed;z-index:1002;width:min(360px,calc(100vw - 24px));background:#0c1428f7;color:var(--ink,#eef2fc);border:1px solid rgba(255,138,31,.55);border-radius:14px;padding:15px 16px;display:flex;flex-direction:column;gap:9px;box-shadow:0 18px 50px rgba(0,0,0,.7);font:14px/1.45 Inter,system-ui,sans-serif;transition:top .25s,left .25s}
+.ct-card h3{margin:0;font:700 18px/1.2 'Chakra Petch',sans-serif}.ct-card p{margin:0;color:#c3cce2;font-size:13.5px;line-height:1.55}.ct-card p b{color:#fff}
+.ct-row{display:flex;align-items:center;justify-content:space-between;gap:8px}.ct-cnt{font:700 11px 'Chakra Petch',sans-serif;letter-spacing:.12em;color:var(--ac,#ff8a1f)}
+.ct-bar{height:3px;border-radius:2px;background:rgba(255,255,255,.1);overflow:hidden}.ct-bar i{display:block;height:100%;background:var(--ac,#ff8a1f);transition:width .25s}
+.ct-card button{font:600 13px 'Chakra Petch',sans-serif;color:inherit;cursor:pointer;border:1px solid rgba(120,150,220,.3);background:rgba(255,255,255,.06);border-radius:9px;padding:7px 13px;min-height:34px}
+.ct-card button:hover{border-color:#3fa9ff}.ct-card button:disabled{opacity:.35;cursor:default}.ct-card button.pri{background:var(--ac,#ff8a1f);border-color:var(--ac,#ff8a1f);color:#111}
+.ct-card button.skip{border:0;background:none;color:#94a0bd;padding:4px 2px;min-height:0;font:500 12px Inter,sans-serif}.ct-go{display:flex;gap:6px}.ct-hint{font-size:11.5px;color:#7f8aa6}
+@media (prefers-reduced-motion:reduce){.ct-spot,.ct-card{transition:none}}`;
+    document.head.appendChild(css);
+  }
+  const S = cfg.steps; let k = 0, els = null, tgt = null;
+  const vis = el => { if (!el) return false; const r = el.getBoundingClientRect(); return r.width > 2 && r.height > 2 && getComputedStyle(el).visibility !== 'hidden'; };
+  const find = sel => { for (const s of [].concat(sel || [])) { const el = [...document.querySelectorAll(s)].find(vis); if (el) return el; } return null; };
+  const place = () => {
+    if (!els) return; const c = els.card, vw = innerWidth, vh = innerHeight, cw = c.offsetWidth, ch = c.offsetHeight;
+    if (!tgt || !vis(tgt)) { els.spot.classList.add('none'); c.style.left = Math.max(8, (vw - cw) / 2) + 'px'; c.style.top = Math.max(8, (vh - ch) / 2) + 'px'; return; }
+    els.spot.classList.remove('none');
+    let r = tgt.getBoundingClientRect();
+    if (r.top < 0 || r.bottom > vh) { tgt.scrollIntoView({ block: r.height > vh * .6 ? 'start' : 'center', behavior: 'instant' }); r = tgt.getBoundingClientRect(); }
+    const pad = 5, top = Math.max(4, r.top - pad), left = Math.max(4, r.left - pad);
+    const w = Math.min(r.right + pad, vw - 4) - left, h = Math.min(r.bottom + pad, vh - 4) - top;
+    Object.assign(els.spot.style, { top: top + 'px', left: left + 'px', width: w + 'px', height: h + 'px' });
+    // card: right, left, below, above the highlight; else pinned to the bottom (or top) edge
+    const fits = (x, y) => x >= 8 && y >= 8 && x + cw <= vw - 8 && y + ch <= vh - 8;
+    const cy = Math.min(Math.max(8, top), vh - ch - 8), cx = Math.min(Math.max(8, left), vw - cw - 8);
+    const opts = [[left + w + 12, cy], [left - cw - 12, cy], [cx, top + h + 12], [cx, top - ch - 12]];
+    let p = opts.find(([x, y]) => fits(x, y));
+    if (!p) p = [Math.max(8, (vw - cw) / 2), top + h / 2 > vh / 2 ? 8 : vh - ch - 8];
+    c.style.left = p[0] + 'px'; c.style.top = p[1] + 'px';
+  };
+  const render = () => {
+    const s = S[k]; try { s.pre && s.pre(); } catch (e) { }
+    const c = els.card;
+    c.querySelector('.ct-cnt').textContent = `STEP ${k + 1} / ${S.length}`;
+    c.querySelector('.ct-bar i').style.width = ((k + 1) / S.length * 100) + '%';
+    c.querySelector('h3').textContent = typeof s.h === 'function' ? s.h() : s.h;
+    c.querySelector('p').innerHTML = typeof s.p === 'function' ? s.p() : s.p;
+    c.querySelector('[data-a=back]').disabled = k === 0;
+    c.querySelector('[data-a=next]').textContent = k === S.length - 1 ? 'Done' : 'Next';
+    tgt = null; place();
+    // let the page re-render after pre() before measuring
+    requestAnimationFrame(() => requestAnimationFrame(() => { tgt = find(s.sel); place(); setTimeout(place, 320); }));
+  };
+  const go = d => { k += d; if (k >= S.length) return close(); if (k < 0) k = 0; render(); };
+  const key = e => {
+    if (!els) return; const m = { Escape: close, ArrowRight: () => go(1), Enter: () => go(1), ArrowLeft: () => go(-1) }[e.key];
+    if (m || /^Arrow/.test(e.key)) { e.preventDefault(); e.stopImmediatePropagation(); m && m(); }
+  };
+  const onResize = () => place();
+  function close() {
+    if (!els) return; Object.values(els).forEach(e => e.remove()); els = null;
+    removeEventListener('resize', onResize); removeEventListener('keydown', key, true); removeEventListener('scroll', onResize, true);
+    try { cfg.end && cfg.end(); } catch (e) { }
+  }
+  function open() {
+    if (els) return; k = 0; try { localStorage.setItem(cfg.key, '1'); } catch (e) { }
+    try { cfg.start && cfg.start(); } catch (e) { }
+    const mk = c => Object.assign(document.createElement('div'), { className: c });
+    const block = mk('ct-block'), spot = mk('ct-spot none'), card = mk('ct-card');
+    card.setAttribute('role', 'dialog'); card.setAttribute('aria-label', 'Tutorial'); card.setAttribute('aria-live', 'polite');
+    card.innerHTML = `<div class="ct-row"><span class="ct-cnt"><\/span><button class="skip" data-a="skip" type="button">Skip tutorial<\/button><\/div><div class="ct-bar"><i><\/i><\/div><h3><\/h3><p><\/p>
+      <div class="ct-row"><span class="ct-hint">← → keys · Esc to close<\/span><span class="ct-go"><button data-a="back" type="button">Back<\/button><button class="pri" data-a="next" type="button">Next<\/button><\/span><\/div>`;
+    card.querySelector('[data-a=skip]').onclick = close;
+    card.querySelector('[data-a=back]').onclick = () => go(-1);
+    card.querySelector('[data-a=next]').onclick = () => go(1);
+    block.onclick = () => go(1);
+    document.body.append(block, spot, card); els = { block, spot, card };
+    addEventListener('resize', onResize); addEventListener('keydown', key, true); addEventListener('scroll', onResize, true);
+    render(); card.querySelector('[data-a=next]').focus({ preventScroll: true });
+  }
+  const btn = document.getElementById(cfg.btn || 'tourBtn'); if (btn) btn.addEventListener('click', open);
+  // first visit: open once the page is ready (not in tests, not with ?notour)
+  let seen = false; try { seen = localStorage.getItem(cfg.key) === '1'; } catch (e) { }
+  if (!seen && !window.__TEST__ && !/[?&]notour/.test(location.search)) {
+    const t0 = Date.now(), wait = () => { if ((cfg.ready ? cfg.ready() : true) || Date.now() - t0 > 20000) setTimeout(open, 700); else setTimeout(wait, 250); };
+    addEventListener('load', wait);
+  }
+  return { open, close };
+};
+
+// Drone garage tutorial (engine: src/common/tour.js)
+(() => {
+  const q = s => document.querySelector(s);
+  const tab = t => { const b = q(`.tab[data-tab="${t}"]`); if (b && !b.classList.contains('on')) b.click(); };
+  const slot = s => { const b = q(`.cat[data-slot="${s}"]`); if (b && !b.classList.contains('on')) b.click(); };
+  const shut = () => { const c = q('#card .x'); if (c && q('#card.open')) c.click(); q('#loadouts')?.classList.remove('open'); q('#report')?.classList.remove('open'); };
+  let was = { tab: 'garage', slot: null };
+  CTour({
+    key: 'cascabel-garage-tour-seen',
+    ready: () => !q('#loading') && window.__thumbsDone,
+    start() { was = { tab: q('#garage')?.dataset.tab || 'garage', slot: q('.cat.on')?.dataset.slot }; shut(); tab('garage'); },
+    end() { shut(); tab('garage'); if (was.slot) slot(was.slot); if (was.tab !== 'garage') tab(was.tab); },
+    steps: [
+      { sel: null, h: 'Welcome to the Drone garage', p: 'Build your own Cascabel delivery drone. Swap parts on the 3D drone and watch <b>cost, flight time, range and arrival date on Aruba<\/b> change live. Drag the 3D view to turn it, scroll or pinch to zoom.' },
+      { sel: '#frames', h: 'Pick a base drone', p: '<b>Santanero Uno<\/b> is the POC (quad 20″, cap €2,500). <b>P2<\/b> is the backup quad 18″, <b>H1<\/b> a mid hexa 17″ (cap €3,500) and <b>V1<\/b> the production hexa 16″ (cap €5,000).' },
+      { sel: '#cats', h: '15 part slots', p: 'Battery swap, battery, flight controller, camera, sensors, radio, payload, dock, autonomy, safety and more. An orange dot means you changed that slot from stock.' },
+      { sel: ['.sh', '#slotTitle'], h: 'Compare', p: 'The slot name with <b>Compare<\/b>: a short note on how the options in this slot differ and which one suits the POC or V1.' },
+      { sel: '#flt', h: 'Sort and filter', p: '<b>Best for this drone<\/b> sorts by fit score; you can also sort by price, weight, A–Z, fastest delivery or least engineering. <b>Filter<\/b> sets a max price and weight, the maker type, verified prices only, and POC or V1 fit.' },
+      { sel: '#items', h: 'Tap a tile to fit it', p: 'Each tile is a 3D render of a real part. The number is its fit score for this drone (0–100), the tick marks what is fitted. Tap to swap it onto the drone.' },
+      { sel: '#info', h: 'Part details', p: 'The fitted part and its cost change. Tap <b>ⓘ<\/b> for price, weight, lead time, specs, pros and cons, why it was picked and where to buy it.' },
+      { sel: '#items', pre: () => slot('dock'), h: 'Docks, including the Dock Lab', p: 'The Dock slot holds the landing docks, from a cardboard pad to a battery-swap station. The six <b>Dock Lab<\/b> favourites are here too, with lean V1 cost estimates.' },
+      { sel: '#hud', h: 'Live numbers', p: 'Cost against the budget cap, then <b>flight time<\/b> (min), <b>delivery radius<\/b> (km) and <b>days until ready on Aruba<\/b>. Tap it for take-off weight, thrust, a payload slider and warnings.' },
+      { sel: '#tl', h: 'Timeline', p: 'When this build is ready on Aruba. Each colour is a phase: order parts, assemble in NL, test-fly in NL, ship to Aruba; hover or tap the bar to see it.' },
+      { sel: '#tl .tools', h: 'Tools', p: '<b>Build report<\/b> (full parts list, timeline, pros and cons; a red number counts warnings), spin the props, hover, <b>Run dock<\/b> to play the fitted dock\'s animation, and reset the view.' },
+      { sel: 'header .hb', h: 'Your builds', p: '<b>Update<\/b> checks for a newer site version, <b>Loadouts<\/b> loads ready-made builds (marked pads, self-loading, safety max, V1 full autonomy), then <b>Undo<\/b> and <b>Back to stock<\/b>. Your build is saved in this browser.' },
+      { sel: '.pg.r', pre: () => tab('risks'), h: 'Risks', p: '46 risks as tiles with their score (likelihood × severity). Tap one to watch it play out in 3D on Aruba, then use the <b>equip<\/b> buttons to fit parts that lower it. <b>This build<\/b> scores the risks for your parts; the heat map shows where they sit.' },
+      { sel: '#mPanel', pre: () => tab('mission'), h: 'Mission', p: 'A full delivery: pharmacy → customer → back. Pick an autonomy level <b>L0–L4<\/b> to see what the drone does and what a person does, the staff minutes per delivery, and how the dock swaps or charges the battery.' },
+      { sel: 'a.tab[href*="docks"]', pre: () => tab('garage'), h: 'Dock Lab', p: 'Opens the Dock Lab: 85 animated 3D dock concepts for the V1, with the best six first. It has its own tutorial.' },
+      { sel: ['#tourBtn', '#homeBtn'], h: 'That\'s it', p: 'Reopen this tutorial any time with the <b>?<\/b> button. The house icon takes you back to the Cascabel home page.' },
+    ],
+  });
 })();
 </script>
 </body>
