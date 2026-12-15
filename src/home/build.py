@@ -108,12 +108,13 @@ page = f'''<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name
 <div class="hero"><div>
   <div class="kicker"><span class="step-no">00</span><span class="label">Home · Santanero Uno · 13 Dec 2026</span></div>
   <h1>Cascabel drone: from research to first flight</h1>
-  <p class="lede">Everything behind Cascabel's delivery drone for Aruba, Curaçao and Bonaire, in three sections: from island market data to a drone design, from a box of parts to a flying drone, and a 3D garage to try your own build.</p></div>
+  <p class="lede">Everything behind Cascabel's delivery drone for Aruba, Curaçao and Bonaire, in four sections: from island market data to a drone design, from a box of parts to a flying drone, a 3D garage to try your own build, and a simulator of real pharmacies and delivery missions.</p></div>
   <div class="callout"><b>Answer in one line.</b> The POC is <b>Santanero Uno</b> (Quad 20", 2.0 kg payload, ~28 min, 6.1 km radius, €2,485 landed). <b>Design research</b> explains why this drone; <b>Build &amp; manufacturing</b> explains how it gets built and tested; the <b>Drone garage</b> lets you try other parts.</div>
 </div>
 <section class="block"><div class="bh"><h2>Choose a section</h2><p>Each section has its own tabs and tutorial.</p></div>
 <div class="grid2">{cards}</div></section>
 <section class="block"><div class="bh"><h2>How they connect</h2><p>Design research ends with the POC pick; Build &amp; manufacturing picks up from there.</p></div>{chain_html}</section>
+<p class="sub side-research">Side research: <a href="{HOME}garage/docks/">Dock Lab</a> · 85 animated dock concepts, scoped for V1. The best six feed the garage's Dock slot.</p>
 <details class="more"><summary>Latest updates<span class="hint">{len(news)} changes · newest first</span></summary><div class="in">{news_html}<p class="sub">Full list: Update → What's new, here or in each section.</p></div></details>
 </div></main>
 <script>const BUILD = {json.dumps({"version": VER["version"], "built": VER["built"]})};

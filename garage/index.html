@@ -47,7 +47,7 @@ header>*{pointer-events:auto}
 <header>
   <a class="ib" href="https://cwalle123.github.io/cascabel-research-site/" id="homeBtn" title="Home"><svg viewBox="0 0 24 24"><path d="M3 11 12 4l9 7"/><path d="M5 10v10h14V10"/></svg></a>
   <a class="logo" href="https://cwalle123.github.io/cascabel-research-site/" style="color:inherit;text-decoration:none">Cascabel</a>
-  <nav class="tabs glass"><button class="tab on" data-tab="garage">Garage</button><button class="tab" data-tab="risks">Risks</button><button class="tab" data-tab="mission">Mission</button><a class="tab" href="./docks/" title="Dock Lab: explore landing dock concepts">Dock Lab</a><a class="tab" href="https://claude.ai/artifact/HWone3vzFGAEg7zq4XMX5Z" title="Simulator (private, team accounts only)">Simulator</a></nav>
+  <nav class="tabs glass"><button class="tab on" data-tab="garage">Garage</button><button class="tab" data-tab="risks">Risks</button><button class="tab" data-tab="mission">Mission</button></nav>
   <div id="frames" class="glass"></div>
   <div class="hsp"></div>
   <div class="hb glass">
@@ -2030,7 +2030,6 @@ window.CTour = function (cfg) {
       { sel: 'header .hb', h: 'Your builds', p: '<b>Update<\/b> checks for a newer site version, <b>Loadouts<\/b> loads ready-made builds (marked pads, self-loading, safety max, V1 full autonomy), then <b>Undo<\/b> and <b>Back to stock<\/b>. Your build is saved in this browser.' },
       { sel: '.pg.r', pre: () => tab('risks'), h: 'Risks', p: '46 risks as tiles with their score (likelihood × severity). Tap one to watch it play out in 3D on Aruba, then use the <b>equip<\/b> buttons to fit parts that lower it. <b>This build<\/b> scores the risks for your parts; the heat map shows where they sit.' },
       { sel: '#mPanel', pre: () => tab('mission'), h: 'Mission', p: 'A full delivery: pharmacy → customer → back. Pick an autonomy level <b>L0–L4<\/b> to see what the drone does and what a person does, the staff minutes per delivery, and how the dock swaps or charges the battery.' },
-      { sel: 'a.tab[href*="docks"]', pre: () => tab('garage'), h: 'Dock Lab', p: 'Opens the Dock Lab: 85 animated 3D dock concepts for the V1, with the best six first. It has its own tutorial.' },
       { sel: ['#tourBtn', '#homeBtn'], h: 'That\'s it', p: 'Reopen this tutorial any time with the <b>?<\/b> button. The house icon takes you back to the Cascabel home page.' },
     ],
   });
