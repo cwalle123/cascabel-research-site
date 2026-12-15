@@ -22,10 +22,10 @@ sections = [
      "Try your own build: cost, timeline, risks.",
      ["Swap any part in 3D", "Live cost and timeline", "Presets up to full autonomy"],
      [("15", "part slots"), ("3", "frames")]),
-    ("04", "https://claude.ai/artifact/HWone3vzFGAEg7zq4XMX5Z", "Simulator", "Stores + missions in 3D",
+    ("04", "https://github.com/cwalle123/cascabel-site-planner", "Site Planner", "Stores + missions in 3D",
      "Real pharmacies, dock spots, full delivery loop.",
      ["Spot finder: ground and roofs", "Drag and rotate drone + dock", "Animated delivery loop"],
-     [("16", "stores"), ("Private", "team only")]),
+     [("16", "stores"), ("Private", "GitHub access")]),
 ]
 cards = "".join(f'''<a class="card route" href="{path if path.startswith('http') else HOME+path}">
   <div class="row"><span class="step-no">{no}</span><span class="label">{route}</span></div>
@@ -49,7 +49,7 @@ WN = [
     {"d": "12 Dec 2026", "h": "23:50", "s": "Design research", "t": "Santanero Uno gets a live camera", "x": "OV5647 on the Pi, video over 4G; €2,485 landed.", "url": "design/#poc"},
     {"d": "12 Dec 2026", "h": "16:12", "s": "Design research", "t": "Alternatives tab", "x": "Semi- and fully autonomous POC variants.", "url": "design/#alternatives"},
 ]
-news = [("15 Dec", "https://claude.ai/artifact/HWone3vzFGAEg7zq4XMX5Z", "Simulator", "New private section: Aruba pharmacies in 3D, dock spots and full delivery missions"), ("14 Dec", "garage/", "Drone garage", "New section: build your own Santanero Uno in 3D, with cost, timeline and risks"), ("13 Dec", "build/", "Build &amp; manufacturing", "New section: build routes, suppliers, workshops, test ladder, with its own tutorial"),
+news = [("15 Dec", "https://github.com/cwalle123/cascabel-site-planner", "Site Planner", "New private section: Aruba pharmacies in 3D, dock spots and full delivery missions"), ("14 Dec", "garage/", "Drone garage", "New section: build your own Santanero Uno in 3D, with cost, timeline and risks"), ("13 Dec", "build/", "Build &amp; manufacturing", "New section: build routes, suppliers, workshops, test ladder, with its own tutorial"),
         ("13 Dec", "design/#poc", "Design research", "Camera moved ahead of the box; cheaper-parts check"),
         ("12 Dec", "design/#poc", "Design research", "Santanero Uno gets a live camera over 4G (€2,485 landed)"),
         ("12 Dec", "design/#alternatives", "Design research", "Alternatives tab: semi- and fully autonomous POC variants")]
@@ -110,13 +110,13 @@ page = f'''<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name
 <style>{CSS}{EXTRA}</style></head><body>
 <header class="nav"><div class="nav-in">
   <a class="brand" href="{HOME}">Cascabel · Home</a>
-  <div class="nav-tools"><span class="up-wrap"><button class="btn up-btn" id="upBtn" type="button" aria-expanded="false" aria-controls="upPanel" title="Check for a newer version of every section, and see what's new">Update<i class="up-dot" id="upDot" hidden></i></button><div class="up-panel" id="upPanel" role="dialog" aria-label="Site updates" hidden></div><div class="up-panel wn-panel" id="wnPanel" role="dialog" aria-label="Recent changes" hidden></div></span><button class="btn" id="tourBtn" type="button">Tutorial</button><a class="btn" href="{HOME}design/">Design research</a><a class="btn" href="{HOME}build/">Build &amp; manufacturing</a><a class="btn" href="{HOME}garage/">Drone garage</a><a class="btn" href="https://claude.ai/artifact/HWone3vzFGAEg7zq4XMX5Z">Simulator</a></div>
+  <div class="nav-tools"><span class="up-wrap"><button class="btn up-btn" id="upBtn" type="button" aria-expanded="false" aria-controls="upPanel" title="Check for a newer version of every section, and see what's new">Update<i class="up-dot" id="upDot" hidden></i></button><div class="up-panel" id="upPanel" role="dialog" aria-label="Site updates" hidden></div><div class="up-panel wn-panel" id="wnPanel" role="dialog" aria-label="Recent changes" hidden></div></span><button class="btn" id="tourBtn" type="button">Tutorial</button><a class="btn" href="{HOME}design/">Design research</a><a class="btn" href="{HOME}build/">Build &amp; manufacturing</a><a class="btn" href="{HOME}garage/">Drone garage</a><a class="btn" href="https://github.com/cwalle123/cascabel-site-planner">Site Planner</a></div>
 </div></header>
 <main><div class="page">
 <div class="hero"><div>
   <div class="kicker"><span class="step-no">00</span><span class="label">Home · Santanero Uno · 13 Dec 2026</span></div>
   <h1>Cascabel drone: from research to first flight</h1>
-  <p class="lede">Everything behind Cascabel's delivery drone for Aruba, Curaçao and Bonaire, in four sections: from island market data to a drone design, from a box of parts to a flying drone, a 3D garage to try your own build, and a simulator of real pharmacies and delivery missions.</p></div>
+  <p class="lede">Everything behind Cascabel's delivery drone for Aruba, Curaçao and Bonaire, in four sections: from island market data to a drone design, from a box of parts to a flying drone, a 3D garage to try your own build, and a site planner for real pharmacies and delivery missions.</p></div>
   <div class="callout"><b>Answer in one line.</b> The POC is <b>Santanero Uno</b> (Quad 20", 2.0 kg payload, ~28 min, 6.1 km radius, €2,485 landed). <b>Design research</b> explains why this drone; <b>Build &amp; manufacturing</b> explains how it gets built and tested; the <b>Drone garage</b> lets you try other parts.</div>
 </div>
 <section class="block"><div class="bh"><h2>Choose a section</h2><p>Each section has its own tabs and tutorial.</p></div>
