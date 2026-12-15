@@ -705,6 +705,71 @@ function buildGround(frame, sel, opt, LK = {}, drone = null) {
       return { dy: 0 };
     };
   }
+  else if (dv === 'lab_box') { // Dock Lab family: low plywood box / cube, self-clean deck, push-bar clamp, revolver drum, hatch + winch / chute / lockers / front door. Driven by looks.json dims_mm + flags.
+    const L = LK[sel.dock] || {}, FL = L.flags || {}, dm = L.dims_mm || [1500, 1500, 1500], y0 = .085;
+    const Hb = dm[2] / 1000, Ds = Math.max(1.5, 2 * (F.sq + .12)), Bx = Math.max(dm[0] / 1000, Ds), Bz = Math.max(dm[1] / 1000, Ds), cx = (Bx - Ds) / 2, xe = Bx - Ds / 2; // deck Ds x Ds around the drone (x = 0); body extends to +x
+    const wood = new THREE.MeshStandardMaterial({ color: L.color || '#e8e2d4', metalness: .1, roughness: .6 }), acc = new THREE.MeshStandardMaterial({ color: L.accent || '#0b3d91', metalness: .3, roughness: .45 });
+    const deckM = new THREE.MeshStandardMaterial({ color: 0x1b2230, metalness: .5, roughness: .4 }), foam = new THREE.MeshStandardMaterial({ color: 0xff8a1f, roughness: .9 });
+    const deckY = y0 + Hb; box(Bx, Hb, Bz, wood, [cx, y0 + Hb / 2, 0], DK);
+    for (const [px, pz] of [[-1, -1], [1, -1], [-1, 1], [1, 1]]) box(.05, Hb, .05, M.aluDark, [cx + px * Bx / 2, y0 + Hb / 2, pz * Bz / 2], DK); // extrusion corner posts
+    const ring = new THREE.Shape(); ring.moveTo(-Ds / 2, -Ds / 2); ring.lineTo(Ds / 2, -Ds / 2); ring.lineTo(Ds / 2, Ds / 2); ring.lineTo(-Ds / 2, Ds / 2);
+    const hole = new THREE.Path(); hole.moveTo(-.25, -.2); hole.lineTo(.25, -.2); hole.lineTo(.25, .2); hole.lineTo(-.25, .2); ring.holes.push(hole);
+    const dg = new THREE.ExtrudeGeometry(ring, { depth: .04, bevelEnabled: false }); dg.rotateX(-Math.PI / 2); mesh(dg, deckM, [0, deckY, 0], null, DK);
+    box(.5, .004, .4, M.black, [0, deckY + .006, 0], DK);
+    if (Bx > Ds + .1) box(Bx - Ds, .03, Bz, wood, [Ds / 2 + (Bx - Ds) / 2, deckY + .015, 0], DK); // service roof beside the deck
+    box(Ds + .02, .02, .03, acc, [0, deckY + .03, Ds / 2], DK); box(Ds + .02, .02, .03, acc, [0, deckY + .03, -Ds / 2], DK);
+    const leaves = [-1, 1].map(sx => box(.25, .015, .4, M.yellow, [sx * .125, deckY + .047, 0], DK)); const DT = deckY + .04;
+    // self-clean sweep bar + 4 push-bars
+    const sweep = box(.04, .03, Ds - .1, M.black, [Ds / 2 - .05, DT + .02, 0], DK);
+    const bars = FL.bars ? [[0, 1], [0, -1], [1, 0], [-1, 0]].map(([bx, bz]) => ({ bx, bz, m: box(bx ? .035 : .5, .035, bx ? .5 : .035, M.yellow, [0, DT + .02, 0], DK) })) : [];
+    // revolver drum behind the deck (6 packs) + pack-puller arm at pack height
+    let drum = null, post = null, arm = null; const DZ = -Bz / 2 - .2;
+    if (FL.drum) { const dh = Math.min(.55, Hb * .6), dyc = y0 + Hb * .5; const cs = new THREE.MeshStandardMaterial({ color: 0xcfe6f5, transparent: true, opacity: .3, roughness: .2, depthWrite: false });
+      mesh(new THREE.CylinderGeometry(.31, .31, dh + .05, 28), cs, [0, dyc, DZ], null, DK); cyl(.32, .32, .03, M.aluDark, [0, dyc - dh / 2 - .03, DZ], DK); cyl(.32, .32, .03, M.aluDark, [0, dyc + dh / 2 + .03, DZ], DK);
+      drum = grp(DK); drum.position.set(0, dyc, DZ); for (let i = 0; i < 6; i++) { const a = i * Math.PI / 3; cyl(.065, .065, dh * .85, new THREE.MeshStandardMaterial({ color: i === 0 ? 0x22ff66 : 0x2b4a8c, emissive: i === 0 ? 0x0a5a22 : 0, roughness: .5 }), [Math.cos(a) * .18, 0, Math.sin(a) * .18], drum); }
+      post = box(.05, 1, .05, M.alu, [0, 0, DZ], DK); arm = box(.04, .04, 1, M.accent, [0, 0, 0], DK); }
+    // parcel path: winch cable, padded chute, bin, lockers, front door + shelf
+    const cable = FL.winch ? box(.012, 1, .012, glowMat(0xffd54a, .95), [0, deckY, 0], DK) : null;
+    let door = null, pk = null; const lkDoors = [], lkLed = [];
+    if (FL.lockers) { const lh = Math.min(.7, Hb - .3), lb = y0 + .12; box(.36, lh, .72, wood, [xe + .18, lb + lh / 2, 0], DK); box(.36, .03, .74, acc, [xe + .18, lb + lh + .015, 0], DK);
+      for (let i = 0; i < 4; i++) { const cy = lb + lh * (i < 2 ? .75 : .25), cz = (i % 2 ? .17 : -.17); const dg2 = grp(DK); dg2.position.set(xe + .36 + .004, cy, cz - .15); box(.012, lh * .42, .3, i === 0 ? acc : M.aluDark, [0, 0, .15], dg2); lkDoors.push(dg2); lkLed.push(box(.012, .03, .03, glowMat(0x223022), [xe + .366, cy + lh * .17, cz + .1], DK)); } }
+    if (FL.chute) { if (FL.lockers) { const lt = y0 + .12 + Math.min(.7, Hb - .3); mesh(new THREE.BoxGeometry(.5, .04, .55), foam, [xe + .08, lt + .12, 0], [0, 0, -.35], DK); }
+      else { mesh(new THREE.BoxGeometry(.5, .04, .6), foam, [0, y0 + Hb * .45, Bz / 2 + .26], [.42, 0, 0], DK); box(.55, .3, .4, acc, [0, y0 + .3, Bz / 2 + .5], DK); box(.5, .02, .35, M.black, [0, y0 + .46, Bz / 2 + .5], DK); } }
+    if (FL.door) { const dyc = y0 + Hb * .45; door = grp(DK); door.position.set(0, dyc + .17, Bz / 2 + .008); box(.55, .34, .014, acc, [0, -.17, 0], door); box(.55, .02, .4, M.aluDark, [0, dyc - .2, Bz / 2 + .2], DK); }
+    if (FL.door || (FL.chute && !FL.lockers)) pk = box(.4, .25, .3, M.cardboard, [0, deckY - .3, 0], DK);
+    if (FL.shuttle) { box(.04, .03, 1.1, M.alu, [-.2, y0 + Hb * .3, Bz / 2 - .3], DK); box(.04, .03, 1.1, M.alu, [.2, y0 + Hb * .3, Bz / 2 - .3], DK); }
+    const led = box(.2, .02, .01, glowMat(0x223022), [cx + Bx / 2 - .3, y0 + Hb - .06, Bz / 2 + .01], DK);
+    h = Hb + .04;
+    DK.userData.anim = (u, t, drone, base) => {
+      const P = drone.userData.slots.payload, BT = drone.userData.slots.battery, SW = drone.userData.slots.battery_swap;
+      const g0 = Math.min(base + partY(drone, 'battery').max + .035, base + F.pMin - .05), py = P ? partY(drone, 'payload') : { min: 0, max: .1 };
+      const setArm = (tz, vis) => { if (!arm) return; arm.visible = vis; const pb = y0 + Hb * .5; post.scale.y = Math.max(.01, g0 + .03 - pb); post.position.set(0, pb + post.scale.y / 2, DZ); const Lz = Math.max(.02, tz - DZ); arm.scale.z = Lz; arm.position.set(0, g0, DZ + Lz / 2); };
+      const hold = (gz) => [BT, SW].forEach(g => g && g.position.set(0, 0, gz));
+      const rest = () => { leaves.forEach((l, i) => l.position.x = (i ? 1 : -1) * .125); bars.forEach(b => b.m.position.set(b.bx * .55, DT + .02, b.bz * .55)); if (door) door.rotation.x = 0; lkDoors.forEach(d => d.rotation.y = 0); lkLed.forEach(l => l.material.color.setHex(0x223022)); if (cable) cable.visible = false; if (pk) pk.visible = false; if (drum) drum.rotation.y = 0; setArm(DZ, false); hold(0); [BT, SW].forEach(g => g && (g.visible = true)); if (P) { P.position.set(0, 0, 0); P.scale.setScalar(1); } sweep.position.x = Ds / 2 - .05; sweep.visible = true; led.material.color.setHex(0x223022); };
+      if (u == null) { rest(); return { dy: 0 }; }
+      const dy = .55 * (1 - seg(u, .12, .24)) + (u > .5 ? .55 * seg(u, .82, 1) : 0);
+      sweep.position.x = u < .12 ? lerp(Ds / 2 - .05, -Ds / 2 + .05, seg(u, .01, .1)) : lerp(-Ds / 2 + .05, Ds / 2 - .05, seg(u, .12, .16)); sweep.visible = u < .17;
+      const cl = seg(u, .24, .3) * (1 - seg(u, .72, .78)); bars.forEach(b => { const g = lerp(.55, .2, cl); b.m.position.set(b.bx * g, DT + .02, b.bz * g); });
+      const open = seg(u, .3, .34) * (1 - seg(u, .66, .7)); leaves.forEach((l, i) => l.position.x = (i ? 1 : -1) * (.125 + .26 * open));
+      // parcel down through the hatch, delivered, new parcel up
+      const top = base + py.min, floor = deckY - .45, dn = seg(u, .34, .44), up = seg(u, .56, .66);
+      if (P) { P.position.set(0, -(top - floor) * dn * (1 - up), 0); P.scale.setScalar(u > .44 && u < .56 ? .01 : 1); }
+      if (cable) { const cy = base + py.max + (P ? P.position.y : 0), a = deckY + .04; cable.visible = u > .32 && u < .44; cable.scale.y = Math.max(.01, cy - a); cable.position.y = a + cable.scale.y / 2; }
+      const dOpen = seg(u, .46, .52) * (1 - seg(u, .6, .66)); if (door) door.rotation.x = -1.45 * dOpen;
+      if (pk) { pk.visible = u > .46 && u < .62; const k = seg(u, .46, .56); if (FL.door) pk.position.set(0, y0 + Hb * .45 - .05, lerp(Bz / 2 - .3, Bz / 2 + .2, k)); else pk.position.set(0, lerp(y0 + Hb * .42, y0 + .5, k), lerp(Bz / 2 + .05, Bz / 2 + .5, k)); }
+      const lo = seg(u, .46, .52) * (1 - seg(u, .6, .64)); lkDoors.forEach((d, i) => d.rotation.y = i === 0 ? -1.6 * lo : 0); lkLed.forEach((l, i) => l.material.color.setHex(i === 0 && u > .44 && u < .66 ? (Math.sin(t * 9) > 0 ? 0x22ff66 : 0x113a22) : 0x223022));
+      // battery swap: arm pulls the pack out to the drum, drum turns a sixth, fresh pack comes back
+      if (drum) { let tz = DZ, hz = 0, vis = false;
+        if (u >= .32 && u < .38) { vis = true; tz = lerp(DZ, 0, seg(u, .32, .38)); }
+        else if (u >= .38 && u < .45) { vis = true; tz = hz = lerp(0, DZ, seg(u, .38, .45)); }
+        else if (u >= .45 && u < .55) { vis = true; tz = hz = DZ; }
+        else if (u >= .55 && u < .62) { vis = true; tz = hz = lerp(DZ, 0, seg(u, .55, .62)); }
+        else if (u >= .62 && u < .68) { vis = true; tz = lerp(0, DZ, seg(u, .62, .68)); }
+        drum.rotation.y = -Math.PI / 3 * seg(u, .45, .55); setArm(tz, vis); hold(hz); const inDock = u >= .45 && u < .55; [BT, SW].forEach(g => g && (g.visible = !inDock)); }
+      led.material.color.setHex(u > .3 && u < .72 ? (Math.sin(t * 6) > 0 ? 0x3fa9ff : 0x16324a) : u >= .72 && u < .82 ? 0x22ff66 : 0x223022);
+      return { dy, spin: u < .26 || u > .78 };
+    };
+  }
   else if (dv === 'tower' || dv === 'drop_box' || dv === 'lander_box') {
     const L = LK[sel.dock] || {}; const dm = L.dims_mm || [1000, 1000, 1200]; const gH = (frame.geometry.landing_gear_height_mm || 340) / 1000;
     const white = new THREE.MeshStandardMaterial({ color: L.color || '#f2f2f2', metalness: .2, roughness: .5 }), acc = new THREE.MeshStandardMaterial({ color: L.accent || '#1f6feb', metalness: .3, roughness: .45 });

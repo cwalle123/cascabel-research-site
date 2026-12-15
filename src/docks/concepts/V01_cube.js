@@ -1,36 +1,36 @@
-// V01 - "V1 Cube": a 1.5 m cube dock. Self-cleaning deck (G02) + push-bars (A02) on top, revolver drum (B01/E01) beside the drone
+// V01 - "V1 Cube": a 2.0 x 1.7 m, 1.5 m tall cage dock. Self-cleaning deck (G02) + push-bars (A02) on top, revolver drum (B01/E01) beside the drone
 // under the prop plane, two-box exchange shuttle (C06/E08) in the bay below, customer door on the front face.
 DL.add({
   id: 'V01', fam: 'V', round: 3, from: ['E08', 'B01', 'C06', 'A02', 'G02'], name: 'V1 Cube',
-  tag: 'A 1.5 m cube: the deck cleans itself, push-bars clamp the drone, a six-pack revolver drum swaps the battery and a two-box shuttle swaps the parcel.',
-  func: ['land', 'center', 'lock', 'charge', 'battery', 'package', 'multi', 'shelter', 'weather'], auto: 5, wild: 4, cost: 62000, turn: 45,
-  foot: [1.5, 1.5], h: 1.5, person: [-1.4, -.7],
+  tag: 'A 2.0 x 1.7 m cage, 1.5 m tall: the deck cleans itself, push-bars clamp the drone, a six-pack revolver drum swaps the battery and a two-box shuttle swaps the parcel.',
+  func: ['land', 'center', 'lock', 'charge', 'battery', 'package', 'multi', 'shelter', 'weather'], auto: 5, wild: 4, cost: 2050, turn: 45,
+  foot: [2.0, 1.7], h: 1.5, person: [-1.75, -.6],
   poc: 'Plywood cube with a hand-pulled push broom, four wooden bars on two threaded rods, a hand-spun printed drum and a person swapping boxes from the front door.',
-  pros: ['Smallest footprint of any finalist: 2.25 square metres', 'Sand is swept off and the contacts blown clean before every landing', 'Five charged packs ready; customer sees and opens the box at street level'],
-  cons: ['Props clear the frame and the drum by only a few centimetres', 'Brush, air-knife, bars and drum are four mechanisms to keep running', 'Only five spare packs before a refill'],
-  hero: .72, cam: [3.6, 2.7, 4.4], look: [0, 1.0, 0],
+  pros: ['Compact tall cage: 3.4 square metres, the drum and the frame stay clear of the props', 'Sand is swept off and the contacts blown clean before every landing', 'Five charged packs ready; customer sees and opens the box at street level'],
+  cons: ['Props pass the frame and the drum with only about 5 to 10 cm to spare, so landing needs good GPS', 'Brush, air-knife, bars and drum are four mechanisms to keep running', 'Only five spare packs before a refill'],
+  hero: .72, cam: [4.3, 3.0, 5.4], look: [0, 1.0, 0],
   build(ctx) {
     const { world, drone: d } = ctx, V = K.V1, M = K.M;
-    const x0 = -.05, DY = .62, CY = DY + V.cas.y, deck = [x0, DY, 0], P0 = { x: .12, z: -.12, ry: .1 }, deckOff = [x0 + P0.x, DY, P0.z];
+    const HX = 1.0, HZ = .85, x0 = -.25, DY = .62, CY = DY + V.cas.y, deck = [x0, DY, 0], P0 = { x: .06, z: -.04, ry: .06 }, deckOff = [x0 + P0.x, DY, P0.z];
     const CARY = DY - .5, lowY = CARY + .09, upY = DY + .04, P = .44, boxY = y => y + .135;
     const g = K.group(world), spare = K.cassette(world), nb = K.parcel(world, [0, 0, 0], M.cardboard);
     const span = (m, a, b) => { m.scale.x = Math.max(.002, Math.abs(b - a)); m.position.x = (a + b) / 2; };
     const hold = () => K.dronePose(d, deck, 0, 0);
     const sandM = K.mat(0xd9bf7a, { roughness: 1 }), airM = K.mat(0xffffff, { transparent: true, opacity: .4, depthWrite: false });
     // ---- cube frame, floor, glass walls ----
-    K.box(1.5, .05, 1.5, M.concrete, g, [0, .025, 0]);
-    [-1, 1].forEach(sx => [-1, 1].forEach(sz => { K.box(.05, 1.5, .05, M.dark, g, [sx * .725, .75, sz * .725]); K.sphere(.016, M.ledB, g, [sx * .725, 1.5, sz * .725], 8); }));
-    [-1, 1].forEach(s => { K.box(1.5, .05, .05, M.accent, g, [0, 1.475, s * .725]); K.box(.05, .05, 1.4, M.accent, g, [s * .725, 1.475, 0]); K.box(1.4, .03, .03, M.dark, g, [0, DY + .2, s * .725]); });
-    [-1, 1].forEach(s => K.box(.01, DY - .06, 1.4, M.glass, g, [s * .745, DY / 2, 0])); K.box(1.4, DY - .06, .01, M.glass, g, [0, DY / 2, -.745]);
-    K.box(.945, DY - .06, .01, M.glass, g, [.2525, DY / 2, .745]);
+    K.box(2 * HX, .05, 2 * HZ, M.concrete, g, [0, .025, 0]);
+    [-1, 1].forEach(sx => [-1, 1].forEach(sz => { K.box(.05, 1.5, .05, M.dark, g, [sx * (HX - .025), .75, sz * (HZ - .025)]); K.sphere(.016, M.ledB, g, [sx * (HX - .025), 1.5, sz * (HZ - .025)], 8); }));
+    [-1, 1].forEach(s => { K.box(2 * HX, .05, .05, M.accent, g, [0, 1.475, s * (HZ - .025)]); K.box(.05, .05, 2 * HZ - .1, M.accent, g, [s * (HX - .025), 1.475, 0]); K.box(2 * HX - .1, .03, .03, M.dark, g, [0, DY + .2, s * (HZ - .025)]); });
+    [-1, 1].forEach(s => K.box(.01, DY - .06, 2 * HZ - .1, M.glass, g, [s * (HX - .005), DY / 2, 0])); K.box(2 * HX - .1, DY - .06, .01, M.glass, g, [0, DY / 2, -(HZ - .005)]);
+    { const xl = x0 - P + .02 + .25, xr = HX - .025; K.box(xr - xl, DY - .06, .01, M.glass, g, [(xl + xr) / 2, DY / 2, HZ - .005]); }
     // ---- deck with hatch hole under the drone ----
-    const t = .06, hx = .24, hz = .18;
-    [-1, 1].forEach(s => K.box(1.5, t, .75 - hz, M.alu, g, [0, DY - t / 2, s * (hz + .75) / 2]));
-    K.box(.75 + x0 - hx, t, 2 * hz, M.alu, g, [(-.75 + x0 - hx) / 2, DY - t / 2, 0]); K.box(.75 - x0 - hx, t, 2 * hz, M.alu, g, [(.75 + x0 + hx) / 2, DY - t / 2, 0]);
-    K.marker(.26, g, [-.52, DY, .45]);
+    const t = .06, hx = .24, hz = .17;
+    [-1, 1].forEach(s => K.box(2 * HX, t, HZ - hz, M.alu, g, [0, DY - t / 2, s * (hz + HZ) / 2]));
+    K.box(HX + x0 - hx, t, 2 * hz, M.alu, g, [(-HX + x0 - hx) / 2, DY - t / 2, 0]); K.box(HX - x0 - hx, t, 2 * hz, M.alu, g, [(HX + x0 + hx) / 2, DY - t / 2, 0]);
+    K.marker(.26, g, [-HX + .2, DY, HZ - .3]);
     // ---- push-bars (A02): two long bars on z, four short bars on x ----
     const mkBar = (len, w, par, pos) => { const b = K.group(par, pos); K.box(len, .05, w, M.accent, b, [0, .025, 0]); K.box(len, .01, w + .005, M.rubber, b, [0, .008, 0]); b.userData.led = K.sphere(.013, M.ledO.clone(), b, [len / 2 - .05, .056, 0], 8); return b; };
-    const zb = [1, -1].map(s => { const b = mkBar(.9, .03, g, [x0, DY, s * .675]); K.box(.6, .02, .008, M.yellow, b, [0, .03, -s * .02]); K.box(.62, .02, .025, M.steel, b, [0, .095, -s * .02]); return b; });
+    const zb = [1, -1].map(s => { const b = mkBar(.9, .03, g, [x0, DY, s * .675]); K.box(.6, .02, .008, M.yellow, b, [0, .03, -s * .0115]); K.box(.62, .02, .025, M.steel, b, [0, .095, -s * .0115]); return b; });
     const xb = [[1, 1], [1, -1], [-1, 1], [-1, -1]].map(([sx, sz]) => { const b = mkBar(.06, .06, g, [x0 + sx * .57, DY, sz * .27]); b.rotation.y = 0; return { sx, sz, b }; });
     xb.forEach(o => { o.b.children[0].scale.x = 1; });
     const place = c => {
@@ -40,14 +40,14 @@ DL.add({
     };
     const ledAll = k => zb.concat(xb.map(o => o.b)).forEach(b => b.userData.led.material.emissive.setHex(k ? 0x2fff8a : 0xff7a1a));
     // ---- self-cleaning deck (G02): brush roller on z-rails, gutter, air-knives on the long bars ----
-    K.box(1.0, .008, .07, M.dark, g, [-.19, DY + .004, -.585]);
-    [-.69, .31].forEach(x => K.box(.02, .012, 1.2, M.steel, g, [x, DY + .006, 0]));
+    const XC = x0 - .14; K.box(1.2, .008, .07, M.dark, g, [XC, DY + .004, -.585]);
+    [XC - .6, XC + .6].forEach(x => K.box(.02, .012, 1.2, M.steel, g, [x, DY + .006, 0]));
     const sw = K.group(world), roll = K.group(sw, [0, DY + .055, 0]);
-    K.cyl(.035, .035, 1.0, M.dark, roll, [-.19, 0, 0], [0, 0, Math.PI / 2]);
-    for (let i = 0; i < 10; i++) { const a = i * Math.PI / 5; K.box(1.0, .05, .012, M.yellow, roll, [-.19, Math.sin(a) * .055, Math.cos(a) * .055], [Math.PI / 2 - a, 0, 0]); }
-    [-.69, .31].forEach(x => K.box(.04, .12, .05, M.dark, sw, [x, DY + .06, 0]));
+    K.cyl(.035, .035, 1.2, M.dark, roll, [XC, 0, 0], [0, 0, Math.PI / 2]);
+    for (let i = 0; i < 10; i++) { const a = i * Math.PI / 5; K.box(1.2, .05, .012, M.yellow, roll, [XC, Math.sin(a) * .055, Math.cos(a) * .055], [Math.PI / 2 - a, 0, 0]); }
+    [XC - .6, XC + .6].forEach(x => K.box(.04, .12, .05, M.dark, sw, [x, DY + .06, 0]));
     let sd = 7; const rnd = () => (sd = (sd * 16807) % 2147483647) / 2147483647;
-    const grains = []; for (let i = 0; i < 90; i++) grains.push({ m: K.box(.035, .01, .03, sandM, world, [0, 0, 0]), x: -.62 + rnd() * .88, z: -.46 + rnd() * .9, r: rnd() * 3 });
+    const grains = []; for (let i = 0; i < 90; i++) grains.push({ m: K.box(.035, .01, .03, sandM, world, [0, 0, 0]), x: XC - .43 + rnd() * .88, z: -.46 + rnd() * .9, r: rnd() * 3 });
     const sweep = v => {
       const out = K.seg(v, 0, .5), back = K.seg(v, .5, 1), sz = v < .5 ? K.lerp(.55, -.5, out) : K.lerp(-.5, .55, back), m = v < .5 ? sz : -.5;
       sw.position.z = sz; roll.rotation.x = sz * 20;
@@ -65,22 +65,22 @@ DL.add({
       dust.forEach((q, i) => { q.m.position.set(x0 + q.x + (i % 2 ? 1 : -1) * .5 * b, DY + .045 + .12 * Math.sin(b * Math.PI), q.s * (.66 - .1 * b)); q.m.visible = on && b < .97; });
     };
     // ---- shuttle (C06): hatch doors, two lift cradles on a sliding carriage ----
-    const dl = K.box(.48, .02, .18, M.steel, g, [x0, DY - .09, -.09]), dr = K.box(.48, .02, .18, M.steel, g, [x0, DY - .09, .09]);
-    const hatch = o => { dl.position.z = -.09 - .2 * o; dr.position.z = .09 + .2 * o; };
-    [-1, 1].forEach(s => K.rod([-.72, CARY - .045, s * .34], [.72, CARY - .045, s * .34], .012, M.steel, g));
+    const dl = K.box(.48, .02, .17, M.steel, g, [x0, DY - .09, -.085]), dr = K.box(.48, .02, .17, M.steel, g, [x0, DY - .09, .085]);
+    const hatch = o => { dl.position.z = -.085 - .2 * o; dr.position.z = .085 + .2 * o; };
+    [-1, 1].forEach(s => K.rod([-HX + .03, CARY - .045, s * .34], [HX - .03, CARY - .045, s * .34], .012, M.steel, g));
     const carr = K.group(g, [x0, CARY, 0]); K.box(P + .46, .04, .46, M.accent, carr, [P / 2, 0, 0]);
-    const mkCr = x => { const pl = K.box(.46, .02, .36, M.accent, carr, [x, 0, 0]); const pole = K.box(.05, 1, .05, M.steel, carr, [x, 0, 0]); return y => { pl.position.y = y - CARY - .01; pole.scale.y = Math.max(.01, y - CARY - .03); pole.position.y = (y - CARY + .02) / 2; }; };
+    const mkCr = x => { const pl = K.box(.44, .02, .32, M.accent, carr, [x, 0, 0]); const pole = K.box(.05, 1, .05, M.steel, carr, [x, 0, 0]); return y => { pl.position.y = y - CARY - .01; pole.scale.y = Math.max(.01, y - CARY - .03); pole.position.y = (y - CARY + .02) / 2; }; };
     const crA = mkCr(0), crB = mkCr(P); let cx = 0; const car = v => { cx = v; carr.position.x = x0 + v; };
     const mats = k => { d.box.children[0].material = k ? M.cardboard : M.white; nb.children[0].material = k ? M.white : M.cardboard; };
     // ---- front face: customer door, status screen ----
-    const fd = K.group(g, [x0 - P * 1 + .02, .1, .756]);
+    const fd = K.group(g, [x0 - P * 1 + .02, .1, HZ + .006]);
     K.box(.5, .04, .02, M.accent, fd, [0, .02, 0]); K.box(.5, .04, .02, M.accent, fd, [0, .44, 0]);
     [-1, 1].forEach(s => K.box(.04, .46, .02, M.accent, fd, [s * .23, .23, 0])); K.box(.42, .38, .006, M.glass, fd, [0, .23, 0]); K.box(.16, .03, .03, M.dark, fd, [0, .37, .02]);
-    const scr = K.screen(.3, .16, g, [.3, .3, .756], undefined, K.M.ledO.clone()), scrF = scr.children[1];
-    K.chargeBar(g, [.3, .17, .756], [0, 0, 0], .3).set(.9);
+    const scr = K.screen(.3, .16, g, [.3, .3, HZ + .006], undefined, K.M.ledO.clone()), scrF = scr.children[1];
+    K.chargeBar(g, [.3, .17, HZ + .006], [0, 0, 0], .3).set(.9);
     const stat = ok => scrF.material.emissive.setHex(ok ? 0x2fff8a : 0xff7a1a);
     // ---- revolver drum (B01/E01): axis along x, active chamber on top at pack height, all below the prop plane ----
-    const R = .15, DX = .5, Dr = DX - x0, AY = CY - R, drum = K.group(g, [DX, AY, 0]), hs = DX + .15;
+    const R = .15, DX = .6, Dr = DX - x0, AY = CY - R, drum = K.group(g, [DX, AY, 0]), hs = DX + .15;
     K.cyl(.045, .045, .26, M.accent, drum, [0, 0, 0], [0, 0, Math.PI / 2]);
     [-.115, .115].forEach(x => K.torus(.215, .012, M.steel, drum, [x, 0, 0], [0, Math.PI / 2, 0]));
     K.cyl(.215, .215, .008, M.glass, drum, [.125, 0, 0], [0, 0, Math.PI / 2]);

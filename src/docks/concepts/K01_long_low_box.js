@@ -2,18 +2,18 @@
 DL.add({
   id: 'K01', fam: 'K', round: 4, from: ['V01', 'A02', 'G02', 'B01', 'C06'], name: "Long Low Box",
   tag: "V01 stretched into a 2.2 x 1.3 m box that is only 1.0 m high, with a long parcel bay that holds a second waiting parcel.",
-  func: ['land', 'center', 'lock', 'charge', 'battery', 'package', 'multi', 'shelter', 'weather'], auto: 5, wild: 3, cost: 66000, turn: 50,
+  func: ['land', 'center', 'lock', 'charge', 'battery', 'package', 'multi', 'shelter', 'weather'], auto: 5, wild: 3, cost: 2150, turn: 50,
   foot: [2.2, 1.3], h: 1.0, person: [-1.75, -0.5],
   poc: "Long plywood box with a hand-pulled broom, four wooden bars, a hand-spun printed drum and a person swapping boxes through the front window.",
   pros: ["Low and calm: only 1.0 m high, easy to carry in and hide on a roof", "Long bay keeps a second parcel waiting beside the swap", "Revolver sits at the far end, well away from the landing area"],
   cons: ["Twice the footprint of the cube: 2.9 square metres", "Hook rod pulls the pack almost a metre, so the swap is slower", "Longer rails and carriage to keep straight and clean"],
-  hero: .72, cam: [4.2, 2.4, 4.6], look: [-0.1, 0.65, 0],
+  hero: .72, cam: [4.4, 2.5, 4.8], look: [-0.1, 0.65, 0],
   build(ctx) {
     const { world, drone: d } = ctx, V = K.V1, M = K.M;
     // ---- variant parameters ----
     const HX = 1.1, HZ = .65, HT = 1.0, FR = 'ends', GL = 1, UP = 0, LID = 0, UD = 0, NCH = 6, SKEL = FR === 'skel', Q2 = 1;
-    const P = .44, CW = .46, x0 = -.35, DY = .62, CARY = DY - .5, DX = .55, HO = .225, DW = .5, DOORX = x0 - P + .02, SCRX = .3;
-    const BZ = .6, BX0 = .57, P0 = { x: .12, z: -.12, ry: .1 }, RL = 1.0, RZ = 1.2, GZ = -.585, DURF = 1;
+    const P = .44, CW = .44, x0 = -.35, DY = .62, CARY = DY - .5, DX = .6, HO = .225, DW = .5, DOORX = x0 - P + .02, SCRX = .3;
+    const BZ = .6, BX0 = .57, P0 = { x: .06, z: -.04, ry: .06 }, RL = 1.2, RZ = 1.2, GZ = -.585, DURF = 1;
     const CY = DY + V.cas.y, deck = [x0, DY, 0], deckOff = [x0 + P0.x, DY, P0.z], FZ = HZ + .006, XC = x0 - .14;
     const lowY = CARY + .09, upY = DY + .04, boxY = y => y + .135;
     const g = K.group(world), spare = K.cassette(world), nb = K.parcel(world, [0, 0, 0], M.cardboard);
@@ -47,7 +47,7 @@ DL.add({
       [-1, 1].forEach(s => K.box(.01, uh, 2 * HZ - .1, M.glass, g, [s * (HX - .005), uy, 0])); [-1, 1].forEach(s => K.box(2 * HX - .1, uh, .01, M.glass, g, [0, uy, s * (HZ - .005)]));
     }
     // ---- deck with hatch hole under the drone (and a pack slot when the drum is under the deck) ----
-    const t = .06, hx = .24, hz = .18;
+    const t = .06, hx = .24, hz = .17;
     [-1, 1].forEach(s => K.box(2 * HX, t, HZ - hz, M.alu, g, [0, DY - t / 2, s * (hz + HZ) / 2]));
     const seg3 = (a, b, zh) => { if (b - a > .001) K.box(b - a, t, 2 * zh, M.alu, g, [(a + b) / 2, DY - t / 2, 0]); };
     seg3(-HX, x0 - hx, hz);
@@ -56,7 +56,7 @@ DL.add({
     K.marker(.26, g, [-HX + .2, DY, HZ - .3]);
     // ---- push-bars (A02) ----
     const mkBar = (len, w, par, pos) => { const b = K.group(par, pos); K.box(len, .05, w, M.accent, b, [0, .025, 0]); K.box(len, .01, w + .005, M.rubber, b, [0, .008, 0]); b.userData.led = K.sphere(.013, M.ledO.clone(), b, [len / 2 - .05, .056, 0], 8); return b; };
-    const zb = [1, -1].map(s => { const b = mkBar(.9, .03, g, [x0, DY, s * BZ]); K.box(.6, .02, .008, M.yellow, b, [0, .03, -s * .02]); K.box(.62, .02, .025, M.steel, b, [0, .095, -s * .02]); return b; });
+    const zb = [1, -1].map(s => { const b = mkBar(.9, .03, g, [x0, DY, s * BZ]); K.box(.6, .02, .008, M.yellow, b, [0, .03, -s * .0115]); K.box(.62, .02, .025, M.steel, b, [0, .095, -s * .0115]); return b; });
     const xb = [[1, 1], [1, -1], [-1, 1], [-1, -1]].map(([sx, sz]) => { const b = mkBar(.06, .06, g, [x0 + sx * BX0, DY, sz * .27]); b.rotation.y = 0; return { sx, sz, b }; });
     xb.forEach(o => { o.b.children[0].scale.x = 1; });
     const place = c => {
@@ -98,14 +98,14 @@ DL.add({
       lidSet = o => lp.forEach((p, i) => { p.position.x = (i ? 1 : -1) * (.385 + .9 * o); });
     }
     // ---- shuttle (C06): hatch doors, two lift cradles on a sliding carriage ----
-    const dl = K.box(.48, .02, .18, M.steel, g, [x0, DY - .09, -.09]), dr = K.box(.48, .02, .18, M.steel, g, [x0, DY - .09, .09]);
-    const hatch = o => { dl.position.z = -.09 - .2 * o; dr.position.z = .09 + .2 * o; };
+    const dl = K.box(.48, .02, .17, M.steel, g, [x0, DY - .09, -.085]), dr = K.box(.48, .02, .17, M.steel, g, [x0, DY - .09, .085]);
+    const hatch = o => { dl.position.z = -.085 - .2 * o; dr.position.z = .085 + .2 * o; };
     [-1, 1].forEach(s => K.rod([-HX + .03, CARY - .045, s * .34], [HX - .03, CARY - .045, s * .34], .012, M.steel, g));
     const carr = K.group(g, [x0, CARY, 0]); K.box(P + CW, .04, .46, M.accent, carr, [P / 2, 0, 0]);
-    const mkCr = x => { const pl = K.box(CW, .02, .36, M.accent, carr, [x, 0, 0]); const pole = K.box(.05, 1, .05, M.steel, carr, [x, 0, 0]); return y => { pl.position.y = y - CARY - .01; pole.scale.y = Math.max(.01, y - CARY - .03); pole.position.y = (y - CARY + .02) / 2; }; };
+    const mkCr = x => { const pl = K.box(CW, .02, .32, M.accent, carr, [x, 0, 0]); const pole = K.box(.05, 1, .05, M.steel, carr, [x, 0, 0]); return y => { pl.position.y = y - CARY - .01; pole.scale.y = Math.max(.01, y - CARY - .03); pole.position.y = (y - CARY + .02) / 2; }; };
     const crA = mkCr(0), crB = mkCr(P); let cx = 0; const car = v => { cx = v; carr.position.x = x0 + v; };
     const mats = k => { d.box.children[0].material = k ? M.cardboard : M.white; nb.children[0].material = k ? M.white : M.cardboard; };
-    if (Q2) K.parcel(g, [x0 + 2 * P + .06, boxY(lowY), 0], M.cardboard);
+    if (Q2) { const qx = x0 + 2 * P + .06; K.parcel(g, [qx, boxY(lowY), 0], M.cardboard); K.box(.44, .02, .32, M.accent, g, [qx, lowY - .01, 0]); [-1, 1].forEach(a => [-1, 1].forEach(b => K.box(.04, lowY - .06, .04, M.steel, g, [qx + a * .19, (lowY + .05) / 2 - .01, b * .13]))); }
     // ---- front face: customer door, status screen ----
     const fd = K.group(g, [DOORX, CARY - .02, FZ]);
     K.box(DW, .04, .02, M.accent, fd, [0, .02, 0]); K.box(DW, .04, .02, M.accent, fd, [0, .44, 0]);

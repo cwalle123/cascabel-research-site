@@ -149,7 +149,7 @@ function renderCard(o) {
   ${o.specs && Object.keys(o.specs).length ? `<div class="specs">${Object.entries(o.specs).map(([k, v]) => `<span>${esc(k.replace(/_/g, ' '))} <b>${esc(v)}</b></span>`).join('')}</div>` : ''}
   ${o.anim ? `<p class="mut">Scale ${o.scale}/5 · ${esc((o.functions || []).join(', '))} · ${esc(o.stage || '')}</p>` : ''}
   <ul class="pc">${o.pros.map(p => `<li class="p">${esc(p)}</li>`).join('')}${o.cons.map(p => `<li class="c">${esc(p)}</li>`).join('')}</ul>
-  ${o.source ? `<a class="src" href="${esc(o.source)}" target="_blank" rel="noopener">Source ↗</a>` : ''}`;
+  ${o.dock_lab ? `<a class="src" href="./docks/#${esc(o.dock_lab)}">Open in Dock Lab ↗</a> ` : ''}${o.source ? `<a class="src" href="${esc(o.source)}" target="_blank" rel="noopener">Source ↗</a>` : ''}`;
   card.classList.add('open');
 }
 /* ---------- render: HUD + timeline ---------- */

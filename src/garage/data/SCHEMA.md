@@ -50,4 +50,4 @@ Single-select unless marked (multi).
 - safety (multi; no default): parachute, prop_guards, strobes, fts_module, buzzer_beacon
 - tools: wrench_kit (POC default: build/field with hex drivers + prop wrench), toolless, field_case
 - autonomy: L0, L1 (POC default: flies route + drops box itself), L2, L3, L4   (software/ops level; dev_weeks matter most)
-- dock: none (POC default: hand-held at store), cardboard, marker_mat, charge_pad, cradle, swap_dock, rooftop_hangar
+- dock: none (POC default: hand-held at store), cardboard, marker_mat, charge_pad, cradle, swap_dock, rooftop_hangar, lander_box, drop_box, tower, lab_box (Dock Lab family: looks.json `dims_mm` + `flags` {bars, drum, sweep, winch, chute, lockers, door, shuttle})

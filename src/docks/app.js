@@ -32,13 +32,13 @@ const RL = { love: '♥ Love', maybe: '◐ Maybe', nope: '✕ Nope' };
 const view = document.getElementById('view');
 const renderer = new THREE.WebGLRenderer({ canvas: view, antialias: true, preserveDrawingBuffer: TEST });
 renderer.setPixelRatio(Math.min(2, devicePixelRatio)); renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFSoftShadowMap;
-renderer.toneMapping = THREE.ACESFilmicToneMapping; renderer.toneMappingExposure = 1.05;
-const scene = new THREE.Scene(); scene.background = new THREE.Color(0xdfe6ee); scene.fog = new THREE.Fog(0xdfe6ee, 18, 40);
+renderer.toneMapping = THREE.ACESFilmicToneMapping; renderer.toneMappingExposure = 0.72;
+const scene = new THREE.Scene(); scene.background = new THREE.Color(0x121a30); scene.fog = new THREE.Fog(0x121a30, 7, 24);
 const camera = new THREE.PerspectiveCamera(40, 1, .05, 120);
 const controls = new OrbitControls(camera, view); controls.enableDamping = true; controls.maxPolarAngle = Math.PI * .495; controls.minDistance = .8; controls.maxDistance = 30;
 function lights(sc) {
-  sc.add(new THREE.HemisphereLight(0xffffff, 0x9a8f80, 1.4));
-  const sun = new THREE.DirectionalLight(0xfff4e0, 2.6); sun.position.set(5, 9, 4); sun.castShadow = true;
+  sc.add(new THREE.HemisphereLight(0xdfe8ff, 0x3a3f55, 1.3));
+  const sun = new THREE.DirectionalLight(0xfff0dc, 2.0); sun.position.set(5, 9, 4); sun.castShadow = true;
   sun.shadow.mapSize.set(2048, 2048); Object.assign(sun.shadow.camera, { left: -6, right: 6, top: 6, bottom: -6, near: .5, far: 30 }); sun.shadow.bias = -.0005; sun.shadow.normalBias = .02;
   sc.add(sun); return sun;
 }
@@ -51,7 +51,7 @@ function mount(c, sc, d) {
   const ctx = { world, drone: d, K, THREE };
   let ctl;
   try { ctl = c.build(ctx); } catch (e) { errors.push(c.id + ' build: ' + e.message); ctl = { reset() {}, steps: [{ t: 'Error', c: e.message, d: 1, f() {} }] }; }
-  if (c.ground !== 'none') K.ground(world, c.ground || 'pavers', 30);
+  if (c.ground !== 'none') { const gp = K.ground(world, c.ground || 'pavers', 30); gp.material = gp.material.clone(); gp.material.color.multiplyScalar(.42); const gr = new THREE.GridHelper(30, 60, 0x2a3a5c, 0x1e2a44); gr.position.y = .002; world.add(gr); }
   if (c.person !== false) { const f = c.foot || [2, 2]; const pp = c.person || [-(f[0] / 2 + .7), -(f[1] / 2 + .3)]; K.person(world, [pp[0], 0, pp[1]], .6); }
   const steps = ctl.steps || []; let T = 0; steps.forEach(s => { s.t0 = T; T += s.d; });
   const at = t => {
@@ -93,15 +93,14 @@ function renderList() {
   const L = visible(); $('#count').textContent = state.best ? L.length + ' best options' : L.length + ' of ' + DL.list.length + ' docks';
   const k = x => x >= 1000 ? '€' + (x / 1000).toFixed(x < 10000 ? 1 : 0).replace('.0', '') + 'k' : eur(x);
   const tt = x => x < 120 ? x + ' s' : Math.round(x / 60) + ' min';
-  $('#list').innerHTML = L.map(c => `<article class="card${cur && cur.id === c.id ? ' sel' : ''}" data-id="${c.id}" tabindex="0">
+  const rc = { love: 'var(--ok)', maybe: 'var(--warn)', nope: 'var(--bad)' };
+  $('#list').innerHTML = L.map(c => `<article class="card${cur && cur.id === c.id ? ' sel' : ''}" data-id="${c.id}" tabindex="0" title="${c.name}: ${c.tag.replace(/"/g, '')}" style="--r:${rc[store.rate[c.id]] || (c.id === 'W01' ? 'var(--ac)' : 'var(--bl)')}">
     <div class="th">${thumbs[c.id] ? `<img src="${thumbs[c.id]}" alt="">` : '<div class="ph"></div>'}</div>
-    <div class="cb"><div class="cf">${c.id} · ${FAM[c.fam] || c.fam}${c.id === 'W01' ? ' <span class="new best">BEST CASE</span>' : ''}${c.round === 4 ? ' <span class="new fin">CUBE VARIANT</span>' : c.round === 3 ? ' <span class="new fin">FINALIST</span>' : ''}</div>
-    <h3 class="cn">${c.name}</h3><p class="ct">${c.tag}</p>
-    <div class="cs"><span><em>Automation</em>${dots(c.auto, 'a')}</span><span><em>Wildness</em>${dots(c.wild, 'w')}</span><span><em>Cost</em><b>${k(c.cost)}</b></span><span><em>Turnaround</em><b>${tt(c.turn)}</b></span></div>
-    ${rate3(c.id)}</div></article>`).join('') || '<p class="mut" style="padding:12px">Nothing matches. Clear a filter.</p>';
+    <span class="fs">${c.id}</span>${store.rate[c.id] ? `<span class="rb ${store.rate[c.id]}">${RL[store.rate[c.id]].split(' ')[0]}</span>` : ''}${c.id === 'W01' ? '<span class="new best">BEST</span>' : ''}
+    <h3 class="cn">${c.name}</h3></article>`).join('') || '<p class="mut" style="padding:12px">Nothing matches. Clear a filter.</p>';
 }
+$('#info').addEventListener('click', e => { const s = e.target.closest('[data-r]'); if (s) { const id = s.dataset.rid, r = s.dataset.r; setRate(id, store.rate[id] === r ? null : r); } });
 $('#list').addEventListener('click', e => {
-  const s = e.target.closest('[data-r]'); if (s) { e.stopPropagation(); const id = s.dataset.rid, r = s.dataset.r; setRate(id, store.rate[id] === r ? null : r); return; }
   const b = e.target.closest('.card'); if (b) select(b.dataset.id);
 });
 $('#list').addEventListener('keydown', e => { const b = e.target.closest('.card'); if (b && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); select(b.dataset.id); } });
@@ -125,8 +124,9 @@ function renderInfo() {
     <p class="tag">${c.tag}</p>
     <div class="fx">${(c.func || []).map(k => `<span title="${FUN[k]}">${ico(k, 14)}${FUN[k]}</span>`).join('')}</div>
     <div class="kp"><div><b>${dots(c.auto, 'a')}</b><span>Automation</span></div><div><b>${dots(c.wild, 'w')}</b><span>Wildness</span></div>
-    <div><b>${eur(c.cost)}</b><span>Ideal build</span></div><div><b>${c.turn < 120 ? c.turn + ' s' : Math.round(c.turn / 60) + ' min'}</b><span>Turnaround</span></div>
+    <div><b>${eur(c.cost)}</b><span>${BEST.includes(c.id) ? "Lean V1 build" : "Ideal build"}</span></div><div><b>${c.turn < 120 ? c.turn + ' s' : Math.round(c.turn / 60) + ' min'}</b><span>Turnaround</span></div>
     <div><b>${c.foot ? c.foot[0] + '×' + c.foot[1] + ' m' : '–'}</b><span>Footprint</span></div><div><b>${c.h ? c.h + ' m' : '–'}</b><span>Height</span></div></div>
+    ${rate3(c.id)}
     <details><summary>More: POC path, pros, cons</summary>
     <p class="poc"><b>POC version:</b> ${c.poc || '–'}</p>
     <div class="pc"><ul class="pro">${(c.pros || []).map(x => `<li>${x}</li>`).join('')}</ul><ul class="con">${(c.cons || []).map(x => `<li>${x}</li>`).join('')}</ul></div>
@@ -225,7 +225,7 @@ const thumbs = {};
 function makeThumbs(ids, done) {
   const cv = document.createElement('canvas'); cv.width = 320; cv.height = 220;
   const r = new THREE.WebGLRenderer({ canvas: cv, antialias: true, preserveDrawingBuffer: true }); r.shadowMap.enabled = true; r.toneMapping = THREE.ACESFilmicToneMapping;
-  const sc = new THREE.Scene(); sc.background = new THREE.Color(0xdfe6ee); lights(sc); const d = K.makeDrone(); sc.add(d.root);
+  const sc = new THREE.Scene(); sc.background = new THREE.Color(0x121a30); lights(sc); const d = K.makeDrone(); sc.add(d.root);
   const cam = new THREE.PerspectiveCamera(40, 320 / 220, .05, 120);
   let i = 0;
   const next = () => {

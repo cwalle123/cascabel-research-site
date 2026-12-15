@@ -28,3 +28,8 @@
 - Live on the site: https://cwalle123.github.io/cascabel-research-site/garage/docks/ (Garage top bar → "Dock Lab"). Curated mode by default (`BEST` in app.js: W01, K01, K18, K16, K13, V01); "Show all explored options" reveals the rest.
 - Build for site: `cd src/docks && python3 -I build.py site` (writes garage/docks/index.html).
 - **Next:** simplify W01 into a cheap POC dock for Santanero Uno (Gamma / Aruba parts, verified € prices).
+
+## Status 15 Dec 02:30 — styled like garage, clearance-checked, in garage
+- Dock Lab UI restyled to the garage look; "Dock Lab" is a tab in the garage tab bar.
+- `clear.py` = prop/skid clearance checker for the 6 BEST docks (0 issues, min prop gap 6.3 cm). Cube family frames grew to ~2.0×1.7 m; W01 2.2×1.6 m, deck 0.68 m.
+- Garage Dock slot has 6 `dock_lab_*` options (viz `lab_box`), lean V1 costs in `src/garage/data/dock_lab_costs.json` (estimates, not yet supplier-verified): W01 €2.450, K01 €2.150, K18 €2.000, K16 €1.900, K13 €2.150, V01 €2.050 — also set as `cost` in those concepts.

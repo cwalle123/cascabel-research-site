@@ -1,35 +1,35 @@
 // K18 - Roof Winch Cube. Variant of V01 (round 4, parcel path axis).
 DL.add({
   id: 'K18', fam: 'K', round: 4, from: ['V01', 'C05', 'E05'], name: 'Roof Winch Cube',
-  tag: "The drone stays clamped on the deck and a dock winch hooks the parcel and lowers it on a cable through the hatch, instead of a lift cradle pushing it up and down.",
-  func: ['land', 'center', 'lock', 'charge', 'battery', 'package', 'multi', 'shelter', 'weather'], auto: 5, wild: 4, cost: 58000, turn: 45,
-  foot: [1.5, 1.5], h: 1.5, person: [-1.4, -0.7],
+  tag: "The drone stays clamped on the deck and a dock winch hooks the parcel and lowers it on two cables through the hatch; a front-to-back shelf then swaps the parcels.",
+  func: ['land', 'center', 'lock', 'charge', 'battery', 'package', 'multi', 'shelter', 'weather'], auto: 5, wild: 4, cost: 2000, turn: 45,
+  foot: [2.0, 1.7], h: 1.5, person: [-1.75, -0.6],
   poc: "A hand-cranked fishing winch under a plywood deck, a hook on a rope and a plain shelf in the bay; the parcel is hooked and unhooked by hand.",
-  pros: ["No lifting poles: one cable and a hook replace two lift cradles", "Parcel never needs to be pushed through a tight lift guide", "Cheapest parcel path of the six variants"],
+  pros: ["No lifting poles: two cables with side hooks replace two lift cradles", "Parcel never needs to be pushed through a tight lift guide", "Cheapest parcel path of the six variants"],
   cons: ["Parcel can swing on the cable in wind, even inside the hatch", "Hook must find the latch bar on every parcel", "Winch cable is a wear part and needs a brake"],
-  hero: 0.45, cam: [3.6, 2.7, 4.4], look: [0, 1.0, 0],
+  hero: 0.45, cam: [4.3, 3.0, 5.4], look: [0, 1.0, 0],
   build(ctx) {
     const { world, drone: d } = ctx, V = K.V1, M = K.M;
-    const x0 = -.05, DY = .62, CY = DY + V.cas.y, deck = [x0, DY, 0], P0 = { x: .12, z: -.12, ry: .1 }, deckOff = [x0 + P0.x, DY, P0.z];
-    const CARY = DY - .5, lowY = CARY + .09, upY = DY + .04, P = .44, boxY = y => y + .135;
+    const HX = 1.0, HZ = .85, x0 = -.25, DY = .62, CY = DY + V.cas.y, deck = [x0, DY, 0], P0 = { x: .06, z: -.04, ry: .06 }, deckOff = [x0 + P0.x, DY, P0.z];
+    const CARY = DY - .5, lowY = CARY + .09, upY = DY + .04, P = .6, boxY = y => y + .135;
     const g = K.group(world), spare = K.cassette(world), nb = K.parcel(world, [0, 0, 0], M.cardboard);
     const span = (m, a, b) => { m.scale.x = Math.max(.002, Math.abs(b - a)); m.position.x = (a + b) / 2; };
     const hold = () => K.dronePose(d, deck, 0, 0);
     const sandM = K.mat(0xd9bf7a, { roughness: 1 }), airM = K.mat(0xffffff, { transparent: true, opacity: .4, depthWrite: false });
     // ---- cube frame, floor, glass walls ----
-    K.box(1.5, .05, 1.5, M.concrete, g, [0, .025, 0]);
-    [-1, 1].forEach(sx => [-1, 1].forEach(sz => { K.box(.05, 1.5, .05, M.dark, g, [sx * .725, .75, sz * .725]); K.sphere(.016, M.ledB, g, [sx * .725, 1.5, sz * .725], 8); }));
-    [-1, 1].forEach(s => { K.box(1.5, .05, .05, M.accent, g, [0, 1.475, s * .725]); K.box(.05, .05, 1.4, M.accent, g, [s * .725, 1.475, 0]); K.box(1.4, .03, .03, M.dark, g, [0, DY + .2, s * .725]); });
-    [-1, 1].forEach(s => K.box(.01, DY - .06, 1.4, M.glass, g, [s * .745, DY / 2, 0])); K.box(1.4, DY - .06, .01, M.glass, g, [0, DY / 2, -.745]);
-    K.box(.945, DY - .06, .01, M.glass, g, [.2525, DY / 2, .745]);
+    K.box(2 * HX, .05, 2 * HZ, M.concrete, g, [0, .025, 0]);
+    [-1, 1].forEach(sx => [-1, 1].forEach(sz => { K.box(.05, 1.5, .05, M.dark, g, [sx * (HX - .025), .75, sz * (HZ - .025)]); K.sphere(.016, M.ledB, g, [sx * (HX - .025), 1.5, sz * (HZ - .025)], 8); }));
+    [-1, 1].forEach(s => { K.box(2 * HX, .05, .05, M.accent, g, [0, 1.475, s * (HZ - .025)]); K.box(.05, .05, 2 * HZ - .1, M.accent, g, [s * (HX - .025), 1.475, 0]); K.box(2 * HX - .1, .03, .03, M.dark, g, [0, DY + .2, s * (HZ - .025)]); });
+    [-1, 1].forEach(s => K.box(.01, DY - .06, 2 * HZ - .1, M.glass, g, [s * (HX - .005), DY / 2, 0])); K.box(2 * HX - .1, DY - .06, .01, M.glass, g, [0, DY / 2, -(HZ - .005)]);
+    { const a = -HX + .025, b = x0 - .25, c = x0 + .25, e = HX - .025; K.box(b - a, DY - .06, .01, M.glass, g, [(a + b) / 2, DY / 2, HZ - .005]); K.box(e - c, DY - .06, .01, M.glass, g, [(c + e) / 2, DY / 2, HZ - .005]); }
     // ---- deck with hatch hole under the drone ----
-    const t = .06, hx = .24, hz = .18;
-    [-1, 1].forEach(s => K.box(1.5, t, .75 - hz, M.alu, g, [0, DY - t / 2, s * (hz + .75) / 2]));
-    K.box(.75 + x0 - hx, t, 2 * hz, M.alu, g, [(-.75 + x0 - hx) / 2, DY - t / 2, 0]); K.box(.75 - x0 - hx, t, 2 * hz, M.alu, g, [(.75 + x0 + hx) / 2, DY - t / 2, 0]);
-    K.marker(.26, g, [-.52, DY, .45]);
+    const t = .06, hx = .30, hz = .17;
+    [-1, 1].forEach(s => K.box(2 * HX, t, HZ - hz, M.alu, g, [0, DY - t / 2, s * (hz + HZ) / 2]));
+    K.box(HX + x0 - hx, t, 2 * hz, M.alu, g, [(-HX + x0 - hx) / 2, DY - t / 2, 0]); K.box(HX - x0 - hx, t, 2 * hz, M.alu, g, [(HX + x0 + hx) / 2, DY - t / 2, 0]);
+    K.marker(.26, g, [-HX + .2, DY, HZ - .3]);
     // ---- push-bars (A02): two long bars on z, four short bars on x ----
     const mkBar = (len, w, par, pos) => { const b = K.group(par, pos); K.box(len, .05, w, M.accent, b, [0, .025, 0]); K.box(len, .01, w + .005, M.rubber, b, [0, .008, 0]); b.userData.led = K.sphere(.013, M.ledO.clone(), b, [len / 2 - .05, .056, 0], 8); return b; };
-    const zb = [1, -1].map(s => { const b = mkBar(.9, .03, g, [x0, DY, s * .675]); K.box(.6, .02, .008, M.yellow, b, [0, .03, -s * .02]); K.box(.62, .02, .025, M.steel, b, [0, .095, -s * .02]); return b; });
+    const zb = [1, -1].map(s => { const b = mkBar(.9, .03, g, [x0, DY, s * .675]); K.box(.6, .02, .008, M.yellow, b, [0, .03, -s * .0115]); K.box(.62, .02, .025, M.steel, b, [0, .095, -s * .0115]); return b; });
     const xb = [[1, 1], [1, -1], [-1, 1], [-1, -1]].map(([sx, sz]) => { const b = mkBar(.06, .06, g, [x0 + sx * .57, DY, sz * .27]); b.rotation.y = 0; return { sx, sz, b }; });
     xb.forEach(o => { o.b.children[0].scale.x = 1; });
     const place = c => {
@@ -39,14 +39,14 @@ DL.add({
     };
     const ledAll = k => zb.concat(xb.map(o => o.b)).forEach(b => b.userData.led.material.emissive.setHex(k ? 0x2fff8a : 0xff7a1a));
     // ---- self-cleaning deck (G02): brush roller on z-rails, gutter, air-knives on the long bars ----
-    K.box(1.0, .008, .07, M.dark, g, [-.19, DY + .004, -.585]);
-    [-.69, .31].forEach(x => K.box(.02, .012, 1.2, M.steel, g, [x, DY + .006, 0]));
+    const XC = x0 - .14; K.box(1.2, .008, .07, M.dark, g, [XC, DY + .004, -.585]);
+    [XC - .6, XC + .6].forEach(x => K.box(.02, .012, 1.2, M.steel, g, [x, DY + .006, 0]));
     const sw = K.group(world), roll = K.group(sw, [0, DY + .055, 0]);
-    K.cyl(.035, .035, 1.0, M.dark, roll, [-.19, 0, 0], [0, 0, Math.PI / 2]);
-    for (let i = 0; i < 10; i++) { const a = i * Math.PI / 5; K.box(1.0, .05, .012, M.yellow, roll, [-.19, Math.sin(a) * .055, Math.cos(a) * .055], [Math.PI / 2 - a, 0, 0]); }
-    [-.69, .31].forEach(x => K.box(.04, .12, .05, M.dark, sw, [x, DY + .06, 0]));
+    K.cyl(.035, .035, 1.2, M.dark, roll, [XC, 0, 0], [0, 0, Math.PI / 2]);
+    for (let i = 0; i < 10; i++) { const a = i * Math.PI / 5; K.box(1.2, .05, .012, M.yellow, roll, [XC, Math.sin(a) * .055, Math.cos(a) * .055], [Math.PI / 2 - a, 0, 0]); }
+    [XC - .6, XC + .6].forEach(x => K.box(.04, .12, .05, M.dark, sw, [x, DY + .06, 0]));
     let sd = 7; const rnd = () => (sd = (sd * 16807) % 2147483647) / 2147483647;
-    const grains = []; for (let i = 0; i < 90; i++) grains.push({ m: K.box(.035, .01, .03, sandM, world, [0, 0, 0]), x: -.62 + rnd() * .88, z: -.46 + rnd() * .9, r: rnd() * 3 });
+    const grains = []; for (let i = 0; i < 90; i++) grains.push({ m: K.box(.035, .01, .03, sandM, world, [0, 0, 0]), x: XC - .43 + rnd() * .88, z: -.46 + rnd() * .9, r: rnd() * 3 });
     const sweep = v => {
       const out = K.seg(v, 0, .5), back = K.seg(v, .5, 1), sz = v < .5 ? K.lerp(.55, -.5, out) : K.lerp(-.5, .55, back), m = v < .5 ? sz : -.5;
       sw.position.z = sz; roll.rotation.x = sz * 20;
@@ -63,13 +63,14 @@ DL.add({
       sheets.forEach(sh => { sh.visible = on; sh.material.opacity = .25 + .25 * Math.abs(Math.sin(u * 40)); });
       dust.forEach((q, i) => { q.m.position.set(x0 + q.x + (i % 2 ? 1 : -1) * .5 * b, DY + .045 + .12 * Math.sin(b * Math.PI), q.s * (.66 - .1 * b)); q.m.visible = on && b < .97; });
     };
-    // ---- shuttle (C06): hatch doors, two lift cradles on a sliding carriage ----
-    const dl = K.box(.48, .02, .18, M.steel, g, [x0, DY - .09, -.09]), dr = K.box(.48, .02, .18, M.steel, g, [x0, DY - .09, .09]);
-    const hatch = o => { dl.position.z = -.09 - .2 * o; dr.position.z = .09 + .2 * o; };
-    [-1, 1].forEach(s => K.rod([-.72, CARY - .045, s * .34], [.72, CARY - .045, s * .34], .012, M.steel, g));
-    const carr = K.group(g, [x0, CARY, 0]); K.box(P + .46, .04, .46, M.accent, carr, [P / 2, 0, 0]);
-    const mkCr = x => { const pl = K.box(.46, .02, .36, M.accent, carr, [x, 0, 0]); const pole = K.box(.05, 1, .05, M.steel, carr, [x, 0, 0]); return y => { pl.position.y = y - CARY - .01; pole.scale.y = Math.max(.01, y - CARY - .03); pole.position.y = (y - CARY + .02) / 2; }; };
-    const crA = mkCr(0), crB = mkCr(P); let cx = 0; const car = v => { cx = v; carr.position.x = x0 + v; };
+    // ---- bay: hatch doors, a shelf carriage that slides front-to-back on rails (no lift poles: the winch does the lifting) ----
+    const dl = K.box(.6, .02, .17, M.steel, g, [x0, DY - .09, -.085]), dr = K.box(.6, .02, .17, M.steel, g, [x0, DY - .09, .085]);
+    const hatch = o => { dl.position.z = -.085 - .2 * o; dr.position.z = .085 + .2 * o; };
+    [-1, 1].forEach(s => K.rod([x0 + s * .34, CARY - .045, -HZ + .03], [x0 + s * .34, CARY - .045, HZ - .03], .012, M.steel, g));
+    const carr = K.group(g, [x0, CARY, 0]); K.box(.5, .04, P + .46, M.accent, carr, [0, 0, -P / 2]);
+    const mkCr = z => { K.box(.44, .02, .32, M.accent, carr, [0, .08, z]); K.box(.3, .05, .2, M.steel, carr, [0, .045, z]); };
+    mkCr(0); mkCr(-P); let cx = 0; const car = v => { cx = v; carr.position.z = v; };
+    const crA = () => { }, crB = () => { };
     const mats = k => { d.box.children[0].material = k ? M.cardboard : M.white; nb.children[0].material = k ? M.white : M.cardboard; };
     // BX(inc, out, swapped, tilt): inc = incoming parcel pos, out = outgoing parcel pos ('home' = clipped on the drone). Identity swap after the clip.
     const BX = (inc, out, sw, rz) => {
@@ -80,22 +81,20 @@ DL.add({
     };
     const retr = () => { drum.rotation.x = 0; };
     // ---- front face: customer door, status screen ----
-    const fd = K.group(g, [x0 - P * 1 + .02, .1, .756]);
+    const fd = K.group(g, [x0, .1, HZ + .006]);
     K.box(.5, .04, .02, M.accent, fd, [0, .02, 0]); K.box(.5, .04, .02, M.accent, fd, [0, .44, 0]);
     [-1, 1].forEach(s => K.box(.04, .46, .02, M.accent, fd, [s * .23, .23, 0])); K.box(.42, .38, .006, M.glass, fd, [0, .23, 0]); K.box(.16, .03, .03, M.dark, fd, [0, .37, .02]);
-    const scr = K.screen(.3, .16, g, [.3, .3, .756], undefined, K.M.ledO.clone()), scrF = scr.children[1];
-    K.chargeBar(g, [.3, .17, .756], [0, 0, 0], .3).set(.9);
+    const scr = K.screen(.3, .16, g, [.3, .3, HZ + .006], undefined, K.M.ledO.clone()), scrF = scr.children[1];
+    K.chargeBar(g, [.3, .17, HZ + .006], [0, 0, 0], .3).set(.9);
     const stat = ok => scrF.material.emissive.setHex(ok ? 0x2fff8a : 0xff7a1a);
-    // ---- dock winch under the deck: drum, pulley by the hatch edge, cable and hook (the drone stays clamped) ----
-    const WZ = .46, PY = DY - .17, ST0 = [x0 + P, boxY(lowY), 0], INC = [x0 - P, boxY(lowY), 0], PZ = .215;
-    const drumW = K.group(g, [x0, PY, WZ]); K.cyl(.07, .07, .3, M.accent, drumW, [0, 0, 0], [0, 0, Math.PI / 2]); K.box(.3, .03, .03, M.white, drumW, [0, .0, .0]);
-    K.box(.4, .03, .2, M.dark, g, [x0, DY - .075, WZ]); K.box(.1, .12, .12, M.white, g, [x0 + .24, PY, WZ]); K.box(.06, .05, .04, M.dark, g, [x0, DY - .085, PZ]);
-    K.cyl(.035, .035, .03, M.steel, g, [x0, PY + .05, PZ], [0, 0, Math.PI / 2]);
-    const cab1 = K.cyl(.004, .004, 1, M.dark, g), cab2 = K.cyl(.004, .004, 1, M.dark, g), hook = K.box(.05, .03, .05, M.accent, g);
-    const rodSet = (m, a, b) => { const A = new THREE.Vector3(...a), B = new THREE.Vector3(...b), L = A.distanceTo(B); m.position.copy(A).add(B).multiplyScalar(.5); m.scale.set(1, Math.max(.001, L), 1); m.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), B.clone().sub(A).normalize()); };
-    const winch = wy => { [cab1, cab2, hook].forEach(m => m.visible = wy != null); if (wy == null) return; rodSet(cab1, [x0, PY + .07, WZ], [x0, PY + .085, PZ]); rodSet(cab2, [x0, PY + .085, PZ], [x0, wy, 0]); hook.position.set(x0, wy + .015, 0); drumW.rotation.x = -wy * 12; };
+    // ---- dock winch under the deck: two cables with side hooks run down beside the parcel, round pulleys under the hatch edge and out to two drums ----
+    const PUY = .27, CXo = .247, WXd = .62, ST0 = [x0, boxY(lowY), -P], INC = [x0, boxY(lowY), P];
+    const hooks = [-1, 1].map(sg => K.box(.04, .03, .05, M.accent, g)), cabV = [-1, 1].map(() => K.cyl(.004, .004, 1, M.dark, g)), cabH = [-1, 1].map(sg => K.rod([x0 + sg * CXo, PUY - .03, 0], [x0 + sg * WXd, PUY - .03, 0], .004, M.dark, g));
+    const drumsW = [-1, 1].map(sg => { const dw = K.group(g, [x0 + sg * (WXd + .09), PUY - .03, 0]); K.cyl(.06, .06, .16, M.accent, dw, [0, 0, 0], [Math.PI / 2, 0, 0]); K.box(.03, .03, .16, M.white, dw, [0, 0, 0]); K.box(.12, .2, .03, M.dark, g, [x0 + sg * (WXd + .09), PUY - .12, .1]); K.box(.12, .2, .03, M.dark, g, [x0 + sg * (WXd + .09), PUY - .12, -.1]); return dw; });
+    [-1, 1].forEach(sg => { K.cyl(.03, .03, .02, M.steel, g, [x0 + sg * (CXo + .03), PUY, 0], [Math.PI / 2, 0, 0]); K.box(.03, DY - .06 - PUY, .03, M.dark, g, [x0 + sg * .33, (DY - .06 + PUY) / 2, 0]); K.box(.1, .02, .02, M.dark, g, [x0 + sg * .31, PUY, 0]); });
+    const winch = py => { hooks.forEach(h => h.visible = py != null); cabV.forEach(c => c.visible = py != null); if (py == null) return; hooks.forEach((h, i) => h.position.set(x0 + (i ? 1 : -1) * (CXo - .022), py, 0)); cabV.forEach((c, i) => { const xc = x0 + (i ? 1 : -1) * CXo, y1 = PUY, y0 = py - .015; c.position.set(xc, (y0 + y1) / 2, 0); c.scale.set(1, Math.max(.001, y0 - y1), 1); }); drumsW.forEach(dw => { dw.rotation.z = -py * 12; }); };
     // ---- revolver drum (B01/E01): axis along x, active chamber on top at pack height, all below the prop plane ----
-    const R = .15, DX = .5, Dr = DX - x0, AY = CY - R, drum = K.group(g, [DX, AY, 0]), hs = DX + .15;
+    const R = .15, DX = .6, Dr = DX - x0, AY = CY - R, drum = K.group(g, [DX, AY, 0]), hs = DX + .15;
     K.cyl(.045, .045, .26, M.accent, drum, [0, 0, 0], [0, 0, Math.PI / 2]);
     [-.115, .115].forEach(x => K.torus(.215, .012, M.steel, drum, [x, 0, 0], [0, Math.PI / 2, 0]));
     K.cyl(.215, .215, .008, M.glass, drum, [.125, 0, 0], [0, 0, Math.PI / 2]);
@@ -119,7 +118,7 @@ DL.add({
       sweep(o.sw); blow(o.blow, o.blow > 0 && o.blow < 1); const p = place(o.bars); ledAll(o.led); hatch(o.hatch); car(o.car); crA(lowY); crB(lowY); stat(o.ok); fd.rotation.x = 1.5 * o.door; winch(o.wy);
       return p;
     };
-    const A = { sw: 1 }, B = Object.assign({}, A, { bars: 1, led: 1 }), E = Object.assign({}, B, { car: -P });
+    const A = { sw: 1 }, B = Object.assign({}, A, { bars: 1, led: 1 }), E = Object.assign({}, B, { car: P });
     const XS = u => ({}), outBox = () => BX(INC, 'home', 1);
     const PRE = () => BX('home', ST0, 0);
     return {
@@ -129,14 +128,14 @@ DL.add({
         { t: 'Self-clean', c: 'A brush sweeps the sand off the deck and air-knives blow the contacts clean.', d: 3.2, f: u => { S({ sw: K.clamp(u / .65), blow: K.clamp((u - .4) / .6) }); PRE(); K.approach(d, deckOff, .6, undefined, P0.ry); d.root.position.y += .02 * Math.sin(u * 12); } },
         { t: 'Land', c: 'Clean deck: the drone lands a little off centre and crooked.', d: 1.6, f: u => { S(A); PRE(); K.approach(d, deckOff, .6 + .4 * u, undefined, P0.ry); } },
         { t: 'Push-bars', c: 'Four push-bars close, centre the skids and clamp the drone.', d: 2.0, f: u => { const p = S({ sw: 1, bars: K.seg(u, 0, 1), led: u > .95 ? 1 : 0 }); PRE(); K.dronePose(d, [x0 + p[0], DY, p[1]], p[2], 1 - K.seg(u, 0, .25)); } },
-        { t: 'Winch down', c: 'Hatch opens. A hook takes the parcel and the winch lowers it onto the bay shelf.', d: 2.4, f: u => {
-          const Y = K.lerp(upY, lowY, K.seg(u, .25, .9));
-          S(Object.assign({}, B, { hatch: K.seg(u, 0, .2), wy: u > .1 && u < 1 ? boxY(Y) + .125 : null })); hold(); BX(u < .25 ? 'home' : [x0, boxY(Y), 0], ST0, 0); } },
-        { t: 'Shuttle', c: 'The shelf slides across: the outgoing parcel comes under the hatch.', d: 1.2, f: u => {
-          const cxv = -P * K.seg(u, 0, 1); S(Object.assign({}, B, { hatch: 1, car: cxv })); hold(); BX([x0 + cxv, boxY(lowY), 0], [x0 + P + cxv, boxY(lowY), 0], 0); } },
-        { t: 'Winch up', c: 'The hook drops, grabs the outgoing parcel and the winch hauls it up into the drone clips.', d: 2.6, f: u => {
-          const Y = K.lerp(lowY, upY, K.seg(u, .3, .75)), wy = u < .3 ? K.lerp(DY + .15, boxY(lowY) + .125, K.seg(u, 0, .25)) : boxY(Y) + .125;
-          S(Object.assign({}, B, { hatch: 1, car: -P, wy: u < .8 ? wy : null })); hold(); BX(INC, u < .75 ? [x0, boxY(Y), 0] : 'home', u >= .75 ? 1 : 0); } },
+        { t: 'Winch down', c: 'Hatch opens. A hook on each side of the parcel takes it and the winch lowers it onto the front-back shelf.', d: 2.4, f: u => {
+          const Y = K.lerp(upY, lowY, K.seg(u, .3, .9));
+          S(Object.assign({}, B, { hatch: K.seg(u, 0, .2), wy: u > .15 && u < .96 ? boxY(Y) : null })); hold(); BX(u < .3 ? 'home' : [x0, boxY(Y), 0], ST0, 0); } },
+        { t: 'Shuttle', c: 'The shelf slides forward: the delivered parcel moves to the front door and the outgoing parcel comes under the hatch.', d: 1.4, f: u => {
+          const cz = P * K.seg(u, 0, 1); S(Object.assign({}, B, { hatch: 1, car: cz })); hold(); BX([x0, boxY(lowY), cz], [x0, boxY(lowY), cz - P], 0); } },
+        { t: 'Winch up', c: 'The hooks drop beside the outgoing parcel, catch it and the winch hauls it up into the drone clips.', d: 2.6, f: u => {
+          const Y = K.lerp(lowY, upY, K.seg(u, .3, .75)), wy = u < .3 ? K.lerp(DY + .175, boxY(lowY), K.seg(u, 0, .28)) : boxY(Y);
+          S(Object.assign({}, B, { hatch: 1, car: P, wy: u < .8 ? wy : null })); hold(); BX(INC, u < .75 ? [x0, boxY(Y), 0] : 'home', u >= .75 ? 1 : 0); } },
         { t: 'Pull pack', c: 'Hatch closes. A hook rod pulls the old battery into the empty drum chamber.', d: 1.8, f: u => {
           S(Object.assign({}, E, { hatch: 1 - K.seg(u, 0, .25) }, XS(u))); hold(); outBox(); retr(); L(.02); const a = K.seg(u, 0, .4), s = Dr * K.seg(u, .4, 1);
           K.casSlide(d, s); H(u < .4 ? K.lerp(hs, x0 + .125, a) : x0 + s + .125); } },

@@ -2128,5 +2128,118 @@
   "shape": "box",
   "mount": "concrete base or parking-lot ballast",
   "features": "white sealed ply box on a post, lockable front door, small vent, tag mat on ground next to it"
+ },
+ "dock_lab_best": {
+  "dims_mm": [
+   2200,
+   1300,
+   1000
+  ],
+  "color": "#e8e2d4",
+  "accent": "#0b3d91",
+  "shape": "box",
+  "mount": "rooftop or parking pad",
+  "flags": {
+   "bars": 1,
+   "drum": 1,
+   "sweep": 1,
+   "winch": 1,
+   "chute": 1,
+   "lockers": 1
+  },
+  "features": "Self-clean deck, 4 clamp bars, 6-pack drum; roof winch drops the parcel through the hatch, padded chute, 4 side lockers. Plywood body, aluminium extrusion frame, dark deck with hatch, yellow push-bars, glass drum with 6 packs."
+ },
+ "dock_lab_long_box": {
+  "dims_mm": [
+   2200,
+   1300,
+   1000
+  ],
+  "color": "#e8e2d4",
+  "accent": "#0b3d91",
+  "shape": "box",
+  "mount": "rooftop or parking pad",
+  "flags": {
+   "bars": 1,
+   "drum": 1,
+   "sweep": 1,
+   "door": 1,
+   "shuttle": 1
+  },
+  "features": "Same long low body; parcel shuttle carries the box to the front door. Plywood body, aluminium extrusion frame, dark deck with hatch, yellow push-bars, glass drum with 6 packs."
+ },
+ "dock_lab_winch_cube": {
+  "dims_mm": [
+   1500,
+   1500,
+   1500
+  ],
+  "color": "#e8e2d4",
+  "accent": "#0b3d91",
+  "shape": "box",
+  "mount": "rooftop or parking pad",
+  "flags": {
+   "bars": 1,
+   "drum": 1,
+   "sweep": 1,
+   "winch": 1,
+   "door": 1
+  },
+  "features": "Cube: dock winch hooks the parcel and lowers it through the deck hatch. Plywood body, aluminium extrusion frame, dark deck with hatch, yellow push-bars, glass drum with 6 packs."
+ },
+ "dock_lab_chute_cube": {
+  "dims_mm": [
+   1500,
+   1500,
+   1500
+  ],
+  "color": "#e8e2d4",
+  "accent": "#0b3d91",
+  "shape": "box",
+  "mount": "rooftop or parking pad",
+  "flags": {
+   "bars": 1,
+   "drum": 1,
+   "sweep": 1,
+   "chute": 1
+  },
+  "features": "Cube: padded ramp under the hatch drops the parcel into a locked bin. Plywood body, aluminium extrusion frame, dark deck with hatch, yellow push-bars, glass drum with 6 packs."
+ },
+ "dock_lab_locker_cube": {
+  "dims_mm": [
+   1500,
+   1500,
+   1500
+  ],
+  "color": "#e8e2d4",
+  "accent": "#0b3d91",
+  "shape": "box",
+  "mount": "rooftop or parking pad",
+  "flags": {
+   "bars": 1,
+   "drum": 1,
+   "sweep": 1,
+   "lockers": 1
+  },
+  "features": "Cube: lift carries the parcel into one of 4 side lockers. Plywood body, aluminium extrusion frame, dark deck with hatch, yellow push-bars, glass drum with 6 packs."
+ },
+ "dock_lab_v1_cube": {
+  "dims_mm": [
+   1500,
+   1500,
+   1500
+  ],
+  "color": "#e8e2d4",
+  "accent": "#0b3d91",
+  "shape": "box",
+  "mount": "rooftop or parking pad",
+  "flags": {
+   "bars": 1,
+   "drum": 1,
+   "sweep": 1,
+   "door": 1,
+   "shuttle": 1
+  },
+  "features": "Cube: two-box shuttle swaps the parcel at a front door. Plywood body, aluminium extrusion frame, dark deck with hatch, yellow push-bars, glass drum with 6 packs."
  }
 }

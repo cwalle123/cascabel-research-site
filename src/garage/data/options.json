@@ -447,7 +447,7 @@
   "supplier_tier": "boutique",
   "score_poc": 84,
   "score_v1": 45,
-  "why": "Cheapest way to reach ~710 Wh and keeps 2-pack redundancy, but heavier and shorter-lived than Tattu/semi-solid; fine for POC under EUR 2,500. HobbyKing: USD 171, 2015 g each (listing out of stock); price converted at 0.92 plus shipping. Flight time vs mass: 710 Wh, packs 4.13 kg, MTOW 6.6 kg gives about 31 min (31 min baseline at 710 Wh, scaled Wh/MTOW^1.5).",
+  "why": "Cheapest way to reach ~710 Wh and keeps 2-pack redundancy, but heavier and shorter-lived than Tattu/semi-solid; fine for POC under €2,500. HobbyKing: USD 171, 2015 g each (listing out of stock); price converted at 0.92 plus shipping. Flight time vs mass: 710 Wh, packs 4.13 kg, MTOW 6.6 kg gives about 31 min (31 min baseline at 710 Wh, scaled Wh/MTOW^1.5).",
   "specs": {
    "capacity_mAh": 16000,
    "cells": "6S",
@@ -492,7 +492,7 @@
   "supplier_tier": "high-volume",
   "score_poc": 50,
   "score_v1": 30,
-  "why": "Lightest high-energy config (~47 min hover) but single pack is a single point of failure; flight-critical for a pharmacy drone. Gens Ace DE: EUR 446, 1807 g. Flight time vs mass: 488 Wh, packs 1.87 kg, MTOW 4.3 kg gives about 40 min (31 min baseline at 710 Wh, scaled Wh/MTOW^1.5).",
+  "why": "Lightest high-energy config (~47 min hover) but single pack is a single point of failure; flight-critical for a pharmacy drone. Gens Ace DE: €446, 1807 g. Flight time vs mass: 488 Wh, packs 1.87 kg, MTOW 4.3 kg gives about 40 min (31 min baseline at 710 Wh, scaled Wh/MTOW^1.5).",
   "specs": {
    "capacity_mAh": 22000,
    "cells": "6S",
@@ -570,7 +570,7 @@
   "supplier_tier": "boutique",
   "score_poc": 58,
   "score_v1": 65,
-  "why": "Best flight time per kg among Li-ion (~50 min) and runs cool in Aruba; again requires custom BMS work. Cell verified (USD 9.99, 70-71 g); 48 cells plus about EUR 150 BMS/build and 300 g holders are estimated. Flight time vs mass: 864 Wh, packs 3.70 kg, MTOW 6.2 kg gives about 42 min (31 min baseline at 710 Wh, scaled Wh/MTOW^1.5).",
+  "why": "Best flight time per kg among Li-ion (~50 min) and runs cool in Aruba; again requires custom BMS work. Cell verified (USD 9.99, 70-71 g); 48 cells plus about €150 BMS/build and 300 g holders are estimated. Flight time vs mass: 864 Wh, packs 3.70 kg, MTOW 6.2 kg gives about 42 min (31 min baseline at 710 Wh, scaled Wh/MTOW^1.5).",
   "specs": {
    "capacity_mAh": 20000,
    "cells": "6S4P",
@@ -621,7 +621,7 @@
   "supplier_tier": "boutique",
   "score_poc": 60,
   "score_v1": 60,
-  "why": "Custom pack gives ~48 min hover and 500+ cycles but needs BMS and spot-welding work; cell cost only ~USD 8 each, build and certification are the cost. Cell verified (USD 7.99, 70 g max); 60 cells plus about EUR 150 BMS/build and 300 g holders are estimated. Flight time vs mass: 972 Wh, packs 4.50 kg, MTOW 7.0 kg gives about 39 min (31 min baseline at 710 Wh, scaled Wh/MTOW^1.5).",
+  "why": "Custom pack gives ~48 min hover and 500+ cycles but needs BMS and spot-welding work; cell cost only ~USD 8 each, build and certification are the cost. Cell verified (USD 7.99, 70 g max); 60 cells plus about €150 BMS/build and 300 g holders are estimated. Flight time vs mass: 972 Wh, packs 4.50 kg, MTOW 7.0 kg gives about 39 min (31 min baseline at 710 Wh, scaled Wh/MTOW^1.5).",
   "specs": {
    "capacity_mAh": 22500,
    "cells": "6S5P",
@@ -656,7 +656,7 @@
   "supplier_tier": "high-volume",
   "score_poc": 70,
   "score_v1": 50,
-  "why": "Same Wh as default with EU stock at gensace.de, a more consistent supply than Turnigy but ~+EUR 230. Mass verified (2063 g each, Gens Ace DE); the shop shows no price so EUR is estimated. Flight time vs mass: 710 Wh, packs 4.23 kg, MTOW 6.7 kg gives about 30 min (31 min baseline at 710 Wh, scaled Wh/MTOW^1.5).",
+  "why": "Same Wh as default with EU stock at gensace.de, a more consistent supply than Turnigy but ~+€230. Mass verified (2063 g each, Gens Ace DE); the shop shows no price so EUR is estimated. Flight time vs mass: 710 Wh, packs 4.23 kg, MTOW 6.7 kg gives about 30 min (31 min baseline at 710 Wh, scaled Wh/MTOW^1.5).",
   "specs": {
    "capacity_mAh": 16000,
    "cells": "6S",
@@ -740,7 +740,7 @@
   "supplier_tier": "high-volume",
   "score_poc": 70,
   "score_v1": 75,
-  "why": "Semi-solid cuts mass by ~900 g vs LiPo and gives ~55 min hover for about EUR 450 extra over the default; best POC upgrade. Mass verified at Grepow (1444 g each); price is scaled from the 22Ah EUR 446 (no list price shown). Flight time vs mass: 755 Wh, packs 2.99 kg, MTOW 5.5 kg gives about 44 min (31 min baseline at 710 Wh, scaled Wh/MTOW^1.5).",
+  "why": "Semi-solid cuts mass by ~900 g vs LiPo and gives ~55 min hover for about €450 extra over the default; best POC upgrade. Mass verified at Grepow (1444 g each); price is scaled from the 22Ah €446 (no list price shown). Flight time vs mass: 755 Wh, packs 2.99 kg, MTOW 5.5 kg gives about 44 min (31 min baseline at 710 Wh, scaled Wh/MTOW^1.5).",
   "specs": {
    "capacity_mAh": 17000,
    "cells": "6S",
@@ -791,7 +791,7 @@
   "supplier_tier": "high-volume",
   "score_poc": 58,
   "score_v1": 95,
-  "why": "Longest endurance with fewer swaps and 500+ cycles; EUR 446 each (Gens Ace DE) so overspends the POC cap vs LiPo. Gens Ace DE: EUR 446, 1807 g each (genstattu.com lists 2250 g and USD 443.51, conflicting; EU page used). Flight time vs mass: 976 Wh, packs 3.71 kg, MTOW 6.2 kg gives about 47 min (31 min baseline at 710 Wh, scaled Wh/MTOW^1.5).",
+  "why": "Longest endurance with fewer swaps and 500+ cycles; €446 each (Gens Ace DE) so overspends the POC cap vs LiPo. Gens Ace DE: €446, 1807 g each (genstattu.com lists 2250 g and USD 443.51, conflicting; EU page used). Flight time vs mass: 976 Wh, packs 3.71 kg, MTOW 6.2 kg gives about 47 min (31 min baseline at 710 Wh, scaled Wh/MTOW^1.5).",
   "specs": {
    "capacity_mAh": 22000,
    "cells": "6S",
@@ -1336,7 +1336,7 @@
   "supplier_tier": "high-volume",
   "score_poc": 72,
   "score_v1": 90,
-  "why": "Best PX4/ArduPilot-grade FC with Ethernet to companion and redundant sensors; costs ~EUR 150 more than 6C and Holybro lists it sold out (resellers only).",
+  "why": "Best PX4/ArduPilot-grade FC with Ethernet to companion and redundant sensors; costs ~€150 more than 6C and Holybro lists it sold out (resellers only).",
   "specs": {
    "mcu": "STM32H753",
    "imus": 3,
@@ -1658,7 +1658,7 @@
   "supplier_tier": "high-volume",
   "score_poc": 60,
   "score_v1": 60,
-  "why": "Good for video/MAVLink; 2026 price hikes (RAM shortage) make 8GB ~EUR 140; a 4GB variant is cheaper if needed.",
+  "why": "Good for video/MAVLink; 2026 price hikes (RAM shortage) make 8GB ~€140; a 4GB variant is cheaper if needed.",
   "specs": {
    "cpu": "4x Cortex-A76",
    "ram_GB": 8,
@@ -1777,7 +1777,7 @@
   "supplier_tier": "established",
   "score_poc": 55,
   "score_v1": 30,
-  "why": "Cheapest forward view for POC but no stabilisation or low-light; Pi Cam 3 is better for EUR 12 more.",
+  "why": "Cheapest forward view for POC but no stabilisation or low-light; Pi Cam 3 is better for €12 more.",
   "specs": {
    "res": "5MP",
    "fov_deg": 70,
@@ -1933,7 +1933,7 @@
    "Light"
   ],
   "cons": [
-   "EUR 350",
+   "€350",
    "Low resolution"
   ],
   "requires": [],
@@ -1945,7 +1945,7 @@
   "supplier_tier": "established",
   "score_poc": 20,
   "score_v1": 40,
-  "why": "Only useful to check payload box temperature; an IR thermometer or box sensor does it for EUR 5.",
+  "why": "Only useful to check payload box temperature; an IR thermometer or box sensor does it for €5.",
   "specs": {
    "res": "160x120",
    "fov_deg": 57,
@@ -2017,7 +2017,7 @@
    "Depth for obstacle avoid"
   ],
   "cons": [
-   "EUR 330",
+   "€330",
    "Short outdoor depth range in sun"
   ],
   "requires": [],
@@ -2029,7 +2029,7 @@
   "supplier_tier": "established",
   "score_poc": 40,
   "score_v1": 70,
-  "why": "On-board AI depth gives obstacle sensing without loading the Pi; USD 269 list (about EUR 265 with shipping) and 4 weeks of integration make it a V1 option.",
+  "why": "On-board AI depth gives obstacle sensing without loading the Pi; USD 269 list (about €265 with shipping) and 4 weeks of integration make it a V1 option.",
   "specs": {
    "depth_fov_deg": 73,
    "rgb": "13MP",
@@ -2052,7 +2052,7 @@
    "Good dusk performance"
   ],
   "cons": [
-   "EUR 470",
+   "€470",
    "IR useless in sun"
   ],
   "lead_days": 10,
@@ -2183,7 +2183,7 @@
   "dev_weeks": 1.5,
   "autonomy": 0,
   "pros": [
-   "EUR 100",
+   "€100",
    "45 g"
   ],
   "cons": [
@@ -2230,7 +2230,7 @@
    "Light 95 g"
   ],
   "cons": [
-   "EUR 330",
+   "€330",
    "Needs Ethernet/serial"
   ],
   "requires": [],
@@ -2242,7 +2242,7 @@
   "supplier_tier": "established",
   "score_poc": 60,
   "score_v1": 85,
-  "why": "Best stabilised eye for V1 inspection and pilot view; EUR 300+ eats 12% of the POC cap, so not default.",
+  "why": "Best stabilised eye for V1 inspection and pilot view; €300+ eats 12% of the POC cap, so not default.",
   "specs": {
    "res": "4K 8MP",
    "axes": 3,
@@ -2267,7 +2267,7 @@
    "Long standoff view"
   ],
   "cons": [
-   "EUR 650",
+   "€650",
    "170 g"
   ],
   "lead_days": 10,
@@ -2279,7 +2279,7 @@
   "supplier_tier": "established",
   "score_poc": 25,
   "score_v1": 60,
-  "why": "Overkill zoom for a delivery drone; EUR 650 and 170 g only make sense on an inspection variant.",
+  "why": "Overkill zoom for a delivery drone; €650 and 170 g only make sense on an inspection variant.",
   "specs": {
    "res": "2K",
    "zoom": "30x hybrid",
@@ -2631,7 +2631,7 @@
   "supplier_tier": "high-volume",
   "score_poc": 25,
   "score_v1": 85,
-  "why": "Needed for precision landing; EUR 530 and non-NDAA.",
+  "why": "Needed for precision landing; €530 and non-NDAA.",
   "specs": {
    "accuracy_cm": 2,
    "rate_Hz": 8
@@ -2701,7 +2701,7 @@
   ],
   "requires": [],
   "conflicts": [],
-  "parts": "Matek 3901-L0X (est. EUR 28)",
+  "parts": "Matek 3901-L0X (est. €28)",
   "source": "",
   "estimate": true
  },
@@ -2874,7 +2874,7 @@
   "supplier_tier": "established",
   "score_poc": 15,
   "score_v1": 85,
-  "why": "Complete HD video + control link used by many commercial drones; at EUR 1,100 it exceeds POC budget.",
+  "why": "Complete HD video + control link used by many commercial drones; at €1,100 it exceeds POC budget.",
   "specs": {
    "range_km": 20,
    "latency_ms": 110,
@@ -3203,7 +3203,7 @@
   "id": "comms_siyi",
   "slot": "comms",
   "name": "Siyi MK15 + HM30 combo",
-  "tagline": "Video/RC/telemetry 15-30 km, EUR 1.5k",
+  "tagline": "Video/RC/telemetry 15-30 km, €1.5k",
   "viz": "mesh_radio",
   "pros": [
    "1080p video",
@@ -3222,7 +3222,7 @@
   "supplier_tier": "high-volume",
   "score_poc": 10,
   "score_v1": 78,
-  "why": "Better video than Herelink but bundle price EUR 1,575; hard to justify for POC.",
+  "why": "Better video than Herelink but bundle price €1,575; hard to justify for POC.",
   "specs": {
    "range_km": "15-30",
    "video": "1080p/60",
@@ -3292,7 +3292,7 @@
   "dev_weeks": 1,
   "autonomy": 0,
   "pros": [
-   "EUR 25",
+   "€25",
    "Light",
    "AP servo output"
   ],
@@ -3370,7 +3370,7 @@
    "Quality"
   ],
   "cons": [
-   "EUR 420"
+   "€420"
   ],
   "lead_days": 14,
   "dev_weeks": 2,
@@ -3381,7 +3381,7 @@
   "supplier_tier": "established",
   "score_poc": 35,
   "score_v1": 70,
-  "why": "Well-tested release kit for pro drones; EUR 420 breaks the POC budget.",
+  "why": "Well-tested release kit for pro drones; €420 breaks the POC budget.",
   "specs": {
    "max_load_kg": 4,
    "weight_g": 140
@@ -3427,7 +3427,7 @@
   "supplier_tier": "boutique",
   "score_poc": 60,
   "score_v1": 60,
-  "why": "Listed CAD 235 (about EUR 150); weight and load not published, so mass stays an estimate.",
+  "why": "Listed CAD 235 (about €150); weight and load not published, so mass stays an estimate.",
   "specs": {
    "max_load_kg": null,
    "hooks": 2
@@ -3503,7 +3503,7 @@
   "supplier_tier": "boutique",
   "score_poc": 20,
   "score_v1": 55,
-  "why": "Aerodynamic shell cuts wind drag but adds 900 g and EUR 190; not worth it for POC.",
+  "why": "Aerodynamic shell cuts wind drag but adds 900 g and €190; not worth it for POC.",
   "specs": {
    "max_load_kg": 5,
    "weight_g": 900,
@@ -3647,7 +3647,7 @@
    "Industry standard"
   ],
   "cons": [
-   "EUR 650, 700 g",
+   "€650, 700 g",
    "Tether swing in wind"
   ],
   "requires": [],
@@ -3659,7 +3659,7 @@
   "supplier_tier": "established",
   "score_poc": 30,
   "score_v1": 75,
-  "why": "Winch lets the drone hover at 10 m, safer for people; EUR 650 plus 700 g is too heavy for POC.",
+  "why": "Winch lets the drone hover at 10 m, safer for people; €650 plus 700 g is too heavy for POC.",
   "specs": {
    "tether_m": "10-20",
    "max_load_kg": 5,
@@ -4069,7 +4069,7 @@
    "Customer pick-up"
   ],
   "cons": [
-   "EUR 14k+",
+   "€14k+",
    "Complex"
   ],
   "lead_days": 90,
@@ -4117,7 +4117,7 @@
   "id": "dock_heisha_d50",
   "slot": "dock",
   "name": "Heisha D50 charging hangar",
-  "tagline": "About EUR 6.5k reference; DJI/Autel drones only",
+  "tagline": "About €6.5k reference; DJI/Autel drones only",
   "viz": "rooftop_hangar",
   "pros": [
    "Cheaper than DJI",
@@ -4373,7 +4373,7 @@
   "viz": "drop_box",
   "pros": [
    "Tests handover and lock",
-   "Under EUR 600"
+   "Under €600"
   ],
   "cons": [
    "Drone does not land on the box",
@@ -4388,7 +4388,7 @@
   "supplier_tier": "boutique",
   "score_poc": 66,
   "score_v1": 40,
-  "why": "POC step of the tower family: tests the parcel handover and lock beside the marker mat for under EUR 600; no automated hatch.",
+  "why": "POC step of the tower family: tests the parcel handover and lock beside the marker mat for under €600; no automated hatch.",
   "specs": {
    "box_mm": "500x400x400",
    "post_mm": "100x100x1200",
@@ -4732,7 +4732,7 @@
   "supplier_tier": "high-volume",
   "score_poc": 70,
   "score_v1": 70,
-  "why": "Cheapest L2; IR-Lock more robust in glare for +EUR 100.",
+  "why": "Cheapest L2; IR-Lock more robust in glare for +€100.",
   "specs": {
    "yearly": 0,
    "setup_eur": 110,
@@ -5187,7 +5187,7 @@
   "supplier_tier": "established",
   "score_poc": 15,
   "score_v1": 60,
-  "why": "Bundled controller cuts dev time vs bare Iris, at ~EUR 180 more. Price/mass verified on maker/reseller page (USD converted ~0.93, plus shipping).",
+  "why": "Bundled controller cuts dev time vs bare Iris, at ~€180 more. Price/mass verified on maker/reseller page (USD converted ~0.93, plus shipping).",
   "specs": {
    "rated_kg": 20,
    "sink_fps": 15,
@@ -5382,7 +5382,7 @@
   "supplier_tier": "established",
   "score_poc": 25,
   "score_v1": 80,
-  "why": "Own smart trigger and approvals help a BVLOS case, but blows the EUR 2,500 POC cap; V1 only.",
+  "why": "Own smart trigger and approvals help a BVLOS case, but blows the €2,500 POC cap; V1 only.",
   "specs": {
    "rated_kg": 10,
    "trigger": "own sensor FTS",
@@ -6024,7 +6024,7 @@
   "id": "gear_nylon_legs",
   "slot": "gear",
   "name": "PETG/nylon printed legs",
-  "tagline": "Printed feet, EUR 15",
+  "tagline": "Printed feet, €15",
   "viz": "t_skid",
   "pros": [
    "Cheap"
@@ -6422,7 +6422,7 @@
   "supplier_tier": "high-volume",
   "score_poc": 78,
   "score_v1": 75,
-  "why": "Stiff and efficient fixed carbon is best for hover, but a set of four is about EUR 310 (USD 166.90 per pair, sold out at irlock); Tiger is half price.",
+  "why": "Stiff and efficient fixed carbon is best for hover, but a set of four is about €310 (USD 166.90 per pair, sold out at irlock); Tiger is half price.",
   "specs": {
    "dia_in": 20,
    "pitch": 6.5,
@@ -6646,7 +6646,7 @@
   "supplier_tier": "established",
   "score_poc": 77,
   "score_v1": 45,
-  "why": "USD 109.90 per pair, about EUR 200 for four, roughly 35% under T-Motor G20x6.5; out of stock at GetFPV at check time.",
+  "why": "USD 109.90 per pair, about €200 for four, roughly 35% under T-Motor G20x6.5; out of stock at GetFPV at check time.",
   "specs": {
    "dia_in": 20,
    "pitch": 6,
@@ -7030,5 +7030,356 @@
   "ground_cost_eur": 0,
   "parts": "Wiha · range Nm 0.5-3",
   "default": false
+ },
+ {
+  "id": "dock_lab_best",
+  "slot": "dock",
+  "name": "V1 Best Case",
+  "tagline": "Self-clean deck, 4 clamp bars, 6-pack drum; roof winch drops",
+  "viz": "lab_box",
+  "default": false,
+  "cost_eur": 0,
+  "ground_cost_eur": 2450,
+  "mass_g": 60,
+  "wh": null,
+  "lead_days": 30,
+  "dev_weeks": 10,
+  "autonomy": 4,
+  "pros": [
+   "Drone stays clamped: bars, drum, parcel path do the work",
+   "Cheap lean build: plywood, extrusion, hobby servos",
+   "Swaps pack and parcel without staff"
+  ],
+  "cons": [
+   "Many DIY mechanisms to keep running",
+   "Prototype only: no IP rating or approvals yet",
+   "Parcel limited to ~0.40x0.25x0.30 m"
+  ],
+  "requires": [],
+  "conflicts": [],
+  "parts": "Lean DIY: plywood+Al extrusion, servos/actuators, ESP32, 3D-printed drum; €2450",
+  "source": "",
+  "estimate": true,
+  "maker": "Cascabel Dock Lab",
+  "supplier_tier": "boutique",
+  "score_poc": 40,
+  "score_v1": 92,
+  "why": "LEAN V1 build €2450 (incl. 15% spare): Plywood 18 mm + 2020 Al extrusion frame, 1.5 m cube 260; Deck sweep: brush bar + gearmotor + 12 V blower 110; 4 push-bars: 2 hobby linear actuators + rods 120; Revolver drum: 3D-printed, NEMA23 + driver, pack arm 170; 6-pack charging: 3 hobby 6S chargers + relay board 420; Hatch: 2 servos + leaves 60; ESP32 x2, drivers, limit switches, 24 V 600 W PSU, wiring 260; Seals, paint, roof, vents 150; Longer plywood/extrusion body (2.2x1.3 m) 90; Winch: 12 V gearmotor, spool, hook, cable 110; Padded chute: foam ramp + servo flap 60; 4 side lockers: plywood cells, 4 solenoid locks, LEDs 140; Locker lift: linear actuator + drawer slides 170. Dock Lab concept W01 (industrial estimate far higher).",
+  "specs": {
+   "size_mm": "2200x1300x1000",
+   "lean €": "2450",
+   "drum": "6 packs",
+   "concept": "W01"
+  },
+  "price_abs": 2450,
+  "mass_abs": 60,
+  "scale": 5,
+  "functions": [
+   "land",
+   "guide",
+   "charge",
+   "shelter",
+   "weather_station",
+   "payload_load",
+   "payload_drop",
+   "storage"
+  ],
+  "stage": "V1",
+  "family": "labbox",
+  "anim": "Sweep deck, land, push-bars clamp, drum swaps the pack, parcel goes through the hatch, bars release, lift-off.",
+  "ground_note": "Dock Lab W01 · lean DIY build",
+  "dock_lab": "W01"
+ },
+ {
+  "id": "dock_lab_long_box",
+  "slot": "dock",
+  "name": "Long Low Box",
+  "tagline": "Same long low body; parcel shuttle carries the box to the fr",
+  "viz": "lab_box",
+  "default": false,
+  "cost_eur": 0,
+  "ground_cost_eur": 2150,
+  "mass_g": 60,
+  "wh": null,
+  "lead_days": 30,
+  "dev_weeks": 10,
+  "autonomy": 4,
+  "pros": [
+   "Drone stays clamped: bars, drum, parcel path do the work",
+   "Cheap lean build: plywood, extrusion, hobby servos",
+   "Swaps pack and parcel without staff"
+  ],
+  "cons": [
+   "Many DIY mechanisms to keep running",
+   "Prototype only: no IP rating or approvals yet",
+   "Parcel limited to ~0.40x0.25x0.30 m"
+  ],
+  "requires": [],
+  "conflicts": [],
+  "parts": "Lean DIY: plywood+Al extrusion, servos/actuators, ESP32, 3D-printed drum; €2150",
+  "source": "",
+  "estimate": true,
+  "maker": "Cascabel Dock Lab",
+  "supplier_tier": "boutique",
+  "score_poc": 40,
+  "score_v1": 80,
+  "why": "LEAN V1 build €2150 (incl. 15% spare): Plywood 18 mm + 2020 Al extrusion frame, 1.5 m cube 260; Deck sweep: brush bar + gearmotor + 12 V blower 110; 4 push-bars: 2 hobby linear actuators + rods 120; Revolver drum: 3D-printed, NEMA23 + driver, pack arm 170; 6-pack charging: 3 hobby 6S chargers + relay board 420; Hatch: 2 servos + leaves 60; ESP32 x2, drivers, limit switches, 24 V 600 W PSU, wiring 260; Seals, paint, roof, vents 150; Longer plywood/extrusion body (2.2x1.3 m) 90; Front door + shelf: servo, drawer slides 90; Parcel shuttle: belt rail + stepper 150. Dock Lab concept K01 (industrial estimate far higher).",
+  "specs": {
+   "size_mm": "2200x1300x1000",
+   "lean €": "2150",
+   "drum": "6 packs",
+   "concept": "K01"
+  },
+  "price_abs": 2150,
+  "mass_abs": 60,
+  "scale": 4,
+  "functions": [
+   "land",
+   "guide",
+   "charge",
+   "shelter",
+   "weather_station",
+   "payload_load",
+   "payload_drop"
+  ],
+  "stage": "V1",
+  "family": "labbox",
+  "anim": "Sweep deck, land, push-bars clamp, drum swaps the pack, parcel goes through the hatch, bars release, lift-off.",
+  "ground_note": "Dock Lab K01 · lean DIY build",
+  "dock_lab": "K01"
+ },
+ {
+  "id": "dock_lab_winch_cube",
+  "slot": "dock",
+  "name": "Roof Winch Cube",
+  "tagline": "Cube: dock winch hooks the parcel and lowers it through the ",
+  "viz": "lab_box",
+  "default": false,
+  "cost_eur": 0,
+  "ground_cost_eur": 2000,
+  "mass_g": 60,
+  "wh": null,
+  "lead_days": 30,
+  "dev_weeks": 8,
+  "autonomy": 4,
+  "pros": [
+   "Drone stays clamped: bars, drum, parcel path do the work",
+   "Cheap lean build: plywood, extrusion, hobby servos",
+   "Swaps pack and parcel without staff"
+  ],
+  "cons": [
+   "Many DIY mechanisms to keep running",
+   "Prototype only: no IP rating or approvals yet",
+   "Parcel limited to ~0.40x0.25x0.30 m"
+  ],
+  "requires": [],
+  "conflicts": [],
+  "parts": "Lean DIY: plywood+Al extrusion, servos/actuators, ESP32, 3D-printed drum; €2000",
+  "source": "",
+  "estimate": true,
+  "maker": "Cascabel Dock Lab",
+  "supplier_tier": "boutique",
+  "score_poc": 40,
+  "score_v1": 76,
+  "why": "LEAN V1 build €2000 (incl. 15% spare): Plywood 18 mm + 2020 Al extrusion frame, 1.5 m cube 260; Deck sweep: brush bar + gearmotor + 12 V blower 110; 4 push-bars: 2 hobby linear actuators + rods 120; Revolver drum: 3D-printed, NEMA23 + driver, pack arm 170; 6-pack charging: 3 hobby 6S chargers + relay board 420; Hatch: 2 servos + leaves 60; ESP32 x2, drivers, limit switches, 24 V 600 W PSU, wiring 260; Seals, paint, roof, vents 150; Winch: 12 V gearmotor, spool, hook, cable 110; Front door + shelf: servo, drawer slides 90. Dock Lab concept K18 (industrial estimate far higher).",
+  "specs": {
+   "size_mm": "1500x1500x1500",
+   "lean €": "2000",
+   "drum": "6 packs",
+   "concept": "K18"
+  },
+  "price_abs": 2000,
+  "mass_abs": 60,
+  "scale": 4,
+  "functions": [
+   "land",
+   "guide",
+   "charge",
+   "shelter",
+   "weather_station",
+   "payload_load",
+   "payload_drop"
+  ],
+  "stage": "V1",
+  "family": "labbox",
+  "anim": "Sweep deck, land, push-bars clamp, drum swaps the pack, parcel goes through the hatch, bars release, lift-off.",
+  "ground_note": "Dock Lab K18 · lean DIY build",
+  "dock_lab": "K18"
+ },
+ {
+  "id": "dock_lab_chute_cube",
+  "slot": "dock",
+  "name": "Parcel Chute Cube",
+  "tagline": "Cube: padded ramp under the hatch drops the parcel into a lo",
+  "viz": "lab_box",
+  "default": false,
+  "cost_eur": 0,
+  "ground_cost_eur": 1900,
+  "mass_g": 60,
+  "wh": null,
+  "lead_days": 30,
+  "dev_weeks": 8,
+  "autonomy": 4,
+  "pros": [
+   "Drone stays clamped: bars, drum, parcel path do the work",
+   "Cheap lean build: plywood, extrusion, hobby servos",
+   "Swaps pack and parcel without staff"
+  ],
+  "cons": [
+   "Many DIY mechanisms to keep running",
+   "Prototype only: no IP rating or approvals yet",
+   "Parcel limited to ~0.40x0.25x0.30 m"
+  ],
+  "requires": [],
+  "conflicts": [],
+  "parts": "Lean DIY: plywood+Al extrusion, servos/actuators, ESP32, 3D-printed drum; €1900",
+  "source": "",
+  "estimate": true,
+  "maker": "Cascabel Dock Lab",
+  "supplier_tier": "boutique",
+  "score_poc": 40,
+  "score_v1": 70,
+  "why": "LEAN V1 build €1900 (incl. 15% spare): Plywood 18 mm + 2020 Al extrusion frame, 1.5 m cube 260; Deck sweep: brush bar + gearmotor + 12 V blower 110; 4 push-bars: 2 hobby linear actuators + rods 120; Revolver drum: 3D-printed, NEMA23 + driver, pack arm 170; 6-pack charging: 3 hobby 6S chargers + relay board 420; Hatch: 2 servos + leaves 60; ESP32 x2, drivers, limit switches, 24 V 600 W PSU, wiring 260; Seals, paint, roof, vents 150; Padded chute: foam ramp + servo flap 60; Locked bin + solenoid latch 60. Dock Lab concept K16 (industrial estimate far higher).",
+  "specs": {
+   "size_mm": "1500x1500x1500",
+   "lean €": "1900",
+   "drum": "6 packs",
+   "concept": "K16"
+  },
+  "price_abs": 1900,
+  "mass_abs": 60,
+  "scale": 4,
+  "functions": [
+   "land",
+   "guide",
+   "charge",
+   "shelter",
+   "weather_station",
+   "payload_load",
+   "payload_drop",
+   "storage"
+  ],
+  "stage": "V1",
+  "family": "labbox",
+  "anim": "Sweep deck, land, push-bars clamp, drum swaps the pack, parcel goes through the hatch, bars release, lift-off.",
+  "ground_note": "Dock Lab K16 · lean DIY build",
+  "dock_lab": "K16"
+ },
+ {
+  "id": "dock_lab_locker_cube",
+  "slot": "dock",
+  "name": "Side Locker Cube",
+  "tagline": "Cube: lift carries the parcel into one of 4 side lockers",
+  "viz": "lab_box",
+  "default": false,
+  "cost_eur": 0,
+  "ground_cost_eur": 2150,
+  "mass_g": 60,
+  "wh": null,
+  "lead_days": 30,
+  "dev_weeks": 8,
+  "autonomy": 4,
+  "pros": [
+   "Drone stays clamped: bars, drum, parcel path do the work",
+   "Cheap lean build: plywood, extrusion, hobby servos",
+   "Swaps pack and parcel without staff"
+  ],
+  "cons": [
+   "Many DIY mechanisms to keep running",
+   "Prototype only: no IP rating or approvals yet",
+   "Parcel limited to ~0.40x0.25x0.30 m"
+  ],
+  "requires": [],
+  "conflicts": [],
+  "parts": "Lean DIY: plywood+Al extrusion, servos/actuators, ESP32, 3D-printed drum; €2150",
+  "source": "",
+  "estimate": true,
+  "maker": "Cascabel Dock Lab",
+  "supplier_tier": "boutique",
+  "score_poc": 40,
+  "score_v1": 78,
+  "why": "LEAN V1 build €2150 (incl. 15% spare): Plywood 18 mm + 2020 Al extrusion frame, 1.5 m cube 260; Deck sweep: brush bar + gearmotor + 12 V blower 110; 4 push-bars: 2 hobby linear actuators + rods 120; Revolver drum: 3D-printed, NEMA23 + driver, pack arm 170; 6-pack charging: 3 hobby 6S chargers + relay board 420; Hatch: 2 servos + leaves 60; ESP32 x2, drivers, limit switches, 24 V 600 W PSU, wiring 260; Seals, paint, roof, vents 150; Locker lift: linear actuator + drawer slides 170; 4 side lockers: plywood cells, 4 solenoid locks, LEDs 140. Dock Lab concept K13 (industrial estimate far higher).",
+  "specs": {
+   "size_mm": "1500x1500x1500",
+   "lean €": "2150",
+   "drum": "6 packs",
+   "concept": "K13"
+  },
+  "price_abs": 2150,
+  "mass_abs": 60,
+  "scale": 4,
+  "functions": [
+   "land",
+   "guide",
+   "charge",
+   "shelter",
+   "weather_station",
+   "payload_load",
+   "payload_drop",
+   "storage"
+  ],
+  "stage": "V1",
+  "family": "labbox",
+  "anim": "Sweep deck, land, push-bars clamp, drum swaps the pack, parcel goes through the hatch, bars release, lift-off.",
+  "ground_note": "Dock Lab K13 · lean DIY build",
+  "dock_lab": "K13"
+ },
+ {
+  "id": "dock_lab_v1_cube",
+  "slot": "dock",
+  "name": "V1 Cube",
+  "tagline": "Cube: two-box shuttle swaps the parcel at a front door",
+  "viz": "lab_box",
+  "default": false,
+  "cost_eur": 0,
+  "ground_cost_eur": 2050,
+  "mass_g": 60,
+  "wh": null,
+  "lead_days": 30,
+  "dev_weeks": 8,
+  "autonomy": 4,
+  "pros": [
+   "Drone stays clamped: bars, drum, parcel path do the work",
+   "Cheap lean build: plywood, extrusion, hobby servos",
+   "Swaps pack and parcel without staff"
+  ],
+  "cons": [
+   "Many DIY mechanisms to keep running",
+   "Prototype only: no IP rating or approvals yet",
+   "Parcel limited to ~0.40x0.25x0.30 m"
+  ],
+  "requires": [],
+  "conflicts": [],
+  "parts": "Lean DIY: plywood+Al extrusion, servos/actuators, ESP32, 3D-printed drum; €2050",
+  "source": "",
+  "estimate": true,
+  "maker": "Cascabel Dock Lab",
+  "supplier_tier": "boutique",
+  "score_poc": 40,
+  "score_v1": 84,
+  "why": "LEAN V1 build €2050 (incl. 15% spare): Plywood 18 mm + 2020 Al extrusion frame, 1.5 m cube 260; Deck sweep: brush bar + gearmotor + 12 V blower 110; 4 push-bars: 2 hobby linear actuators + rods 120; Revolver drum: 3D-printed, NEMA23 + driver, pack arm 170; 6-pack charging: 3 hobby 6S chargers + relay board 420; Hatch: 2 servos + leaves 60; ESP32 x2, drivers, limit switches, 24 V 600 W PSU, wiring 260; Seals, paint, roof, vents 150; Parcel shuttle: belt rail + stepper 150; Front door + shelf: servo, drawer slides 90. Dock Lab concept V01 (industrial estimate far higher).",
+  "specs": {
+   "size_mm": "1500x1500x1500",
+   "lean €": "2050",
+   "drum": "6 packs",
+   "concept": "V01"
+  },
+  "price_abs": 2050,
+  "mass_abs": 60,
+  "scale": 4,
+  "functions": [
+   "land",
+   "guide",
+   "charge",
+   "shelter",
+   "weather_station",
+   "payload_load",
+   "payload_drop"
+  ],
+  "stage": "V1",
+  "family": "labbox",
+  "anim": "Sweep deck, land, push-bars clamp, drum swaps the pack, parcel goes through the hatch, bars release, lift-off.",
+  "ground_note": "Dock Lab V01 · lean DIY build",
+  "dock_lab": "V01"
  }
 ]

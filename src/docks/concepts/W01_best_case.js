@@ -1,18 +1,18 @@
 // W01 - V1 Best Case. Round 5 headline concept: K01 long low box + K18 roof winch + K16 padded chute + K13 side lockers + V01/B01 six-pack revolver drum.
 DL.add({
   id: 'W01', fam: 'W', round: 5, from: ['K01', 'K18', 'K16', 'K13', 'V01', 'B01'], name: 'V1 Best Case',
-  tag: "Combines the four loved variants: long low box, roof winch, padded chute and side lockers, plus the six-pack revolver drum.",
-  func: ['land', 'center', 'lock', 'charge', 'battery', 'package', 'multi', 'shelter', 'weather'], auto: 5, wild: 4, cost: 78000, turn: 52,
-  foot: [2.2, 1.3], h: 1.0, person: [-2.0, -1.1],
-  poc: "Long plywood box with hand-pulled broom, four wooden push-bars, a hand-spun printed drum, a hand-cranked winch, a foam-lined ramp and four latched locker doors.",
-  pros: ["Drone never moves: it stays clamped while winch, chute and drum do the work", "Four lockers on the long face serve several customers without staff", "Low 1.0 m body is easy to carry in, hide on a roof and service"],
-  cons: ["Most parts of any V1 variant: winch, ramp, lift, drum and four locker doors", "Parcel is limited to the 0.40 x 0.25 x 0.30 m box and a gentle slide", "Costs about 78 000 euro to build, so it is a headline, not a first prototype"],
-  hero: .76, cam: [3.3, 3.1, 5.3], look: [0, .5, 0],
+  tag: "Combines the four loved variants: long low box, winch, padded chute and front lockers, plus the six-pack revolver drum.",
+  func: ['land', 'center', 'lock', 'charge', 'battery', 'package', 'multi', 'shelter', 'weather'], auto: 5, wild: 4, cost: 2450, turn: 52,
+  foot: [2.2, 1.6], h: 1.0, person: [-2.0, -1.2],
+  poc: "Long plywood box with hand-pulled broom, four wooden push-bars, a hand-spun printed drum, a hand-cranked winch, a foam-lined hinged ramp and four latched locker doors.",
+  pros: ["Drone never moves: it stays clamped while winch, chute and drum do the work", "Four lockers on the long face serve several customers without staff", "Low 1.0 m body (2.2 x 1.6 m) is easy to carry in, hide on a roof and service"],
+  cons: ["Most parts of any V1 variant: winch, sliding ramp, shelf carriage, drum and four locker doors", "Parcel is limited to the 0.40 x 0.25 x 0.30 m box and a gentle 19 degree slide", "Costs about 78 000 euro to build, so it is a headline, not a first prototype"],
+  hero: .76, cam: [3.6, 3.2, 5.6], look: [0, .5, 0],
   build(ctx) {
     const { world, drone: d } = ctx, V = K.V1, M = K.M;
-    const HX = 1.1, HZ = .65, HT = 1.0, NCH = 6;
-    const x0 = -.43, DY = .62, CY = DY + V.cas.y, deck = [x0, DY, 0], P0 = { x: .12, z: -.12, ry: .1 }, deckOff = [x0 + P0.x, DY, P0.z];
-    const BZ = .6, BX0 = .57, RL = 1.0, RZ = 1.2, GZ = -.585, XC = x0 - .1, FZ = HZ + .006;
+    const HX = 1.1, HZ = .8, HT = 1.0, NCH = 6;
+    const x0 = -.43, DY = .68, CY = DY + V.cas.y, deck = [x0, DY, 0], P0 = { x: .06, z: -.04, ry: .06 }, deckOff = [x0 + P0.x, DY, P0.z];
+    const BZ = .6, BX0 = .57, RL = 1.2, RZ = 1.2, GZ = -.585, XC = x0 - .1, FZ = HZ + .006;
     const g = K.group(world), spare = K.cassette(world), nb = K.parcel(world, [0, 0, 0], M.cardboard);
     const span = (m, a, b) => { m.scale.x = Math.max(.002, Math.abs(b - a)); m.position.x = (a + b) / 2; };
     const hold = () => K.dronePose(d, deck, 0, 0);
@@ -26,13 +26,13 @@ DL.add({
     [-1, 1].forEach(s => K.box(2 * HX - .1, .03, .03, M.dark, g, [0, DY + .2, s * (HZ - .025)]));
     [-1, 1].forEach(s => K.box(.01, DY - .06, 2 * HZ - .1, M.glass, g, [s * (HX - .005), DY / 2, 0])); K.box(2 * HX - .1, DY - .06, .01, M.glass, g, [0, DY / 2, -(HZ - .005)]);
     // ---- deck with hatch hole under the drone ----
-    const t = .06, hx = .24, hz = .18;
+    const t = .06, hx = .30, hz = .17;
     [-1, 1].forEach(s => K.box(2 * HX, t, HZ - hz, M.alu, g, [0, DY - t / 2, s * (hz + HZ) / 2]));
     K.box(HX + x0 - hx, t, 2 * hz, M.alu, g, [(-HX + x0 - hx) / 2, DY - t / 2, 0]); K.box(HX - x0 - hx, t, 2 * hz, M.alu, g, [(HX + x0 + hx) / 2, DY - t / 2, 0]);
     K.marker(.26, g, [-HX + .2, DY, HZ - .3]);
     // ---- push-bars (A02) ----
     const mkBar = (len, w, par, pos) => { const b = K.group(par, pos); K.box(len, .05, w, M.accent, b, [0, .025, 0]); K.box(len, .01, w + .005, M.rubber, b, [0, .008, 0]); b.userData.led = K.sphere(.013, M.ledO.clone(), b, [len / 2 - .05, .056, 0], 8); return b; };
-    const zb = [1, -1].map(s => { const b = mkBar(.9, .03, g, [x0, DY, s * BZ]); K.box(.6, .02, .008, M.yellow, b, [0, .03, -s * .02]); K.box(.62, .02, .025, M.steel, b, [0, .095, -s * .02]); return b; });
+    const zb = [1, -1].map(s => { const b = mkBar(.9, .03, g, [x0, DY, s * BZ]); K.box(.6, .02, .008, M.yellow, b, [0, .03, -s * .0115]); K.box(.62, .02, .025, M.steel, b, [0, .095, -s * .0115]); return b; });
     const xb = [[1, 1], [1, -1], [-1, 1], [-1, -1]].map(([sx, sz]) => ({ sx, sz, b: mkBar(.06, .06, g, [x0 + sx * BX0, DY, sz * .27]) }));
     const place = c => {
       const bz = K.lerp(BZ, .277, c), bx = K.lerp(BX0, .32, c), gz = bz - .277, gx = bx - .32 + .02;
@@ -67,34 +67,37 @@ DL.add({
     };
     // ---- hatch doors (just under the deck) ----
     const HDY = DY - .075;
-    const dl = K.box(.48, .02, .18, M.steel, g, [x0, HDY, -.09]), dr = K.box(.48, .02, .18, M.steel, g, [x0, HDY, .09]);
-    const hatch = o => { dl.position.z = -.09 - .2 * o; dr.position.z = .09 + .2 * o; };
-    // ---- bay: parcel lift (outgoing parcel waits here), padded chute ramp (K16), roof winch (K18) ----
-    const hp = .13, yT = .515, Lr = .44;
-    const pole = K.box(.06, 1, .06, M.steel, g), plate = K.box(.44, .02, .34, M.accent, g);
-    const lift = lt => { plate.position.set(x0, lt - .01, 0); pole.scale.y = Math.max(.01, lt - .07); pole.position.set(x0, .05 + (lt - .07) / 2, 0); };
-    const rp = K.group(g, [x0, yT, -.62]);
-    K.box(.42, .02, Lr, M.white, rp, [0, -.01, Lr / 2]);
-    [-1, 1].forEach(s => K.box(.025, .05, Lr, M.accent, rp, [s * .2, .015, Lr / 2]));
-    for (let i = 0; i < 4; i++) K.box(.36, .008, .05, M.dark, rp, [0, .004, .07 + i * .1]);
-    [-1, 1].forEach(s => K.box(.02, .02, .95, M.steel, g, [x0 + s * .25, .495, -.15]));
-    const ramp = (a, zp) => { rp.position.z = zp; rp.rotation.x = a; };
-    const PY = .47, WX = x0 + .5, PXx = x0 + .29;
-    const drumW = K.group(g, [WX, PY, 0]); K.cyl(.07, .07, .3, M.accent, drumW, [0, 0, 0], [Math.PI / 2, 0, 0]); K.box(.03, .03, .3, M.white, drumW, [0, 0, 0]);
-    K.box(.2, .03, .4, M.dark, g, [WX, DY - .075, 0]); K.box(.12, .1, .1, M.white, g, [WX + .14, PY, 0]); K.box(.05, .05, .08, M.dark, g, [PXx, DY - .085, 0]);
-    K.cyl(.035, .035, .03, M.steel, g, [PXx, .5, 0], [Math.PI / 2, 0, 0]);
-    const cab1 = K.cyl(.004, .004, 1, M.dark, g), cab2 = K.cyl(.004, .004, 1, M.dark, g), hook = K.box(.05, .03, .05, M.accent, g);
-    const rodSet = (m, a, b) => { const A = new THREE.Vector3(...a), B = new THREE.Vector3(...b), L = A.distanceTo(B); m.position.copy(A).add(B).multiplyScalar(.5); m.scale.set(1, Math.max(.001, L), 1); m.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), B.clone().sub(A).normalize()); };
-    const winch = wy => { [cab1, cab2, hook].forEach(m => m.visible = wy != null); if (wy == null) return; rodSet(cab1, [WX, PY + .07, 0], [PXx, .535, 0]); rodSet(cab2, [PXx, .535, 0], [x0, wy, 0]); hook.position.set(x0, wy + .015, 0); drumW.rotation.z = -wy * 12; };
-    // ---- side lockers on the long front face (K13): four lockers, glass door, LED and number each ----
-    const LP = .44, LXc = [0, 1, 2, 3].map(i => x0 + (i - 1) * LP), LZ0 = .17, LF = .24, TG = 1, FIN = [LXc[TG], LF + hp, .43];
+    const dl = K.box(.6, .02, .17, M.steel, g, [x0, HDY, -.085]), dr = K.box(.6, .02, .17, M.steel, g, [x0, HDY, .085]);
+    const hatch = o => { dl.position.z = -.085 - .2 * o; dr.position.z = .085 + .2 * o; };
+    // ---- bay: shelf carriage with a lift plate (the waiting outgoing parcel rides on it), hinged padded ramp (K16), two-cable winch with side hooks (K18) ----
+    const hp = .125, LT0 = .125, LTU = DY + .04, P = .55, lpos = (lt, cv) => [x0 + P + (cv || 0), lt + hp + .005, 0];
+    [-1, 1].forEach(s => K.box(2 * HX - .1, .03, .04, M.steel, g, [0, .065, s * .235]));
+    const carr = K.group(g, [x0, 0, 0]); K.box(.5, .03, .46, M.accent, carr, [P, .09, 0]);
+    const plate = K.box(.40, .02, .30, M.accent, carr, [P, 0, 0]), pole = K.box(.06, 1, .06, M.steel, carr, [P, 0, 0]);
+    const lift = lt => { plate.position.y = lt - .01; pole.scale.y = Math.max(.01, lt - .125); pole.position.y = .105 + (lt - .125) / 2; };
+    let cx = 0; const car = v => { cx = v; carr.position.x = x0 + v; };
+    const ZH = -.2, YH = .36, RLn = .46, TH = .33, LFT = .16, ZSTOW = -.46, ZE = ZH + RLn * Math.cos(TH);
+    const padM = K.mat(0x3d7a5a, { roughness: .9 });
+    const ramp = K.group(g); K.box(.42, .03, RLn, padM, ramp, [0, -.015, RLn / 2]); [-1, 1].forEach(s => K.box(.02, .05, RLn, M.accent, ramp, [s * .22, .01, RLn / 2]));
+    for (let i = 0; i < 4; i++) K.box(.36, .008, .04, M.dark, ramp, [0, .004, .07 + i * .1]);
+    K.rod([x0 - .235, YH, ZH - .02], [x0 + .235, YH, ZH - .02], .012, M.steel, g);
+    const rampSet = (dep, th) => { ramp.position.set(x0, YH, K.lerp(ZH + ZSTOW, ZH, dep)); ramp.rotation.x = th; };
+    const onRamp = (th, s) => [x0, YH + hp * Math.cos(th) - s * Math.sin(th), ZH + hp * Math.sin(th) + s * Math.cos(th)];
+    // winch: hooks beside the parcel, cables down to wheels under the hatch edge, then back along the bay to two drums at the rear wall
+    const PUY = .43, CXo = .247, WZ = -.7, PK = YH + hp;
+    const hooks = [-1, 1].map(() => K.box(.04, .03, .05, M.accent, g)), cabV = [-1, 1].map(() => K.cyl(.004, .004, 1, M.dark, g));
+    [-1, 1].forEach(sg => { K.rod([x0 + sg * CXo, PUY - .03, -.03], [x0 + sg * CXo, PUY - .03, WZ + .062], .004, M.dark, g); K.cyl(.03, .03, .02, M.steel, g, [x0 + sg * CXo, PUY, 0], [0, 0, Math.PI / 2]); K.box(.03, DY - .06 - PUY, .03, M.dark, g, [x0 + sg * .33, (DY - .06 + PUY) / 2, 0]); K.box(.1, .02, .02, M.dark, g, [x0 + sg * .31, PUY, 0]); K.box(.1, .12, .06, M.dark, g, [x0 + sg * CXo, PUY - .09, WZ]); });
+    const drumsW = [-1, 1].map(sg => { const dw = K.group(g, [x0 + sg * CXo, PUY - .03, WZ]); K.cyl(.05, .05, .08, M.accent, dw, [0, 0, 0], [0, 0, Math.PI / 2]); K.box(.085, .03, .03, M.white, dw, [0, 0, 0]); return dw; });
+    const winch = py => { hooks.forEach(h => h.visible = py != null); cabV.forEach(c => c.visible = py != null); if (py == null) return; hooks.forEach((h, i) => h.position.set(x0 + (i ? 1 : -1) * (CXo - .022), py, 0)); cabV.forEach((c, i) => { const y0 = py - .015, y1 = PUY + .03; c.position.set(x0 + (i ? 1 : -1) * CXo, (y0 + y1) / 2, 0); c.scale.set(1, Math.max(.001, y0 - y1), 1); }); drumsW.forEach(dw => { dw.rotation.x = -py * 12; }); };
+    // ---- front lockers (K13): four lockers under the deck edge, glass door, light and number each ----
+    const LP = .44, LXc = [0, 1, 2, 3].map(i => x0 + (i - 1) * LP), LZ0 = .25, LF = LFT, TG = 1, FIN = [LXc[TG], LF + hp, .55];
     K.box(4 * LP, .02, HZ - LZ0, M.alu, g, [x0 + LP, LF - .01, (LZ0 + HZ) / 2]);
-    for (let i = 0; i <= 4; i++) K.box(.02, DY - .06 - LF, HZ - LZ0, M.dark, g, [x0 + (i - 1.5) * LP - LP / 2 + LP / 2 - LP / 2 + LP / 2, (LF + DY - .06) / 2, (LZ0 + HZ) / 2]);
-    K.box(2 * HX - .1, .17, .02, M.dark, g, [0, .135, HZ - .01]);
-    const lockDoors = LXc.map(xc => { const dg = K.group(g, [xc, LF - .02, FZ]); K.box(LP - .04, .33, .012, M.glass, dg, [0, .17, 0]); K.box(LP - .03, .025, .02, M.accent, dg, [0, .005, 0]); K.box(LP - .03, .025, .02, M.accent, dg, [0, .335, 0]); K.box(.1, .025, .03, M.dark, dg, [0, .29, .01]); return dg; });
-    const lockLeds = LXc.map((xc, i) => K.sphere(.02, M.ledB.clone(), g, [xc + .1, .135, HZ + .012], 8));
+    for (let i = 0; i <= 4; i++) K.box(.02, DY - .06 - LF, HZ - LZ0, M.dark, g, [x0 + (i - 1.5) * LP, (LF + DY - .06) / 2, (LZ0 + HZ) / 2]);
+    K.box(2 * HX - .1, .1, .02, M.dark, g, [0, .1, HZ - .01]);
+    const lockDoors = LXc.map(xc => { const dg = K.group(g, [xc, LF - .02, FZ]); K.box(LP - .04, .43, .012, M.glass, dg, [0, .22, 0]); K.box(LP - .03, .025, .02, M.accent, dg, [0, .005, 0]); K.box(LP - .03, .025, .02, M.accent, dg, [0, .435, 0]); K.box(.1, .025, .03, M.dark, dg, [0, .39, .01]); return dg; });
+    const lockLeds = LXc.map((xc, i) => K.sphere(.016, M.ledB.clone(), g, [xc + .1, DY - .03, HZ + .005], 8));
     const digit = n => { try { const c = document.createElement('canvas'); c.width = c.height = 64; const x = c.getContext('2d'); x.fillStyle = '#1b2230'; x.fillRect(0, 0, 64, 64); x.fillStyle = '#ffffff'; x.font = 'bold 46px sans-serif'; x.textAlign = 'center'; x.textBaseline = 'middle'; x.fillText(String(n), 32, 35); return new THREE.MeshBasicMaterial({ map: new THREE.CanvasTexture(c) }); } catch (e) { return M.white; } };
-    LXc.forEach((xc, i) => { const pl = new THREE.Mesh(new THREE.PlaneGeometry(.09, .09), digit(i + 1)); pl.position.set(xc - .09, .135, HZ + .003); g.add(pl); });
+    LXc.forEach((xc, i) => { const pl = new THREE.Mesh(new THREE.PlaneGeometry(.05, .05), digit(i + 1)); pl.position.set(xc - .09, DY - .03, HZ + .003); g.add(pl); });
     K.box(.40, .34, .02, M.dark, g, [.89, .39, HZ - .01]);
     const scr = K.screen(.28, .14, g, [.89, .45, FZ + .006], undefined, K.M.ledO.clone()), scrF = scr.children[1];
     K.chargeBar(g, [.89, .31, FZ + .006], [0, 0, 0], .28).set(.9);
@@ -128,52 +131,52 @@ DL.add({
       if (a === 'home') K.boxHome(d); else if (a) put(d.box, a, ar); else d.box.visible = false;
       if (b) put(nb, b, br); else nb.visible = false;
     };
-    const LT0 = .045, OUT0 = [x0, LT0 + hp, 0], RZ0 = -.62, RZ1 = -.15, TA = .62;
-    // incoming parcel on the ramp: w 0..1 slides down and into locker 2
-    const slide = (w, a, zp) => {
-      const s = K.lerp(.15, .40, K.seg(w, 0, .65)), c = Math.cos(a), n = Math.sin(a);
-      const r = [x0, yT + hp * c - s * n, zp + hp * n + s * c], tt = K.seg(w, .65, 1), e = [x0, yT + hp * Math.cos(TA) - .4 * Math.sin(TA), zp + hp * Math.sin(TA) + .4 * Math.cos(TA)];
-      if (w <= .65) return [r, a];
-      return [K.lerp3(e, FIN, tt), TA * (1 - tt)];
-    };
+    const ST0 = lpos(LT0, 0);
     const S = o => {
-      o = Object.assign({ sw: 0, blow: 0, bars: 0, led: 0, hatch: 0, ra: 0, rz: RZ0, lt: LT0, wy: null, ld: 0, lk: 0, ok: 0 }, o);
-      sweep(o.sw); blow(o.blow, o.blow > 0 && o.blow < 1); const p = place(o.bars); ledAll(o.led); hatch(o.hatch); ramp(o.ra, o.rz); lift(o.lt); winch(o.wy);
-      stat(o.ok); setLed(o.lk); lockDoors[TG].rotation.x = 1.4 * o.ld; return p;
+      o = Object.assign({ sw: 0, blow: 0, bars: 0, led: 0, hatch: 0, dep: 0, th: 0, lt: LT0, car: 0, wy: null, ld: 0, lk: 0, ok: 0 }, o);
+      sweep(o.sw); blow(o.blow, o.blow > 0 && o.blow < 1); const p = place(o.bars); ledAll(o.led); hatch(o.hatch); rampSet(o.dep, o.th); car(o.car); lift(o.lt); winch(o.wy);
+      stat(o.ok); setLed(o.lk); lockDoors[TG].rotation.x = 1.4 * o.ld; d.box.userData.free = 0; return p;
     };
-    const A = { sw: 1 }, B = Object.assign({}, A, { bars: 1, led: 1 });
-    const PRE = () => BX('home', OUT0, 0), outBox = () => BX(FIN, 'home', 1);
+    const A = { sw: 1 }, B = Object.assign({}, A, { bars: 1, led: 1 }), C = Object.assign({}, B, { hatch: 1, car: -P, lk: 2, wy: PK });
+    const PRE = () => BX('home', ST0, 0), outBox = () => BX(FIN, 'home', 1);
     const retr = () => { drum.rotation.x = 0; };
     const steps = [
       { t: 'Approach', c: '', d: 2.0, f: u => { S({ lk: 1 }); PRE(); K.approach(d, deckOff, u * .6, undefined, P0.ry); } },
       { t: 'Self-clean', c: '', d: 2.8, f: u => { S({ sw: K.clamp(u / .65), blow: K.clamp((u - .4) / .6), lk: 1 }); PRE(); K.approach(d, deckOff, .6, undefined, P0.ry); d.root.position.y += .02 * Math.sin(u * 12); } },
       { t: 'Land', c: '', d: 1.4, f: u => { S(Object.assign({ lk: 1 }, A)); PRE(); K.approach(d, deckOff, .6 + .4 * u, undefined, P0.ry); } },
       { t: 'Push-bars', c: '', d: 1.8, f: u => { const p = S({ sw: 1, bars: K.seg(u, 0, 1), led: u > .95 ? 1 : 0, lk: 1 }); PRE(); K.dronePose(d, [x0 + p[0], DY, p[1]], p[2], 1 - K.seg(u, 0, .25)); } },
-      { t: 'Winch down', c: '', d: 2.4, f: u => {
-        const Y = K.lerp(DY + .175, yT + hp, K.seg(u, .35, .95));
-        S(Object.assign({}, B, { lk: 1, hatch: K.seg(u, 0, .2), rz: K.lerp(RZ0, RZ1, K.seg(u, .1, .4)), wy: u > .12 ? Y + .125 : null })); hold(); BX([x0, Y, 0], OUT0, 0); } },
-      { t: 'Chute', c: '', d: 3.0, f: u => {
-        const a = TA * K.seg(u, 0, .25) * (1 - K.seg(u, .72, .85)), zp = K.lerp(RZ1, RZ0, K.seg(u, .85, 1)), q = slide(K.seg(u, .2, .7), TA * K.seg(u, 0, .25), RZ1);
-        S(Object.assign({}, B, { hatch: 1, ra: a, rz: zp, lk: u > .7 ? 2 : 1 })); hold(); BX(u < .72 ? q[0] : FIN, OUT0, 0, u < .72 ? q[1] : 0); } },
-      { t: 'Lift and winch up', c: '', d: 3.0, f: u => {
-        const lt = LT0 + .255 * K.seg(u, 0, .35) - .255 * K.seg(u, .6, .92), cy = K.lerp(LT0 + .255 + hp, DY + .175, K.seg(u, .45, .9)), cy0 = lt + hp, Y = u < .45 ? cy0 : cy;
-        const wy = u < .3 ? null : u < .45 ? K.lerp(.6, cy0 + .125, K.seg(u, .3, .45)) : u < .93 ? Y + .125 : null;
-        S(Object.assign({}, B, { hatch: 1, lt, wy, lk: 2 })); hold(); if (u < .9) BX(FIN, [x0, Y, 0], 0); else outBox(); } },
+      { t: 'Winch down', c: '', d: 2.8, f: u => {
+        const Y = K.lerp(DY + .175, YH + hp, K.seg(u, .45, .92)), wy = u < .4 ? K.lerp(PK, DY + .175, K.seg(u, .15, .38)) : Y;
+        S(Object.assign({}, B, { lk: 1, hatch: K.seg(u, 0, .15), dep: K.seg(u, .1, .38), wy: u > .14 ? wy : null })); hold(); BX(u < .45 ? 'home' : [x0, Y, 0], ST0, 0); } },
+      { t: 'Chute', c: '', d: 3.6, f: u => {
+        const th = TH * K.seg(u, .12, .24) * (1 - K.seg(u, .74, .82)), sl = K.seg(u, .24, .46), tip = K.seg(u, .46, .56), go = K.seg(u, .56, .7), dep = 1 - K.seg(u, .84, 1);
+        let inc, rz = 0;
+        if (u < .12) inc = [x0, YH + hp, 0];
+        else if (u < .24) { inc = onRamp(th, .2); rz = th; }
+        else if (u < .46) { inc = onRamp(TH, K.lerp(.2, RLn, sl)); rz = TH; }
+        else if (u < .56) { const e = onRamp(TH, RLn), f2 = [x0, LF + hp + .05, ZE + .2]; inc = [x0, K.lerp(e[1], f2[1], tip), K.lerp(e[2], f2[2], tip)]; rz = TH * (1 - tip); }
+        else inc = [x0, LF + hp, K.lerp(ZE + .2, FIN[2], go)];
+        S(Object.assign({}, B, { hatch: 1, dep, th, wy: PK, lk: u > .7 ? 2 : 1 })); hold(); BX(inc, ST0, 0, rz); if (u >= .46 && u < .56) d.box.userData.free = 1; } },
+      { t: 'Shuttle', c: '', d: 1.4, f: u => {
+        const cv = -P * K.seg(u, 0, 1); S(Object.assign({}, B, { hatch: 1, car: cv, wy: PK, lk: 2 })); hold(); BX(FIN, lpos(LT0, cv), 0); } },
+      { t: 'Lift and clip', c: '', d: 3.0, f: u => {
+        const lt = K.lerp(LT0, LTU, K.seg(u, .08, .5)) - (LTU - LT0) * K.seg(u, .62, .95) * (u > .5 ? 1 : 0);
+        S(Object.assign({}, C, { lt })); hold(); if (u < .55) BX(FIN, lpos(lt, -P), 0); else outBox(); } },
       { t: 'Pull pack', c: '', d: 1.6, f: u => {
-        S(Object.assign({}, B, { hatch: 1 - K.seg(u, 0, .25), lk: 2 })); hold(); outBox(); retr(); L(.02); const a = K.seg(u, 0, .4), s = Dr * K.seg(u, .4, 1);
+        S(Object.assign({}, C, { hatch: 1 - K.seg(u, 0, .25) })); hold(); outBox(); retr(); L(.02); const a = K.seg(u, 0, .4), s = Dr * K.seg(u, .4, 1);
         K.casSlide(d, s); H(u < .4 ? K.lerp(hs, x0 + .125, a) : x0 + s + .125); } },
       { t: 'Index', c: '', d: 1.2, f: u => {
-        S(Object.assign({}, B, { lk: 2 })); hold(); outBox(); H(K.lerp(DX + .125, DX + .17, K.seg(u, 0, .25))); drum.rotation.x = ST * K.seg(u, .3, 1); inDrum(d.cas, 0); L(.12); } },
+        S(Object.assign({}, C, { hatch: 0 })); hold(); outBox(); H(K.lerp(DX + .125, DX + .17, K.seg(u, 0, .25))); drum.rotation.x = ST * K.seg(u, .3, 1); inDrum(d.cas, 0); L(.12); } },
       { t: 'Push in', c: '', d: 1.6, f: u => {
-        S(Object.assign({}, B, { lk: 2, ok: u > .8 ? 1 : 0 })); hold(); outBox(); drum.rotation.x = ST; inDrum(d.cas, 0); L(.12);
+        S(Object.assign({}, C, { hatch: 0, ok: u > .8 ? 1 : 0 })); hold(); outBox(); drum.rotation.x = ST; inDrum(d.cas, 0); L(.12);
         const s = Dr * (1 - K.seg(u, .15, .75));
         H(u < .15 ? K.lerp(DX + .17, DX + .125, K.seg(u, 0, .15)) : u < .75 ? x0 + s + .125 : K.lerp(x0 + .125, DX + .17, K.seg(u, .75, 1)));
         if (u >= 1) { K.casHome(d); inDrum(spare, 0); } else K.toWorld(ctx, spare, [x0 + s, CY, 0]); } },
       { t: 'Release and lift-off', c: '', d: 3.2, f: u => {
-        S(Object.assign({}, B, { bars: 1 - K.seg(u, 0, .3), led: u < .1 ? 1 : 0, ok: 1, ld: K.seg(u, .12, .35) - K.seg(u, .75, .95), lk: u < .5 ? 2 : 0 })); BX(u < .5 ? FIN : null, 'home', 1); drum.rotation.x = ST; inDrum(spare, 0); H(DX + .17); L(.12 + .3 * u);
+        S(Object.assign({}, C, { hatch: 0, bars: 1 - K.seg(u, 0, .3), led: u < .1 ? 1 : 0, ok: 1, ld: K.seg(u, .12, .35) - K.seg(u, .75, .95), lk: u < .5 ? 2 : 0 })); BX(u < .5 ? FIN : null, 'home', 1); drum.rotation.x = ST; inDrum(spare, 0); H(DX + .17); L(.12 + .3 * u);
         const v = K.clamp((u - .25) / .75); K.depart(d, deck, v); d.spin = K.seg(u, .1, .35); } },
     ];
-    const CAPS = ["The drone flies in and hovers above the box.", "A brush sweeps the sand off the deck and air-knives blow the contacts clean.", "Clean deck: the drone lands a little off centre.", "Four push-bars close, centre the skids and clamp the drone.", "Hatch opens. The winch hooks the parcel and lowers it onto the padded chute.", "The chute tilts. The parcel slides into locker 2 and its light turns green.", "The waiting parcel rises on the lift; the winch hooks it and clips it to the drone.", "Hatch closes. A hook rod pulls the old battery into the empty drum chamber.", "The drum clicks one chamber round and a charged battery lines up.", "The rod pushes the fresh battery home. The status light turns green.", "The customer opens locker 2 and takes the parcel. Bars release; the drone leaves."];
+    const CAPS = ["The drone flies in and hovers above the box.", "A brush sweeps the sand off the deck and air-knives blow the contacts clean.", "Clean deck: the drone lands a little off centre.", "Four push-bars close, centre the skids and clamp the drone.", "Hatch opens and the ramp slides under it. A spring lifts the two side hooks to the parcel; the winch lowers it onto the ramp.", "The ramp tilts and the parcel slides into locker 2; its light turns green and the ramp stows.", "The shelf carriage slides across and brings the waiting outgoing parcel under the hatch.", "Its lift plate raises the parcel through the hatch and clips it to the drone.", "Hatch closes. A hook rod pulls the old battery into the empty drum chamber.", "The drum clicks one chamber round and a charged battery lines up.", "The rod pushes the fresh battery home. The status light turns green.", "The customer opens locker 2 and takes the parcel. Bars release; the drone leaves."];
     steps.forEach((s, i) => { s.c = CAPS[i]; });
     return { reset() { S({}); PRE(); retr(); inDrum(spare, 1); H(hs); L(.02); }, steps };
   }
