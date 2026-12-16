@@ -65,3 +65,9 @@ A Rocket League-style garage for the POC drone **Santanero Uno** (P1, Quad 20").
 - New dock option `dock_poc_cabinet` (viz `poc_cabinet`): the Santanero Uno POC dock, same model as the private Site Planner. `src/garage/pocdock.js` is a COPY of `cascabel-drone-site-planner/source/web/sim/pocdock.js`: edit there, copy here, rebuild.
 - 9 s dock cycle: land empty, bars centre + clamps, cassette swap, courier drawer restock, lift loads the box, release, take off. `buildGround()` passes `cassY` so the swap height follows the fitted drone's battery and stays under its props (audit: 0 clashes on P1, P2, H1, V1-1).
 - Open task: the dock mechanism still has to be fully designed (see the Site Planner repo's CLAUDE.md, "OPEN TASK").
+
+## Done 2026-12-16: Santanero Uno engineering page (`/garage/uno/`)
+- Right-click (desktop) or long-press (touch) the **Santanero Uno** frame button → `garage/uno/` (hook at `renderFrames()` in `ui.js`, tour step 2 mentions it).
+- Source `src/garage/uno/`: `app.html` (layout), `model.js` (own three.js model, every mesh has `userData.pid` = mass-model part id; colour modes Real/Material/Safety factor, explode, camera cones, CFD slice plane, STL export), `ui.js` (8 tabs, SVG charts, Mohr circles, coverage maps, landing-spot demo), `build.py`.
+- Numbers: `src/garage/uno/analysis/analysis.py` (+ `params.json` researched inputs) → `uno_analysis.json`; CFD `lbm.c` / `lbm2.c` (D3Q19 LBM-LES, `CUBE=1` validation) → `cfd_*.json` + `.f32` slices. Rerun: `cd src/garage/uno/analysis && python3 analysis.py && cd .. && python3 -I build.py`.
+- When real masses come in: edit `params.json` mass_g, rerun.

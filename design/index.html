@@ -1576,7 +1576,7 @@ function show(tab, anchor) {
 }
 document.querySelectorAll(".tab").forEach(b => b.addEventListener("click", () => show(b.dataset.tab)));
 // ---- Update: checks GitHub Pages for a newer build; one click gets it ----
-const BUILD = {"version": "2026.12.16-1152-c253ac", "built": "2026-12-16T11:52:26Z", "notes": ["POC dock: swap tower moved to the side, arm retracts clear of the landing zone", "Drone garage: POC dock (plywood swap + load cabinet) added to the Dock slot", "Tutorials for the Drone garage (16 steps, ? button) and the Dock Lab (10 steps), covering Risks, Mission, Dock slot, ratings and Swipe & rate"]};
+const BUILD = {"version": "2026.12.16-1235-99ab79", "built": "2026-12-16T12:35:21Z", "notes": ["New: Santanero Uno engineering page (right-click Santanero Uno in the garage): loads, safety factors, own CFD, PX4 control, camera and landing-spot analysis", "New: Santanero Uno engineering page (right-click Santanero Uno in the garage): loads, safety factors, own CFD, PX4 control, camera and landing-spot analysis", "Drone garage: POC dock (plywood swap + load cabinet) added to the Dock slot"]};
 const PAGES_URL = "https://cwalle123.github.io/cascabel-research-site/design/";
 (function initUpdate() {
   const btn = $("upBtn"), panel = $("upPanel"), dot = $("upDot"); if (!btn || !panel) return;

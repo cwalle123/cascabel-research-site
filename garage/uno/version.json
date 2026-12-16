@@ -1,0 +1,9 @@
+{
+ "version": "2026.12.16-1235-99ab79",
+ "built": "2026-12-16T12:35:21Z",
+ "notes": [
+  "New: Santanero Uno engineering page (right-click Santanero Uno in the garage): loads, safety factors, own CFD, PX4 control, camera and landing-spot analysis",
+  "New: Santanero Uno engineering page (right-click Santanero Uno in the garage): loads, safety factors, own CFD, PX4 control, camera and landing-spot analysis",
+  "Drone garage: POC dock (plywood swap + load cabinet) added to the Dock slot"
+ ]
+}
