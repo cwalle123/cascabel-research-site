@@ -1,4 +1,4 @@
-// Santanero Uno engineering page: sections, charts, Mohr circles, landing-spot demo. Data: window.UNO (from analysis.py).
+// Drone engineering page (garage/uno): sections, charts, Mohr circles, landing-spot demo, design switcher, payload slider. Data: window.UNO + ./data/<id>.json (src/garage/eng).
 import * as M3 from './model.js';
 const $ = s => document.querySelector(s), esc = s => String(s ?? '').replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
 const f1 = v => (+v).toFixed(1), f0 = v => Math.round(+v).toLocaleString('en-US'), f2 = v => (+v).toFixed(2);
@@ -35,24 +35,37 @@ function lineChart(el, o) {
   svg.addEventListener('pointerleave', () => { tt.style.display = 'none'; xh.setAttribute('visibility', 'hidden'); });
 }
 /* ---------- sections ---------- */
-const P = U.propulsion, A = U.aero, Sx = U.structures, V = U.vibration, C = U.control, D = U.dynamics, CA = U.cameras, TL = U.telecom, SUM = U.summary;
-const TABS = [['ov', 'Overview'], ['bom', 'Parts & materials'], ['str', 'Loads & strength'], ['aero', 'Aerodynamics'], ['prop', 'Propulsion & energy'], ['ctl', 'Dynamics & control'], ['cam', 'Camera · link · landing'], ['lim', 'Limits & method']];
+let P, A, Sx, V, C, D, CA, TL, SUM, CMP = window.UNO_CMP;   // U (current design) is declared in model.js (same module after build)
+function bind() { P = U.propulsion; A = U.aero; Sx = U.structures; V = U.vibration; C = U.control; D = U.dynamics; CA = U.cameras; TL = U.telecom; SUM = U.summary; }
+bind();
+const PAYS = CMP.payloads; let pl = PAYS.indexOf(2);
+const SW = () => (U.sweep || [])[pl] || null;   // payload-dependent numbers for the slider
+const eur = v => '€' + f0(v);
+const TABS = [['ov', 'Overview'], ['cmp', 'Compare designs'], ['bom', 'Parts & materials'], ['str', 'Loads & strength'], ['aero', 'Aerodynamics'], ['prop', 'Propulsion & energy'], ['ctl', 'Dynamics & control'], ['cam', 'Camera · link · landing'], ['lim', 'Limits & method']];
 let tab = 'ov';
 function kpi(v, l, s) { return `<div class="kpi"><b>${v}</b><span>${l}</span>${s ? `<small>${s}</small>` : ''}</div>`; }
 const R = {};
-R.ov = () => `<h2>Santanero Uno, worked through</h2><p class="lead">What the proof-of-concept drone can do, where it is weak, and what to change before Aruba. Every number below comes from the analysis scripts in the repo (sources at the bottom of “Limits & method”).</p>
-<div class="kpis">${kpi(f2(U.mass.total_kg) + ' kg', 'take-off mass, 2 kg parcel', `site model: ${(U.mass.site_empty_kg + 2).toFixed(2)} kg`)}${kpi(f2(P.TW_at_50A), 'thrust / weight at the 50 A ESC limit', `${f2(P.TW_full)} if ESCs could deliver ${f0(P.max_current_per_motor_A)} A`)}
-${kpi(f1(A.hover_endurance_min) + ' min', 'hover endurance to 20 % reserve', `site: ${A.site_endurance_min} min`)}${kpi(A.mission_radius_km['8 m/s'] + ' km', 'delivery radius, 8 m/s trade wind', `${A.mission_radius_km['0 m/s']} km in calm air`)}
-${kpi(f1(A.max_airspeed_ms) + ' m/s', 'max airspeed it can hold', `site claims ${A.site_wind_ms} m/s wind`)}${kpi(f1(A.best_endurance_speed_ms) + ' m/s', 'min-power airspeed', f0(A.min_power_W) + ' W')}
-${kpi(st(Math.min(...Sx.cases.filter(c => c.lc.startsWith('LC5')).map(c => c.fos))), 'weakest part, 1.5 m/s landing', 'the skids')}${kpi(f1(C.roll_suggested.PM_deg) + '°', 'roll-rate phase margin, suggested gains', `PX4 default ${f1(C.roll_default.PM_deg)}°`)}</div>
+function payloadPanel() {
+  const w = SW(); if (!w) return '';
+  return `<div class="glass" style="padding:12px 14px;margin:10px 0;border-radius:12px"><div class="row" style="margin:0 0 6px"><b style="font:600 15px 'Chakra Petch'">Payload</b>
+  <input id="plSlider" type="range" min="0" max="${PAYS.length - 1}" step="1" value="${pl}" style="flex:1;accent-color:var(--ac)" aria-label="Payload in kg"><b id="plVal" style="font:600 18px 'Chakra Petch';min-width:64px;text-align:right">${f2(PAYS[pl])} kg</b></div>
+  <div class="kpis" style="margin:4px 0 0">${kpi(f2(w.mass) + ' kg', 'take-off mass')}${kpi(f1(w.hover_min) + ' min', 'flight time (hover, 20 % reserve)', w.hover_min >= 30 ? '✓ meets 30 min' : `${f1(30 - w.hover_min)} min short of 30`)}
+  ${kpi(w.radius['0 m/s'] + ' / ' + w.radius['8 m/s'] + ' km', 'delivery radius calm / 8 m/s wind')}${kpi(f2(w.TW), 'thrust / weight (ESC-limited)')}
+  ${kpi(f0(w.hover_W) + ' W', 'hover power', `${f1(w.hover_A)} A per motor · throttle ${f2(w.throttle)}`)}${kpi(f1(w.vmax) + ' m/s', 'max wind it can hold')}
+  ${kpi(f1(w.wh_km) + ' Wh/km', 'energy per km at 14 m/s', `tilt ${w.tilt14}°`)}${kpi(f2(w.fos_skid5), 'skid FoS, 1.5 m/s landing', `${f1(w.land_g)} g peak · 0.7 m/s: ${f2(w.fos_skid4)}`)}${kpi(f1(w.fos_pin), 'release pin FoS (box × 2.5 g)')}</div>
+  <p class="cap" style="margin:6px 0 0">Everything in this panel follows the slider. Charts and simulations further down are at 2.0 kg.</p></div>`;
+}
+function reqTable() { return `<table><thead><tr><th>Requirement</th><th>Needed</th><th>This design (2 kg)</th><th></th></tr></thead><tbody>${U.requirements.map(r => `<tr><td>${esc(r.k)}</td><td>${esc(r.need)}</td><td>${esc(r.got)}</td><td><span class="st ${r.ok ? 'ok' : 'bad'}"><i></i>${r.ok ? 'meets' : 'misses'}</span></td></tr>`).join('')}</tbody></table>`; }
+R.ov = () => `<h2>${esc(U.design.name)}</h2><p class="lead">${esc(U.design.label === U.design.name ? '' : U.design.label)} Motor: ${esc(U.design.parts?.motor || '')} · Props: ${esc(U.design.parts?.prop || '')} · Battery: ${esc(U.design.parts?.battery || '')} · ESC: ${esc(U.design.parts?.esc || '')}. Landed in Aruba: <b>${eur(U.cost.landed)}</b> (${U.cost.margin >= 0 ? eur(U.cost.margin) + ' under' : eur(-U.cost.margin) + ' over'} the €2,500 cap).</p>
+${payloadPanel()}<h3>Requirements</h3>${reqTable()}
 <h3>Key findings</h3><ul class="find">${SUM.findings.map(f => `<li data-s="${f[0]}">${f[1]}</li>`).join('')}</ul>
 <h3>Change list before the Aruba flights</h3><ul class="find">${SUM.actions.map(f => `<li data-s="info">${f}</li>`).join('')}</ul>`;
 R.bom = () => { const rows = U.bom.map((b, i) => `<tr class="pick" data-pid="${esc(b.pid)}"><td>${esc(b.part)}<div class="mut" style="font-size:12px">${esc(b.name)}</div></td><td class="n">${b.qty}</td><td>${esc(b.material)}</td><td class="n">${b.mass_g == null ? '–' : f0(b.mass_g)}</td><td class="n">€${f0(b.total_eu)}</td><td>${b.fos == null ? '<span class="mut">–</span>' : st(b.fos)}</td></tr>`).join('');
   const mp = U.mass.parts, grp = {}; mp.forEach(p => { const k = p.bom; grp[k] = (grp[k] || 0) + p.m; });
   return `<h2>Parts & materials</h2><p class="lead">Click a row (or a part on the 3D model) to see its material, the loads it carries and its safety factor. Switch the 3D view to <b>Material</b> or <b>Safety factor</b> with the buttons under the model.</p>
-  <div class="kpis">${kpi(f2(U.mass.empty_kg) + ' kg', 'empty (with box, batteries)', `site: ${U.mass.site_empty_kg} kg`)}${kpi(`${U.mass.cg_m.map(v => (v * 1000).toFixed(0)).join(' / ')} mm`, 'centre of gravity x / y / z', 'from the bottom-plate centre')}${kpi(U.mass.inertia_kgm2.map((r, i) => r[i].toFixed(3)).join(' / '), 'Ixx / Iyy / Izz (kg·m²)', 'used by the dynamics model')}${kpi('€' + f0(U.bom.reduce((a, b) => a + b.total_eu, 0)), 'parts subtotal', 'landed on Aruba: €2,485')}</div>
+  <div class="kpis">${kpi(f2(U.mass.empty_kg) + ' kg', 'empty (with box, batteries)', U.mass.site_empty_kg ? `site: ${U.mass.site_empty_kg} kg` : '')}${kpi(`${U.mass.cg_m.map(v => (v * 1000).toFixed(0)).join(' / ')} mm`, 'centre of gravity x / y / z', 'from the bottom-plate centre')}${kpi(U.mass.inertia_kgm2.map((r, i) => r[i].toFixed(3)).join(' / '), 'Ixx / Iyy / Izz (kg·m²)', 'used by the dynamics model')}${kpi('€' + f0(U.bom.reduce((a, b) => a + b.total_eu, 0)), 'parts subtotal', `landed in Aruba: €${f0(U.cost.landed)}`)}</div>
   <table><thead><tr><th>Part</th><th class="n">Qty</th><th>Material</th><th class="n">Mass g</th><th class="n">Cost</th><th>Worst safety factor (flight + landing)</th></tr></thead><tbody>${rows}</tbody></table>
-  <p class="cap">Mass column: researched where a datasheet exists (motor 310 g, MF2009 blade 59 g, Turnigy 16000 6S 20C 1,855 g), otherwise estimated from geometry and density. Plate mass assumes 30 % lightening cut-outs.</p>
+  <p class="cap">Mass column: researched where a datasheet exists (motor, prop blade, battery pack, ESC, FC, GPS), otherwise estimated from geometry and density. Plate mass assumes 30 % lightening cut-outs.</p>
   <h3>Material data used</h3><table><thead><tr><th>Material</th><th class="n">E GPa</th><th class="n">Strength MPa</th><th>Failure check</th><th>Source</th></tr></thead><tbody>${Object.entries(Sx.materials).map(([k, m]) => `<tr><td>${esc(m.name)}</td><td class="n">${m.E ? f1(m.E / 1e9) : '–'}</td><td class="n">${m.st ? `${m.st / 1e6} t / ${m.sc / 1e6} c / ${m.tu / 1e6} s` : m.sy ? `${m.sy / 1e6} yield${m.sz ? ` (${m.sz / 1e6} between layers)` : ''}` : `${m.rated_N} N rated`}</td><td>${m.kind === 'composite' ? 'max-stress interaction' : m.kind === 'ductile' ? 'von Mises' : 'rated load'}</td><td class="mut">${esc(m.src)}</td></tr>`).join('')}</tbody></table>`; };
 R.str = () => `<h2>Loads & strength</h2><p class="lead">Nine load cases, from hover to a 1 m drop after a power cut. Safety factor = allowable ÷ actual. Aerospace practice wants ≥ 1.5 on ultimate for anything that flies.</p>
   <div class="row"><span class="mut">Colour the 3D model by case:</span><span class="seg" id="lcSeg"><button data-lc="" class="on">Worst</button>${[...new Set(Sx.cases.map(c => c.lc))].map(l => `<button data-lc="${esc(l)}">${esc(l.split(' ')[0])}</button>`).join('')}</span></div>
@@ -66,7 +79,8 @@ R.str = () => `<h2>Loads & strength</h2><p class="lead">Nine load cases, from ho
 R.aero = () => { const cf = A.cfd || {}; return `<h2>Aerodynamics</h2><p class="lead">Drag from our own 3D CFD run, then a forward-flight power model (momentum theory with Glauert's induced velocity, solved by Newton iteration) to find the best speed for every wind.</p>
   <div class="kpis">${kpi(f2(A.CdA_nom) + ' m²', 'drag area CdA, level (our CFD)', `handbook build-up: ${f2(A.CdA_build)} m²`)}${kpi(f1(A.cruise14_tilt_deg) + '°', 'nose-down tilt at 14 m/s', f0(A.cruise14_power_W) + ' W')}${kpi(f1(A.max_airspeed_ms) + ' m/s', 'max airspeed (35° tilt, 20 % control reserve)', '')}${kpi(A.wh_per_km_14 + ' Wh/km', 'energy per km at 14 m/s, calm', '')}</div>
   <h3>Our CFD run</h3><p>Lattice-Boltzmann (D3Q19) with a Smagorinsky large-eddy model, 200 × 108 × 108 cells at 15 mm, ~2.3 M cells, written in C for this page. Airframe without propellers, voxelised from the same geometry as the 3D model. Drag from momentum exchange on the walls, averaged over the last 45 % of the run. Checked on a plain 0.4 m cube in the same grid: Cd ${A.cube_Cd ?? '–'} vs ~1.05 measured in wind tunnels.</p>
-  <div class="two">${(U.cfd_img || []).map(c => `<figure style="margin:0"><img class="img" src="${c.src}" alt="${esc(c.alt)}"><figcaption class="cap" style="margin-top:4px">${esc(c.cap)}</figcaption></figure>`).join('')}</div>
+  ${U.cfd_img && U.cfd_img.length ? '' : `<div class="note">${esc(A.cfd_note)}</div><p class="cap">Flow pictures below are from the Santanero Uno run (same box, gear and body; different arms and props).</p>`}
+  <div class="two">${(U.cfd_img || window.UNO_CFD || []).map(c => `<figure style="margin:0"><img class="img" src="${c.src}" alt="${esc(c.alt)}"><figcaption class="cap" style="margin-top:4px">${esc(c.cap)}</figcaption></figure>`).join('')}</div>
   <div class="row"><button class="btn g" id="slice0">Show the 0° slice on the 3D model</button><button class="btn g" id="slice15">15° slice</button><button class="btn g" id="sliceOff">Hide</button></div>
   <div class="note">${esc(A.cfd_note)}</div>
   <h3>Power vs airspeed</h3><div class="chart" id="pv"></div><p class="cap">Electrical power for level flight at ${f2(U.mass.total_kg)} kg, Aruba air (30 °C, ρ = 1.155 kg/m³). Dashed: with the handbook drag build-up (optimistic bound).</p>
@@ -77,8 +91,8 @@ R.aero = () => { const cf = A.cfd || {}; return `<h2>Aerodynamics</h2><p class="
   <div class="row"><button class="btn" id="stl0">Download STL (airframe, no props)</button><button class="btn g" id="stl1">STL with props</button></div>
   <ol style="margin:6px 0 0 18px;padding:0;max-width:78ch"><li><b>SimScale Community</b> (browser, free, projects are public): New project → upload STL (units: metres) → <i>Incompressible</i> analysis → wind-tunnel flow volume → inlet 14 m/s, k-ω SST → run. Read the drag force; CdA = F / (½·1.155·14²).</li>
   <li><b>OpenFOAM</b> (free, open source, Linux/WSL): copy the <code>motorBike</code> tutorial, replace the STL in <code>constant/triSurface</code>, set inlet 14 m/s, run <code>snappyHexMesh</code> + <code>simpleFoam</code>; forces from the <code>forceCoeffs</code> function object.</li></ol>`; };
-R.prop = () => `<h2>Propulsion & energy</h2><p class="lead">Blade-element momentum theory (Prandtl tip loss) for the MF2009 20.4 × 7.3″ blade, scaled to T-Motor's published thrust-vs-rpm points and to a pull test of the same 340KV class; a DC motor model of the X6212S (18 mΩ); and a LiPo voltage curve integrated over the flight.</p>
-  <div class="kpis">${kpi(f0(P.hover_rpm), 'hover rpm', `throttle ≈ ${P.throttle_hover}`)}${kpi(f0(P.hover_power_total_W) + ' W', 'hover power (all four)', `${f1(P.hover_current_per_motor_A)} A per motor · ${P.g_per_W} g/W`)}${kpi(f0(P.max_current_per_motor_A) + ' A', 'per motor at full throttle', `ESC rated 50 A · motor maker says 80 A ESC`)}${kpi(f2(P.TW_at_50A), 'T/W at 50 A per ESC', `throttle ${P.u_at_50A} → set MPC_THR_MAX`)}${kpi(P.tip_mach_max, 'tip Mach at max rpm', 'noise grows fast above 0.5')}${kpi(f0(P.disk_loading_Nm2) + ' N/m²', 'disc loading', 'downwash ≈ ' + f1(Math.sqrt(P.disk_loading_Nm2 / (2 * 1.155)) * 2) + ' m/s below the drone')}</div>
+R.prop = () => `<h2>Propulsion & energy</h2><p class="lead">Blade-element momentum theory (Prandtl tip loss) for the ${esc(U.design.parts?.prop || '')}, scaled to the maker's pull-test table (${esc(U.prop.src || '')}); a DC motor model of the ${esc(U.design.parts?.motor || '')}; and the ${esc(U.design.parts?.battery || '')} voltage curve integrated over the flight.</p>
+  <div class="kpis">${kpi(f0(P.hover_rpm), 'hover rpm', `throttle ≈ ${P.throttle_hover}`)}${kpi(f0(P.hover_power_total_W) + ' W', `hover power (all ${P.n_motors || 4})`, `${f1(P.hover_current_per_motor_A)} A per motor · ${P.g_per_W} g/W`)}${kpi(f0(P.max_current_per_motor_A) + ' A', 'per motor at full throttle', `ESC rated ${P.esc_rating_A} A${P.motor_rec_esc_A ? ` · maker suggests ${P.motor_rec_esc_A} A ESC` : ''}`)}${kpi(f2(P.TW_at_50A), `T/W at ${P.esc_rating_A} A per ESC`, P.u_at_50A < .99 ? `throttle ${P.u_at_50A} → set MPC_THR_MAX` : 'no throttle cap needed')}${kpi(P.tip_mach_max, 'tip Mach at max rpm', 'noise grows fast above 0.5')}${kpi(f0(P.disk_loading_Nm2) + ' N/m²', 'disc loading', 'downwash ≈ ' + f1(Math.sqrt(P.disk_loading_Nm2 / (2 * 1.155)) * 2) + ' m/s below the drone')}</div>
   <div class="chart" id="tcurve"></div><p class="cap">Thrust per motor and electrical power per motor vs rpm (two charts would be cleaner; here power is shown as a separate chart below to keep one axis each).</p><div class="chart" id="pcurve"></div>
   <h3>Mission radius vs wind</h3><table><thead><tr><th>Trade wind (headwind out, tailwind back)</th>${Object.keys(A.mission_radius_km).map(k => `<th class="n">${k}</th>`).join('')}</tr></thead><tbody><tr><td>Radius at 14 m/s cruise, 2 kg out, empty back, 20 % reserve</td>${Object.values(A.mission_radius_km).map(v => `<td class="n"><b>${v} km</b></td>`).join('')}</tr></tbody></table>
   <p class="cap">Profile: climb 60 m, cruise out, 90 s hover + landing + drop, climb, cruise back, 60 s landing. Aruba's trade wind averages around 7–8 m/s, so plan with the 8 m/s column.</p>`;
@@ -100,14 +114,22 @@ R.cam = () => `<h2>Camera, data link & landing</h2><p class="lead">Can the drone
   <div class="row"><span class="seg" id="camConf">${Object.entries(CA.configs).map(([k, c], i) => `<button data-c="${k}" class="${i ? '' : 'on'}">${k}</button>`).join('')}</span><span class="seg" id="camH">${['2', '5', '10'].map((h, i) => `<button data-h="${h}" class="${i === 1 ? 'on' : ''}">${h} m</button>`).join('')}</span><button class="btn g" id="camOff">Back to normal view</button></div>
   <div id="camInfo"></div><div class="two"><canvas id="covmap" class="ls" style="background:#141b2c" width="400" height="400"></canvas><div id="camTable"></div></div>
   <h3>Hardware options for the extra cameras</h3><table><thead><tr><th>Option</th><th class="n">Extra cost</th><th class="n">Mass</th><th>How it connects</th><th>Verdict</th></tr></thead><tbody>${CA.hw_options.map(o => `<tr><td>${esc(o[0])}</td><td class="n">${esc(o[1])}</td><td class="n">${esc(o[2])}</td><td class="mut">${esc(o[3])}</td><td>${esc(o[4])}</td></tr>`).join('')}</tbody></table>
-  <p class="cap">At 640 × 480: ground resolution ${CA.gsd_cm['5']} cm/pixel at 5 m, ${CA.gsd_cm['10']} cm at 10 m. Two tee cameras 0.48 m apart see depth to ±${CA.stereo_dz_cm['5']} cm at 5 m and ±${CA.stereo_dz_cm['10']} cm at 10 m: enough to find a kerb, a car or a low wall.</p>
+  <p class="cap">At 640 × 480: ground resolution ${CA.gsd_cm['5']} cm/pixel at 5 m, ${CA.gsd_cm['10']} cm at 10 m. The two leg cameras ${CA.baseline_m ?? 0.54} m apart see depth to ±${CA.stereo_dz_cm['5']} cm at 5 m and ±${CA.stereo_dz_cm['10']} cm at 10 m: enough to find a kerb, a car or a low wall.</p>
   <h3>Picking a landing spot (try it)</h3><p>The Pi scores every 25 cm cell it can see: is it flat (stereo plane fit), clear of anything taller than 15 cm within 0.8 m (half the drone's 1.07 m footprint + margin), not near a moving object (frame differencing while hovering), and how far is it from the customer's pin. It descends in stages (10 m → 5 m → 2 m), re-checking at each, and climbs and re-picks if a person walks within 2 m.</p>
-  <div class="row"><button class="btn" id="lsNew">New yard</button><span class="seg" id="lsH">${['10', '5', '2'].map((h, i) => `<button data-h="${h}" class="${i ? '' : 'on'}">${h} m</button>`).join('')}</span><span class="seg" id="lsC"><button data-c="A">A</button><button data-c="B" class="on">B</button><button data-c="C">C</button></span><button class="btn g" id="lsWalk">Person walks in</button></div>
+  <div class="row"><button class="btn" id="lsNew">New yard</button><span class="seg" id="lsH">${['10', '5', '2'].map((h, i) => `<button data-h="${h}" class="${i ? '' : 'on'}">${h} m</button>`).join('')}</span><span class="seg" id="lsC"><button data-c="A">A</button><button data-c="B">B</button><button data-c="C">C</button><button data-c="D" class="on">D</button></span><button class="btn g" id="lsWalk">Person walks in</button></div>
   <div class="two"><canvas id="ls" class="ls" width="480" height="480" aria-label="Top view of a yard with the landing score"></canvas><div id="lsOut" class="mut"></div></div>
   <h3>LTE link budget (video uplink)</h3><p>Uplink at 1,800 MHz from the E3372 (23 dBm) to a cell mast 30 m high with a down-tilted sector antenna. Above the rooftops the drone is line-of-sight to many cells: the signal is strong, but it also sees and causes more interference, and handovers get frequent (3GPP studied this for aerial users, TR 36.777).</p>
   <div class="chart" id="link"></div><p class="cap">Best-case uplink rate if the cell gives us all its resources; real cells are shared, so read it as "a 1.5 Mbit/s stream has large margin". Dashed: what the 720p stream + telemetry needs (${TL.video_need_Mbps} Mbit/s).</p>
   <table><thead><tr><th>Latency step</th><th class="n">ms</th></tr></thead><tbody>${TL.latency_ms.map(l => `<tr><td>${esc(l[0])}</td><td class="n">${esc(l[1])}</td></tr>`).join('')}</tbody></table>
   <p class="cap">Data: ${TL.data_per_25min_MB[0]}–${TL.data_per_25min_MB[1]} MB per 25-minute flight at 0.8–1.5 Mbit/s.</p>`;
+R.cmp = () => { const rows = [...CMP.rows].sort((a, b) => b.e20 - a.e20); const best = rows.filter(r => r.landed <= 2500).sort((a, b) => b.e20 - a.e20)[0];
+  return `<h2>Compare designs</h2><p class="lead">Every design run through the same engine: 2.0 kg parcel, 20 % battery reserve, Aruba air, landed cost on the L2 route (parts to NL, battery by dangerous-goods freight, 19.84 % Aruba duty). Click a row to load it.</p>
+  <div class="kpis">${kpi(esc(best.id), 'best flight time under €2,500', `${f1(best.e20)} min · ${eur(best.landed)} · ${best.r8} km @ 8 m/s`)}${kpi(rows.filter(r => r.e20 >= 30 && r.landed <= 2500).length, 'designs with 30 min under €2,500', 'none with ready-made packs')}${kpi(eur(Math.min(...rows.filter(r => r.e20 >= 30).map(r => r.landed))), 'cheapest design with ≥ 30 min')}</div>
+  <div class="chart" id="cmpChart"></div><p class="cap">Flight time vs landed cost. Dashed: 30 min target and €2,500 cap; the top-left box is where a design meets both. Hover a dot for its name.</p>
+  <table><thead><tr><th>ID</th><th>Design</th><th class="n">Landed</th><th class="n">Flight min</th><th class="n">Radius calm / 8 m/s</th><th class="n">T/W</th><th class="n">Mass kg</th><th class="n">Battery Wh</th><th>Requirements</th></tr></thead><tbody>
+  ${rows.map(r => `<tr class="pick${r.id === U.design.id ? ' sel' : ''}" data-design="${r.id}"><td><b>${r.id}</b>${r.status === 'concept' ? ' <span class="tag">concept</span>' : ''}</td><td style="font-size:12.5px">${esc(r.name)}</td><td class="n">${r.landed <= 2500 ? eur(r.landed) : `<span style="color:var(--ser)">${eur(r.landed)}</span>`}</td><td class="n"><b>${f1(r.e20)}</b></td><td class="n">${r.r0} / ${r.r8}</td><td class="n">${f2(r.tw)}</td><td class="n">${f2(r.mass)}</td><td class="n">${f0(r.Wh)}</td><td>${r.req.map((ok, i) => `<span title="${esc(CMP.req_keys[i])}" style="display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:2px;background:var(--${ok ? 'ok' : 'bad'})"></span>`).join('')} ${r.n_ok}/${r.req.length}</td></tr>`).join('')}</tbody></table>
+  <p class="cap">Squares = requirements in order: ${CMP.req_keys.map(esc).join(' · ')}.</p>
+  <h3>Flight time vs payload</h3><div class="chart" id="cmpPl"></div>`; };
 R.lim = () => `<h2>Limits & method</h2><h3>What the drone cannot do (yet)</h3><ul class="find">${SUM.limits.map(f => `<li data-s="warn">${f}</li>`).join('')}</ul>
   <h3>How the numbers were made</h3><table><tbody>${SUM.methods.map(m => `<tr><td style="width:28%"><b>${esc(m[0])}</b></td><td class="mut">${m[1]}</td></tr>`).join('')}</tbody></table>
   <h3>Assumptions to check on the real drone</h3><ul class="find">${SUM.assumptions.map(f => `<li data-s="info">${f}</li>`).join('')}</ul>
@@ -132,15 +154,32 @@ function flowData() {
 }
 /* ---------- charts per tab ---------- */
 function mountCharts() {
+  if (tab === 'cmp') {
+    const rows = CMP.rows, W = 640, H = 320, L = 52, Rr = 95, T = 14, B = 38, x0 = 2400, x1 = 3150, y0 = 18, y1 = 44;
+    const X = v => L + (v - x0) / (x1 - x0) * (W - L - Rr), Y = v => T + (1 - (v - y0) / (y1 - y0)) * (H - T - B); let g = '';
+    for (let v = 20; v <= 40; v += 5) g += `<line x1="${L}" x2="${W - Rr}" y1="${Y(v)}" y2="${Y(v)}" stroke="rgba(148,160,189,.14)"/><text x="${L - 6}" y="${Y(v) + 4}" text-anchor="end" fill="#94a0bd" font-size="11">${v}</text>`;
+    for (let v = 2500; v <= x1; v += 250) g += `<text x="${X(v)}" y="${H - B + 16}" text-anchor="middle" fill="#94a0bd" font-size="11">€${v.toLocaleString('en-US')}</text>`;
+    g += `<rect x="${L}" y="${T}" width="${X(2500) - L}" height="${Y(30) - T}" fill="rgba(10,172,35,.08)"/><line x1="${X(2500)}" x2="${X(2500)}" y1="${T}" y2="${H - B}" stroke="#94a0bd" stroke-dasharray="4 4"/><line x1="${L}" x2="${W - Rr}" y1="${Y(30)}" y2="${Y(30)}" stroke="#94a0bd" stroke-dasharray="4 4"/>`;
+    g += `<text x="${(L + W - Rr) / 2}" y="${H - 4}" text-anchor="middle" fill="#94a0bd" font-size="11.5">Landed cost in Aruba</text><text x="12" y="${T + (H - T - B) / 2}" transform="rotate(-90 12 ${T + (H - T - B) / 2})" text-anchor="middle" fill="#94a0bd" font-size="11.5">Flight time, 2 kg (min)</text>`;
+    rows.forEach(r => { const c = r.status === 'concept' ? 'var(--s4)' : r.landed <= 2500 ? 'var(--s1)' : 'var(--s2)'; const off = r.landed > x1; const lx = off ? x1 : r.landed;
+      g += `<g class="dot" data-design="${r.id}" style="cursor:pointer"><circle cx="${X(lx)}" cy="${Y(r.e20)}" r="${r.id === U.design.id ? 8 : 6}" fill="${c}" stroke="var(--surf)" stroke-width="2"/><text x="${X(lx) + 9}" y="${Y(r.e20) + 4}" fill="#eef2fc" font-size="11">${r.id}${off ? ` → ${eur(r.landed)}` : ''}</text><title>${esc(r.name)}: ${f1(r.e20)} min, ${eur(r.landed)}</title></g>`; });
+    $('#cmpChart').innerHTML = `<div class="leg"><span><i style="background:var(--s4)"></i>existing concepts</span><span><i style="background:var(--s1)"></i>new, under the cap</span><span><i style="background:var(--s2)"></i>new, over the cap</span></div><svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Flight time vs landed cost">${g}</svg>`;
+    document.querySelectorAll('#cmpChart .dot').forEach(d => d.onclick = () => loadDesign(d.dataset.design, 'cmp'));
+    const top = [...rows].sort((a, b) => b.e20 - a.e20).filter(r => ['P1', 'N3c', 'N2c', 'N5c'].includes(r.id) || r.id === U.design.id).slice(0, 4);
+    lineChart($('#cmpPl'), { series: top.map(r => ({ name: r.id, pts: CMP.payloads.map((p, i) => [p, r.e_by_payload[i]]) })), xLabel: 'Payload (kg)', yLabel: 'Flight time (min)', unit: 'min', xDec: 2, hlines: [[30, '30 min target']] });
+  }
+  if (tab === 'ov') {
+    const sl = $('#plSlider'); if (sl) sl.oninput = () => { pl = +sl.value; const y = $('#body').scrollTop; $('#body').innerHTML = R.ov(); $('#body').scrollTop = y; mountCharts(); const s2 = $('#plSlider'); s2 && s2.focus(); };
+  }
   if (tab === 'aero') {
     const pc = A.power_curve; lineChart($('#pv'), { series: [{ name: 'CFD drag (used)', pts: pc.map(p => [p.V, p.P]) }, { name: 'Handbook drag (optimistic)', pts: A.power_curve_cfd.map(p => [p.V, p.P]), dash: 1 }], xLabel: 'Airspeed (m/s)', yLabel: 'Electrical power (W)', unit: 'W', yDec: 0, yMin: 0,
       marks: [[A.best_endurance_speed_ms, A.min_power_W, 'min power']], vlines: [[A.max_airspeed_ms, 'max airspeed']] });
-    $('#slice0').onclick = () => M3.showSlice(U.cfd_img[0].src); $('#slice15').onclick = () => U.cfd_img[2] && M3.showSlice(U.cfd_img[2].src); $('#sliceOff').onclick = () => M3.resetView();
+    const CI = U.cfd_img || window.UNO_CFD || []; $('#slice0').onclick = () => CI[0] && M3.showSlice(CI[0].src); $('#slice15').onclick = () => CI[2] && M3.showSlice(CI[2].src); $('#sliceOff').onclick = () => M3.resetView();
     $('#stl0').onclick = () => M3.exportSTL(false); $('#stl1').onclick = () => M3.exportSTL(true);
   }
   if (tab === 'prop') {
     lineChart($('#tcurve'), { series: [{ name: 'Thrust per motor', pts: U.prop.curve.map(c => [c.rpm, c.T_N / 9.80665]) }], xLabel: 'rpm', yLabel: 'Thrust (kg)', unit: 'kg', xDec: 0, yDec: 2, hlines: [[P.hover_thrust_per_motor_N / 9.80665, 'hover']], vlines: [[P.hover_rpm, 'hover rpm']] });
-    lineChart($('#pcurve'), { series: [{ name: 'Electrical power per motor', pts: U.prop.curve.map(c => [c.rpm, c.P_el_W]), color: 'var(--s2)' }], xLabel: 'rpm', yLabel: 'Power per motor (W)', unit: 'W', xDec: 0, yDec: 0, hlines: [[50 * 22.2, '50 A ESC limit ≈ 1,110 W']] });
+    lineChart($('#pcurve'), { series: [{ name: 'Electrical power per motor', pts: U.prop.curve.map(c => [c.rpm, c.P_el_W]), color: 'var(--s2)' }], xLabel: 'rpm', yLabel: 'Power per motor (W)', unit: 'W', xDec: 0, yDec: 0, hlines: [[P.esc_rating_A * 22.2, `${P.esc_rating_A} A ESC limit ≈ ${f0(P.esc_rating_A * 22.2)} W`]] });
   }
   if (tab === 'ctl') {
     lineChart($('#bode'), { series: [{ name: 'PX4 defaults', pts: C.roll_default.bode.map(b => [Math.log10(b.w / 2 / Math.PI), b.mag_db]) }, { name: 'Suggested', pts: C.roll_suggested.bode.map(b => [Math.log10(b.w / 2 / Math.PI), b.mag_db]) }],
@@ -180,7 +219,7 @@ function drawMohr(i) {
   el.innerHTML = `<div class="leg"><span><i style="background:var(--ac)"></i>stress state</span><span><i style="background:var(--s1)"></i>${mat.st ? 'tension strength' : 'yield'}</span><span><i style="background:var(--s4)"></i>compression</span><span><i style="background:var(--s3)"></i>shear strength ${f0(tu)} MPa</span><span>FoS ${f2(c.fos)} (${esc(c.crit)})</span></div><svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Mohr circle" style="overflow:hidden">${g}</svg>`;
 }
 /* ---------- camera coverage ---------- */
-let camC = 'A', camHh = '5';
+let camC = 'D', camHh = '5';
 function camSetup() {
   const draw = () => { const cf = CA.configs[camC], cv = cf.h[camHh]; const cnv = $('#covmap'), x = cnv.getContext('2d'), n = cv.n, s = cnv.width / n;
     x.fillStyle = '#141b2c'; x.fillRect(0, 0, cnv.width, cnv.height);
@@ -198,7 +237,7 @@ function camSetup() {
 }
 /* ---------- landing-spot demo ---------- */
 function lsSetup() {
-  const cnv = $('#ls'), x = cnv.getContext('2d'), N = 32, cell = .25, half = N * cell / 2; let seed = 11, H = '10', CF = 'B', walk = 0, scene;
+  const cnv = $('#ls'), x = cnv.getContext('2d'), N = 32, cell = .25, half = N * cell / 2; let seed = 11, H = '10', CF = 'D', walk = 0, scene;
   const rnd = () => (seed = seed * 16807 % 2147483647) / 2147483647;
   const make = () => { const obs = [], pin = [(rnd() - .5) * 3, (rnd() - .5) * 3];
     obs.push({ t: 'tree', x: (rnd() - .5) * 6, y: (rnd() - .5) * 6, r: .5 + rnd() * .4, h: 4 }); obs.push({ t: 'car', x: (rnd() - .5) * 5, y: (rnd() - .5) * 5, w: 1.8, d: 4.2, h: 1.5, a: rnd() * 3 });
@@ -242,10 +281,20 @@ function show(t) {
   tab = t; $('#tabs').innerHTML = TABS.map(([k, l]) => `<button class="tab${k === tab ? ' on' : ''}" role="tab" aria-selected="${k === tab}" data-t="${k}">${l}</button>`).join('');
   $('#body').innerHTML = R[t](); $('#body').scrollTop = 0; M3.resetView(); mountCharts();
   if (t === 'str') M3.setMode('fos', null); else if (t === 'bom') M3.setMode('mat'); else M3.setMode('real');
-  document.querySelectorAll('#tabs .tab').forEach(b => b.onclick = () => { show(b.dataset.t); history.replaceState(null, '', '#' + b.dataset.t); });
-  document.querySelectorAll('tr.pick').forEach(r => r.onclick = () => { if (r.dataset.case != null) { drawMohr(+r.dataset.case); document.querySelectorAll('tr.pick').forEach(z => z.classList.toggle('sel', z === r)); } M3.select(r.dataset.pid, true); });
+  document.querySelectorAll('#tabs .tab').forEach(b => b.onclick = () => { show(b.dataset.t); history.replaceState(null, '', location.search + '#' + b.dataset.t); });
+  document.querySelectorAll('tr.pick').forEach(r => r.onclick = () => { if (r.dataset.design) return loadDesign(r.dataset.design, tab); if (r.dataset.case != null) { drawMohr(+r.dataset.case); document.querySelectorAll('tr.pick').forEach(z => z.classList.toggle('sel', z === r)); } M3.select(r.dataset.pid, true); });
 }
-const PARTS = Object.fromEntries(U.mass.parts.map(p => [p.id, p]));
+let PARTS = Object.fromEntries(U.mass.parts.map(p => [p.id, p]));
+async function loadDesign(id, keepTab) {
+  if (id === U.design.id) return; document.body.style.cursor = 'progress';
+  try { const r = await fetch(`./data/${id}.json`); U = await r.json(); } catch (e) { alert('Could not load design ' + id); document.body.style.cursor = ''; return; }
+  bind(); PARTS = Object.fromEntries(U.mass.parts.map(p => [p.id, p])); M3.load(U); $('#info').style.display = 'none'; document.body.style.cursor = '';
+  $('#dsel').value = id; history.replaceState(null, '', `?d=${id}#${keepTab || tab}`); show(keepTab || tab);
+}
+const dsel = document.createElement('select'); dsel.id = 'dsel'; dsel.className = 'glass'; dsel.setAttribute('aria-label', 'Design');
+dsel.style.cssText = 'padding:8px 10px;border-radius:11px;color:var(--ink);font:600 13px Chakra Petch;max-width:360px;background:#0d1426';
+dsel.innerHTML = [...CMP.rows].map(r => `<option value="${r.id}">${esc(r.id)} · ${esc(r.name.slice(0, 54))}</option>`).join(''); dsel.value = U.design.id;
+dsel.onchange = () => loadDesign(dsel.value); document.querySelector('header .hsp').before(dsel);
 window.addEventListener('uno:select', e => {
   const pid = e.detail, el = $('#info'); document.querySelectorAll('tr.pick[data-pid]').forEach(r => { if (r.dataset.case == null) r.classList.toggle('sel', r.dataset.pid === pid); });
   if (!pid || !PARTS[pid]) { el.style.display = 'none'; return; } const p = PARTS[pid], mat = Sx.materials[p.mat], cs = Sx.cases.filter(c => c.part_id === pid), b = U.bom.find(b => b.pid === pid);
@@ -257,5 +306,6 @@ $('#colorMode').onclick = e => { const b = e.target.closest('button'); if (b) M3
 let exOn = false; $('#explode').onclick = () => { exOn = !exOn; M3.setExplode(exOn); $('#explode').textContent = exOn ? 'Assemble' : 'Explode'; };
 let boxOn = true; $('#boxBtn').onclick = () => { boxOn = !boxOn; M3.setBox(boxOn); $('#boxBtn').textContent = boxOn ? 'Hide box' : 'Show box'; };
 let spOn = false; $('#spinBtn').onclick = () => { spOn = !spOn; M3.setSpin(spOn); $('#spinBtn').textContent = spOn ? 'Props off' : 'Props on'; };
-show(TABS.some(t => t[0] === location.hash.slice(1)) ? location.hash.slice(1) : 'ov');
-window.__unoUI = { show };
+{ const q = new URLSearchParams(location.search).get('d'); const t0 = TABS.some(t => t[0] === location.hash.slice(1)) ? location.hash.slice(1) : 'ov';
+  if (q && q !== U.design.id && CMP.rows.some(r => r.id === q)) { show(t0); loadDesign(q, t0); } else show(t0); }
+window.__unoUI = { show, loadDesign };

@@ -1,0 +1,304 @@
+{
+ "id": "H1",
+ "name": "H1: hexa 17\" Tarot X6, MN5008, 2x Turnigy 16 Ah",
+ "label": "H1: hexa 17\" Tarot X6, MN5008, 2x Turnigy 16 Ah",
+ "status": "concept",
+ "base": "H1",
+ "own_cfd": false,
+ "notes": [],
+ "actions": [],
+ "geom": {
+  "n_motors": 6,
+  "motor_r": 0.48,
+  "plate_w": 0.328,
+  "gear_track": 0.5,
+  "skid_len": 0.5,
+  "gear_h": 0.32
+ },
+ "mass_g": {
+  "motor": 135,
+  "motor_est": false,
+  "prop": 56,
+  "prop_est": false,
+  "esc": 56,
+  "esc_est": false,
+  "battery": 1855,
+  "battery_est": false
+ },
+ "prop": {
+  "D": 0.432,
+  "pitch": 0.147,
+  "blade_g": 22,
+  "test": [],
+  "rho_test": 1.225,
+  "power_test": [
+   [
+    1224,
+    125
+   ],
+   [
+    1697,
+    199
+   ],
+   [
+    2176,
+    287
+   ],
+   [
+    2701,
+    395
+   ]
+  ],
+  "max_test": [
+   3556,
+   26.4
+  ],
+  "test_V": 23,
+  "src": "T-Motor MN5008 + 17x5.8 table",
+  "power_src": "MN5008 17x5.8 table"
+ },
+ "motor": {
+  "kv": 340,
+  "Rm": 0.055,
+  "I0": 0.8,
+  "rec_esc_A": 40,
+  "eta_shaft": 0.85,
+  "src": "ligpower table, 135 g, 55 mOhm",
+  "name": "T-Motor Antigravity MN5008 KV340"
+ },
+ "battery": {
+  "n": 2,
+  "name": "Turnigy High Capacity 6S 16000 mAh 20C",
+  "chem": "lipo",
+  "mat": "lipo",
+  "Ah": 16,
+  "Wh": 355,
+  "R_pack": 0.018,
+  "A_cont": 320,
+  "dims": [
+   0.179,
+   0.077,
+   0.065
+  ],
+  "usable_cap": 0.95,
+  "src": "HobbyKing: 1855 g, 179x77x65 mm, $147.99"
+ },
+ "esc": {
+  "name": "Hobbywing XRotor Pro 50A",
+  "A": 50,
+  "g": 56
+ },
+ "cost": {
+  "bom": [
+   {
+    "part": "Frame (hexa, folding, with PCB boards + gear)",
+    "name": "Tarot X6 960 mm foldable hexacopter frame TL6X001 (2.0 kg, 18 in max, GBP 329.90 at EUR 1.15)",
+    "qty": 1,
+    "total_eu": 379.38,
+    "shop": "flyingtech.co.uk",
+    "region": "UK",
+    "leg": "drone",
+    "vat": false
+   },
+   {
+    "part": "Motor mounts / hardware",
+    "name": "Carbon motor plates + clamps + screws for 6 motors (estimate, check X6 arm-end fit)",
+    "qty": 1,
+    "total_eu": 30.0,
+    "shop": "ebay.de + estimate",
+    "region": "EU",
+    "leg": "drone",
+    "vat": true
+   },
+   {
+    "part": "3D prints (non-structural: covers, battery guides, GPS mast)",
+    "name": "3D-printed non-structural parts (PETG, ~0.5 kg incl. supports, printed in-house/Makerzone)",
+    "qty": 1,
+    "total_eu": 11.25,
+    "shop": "123-3D.nl",
+    "region": "EU",
+    "leg": "drone",
+    "vat": true
+   },
+   {
+    "part": "Motors",
+    "name": "T-Motor Antigravity MN5008 KV340 (135 g, 3.56 kg max with P17x5.8 at 22.7 V)",
+    "qty": 6,
+    "total_eu": 567.72,
+    "shop": "mabrobotics.pl",
+    "region": "EU",
+    "leg": "drone",
+    "vat": true
+   },
+   {
+    "part": "ESCs",
+    "name": "Hobbywing XRotor Pro 40A (3-6S), per unit",
+    "qty": 6,
+    "total_eu": 173.52,
+    "shop": "hobbywingdirect.com",
+    "region": "US",
+    "leg": "drone",
+    "vat": false
+   },
+   {
+    "part": "Propellers (pairs)",
+    "name": "T-Motor NS17x5.8 carbon prop (pair, 17 in)",
+    "qty": 3,
+    "total_eu": 197.88,
+    "shop": "mabrobotics.pl",
+    "region": "EU",
+    "leg": "drone",
+    "vat": true
+   },
+   {
+    "part": "Battery pack",
+    "name": "2x Turnigy High Capacity 6S 16000 mAh 20C",
+    "qty": 2,
+    "total_eu": 252,
+    "shop": "hobbyking.com",
+    "region": "US",
+    "leg": "battery",
+    "vat": false
+   },
+   {
+    "part": "Flight controller",
+    "name": "Holybro Pixhawk 6C (plastic case)",
+    "qty": 1,
+    "total_eu": 274.53,
+    "shop": "mybotshop.de",
+    "region": "EU",
+    "leg": "drone",
+    "vat": true
+   },
+   {
+    "part": "GNSS",
+    "name": "Holybro M10 GPS",
+    "qty": 1,
+    "total_eu": 46.27,
+    "shop": "holybro.com",
+    "region": "CN",
+    "leg": "drone",
+    "vat": false
+   },
+   {
+    "part": "Remote ID",
+    "name": "Holybro Remote ID (with case)",
+    "qty": 1,
+    "total_eu": 31.12,
+    "shop": "holybro.com",
+    "region": "CN",
+    "leg": "drone",
+    "vat": false
+   },
+   {
+    "part": "LTE modem",
+    "name": "Huawei E3372-325 4G USB modem",
+    "qty": 1,
+    "total_eu": 44.99,
+    "shop": "www.conrad.nl",
+    "region": "EU",
+    "leg": "drone",
+    "vat": true
+   },
+   {
+    "part": "Companion (MAVLink-LTE bridge)",
+    "name": "Raspberry Pi Zero 2 W (MAVLink-to-LTE bridge)",
+    "qty": 1,
+    "total_eu": 18.9,
+    "shop": "berrybase.de",
+    "region": "EU",
+    "leg": "drone",
+    "vat": true
+   },
+   {
+    "part": "Telemetry radio (backup link)",
+    "name": "Holybro SiK Telemetry Radio V3 100 mW (pair)",
+    "qty": 1,
+    "total_eu": 62.04,
+    "shop": "holybro.com",
+    "region": "CN",
+    "leg": "drone",
+    "vat": false
+   },
+   {
+    "part": "Power distribution & wiring",
+    "name": "Power: Matek FCHUB-12S V2 PDB (440 A sensor, 5/12 V BEC) + 3 XT90 pairs + 2 m 10 AWG + heatshrink",
+    "qty": 1,
+    "total_eu": 57.14,
+    "shop": "rotorama.com",
+    "region": "EU",
+    "leg": "drone",
+    "vat": true
+   },
+   {
+    "part": "Insulated box (40x30x25 inside)",
+    "name": "EPS insulated box 45 L (outer 600x400x400, inner 500x300x300 mm)",
+    "qty": 1,
+    "total_eu": 28.19,
+    "shop": "cooledsolutions.nl",
+    "region": "EU",
+    "leg": "drone",
+    "vat": true
+   },
+   {
+    "part": "Box mount",
+    "name": "Box mount: 4 x RS PRO stainless toggle latch 50 x 22 mm + Kevlar strap + bracket",
+    "qty": 1,
+    "total_eu": 39.75,
+    "shop": "rs-online.com",
+    "region": "EU",
+    "leg": "drone",
+    "vat": true
+   },
+   {
+    "part": "Manual quick-release battery tray",
+    "name": "Manual quick-release battery tray: 2 Kevlar straps 20x450 + Amass AS150U pair + anti-slip",
+    "qty": 1,
+    "total_eu": 23.67,
+    "shop": "rotorama.com",
+    "region": "EU",
+    "leg": "drone",
+    "vat": true
+   },
+   {
+    "part": "Weather protection (conformal coating)",
+    "name": "Conformal coating: Electrolube clear acrylic 200 ml aerosol (MG 422C equivalent)",
+    "qty": 1,
+    "total_eu": 25.11,
+    "shop": "rs-online.com",
+    "region": "EU",
+    "leg": "drone",
+    "vat": true
+   }
+  ],
+  "battery_route": "US"
+ },
+ "site": {
+  "e20": 29.1,
+  "r20": 8.7,
+  "empty_kg": 7.25,
+  "TW": 2.24,
+  "wind": 27.8,
+  "landed": 3456
+ },
+ "parts": {
+  "motor": "T-Motor Antigravity MN5008 KV340",
+  "prop": "17x5.8 carbon",
+  "battery": "2x Turnigy High Capacity 6S 16000 mAh 20C",
+  "esc": "Hobbywing XRotor Pro 50A"
+ },
+ "sources": [
+  [
+   "T-Motor Antigravity MN5008 KV340",
+   "ligpower table, 135 g, 55 mOhm"
+  ],
+  [
+   "17x5.8 carbon",
+   "T-Motor MN5008 + 17x5.8 table"
+  ],
+  [
+   "Turnigy High Capacity 6S 16000 mAh 20C",
+   "HobbyKing: 1855 g, 179x77x65 mm, $147.99"
+  ]
+ ]
+}

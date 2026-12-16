@@ -1,15 +1,26 @@
 #!/usr/bin/env python3
-"""Santanero Uno (P1, quad 20") engineering analysis -> uno_analysis.json
+"""Cascabel drone engineering engine: one design JSON -> full analysis JSON (same schema the garage/uno page reads).
+usage: python3 engine.py designs/<id>.json out/<id>.json      env: PAYLOAD=<kg> (default 2.0), QUICK=1 (sweep subset only)
 Units SI unless noted. Body frame: x fwd, y left, z up, origin = bottom centre plate centre; ground at z=-0.345 m.
 Methods: mass/inertia build-up, BEMT prop (fixed-point iteration) calibrated to test data, DC motor + battery model,
 Glauert forward-flight trim (Newton), numerical endurance integration, beam/plate theory + Mohr circles, Euler-Bernoulli FE modal,
 PX4 cascaded-control 6-DOF RK4 simulation + linear loop margins, LTE link budget, camera ray-cast coverage."""
-import json, math, numpy as np
-from numpy.linalg import eigh, eigvals
+import json, math, os, sys, numpy as np
 g0 = 9.80665
-OUT = {}
-CFG = json.load(open('params.json'))          # researched numbers (filled from the research agent + datasheets)
+HERE = os.path.dirname(os.path.abspath(__file__)); os.chdir(HERE)
+def merge(a, b):
+    for k, v in b.items(): a[k] = merge(a.get(k, {}), v) if isinstance(v, dict) and isinstance(a.get(k), dict) else v
+    return a
+DES = json.load(open(sys.argv[1])); OUTP = sys.argv[2]
+CFG = merge(json.load(open('defaults.json')), DES)
+PAYLOAD = float(os.environ.get('PAYLOAD', CFG.get('payload', 2.0))); QUICK = bool(os.environ.get('QUICK'))
+OUT = dict(design=dict(id=CFG['id'], name=CFG['name'], label=CFG.get('label', CFG['name']), payload_kg=PAYLOAD, notes=CFG.get('notes', [])))
 RHO = CFG['air']['rho']                         # Aruba: ~30 C, sea level
+GE = CFG['geom']; NM = GE['n_motors']; RM = GE['motor_r']; GT = GE['gear_track'] / 2; GSK = GE['skid_len']; GH = GE['gear_h']
+PW_, PT_ = GE['plate_w'], GE['plate_t']; ARMT = GE['arm_tube']; NP = CFG['battery']['n']; PD = CFG['battery']['dims']
+_th0 = math.pi / 4 if NM == 4 else math.pi / 6
+ANG = [_th0 + 2 * math.pi * k / NM for k in range(NM)]
+POS = [(RM * math.cos(a), RM * math.sin(a)) for a in ANG]           # FLU body frame
 
 # ---------------------------------------------------------------- 1. mass, CG, inertia
 def tube_m(D, d, L, rho=1550): return rho * math.pi / 4 * (D**2 - d**2) * L
@@ -17,24 +28,25 @@ parts = []   # id, name, bom, material, mass kg, pos (x,y,z), size (for own iner
 def P(pid, name, bom, mat, m, pos, size=(0, 0, 0), est=True, note=''):
     parts.append(dict(id=pid, name=name, bom=bom, mat=mat, m=m, pos=list(pos), size=list(size), est=est, note=note))
 M = CFG['mass_g']
-motors = [(.279, .279), (-.279, .279), (-.279, -.279), (.279, -.279)]   # FR, BL? -> PX4 quad-x order set later
 armY = .024
-for i, (x, y) in enumerate(motors):
+for i, (x, y) in enumerate(POS):
     r0, r1 = .078, math.hypot(x, y); L = r1 - r0; ux, uy = x / r1, y / r1; c = (r0 + r1) / 2
-    P(f'arm{i}', f'Arm {i+1}', 'Arms (carbon tube)', 'cfrp_tube', tube_m(.025, .022, L), (ux * c, uy * c, armY), (L, .025, .025), False, '25/22 mm roll-wrapped tube')
+    P(f'arm{i}', f'Arm {i+1}', 'Arms (carbon tube)', 'cfrp_tube', tube_m(ARMT[0], ARMT[1], L), (ux * c, uy * c, armY), (L, ARMT[0], ARMT[0]), False, f'{ARMT[0]*1000:.0f}/{ARMT[1]*1000:.0f} mm roll-wrapped tube')
     P(f'mount{i}', f'Motor mount {i+1}', 'Motor mounts', 'al6061', M['motor_mount'] / 1000, (x, y, armY + .015), (.07, .07, .02))
     P(f'motor{i}', f'Motor {i+1}', 'Motors', 'motor', M['motor'] / 1000, (x, y, armY + .05), (.072, .072, .05), M.get('motor_est', True))
-    P(f'prop{i}', f'Prop {i+1}', 'Propellers', 'polymer_prop', M['prop'] / 1000, (x, y, armY + .09), (.508, .05, .01), M.get('prop_est', True))
+    P(f'prop{i}', f'Prop {i+1}', 'Propellers', 'polymer_prop', M['prop'] / 1000, (x, y, armY + .09), (CFG['prop']['D'], .05, .01), M.get('prop_est', True))
     P(f'esc{i}', f'ESC {i+1}', 'ESCs', 'electronics', M['esc'] / 1000, (x * .55, y * .55, armY + .02), (.055, .028, .012), M.get('esc_est', True))
-plate_m = 1550 * .3 * .3 * .002 * (1 - CFG['plate_cutout'])
-P('plate_bot', 'Bottom centre plate', 'Centre plates', 'cfrp_plate', plate_m, (0, 0, 0), (.3, .3, .002), True, f"300x300x2 mm, {int(CFG['plate_cutout']*100)}% lightening cut-outs assumed")
-P('plate_top', 'Top centre plate', 'Centre plates', 'cfrp_plate', plate_m, (0, 0, .045), (.3, .3, .002), True)
+plate_m = 1550 * PW_ * PW_ * PT_ * (1 - CFG['plate_cutout'])
+P('plate_bot', 'Bottom centre plate', 'Centre plates', 'cfrp_plate', plate_m, (0, 0, 0), (PW_, PW_, PT_), True, f"{PW_*1000:.0f}x{PW_*1000:.0f}x{PT_*1000:.0f} mm, {int(CFG['plate_cutout']*100)}% lightening cut-outs assumed")
+P('plate_top', 'Top centre plate', 'Centre plates', 'cfrp_plate', plate_m, (0, 0, .045), (PW_, PW_, PT_), True)
+for k in range(NP):
+    yk = (k - (NP - 1) / 2) * (PD[1] + .004); nm = ('left' if yk > 0 else 'right') if NP > 1 else 'centre'
+    P(f'bat_{nm}' if NP <= 2 else f'bat{k}', f'Battery ({nm})', 'Battery pack', CFG['battery'].get('mat', 'lipo'), M['battery'] / 1000, (0, yk, .047 + PD[2] / 2), tuple(PD), M.get('battery_est', True))
 for s, nm in ((1, 'left'), (-1, 'right')):
-    P(f'bat_{nm}', f'Battery ({nm})', 'Battery pack', 'lipo', M['battery'] / 1000, (0, .045 * s, .08), (.179, .077, .065), M.get('battery_est', True))
-    P(f'down_{nm}', f'Gear downtube ({nm})', 'Landing gear tabs', 'cfrp_tube', tube_m(.025, .022, .337), (0, .24 * s, -.17), (.025, .025, .337), False)
-    P(f'skid_{nm}', f'Skid ({nm})', 'Landing gear skids (16 mm tube)', 'cfrp_tube', tube_m(.016, .014, .48), (0, .24 * s, -.337), (.48, .016, .016), False)
-    P(f'tee_{nm}', f'Tarot TL1802 tee ({nm})', 'Landing gear tees', 'al6061', M['tee'] / 1000, (0, .24 * s, -.33), (.05, .03, .04), M.get('tee_est', True))
-    P(f'tab_{nm}', f'Gear tabs ({nm})', 'Landing gear tabs', 'cfrp_plate', .012, (0, .24 * s, .02), (.06, .03, .05))
+    P(f'down_{nm}', f'Gear downtube ({nm})', 'Landing gear tabs', 'cfrp_tube', tube_m(.025, .022, GH - .008), (0, GT * s, -(GH - .008) / 2), (.025, .025, GH - .008), False)
+    P(f'skid_{nm}', f'Skid ({nm})', 'Landing gear skids (16 mm tube)', 'cfrp_tube', tube_m(*GE['skid_tube'], GSK), (0, GT * s, -GH + .008), (GSK, .016, .016), False)
+    P(f'tee_{nm}', f'Tarot TL1802 tee ({nm})', 'Landing gear tees', 'al6061', M['tee'] / 1000, (0, GT * s, -GH + .015), (.05, .03, .04), M.get('tee_est', True))
+    P(f'tab_{nm}', f'Gear tabs ({nm})', 'Landing gear tabs', 'cfrp_plate', .012, (0, GT * s, .02), (.06, .03, .05))
 P('fc', 'Kakute H7 V1.5', 'Flight controller', 'electronics', M['fc'] / 1000, (0, 0, .02), (.035, .035, .008), M.get('fc_est', True))
 P('pdb', 'Matek FCHUB-12S PDB', 'Power distribution & wiring', 'electronics', .03, (0, 0, .008), (.06, .06, .01))
 P('wiring', 'Wiring, XT90s, 10 AWG', 'Power distribution & wiring', 'copper', M['wiring'] / 1000, (0, 0, .02), (.2, .2, .02))
@@ -49,7 +61,10 @@ P('straps', 'Kevlar battery straps + tray', 'Manual quick-release battery tray',
 P('prints', 'PETG covers, cassette guides', '3D prints (non-structural: covers, cassette guides, GPS mast)', 'petg', M['prints'] / 1000, (0, 0, .06), (.3, .3, .05))
 P('hardware', 'Screws, standoffs, clamps', 'Motor mounts', 'steel', .08, (0, 0, .02), (.3, .3, .05))
 P('box', 'Delivery box 40x30x25 (empty) + PP straps', 'Box strapping kit (consumable)', 'cardboard', M['box'] / 1000, (0, 0, -.155), (.4, .3, .25))
-P('payload', 'Payload (design 2.0 kg)', '-', 'payload', 2.0, (0, 0, -.18), (.3, .2, .15), False)
+if any(b['part'].startswith('Down cameras') for b in CFG.get('cost', {}).get('bom', [])):
+    for s_, nm in ((1, 'left'), (-1, 'right')):
+        P(f'downcam_{nm}', f'Down camera ({nm} gear leg, outer side)', 'Down cameras (2x wide-angle, gear legs)', 'electronics', .012, (0, s_ * (GT + .03), -GH + .075), (.04, .03, .03), True, 'wide-angle module looking down, 8 deg inward')
+P('payload', f'Payload ({PAYLOAD:.2f} kg)', '-', 'payload', max(PAYLOAD, 1e-6), (0, 0, -.18), (.3, .2, .15), False)
 mt = sum(p['m'] for p in parts)
 cg = np.sum([np.array(p['pos']) * p['m'] for p in parts], 0) / mt
 I = np.zeros((3, 3))
@@ -59,9 +74,10 @@ for p in parts:
     if p['id'].startswith('arm'):   # rotate slender arm about z by its heading
         th = math.atan2(p['pos'][1], p['pos'][0]); R = np.array([[math.cos(th), -math.sin(th), 0], [math.sin(th), math.cos(th), 0], [0, 0, 1]]); Io = R @ Io @ R.T
     I += Io + m * (np.dot(r, r) * np.eye(3) - np.outer(r, r))
+OUT['geom'] = dict(GE, prop_D=CFG['prop']['D'], battery_n=NP, battery_dims=PD, has_downcams=any(p['id'].startswith('downcam') for p in parts))
 OUT['mass'] = dict(parts=[{k: (round(v, 4) if isinstance(v, float) else v) for k, v in p.items()} for p in parts], total_kg=round(mt, 3),
-                   empty_kg=round(mt - 2.0, 3), site_empty_kg=7.41, cg_m=[round(v, 4) for v in cg], inertia_kgm2=[[round(v, 4) for v in r] for r in I])
-print(f"mass {mt:.2f} kg, empty {mt-2:.2f}, CG {cg.round(3)}, Ixx {I[0,0]:.3f} Iyy {I[1,1]:.3f} Izz {I[2,2]:.3f}")
+                   empty_kg=round(mt - PAYLOAD, 3), site_empty_kg=CFG.get('site', {}).get('empty_kg'), cg_m=[round(v, 4) for v in cg], inertia_kgm2=[[round(v, 4) for v in r] for r in I])
+print(f"mass {mt:.2f} kg, empty {mt-PAYLOAD:.2f}, CG {cg.round(3)}, Ixx {I[0,0]:.3f} Iyy {I[1,1]:.3f} Izz {I[2,2]:.3f}")
 
 # ---------------------------------------------------------------- 2. propeller: BEMT, calibrated
 PR = CFG['prop']; R = PR['D'] / 2; B = 2
@@ -84,7 +100,7 @@ def bemt(rpm, V=0.0, rho=RHO, n=30):
         T += dT * dr; Q += dQ * dr
     return T, Q
 # calibrate BEMT to measured static points (rpm, thrust g, power W at prop shaft or electrical) -> scale factors kT, kQ
-cal = PR['test']   # list of {rpm, thrust_g, power_w(elec)} ; motor eff assumed for shaft
+cal = PR.get('test', [])   # list of {rpm, thrust_g} (optional); else thrust scale is fitted to the pull-test max row below
 rpm_grid = np.linspace(1000, 8000, 36)
 TQ = np.array([bemt(r) for r in rpm_grid])
 kT = kQ = 1.0
@@ -102,7 +118,7 @@ OUT['prop'] = dict(CT=round(ct0, 5), CP=round(cp0, 5), kT=round(kT, 3), kQ=round
 
 # ---------------------------------------------------------------- 3. motor + battery
 MO = CFG['motor']; Kv = MO['kv']; Rm = MO['Rm']; I0 = MO['I0']; Kt = 60 / (2 * math.pi * Kv)
-BA = CFG['battery']; Rb = BA['R_pack'] / 2       # 2 packs in parallel
+BA = CFG['battery']; Rb = BA['R_pack'] / BA['n']       # packs in parallel
 def motor_op(rpm):
     Q = torque(rpm); Iq = Q / Kt + I0; Vm = rpm / Kv + Iq * Rm; return Iq, Vm, Iq * Vm
 # calibrate torque scale so electrical power matches the 20x6.5 / 340KV 6S pull-test class (thrust g -> W at 22.2 V, rho 1.225)
@@ -113,40 +129,56 @@ def _err(k):
     for tg, w in PW:
         T = tg * g0 / 1000 * RHO / 1.225; r = float(np.interp(T, [thrust(x) for x in rpm_grid], rpm_grid)); e += (motor_op(r)[2] / .97 - w) / w
     cp0 = cp_s; return e
-cp_base = cp0; lo_, hi_ = .3, 5
-for _ in range(50):
-    mid = (lo_ + hi_) / 2; lo_, hi_ = (mid, hi_) if _err(mid) < 0 else (lo_, mid)
-kQ = lo_; cp0 = cp_base * kQ
+def _fitQ():
+    global cp0, cp_base
+    cp_base = cp0; lo_, hi_ = .2, 6
+    for _ in range(50):
+        mid = (lo_ + hi_) / 2; lo_, hi_ = (mid, hi_) if _err(mid) < 0 else (lo_, mid)
+    cp0 = cp_base * lo_; return lo_
+kQ = _fitQ()
+if not cal and PR.get('max_test'):     # no rpm data: fit thrust scale so full throttle at the test voltage gives the table's max thrust
+    Vt = PR.get('test_V', 22.2)
+    def _maxT():
+        lo, hi = 500, 12000
+        for _ in range(50):
+            r = (lo + hi) / 2; lo, hi = (r, hi) if motor_op(r)[1] < Vt * .97 else (lo, r)
+        return thrust(lo, 1.225)
+    for _ in range(6):
+        k = PR['max_test'][0] * g0 / 1000 / _maxT(); ct0 *= k; kT *= k; kQ *= _fitQ()
 OUT['prop']['CP'] = round(cp0, 5); OUT['prop']['kQ'] = round(kQ, 3); OUT['prop']['src'] = CFG['prop']['src'] + '; power calibrated to ' + CFG['prop']['power_src']
 OUT['prop']['curve'] = [dict(rpm=int(r), T_N=round(float(thrust(r)), 2), Q_Nm=round(float(torque(r)), 4), P_el_W=round(motor_op(r)[2] / .97)) for r in rpm_grid[::3]]
-def ocv(soc):  # LiPo 6S open-circuit voltage vs state of charge (typical curve)
-    s = np.array([0, .05, .1, .2, .3, .4, .5, .6, .7, .8, .9, 1]); v = np.array([3.27, 3.61, 3.69, 3.73, 3.77, 3.8, 3.84, 3.87, 3.92, 3.98, 4.06, 4.18]) * 6
-    return float(np.interp(soc, s, v))
-W = mt * g0; Th = W / 4
+OCV = {'lipo': [3.27, 3.61, 3.69, 3.73, 3.77, 3.8, 3.84, 3.87, 3.92, 3.98, 4.06, 4.18],
+       'semisolid': [3.3, 3.58, 3.66, 3.72, 3.77, 3.81, 3.86, 3.92, 3.99, 4.07, 4.15, 4.3],
+       'liion': [2.9, 3.18, 3.3, 3.42, 3.5, 3.57, 3.63, 3.71, 3.8, 3.9, 4.0, 4.18]}[BA.get('chem', 'lipo')]
+def ocv(soc):  # 6S open-circuit voltage vs state of charge (typical curve per chemistry)
+    return float(np.interp(soc, [0, .05, .1, .2, .3, .4, .5, .6, .7, .8, .9, 1], np.array(OCV) * 6))
+W = mt * g0; Th = W / NM
 rpm_h = float(np.interp(Th, [thrust(r) for r in rpm_grid], rpm_grid))
 Ih, Vh, Ph = motor_op(rpm_h); eta_esc = .95
 P_av = CFG['avionics_w']
-P_hover = 4 * Ph / eta_esc + P_av
+P_hover = NM * Ph / eta_esc + P_av
 def max_thrust(soc=.5):  # full throttle: ESC duty 1 -> V_motor = V_batt - sag
     lo, hi = 1000, 9000
     for _ in range(50):
-        r = (lo + hi) / 2; Iq, Vm, _p = motor_op(r); Vb = ocv(soc) - 4 * Iq * Rb - Iq * .003
+        r = (lo + hi) / 2; Iq, Vm, _p = motor_op(r); Vb = ocv(soc) - NM * Iq * Rb - Iq * .003
         lo, hi = (r, hi) if Vm < Vb * .97 else (lo, r)
     Iq, Vm, Pm = motor_op(lo); return thrust(lo), lo, Iq, Pm
 Tm_full, rpm_max, I_max, P_max = max_thrust(.95); Tm_empty, rpm_max_e, _, _ = max_thrust(.15)
 _r = rpm_grid if True else None
-rpm50 = float(np.interp(50.0, [motor_op(r)[0] for r in np.linspace(1500, rpm_max, 200)], np.linspace(1500, rpm_max, 200))); T50 = thrust(rpm50)
+ESC_A = CFG['esc']['A']
+rpm50 = float(np.interp(ESC_A, [motor_op(r)[0] for r in np.linspace(1500, rpm_max, 200)], np.linspace(1500, rpm_max, 200))); T50 = thrust(rpm50)
 OUT['propulsion'] = dict(hover_rpm=round(rpm_h), hover_thrust_per_motor_N=round(Th, 2), hover_current_per_motor_A=round(Ih, 1),
     hover_power_total_W=round(P_hover), g_per_W=round(Th / g0 * 1000 / (Ph / eta_esc), 2), max_thrust_per_motor_N_full=round(Tm_full, 1),
     max_thrust_per_motor_N_low=round(Tm_empty, 1), max_rpm=round(rpm_max), max_current_per_motor_A=round(I_max, 1),
-    TW_full=round(4 * Tm_full / W, 2), TW_low=round(4 * Tm_empty / W, 2), site_TW=2.13, throttle_hover=round(math.sqrt(Th / Tm_full), 2),
-    esc_rating_A=50, esc_margin=round(50 / I_max, 2), TW_at_50A=round(4 * T50 / W, 2), u_at_50A=round(rpm50 / rpm_max, 2), motor_rec_esc_A=80, pack_C_at_max=round(4 * I_max / 2 / BA['Ah'], 1), pack_C_rating=20,
+    TW_full=round(NM * Tm_full / W, 2), TW_low=round(NM * Tm_empty / W, 2), site_TW=CFG.get('site', {}).get('TW'), throttle_hover=round(math.sqrt(Th / Tm_full), 2),
+    esc_rating_A=ESC_A, esc_margin=round(ESC_A / I_max, 2), TW_at_50A=round(NM * T50 / W, 2), u_at_50A=round(min(rpm50 / rpm_max, 1), 2), motor_rec_esc_A=MO.get('rec_esc_A'), pack_A_at_max=round(NM * I_max / BA['n'], 1), pack_A_cont=BA.get('A_cont'),
+    test_max_current_A=(PR.get('max_test') or [None, None])[1], n_motors=NM, battery_Wh=round(BA['n'] * BA['Wh'], 1),
     tip_mach_max=round(rpm_max / 60 * 2 * math.pi * R / 349, 3), disk_loading_Nm2=round(Th / (math.pi * R * R), 1))
 print('propulsion', OUT['propulsion'])
 
 # endurance by numerical integration of SoC (hover and cruise) to 20% reserve
 def endurance(P_elec_fn, soc_end=.2, dt=1.0):
-    soc, t, E = 1.0, 0.0, 0.0; Ah = 2 * BA['Ah'] * BA['usable_cap']
+    soc, t, E = 1.0, 0.0, 0.0; Ah = BA['n'] * BA['Ah'] * BA['usable_cap']
     while soc > soc_end and t < 7200:
         P = P_elec_fn(); V = ocv(soc); I = P / V
         for _ in range(3): V = ocv(soc) - I * Rb; I = P / V
@@ -161,14 +193,22 @@ for k in ('p0', 'p15'):
     try: CFD[k] = json.load(open(f'cfd_{k}.json'))
     except Exception: CFD[k] = None
 # component drag build-up (Hoerner): frontal area x Cd per item, crossflow principle for the 45-deg arms, +10 % interference
-BUILD = [('box 30x25 face, L/D 1.3', .30 * .25, .95), ('2 battery packs', .154 * .065, .95), ('plates + avionics stack', .30 * .05, .9), ('4 motors (rear 50 % shadowed)', 3 * .069 * .04, .8),
-         ('4 arms at 45 deg (crossflow)', 4 * .317 * .025 * math.sin(math.pi / 4) ** 2, 1.2 * math.sin(math.pi / 4)), ('2 gear downtubes', 2 * .025 * .33, 1.2), ('tees, GPS mast, camera, release', .009, 1.0)]
+def build_up(NMx, RMx, packs_w, pack_h, gh, plate_w):
+    La = RMx - .078; s45 = math.sin(math.pi / 4)
+    return [('box 30x25 face, L/D 1.3', .30 * .25, .95), (f'{CFG["battery"]["n"]} battery pack(s)', packs_w * pack_h, .95), ('plates + avionics stack', plate_w * .05, .9),
+            (f'{NMx} motors (rear ones half shadowed)', (NMx - 1) * .069 * .04, .8), (f'{NMx} arms (crossflow)', NMx * La * .025 * s45 ** 2, 1.2 * s45),
+            ('2 gear downtubes', 2 * .025 * (gh - .015), 1.2), ('tees, GPS mast, camera, release', .009, 1.0)]
+BUILD_UNO = build_up(4, .3946, .154, .065, .345, .3)
+BUILD = build_up(NM, RM, NP * PD[1], PD[2], GH, PW_)
 CdA_build = 1.1 * sum(a * c for _, a, c in BUILD); A_true = sum(a for _, a, _ in BUILD)
+CdA_build_uno = 1.1 * sum(a * c for _, a, c in BUILD_UNO); A_true_uno = sum(a for _, a, _ in BUILD_UNO)
 corr = (CUBE_CD / 1.05) if CUBE_CD else 1.0     # solver check: plain cube in the same grid vs wind-tunnel Cd ~1.05
 def cfd_cda(k):   # bias-corrected and rescaled from the voxel frontal area (thin parts come out ~1 cell too thick) to the true one
-    c = CFD[k]; return c['CdA_m2'] / corr * A_true / CFD['p0']['frontal_m2'] if (c and CFD['p0']) else None   # same level-attitude scale for both
+    c = CFD[k]; return c['CdA_m2'] / corr * A_true_uno / CFD['p0']['frontal_m2'] if (c and CFD['p0']) else None   # Uno CFD, same level-attitude scale for both
 CdA_cfd0, CdA_cfd15 = cfd_cda('p0'), cfd_cda('p15')
 ratio15 = (CdA_cfd15 / CdA_cfd0) if (CdA_cfd0 and CdA_cfd15) else 1.15
+CFD_FACTOR = (CdA_cfd0 / CdA_build_uno) if CdA_cfd0 else 1.5     # Uno: CFD / handbook; applied to every design's build-up
+CdA_cfd0 = CdA_cfd0 and CdA_build * CFD_FACTOR; CdA_cfd15 = CdA_cfd15 and CdA_build * CFD_FACTOR * ratio15
 CdA_nom = CdA_cfd0 or CdA_build
 CdA0 = CdA_nom; CdA15 = CdA_nom * ratio15
 ClA15 = CFD['p15']['ClA_m2'] if CFD['p15'] else 0
@@ -180,7 +220,7 @@ def forward(V, extra_W=0.0):
     Wt = W + extra_W; a = 0.0
     for _ in range(40):
         D = .5 * RHO * V * V * CdA(math.degrees(a)); a_new = math.atan2(D, Wt); a = .5 * a + .5 * a_new
-    Tt = math.hypot(Wt, .5 * RHO * V * V * CdA(math.degrees(a))); T1 = Tt / 4
+    Tt = math.hypot(Wt, .5 * RHO * V * V * CdA(math.degrees(a))); T1 = Tt / NM
     vh = math.sqrt(T1 / (2 * RHO * A_disk)); vi = vh
     for _ in range(60):   # Newton on f(vi)= vi - vh^2/sqrt((V cos a)^2+(V sin a + vi)^2)
         Vx, Vz = V * math.cos(a), V * math.sin(a); s = math.sqrt(Vx * Vx + (Vz + vi) ** 2)
@@ -189,7 +229,7 @@ def forward(V, extra_W=0.0):
     P_i = k_ind * T1 * (vi + V * math.sin(a))
     P0 = (Ph * MO['eta_shaft'] - k_ind * T1 * vh) * (1 + 4.65 * mu * mu)   # profile from hover balance
     P_rotor = P_i + max(P0, 0)
-    P_el = 4 * P_rotor / MO['eta_shaft'] / eta_esc + P_av
+    P_el = NM * P_rotor / MO['eta_shaft'] / eta_esc + P_av
     return dict(V=V, tilt_deg=math.degrees(a), T_motor_N=T1, P_el_W=P_el, vi=vi, mu=mu)
 # scale motor efficiency at hover to match the motor model exactly
 MO['eta_shaft'] = torque(rpm_h) * rpm_h * 2 * math.pi / 60 / Ph
@@ -218,12 +258,12 @@ OUT['aero'] = dict(cfd=CFD, CdA0=round(CdA0, 4), CdA15=round(CdA15, 4), CdA_nom=
     CdA_cfd_corr=round(CdA_cfd0, 4) if CdA_cfd0 else None, CdA_cfd15_corr=round(CdA_cfd15, 4) if CdA_cfd15 else None, cube_Cd=round(CUBE_CD, 3) if CUBE_CD else None, power_curve_cfd=[dict(V=float(f['V']), P=round(f['P_el_W'])) for f in FFc], wh_per_km_14=round(float(Pv[np.searchsorted(Vs, 14)] / 14 / 3.6), 1), power_curve=[dict(V=float(f['V']), P=round(f['P_el_W']), tilt=round(f['tilt_deg'], 1), T=round(f['T_motor_N'], 1)) for f in FF],
     best_endurance_speed_ms=float(V_be), min_power_W=round(float(Pv[i_be])), best_range_by_wind=best, max_airspeed_ms=float(Vmax),
     hover_endurance_min=round(t_hover, 1), cruise14_endurance_min=round(t_cr, 1), cruise14_range_km=round(rng_cr, 1),
-    cruise14_power_W=round(f14['P_el_W']), cruise14_tilt_deg=round(f14['tilt_deg'], 1), site_endurance_min=28.1, site_radius_km=6.1, site_wind_ms=27.8)
+    cruise14_power_W=round(f14['P_el_W']), cruise14_tilt_deg=round(f14['tilt_deg'], 1), site_endurance_min=CFG.get('site', {}).get('e20'), site_radius_km=CFG.get('site', {}).get('r20'), site_wind_ms=CFG.get('site', {}).get('wind'), cfd_factor=round(CFD_FACTOR, 3), cfd_own=bool(CFG.get('own_cfd')))
 print('aero', {k: v for k, v in OUT['aero'].items() if k not in ('power_curve', 'best_range_by_wind', 'cfd')})
 
 # mission radius: climb 60 m @3 m/s, cruise out (with payload), 60 s hover + land + drop, climb empty, cruise back, land, 20 % SoC reserve
 def mission_radius(V=14.0, payload=2.0, wind=0.0):
-    Wl = W; We = W - payload * g0
+    Wl = W; We = W - PAYLOAD * g0
     def seg_energy(Pfun, t): return Pfun * t
     def P_at(V, Wt):
         global W
@@ -233,12 +273,11 @@ def mission_radius(V=14.0, payload=2.0, wind=0.0):
     for _ in range(40):
         d = (lo + hi) / 2 * 1000
         E = P_hov(Wl) * (20 + 60) + P_at(V, Wl) * d / max(V - wind, .5) + P_hov(Wl) * 90 + P_hov(We) * 25 + P_at(V, We) * d / (V + wind) + P_hov(We) * 60
-        Euse = 2 * BA['Ah'] * BA['usable_cap'] * .8 * ocv(.55)  # Wh*3600 below
+        Euse = BA['n'] * BA['Ah'] * BA['usable_cap'] * .8 * ocv(.55)  # Wh
         lo, hi = (d / 1000, hi) if E / 3600 < Euse else (lo, d / 1000)
     return lo
-OUT['aero']['mission_radius_km'] = {f'{w} m/s': round(mission_radius(14, 2.0, w), 1) for w in (0, 5, 8, 10)}
+OUT['aero']['mission_radius_km'] = {f'{w} m/s': round(mission_radius(14, PAYLOAD, w), 1) for w in (0, 5, 8, 10)}
 print('radius', OUT['aero']['mission_radius_km'])
-json.dump(OUT, open('uno_partial.json', 'w'))
 
 # ---------------------------------------------------------------- 5. structures: materials, load cases, stresses, Mohr circles
 MAT = {
@@ -252,9 +291,9 @@ MAT = {
  'kevlar': dict(name='Kevlar strap 20 mm', rated_N=4000, kind='rated', src='typical 20 mm aramid webbing'),
 }
 def tube_props(D, d): I = math.pi / 64 * (D**4 - d**4); return dict(A=math.pi / 4 * (D * D - d * d), I=I, J=2 * I, c=D / 2)
-ARM = tube_props(.025, .022); SKID = tube_props(.016, .014); DOWN = ARM; SLEEVE = tube_props(.020, .016)
-L_arm = math.hypot(.279, .279) - .20     # free length from clamp edge to motor axis
-J_rot = 2 * (1 / 3) * .059 * R * R * .85 + .0004   # 2 x 59 g blades (tapered: 0.85) + hub + bell   # rotor (2 blades + bell) polar inertia
+ARM = tube_props(*ARMT); SKID = tube_props(*GE['skid_tube']); DOWN = tube_props(.025, .022); SLEEVE = tube_props(.020, .016)
+L_arm = RM - (PW_ / 2 * math.sqrt(2) - .012 if NM == 4 else PW_ / 2 + .02)     # free length from clamp edge to motor axis
+J_rot = 2 * (1 / 3) * CFG['prop']['blade_g'] / 1000 * R * R * .85 + .0004   # 2 blades (tapered: 0.85) + hub + bell, polar inertia
 om_max = rpm_max * 2 * math.pi / 60; p_max = math.radians(220)              # MC_ROLLRATE_MAX default 220 deg/s
 def mohr(sx, sy=0.0, txy=0.0):
     c = (sx + sy) / 2; r = math.hypot((sx - sy) / 2, txy); return dict(sx=sx/1e6, sy=sy/1e6, txy=txy/1e6, s1=(c + r)/1e6, s2=(c - r)/1e6, c=c/1e6, r=r/1e6, tmax=r/1e6)
@@ -266,7 +305,7 @@ def fos(mat, sx, sy=0.0, txy=0.0):
     s = sx; st = m['st'] if s >= 0 else m['sc']
     return 1 / max(math.sqrt((s / st) ** 2 + (txy / m['tu']) ** 2 + (sy / st) ** 2), 1e-9), 'max-stress interaction (Tsai-Hill form)'
 # landing: energy method, skid = simply supported on its ends (worst case: uneven ground), load at the tee
-k_skid = 48 * MAT['cfrp_tube']['E'] * SKID['I'] / .48 ** 3; k_gear = 2 * k_skid
+k_skid = 48 * MAT['cfrp_tube']['E'] * SKID['I'] / GSK ** 3; k_gear = 2 * k_skid
 LS = []
 def landing(v):
     E = .5 * mt * v * v; d = math.sqrt(2 * E / k_gear + (mt * g0 / k_gear) ** 2) + mt * g0 / k_gear; F = k_gear * d
@@ -282,27 +321,27 @@ for lc, T, Qm, pr, n in (('LC1 hover', Th, torque(rpm_h), 0, 1), ('LC2 full thru
         dict(defl_mm=round(T * L_arm ** 3 / (3 * MAT['cfrp_tube']['E'] * ARM['I']) * 1000, 2)))
 LDG = {}
 for lc, v in (('LC4 normal landing 0.7 m/s (MPC_LAND_SPEED)', .7), ('LC5 hard landing 1.5 m/s', 1.5), ('LC6 drop 1 m after power loss (4.4 m/s)', 4.43)):
-    F, d, n = landing(v); Fs = F / 2; Mmid = Fs * .48 / 4; LDG[v] = dict(F_N=round(F), defl_mm=round(d * 1000, 1), n_g=round(n, 1))
+    F, d, n = landing(v); Fs = F / 2; Mmid = Fs * GSK / 4; LDG[v] = dict(F_N=round(F), defl_mm=round(d * 1000, 1), n_g=round(n, 1))
     # skid at tee edge (sleeve 25 mm wide shares inner 77 %): moment at x=0.0125 from centre
-    Ms = Fs / 2 * (.24 - .0125); add('skid_left', 'Skid (beside the tee)', 'cfrp_tube', lc, f'F_total {F:.0f} N ({n:.1f} g), skid deflection {d*1000:.0f} mm, M {Ms:.1f} Nm', Ms * SKID['c'] / SKID['I'])
+    Ms = Fs / 2 * (GSK / 2 - .0125); add('skid_left', 'Skid (beside the tee)', 'cfrp_tube', lc, f'F_total {F:.0f} N ({n:.1f} g), skid deflection {d*1000:.0f} mm, M {Ms:.1f} Nm', Ms * SKID['c'] / SKID['I'])
     # tee sleeve: EI share
     EIs, EIk = MAT['al6061']['E'] * SLEEVE['I'], MAT['cfrp_tube']['E'] * SKID['I']; Mt = Mmid * EIs / (EIs + EIk)
     add('tee_left', 'TL1802 tee sleeve', 'al6061', lc, f'sleeve carries {EIs/(EIs+EIk)*100:.0f}% of {Mmid:.1f} Nm', Mt * SLEEVE['c'] / SLEEVE['I'])
     # downtube at socket: axial Fs + lateral friction 0.5*Fs * 0.337 m (sideways drift)
-    Mlat = .5 * Fs * .337 if v < 4 else .5 * Fs * .337; sx = -Fs / DOWN['A'] - Mlat * DOWN['c'] / DOWN['I']
+    Mlat = .5 * Fs * (GH - .008); sx = -Fs / DOWN['A'] - Mlat * DOWN['c'] / DOWN['I']
     add('down_left', 'Gear downtube (socket)', 'cfrp_tube', lc, f'axial {Fs:.0f} N + side friction moment {Mlat:.1f} Nm (mu 0.5)', sx)
     # top plate under battery inertia (simply supported square 240 mm, uniform), Navier coeff 0.2874 (nu .3) -> biaxial
-    q = 2 * CFG['mass_g']['battery'] / 1000 * n * g0 / .24 ** 2; s = .2874 * q * .24 ** 2 / .002 ** 2
-    add('plate_top', 'Top plate (under batteries)', 'cfrp_plate', lc, f'battery {2*CFG["mass_g"]["battery"]/1000:.1f} kg x {n:.1f} g, q {q/1000:.1f} kPa', s, s)
+    mbat = NP * CFG['mass_g']['battery'] / 1000; sp_ = PW_ - .06; q = mbat * n * g0 / sp_ ** 2; s = .2874 * q * sp_ ** 2 / PT_ ** 2
+    add('plate_top', 'Top plate (under batteries)', 'cfrp_plate', lc, f'battery {mbat:.1f} kg x {n:.1f} g, q {q/1000:.1f} kPa', s, s)
     # battery strap holds packs on rebound (assume 50 % rebound)
-    add('straps', 'Kevlar battery straps', 'kevlar', lc, 'rebound 50 % of landing g', 0, extra=dict(load_N=round(.5 * n * 2 * CFG['mass_g']['battery'] / 1000 * g0)))
+    add('straps', 'Kevlar battery straps', 'kevlar', lc, 'rebound 50 % of landing g', 0, extra=dict(load_N=round(.5 * n * mbat * g0)))
     cases[-1]['fos'] = round(MAT['kevlar']['rated_N'] * 2 / max(cases[-1]['load_N'], 1), 1); cases[-1]['crit'] = 'rated load (2 straps)'
 # plate clamp couple + bolts (LC2)
 M_root = Tm_full * (L_arm + .06); Fc = M_root / .047; add('plate_bot', 'Plate at arm clamp (bearing, 2 x M3)', 'cfrp_plate', 'LC2 full thrust + 220 deg/s roll', f'clamp couple {Fc:.0f} N between plates 47 mm apart', Fc / 2 / (.003 * .002))
 cases[-1]['fos'] = round(MAT['cfrp_plate']['bearing'] / (Fc / 2 / (.003 * .002)), 1); cases[-1]['crit'] = 'bearing strength'
 add('hardware', 'M3 clamp screw (shear)', 'steel', 'LC2 full thrust + 220 deg/s roll', f'{Fc/2:.0f} N per screw, single shear, A_s 5.03 mm2', 0, 0, Fc / 2 / 5.03e-6)
 # payload chain, LC8: (box + payload) x 2.5 g
-mb = 2.0 + CFG['mass_g']['box'] / 1000; Fb = mb * 2.5 * g0
+mb = PAYLOAD + CFG['mass_g']['box'] / 1000; Fb = mb * 2.5 * g0
 d_pin = .003; Mp = Fb * .006 / 4 * 2   # 6 mm span, conservative x2
 add('release', 'Release pin (6061, 3 mm)', 'al6061', 'LC8 box 2.5 g', f'{Fb:.0f} N on the pin, span 6 mm', 32 * Mp / (math.pi * d_pin ** 3), 0, 4 / 3 * Fb / 2 / (math.pi * d_pin ** 2 / 4))
 add('box', 'Cable-tie loop (2 legs)', 'nylon', 'LC8 box 2.5 g', f'{Fb:.0f} N shared by 2 legs', 0, extra=dict(load_N=round(Fb)))
@@ -314,7 +353,7 @@ add('guides', 'PETG skid guide tab', 'petg', 'LC9 box swing at 35 deg tilt', f'{
 cases[-1]['fos'] = round(MAT['petg']['sz'] / (Mg / (.015 * .004 ** 2 / 6)), 1); cases[-1]['crit'] = 'yield between layers (30 MPa)'
 # prop blade root centrifugal (informative)
 Fcent = (CFG['mass_g']['prop'] / 2000) * .09 * om_max ** 2
-OUT['structures'] = dict(materials=MAT, cases=cases, landing=LDG, k_gear_Nm=round(k_gear), blade_root_centrifugal_N=round(Fcent),
+OUT['structures'] = dict(materials=MAT, cases=cases, landing={str(k): v for k, v in LDG.items()}, k_gear_Nm=round(k_gear), blade_root_centrifugal_N=round(Fcent),
                          box_clearance_mm=65, gear_defl_vs_box={str(k): v['defl_mm'] < 65 for k, v in LDG.items()})
 
 # ---------------------------------------------------------------- 6. vibration: FE beam modal (arm + motor/prop tip), torsion mode
@@ -337,14 +376,20 @@ OUT['vibration'] = dict(arm_bending_Hz=[round(float(f), 1) for f in f_bend], arm
     clamp_note='clamp compliance lowers both modes 10-25 %; check with PX4 log FFT')
 print('vib', OUT['vibration'])
 print('fos', [(c['part'], c['lc'][:4], c['fos']) for c in cases])
-json.dump(OUT, open('uno_partial.json', 'w'))
+def fos_min(part, lc): return min(c['fos'] for c in cases if c['part'].startswith(part) and c['lc'].startswith(lc))
+if QUICK:     # payload sweep: only what the slider needs
+    Q = dict(payload=PAYLOAD, mass=round(mt, 3), TW=OUT['propulsion']['TW_at_50A'], hover_W=round(P_hover), hover_A=OUT['propulsion']['hover_current_per_motor_A'],
+             throttle=OUT['propulsion']['throttle_hover'], hover_min=round(t_hover, 1), cruise_min=round(t_cr, 1), radius=OUT['aero']['mission_radius_km'],
+             vmax=float(Vmax), best_V0=float(V_be), P14=round(f14['P_el_W']), wh_km=OUT['aero']['wh_per_km_14'], fos_skid4=fos_min('Skid', 'LC4'), fos_skid5=fos_min('Skid', 'LC5'),
+             fos_arm=fos_min('Arm', 'LC2'), fos_pin=fos_min('Release', 'LC8'), land_g=LDG[1.5]['n_g'], tilt14=round(f14['tilt_deg'], 1))
+    json.dump(Q, open(OUTP, 'w')); sys.exit(0)
 
 # ---------------------------------------------------------------- 7. control: linear loop margins (roll rate) + 6-DOF PX4-cascade sim
 Jxx, Jyy, Jzz = I[0, 0], I[1, 1], I[2, 2]
 dQdw = 2 * torque(rpm_h) / (rpm_h * 2 * math.pi / 60)
 tau_m = J_rot / (Kt * Kt / Rm + dQdw)                      # motor-prop speed time constant (voltage driven, linearised)
 u_h = rpm_h / rpm_max; dTdu = 2 * Th / u_h; dQdu = 2 * torque(rpm_h) / u_h
-arm_y = .279; G_roll = 4 * arm_y * dTdu * .5 / Jxx; G_yaw = 4 * dQdu * .5 / Jzz   # rad/s^2 per unit normalised torque
+G_roll = sum(abs(y) for _, y in POS) * dTdu * .5 / Jxx; G_yaw = NM * dQdu * .5 / Jzz   # rad/s^2 per unit normalised torque
 def loop(Pg, Ig, Dg, G, w, fc_gyro=40, fc_d=30, Td=.004):
     s = 1j * w; lpf = 1 / (1 + s / (2 * math.pi * fc_gyro)); lpd = 1 / (1 + s / (2 * math.pi * fc_d))
     C = Pg + Ig / s + Dg * s * lpd
@@ -377,11 +422,11 @@ def qmul(a, b):
 def q2R(q):
     w, x, y, z = q
     return np.array([[1-2*(y*y+z*z), 2*(x*y-w*z), 2*(x*z+w*y)], [2*(x*y+w*z), 1-2*(x*x+z*z), 2*(y*z-w*x)], [2*(x*z-w*y), 2*(y*z+w*x), 1-2*(x*x+y*y)]])
-MP = np.array([[.279, -.279], [-.279, .279], [.279, .279], [-.279, -.279]])  # PX4 quad-x order 1 FR, 2 BL, 3 FL, 4 BR; FLU body (x fwd, y left)
-SPIN = np.array([1, 1, -1, -1])   # +1 = CCW seen from above (motors 1,2), reaction torque -z
+MP = np.array(POS)                                   # FLU body (x fwd, y left), motors around the circle
+SPIN = np.array([(-1) ** k for k in range(NM)])     # alternating CCW (+1) / CW, reaction torque -z
 def simulate(T_end, sp_fn, wind_fn, gains, dt=.002, rec=.05):
     """NED-free simple world frame: x north, y east, z up. state p,v,q,w,rpm. PX4-like cascade at dt."""
-    p = np.zeros(3); v = np.zeros(3); q = np.array([1., 0, 0, 0]); om = np.zeros(3); rpm = np.full(4, rpm_h)
+    p = np.zeros(3); v = np.zeros(3); q = np.array([1., 0, 0, 0]); om = np.zeros(3); rpm = np.full(NM, rpm_h)
     iv = np.zeros(3); vprev = np.zeros(3); ir = np.zeros(3); gf = np.zeros(3); gprev = np.zeros(3); dfilt = np.zeros(3); out = []; t = 0.0; nrec = 0
     a_g = math.exp(-2 * math.pi * 40 * dt); a_d = math.exp(-2 * math.pi * 30 * dt)
     while t < T_end:
@@ -404,8 +449,8 @@ def simulate(T_end, sp_fn, wind_fn, gains, dt=.002, rec=.05):
         d = (gf - gprev) / dt; gprev = gf.copy(); dfilt = a_d * dfilt + (1 - a_d) * d
         tq = np.array([gains['P'] * er[0] + gains['I'] * ir[0] - gains['D'] * dfilt[0], gains['P'] * er[1] + gains['I'] * ir[1] - gains['D'] * dfilt[1],
                        PX4['MC_YAWRATE_P'] * er[2] + PX4['MC_YAWRATE_I'] * ir[2]])
-        u0 = math.sqrt(max(T_sp / 4, 0) / thrust(rpm_max))                     # collective command (thrust-linearised)
-        u = u0 + .5 * (np.sign(MP[:, 1]) * tq[0] - np.sign(MP[:, 0]) * tq[1] - SPIN * tq[2])
+        u0 = math.sqrt(max(T_sp / NM, 0) / thrust(rpm_max))                     # collective command (thrust-linearised)
+        u = u0 + .5 * (np.sign(np.round(MP[:, 1], 6)) * tq[0] - np.sign(np.round(MP[:, 0], 6)) * tq[1] - SPIN * tq[2]) * 4 / NM
         u = np.clip(u, .08, 1.0)
         rpm += (u * rpm_max - rpm) * dt / tau_m
         Tm = np.array([thrust(r) for r in rpm]); Qm = np.array([torque(r) for r in rpm])
@@ -456,15 +501,16 @@ OUT['dynamics'] = dict(sims=SIM, step_overshoot_m=round(max(r[1] for r in ss) - 
                        gust_max_u=round(max(max(r[10:14]) for r in gg), 2), gust_min_u=round(min(min(r[10:14]) for r in gg), 2),
                        step_sat=round(sum(1 for r in ss if max(r[10:14]) >= .999) / len(ss) * 100, 1))
 print('dyn', {k: v for k, v in OUT['dynamics'].items() if k != 'sims'})
-json.dump(OUT, open('uno_partial.json', 'w'))
 
 # ---------------------------------------------------------------- 8. cameras: ray-cast ground coverage with box occlusion, GSD, stereo
 CAMS = CFG['camera']; HF, VF = math.radians(CAMS['hfov']), math.radians(CAMS['vfov'])
-def cam(pos, yaw_deg, depress_deg, name):   # optical axis: heading yaw, depressed below horizon by depress (90 = straight down)
+def cam(pos, yaw_deg, depress_deg, name, fov=None):   # optical axis: heading yaw, depressed below horizon by depress (90 = straight down)
     y, d = math.radians(yaw_deg), math.radians(depress_deg); f = np.array([math.cos(d) * math.cos(y), math.cos(d) * math.sin(y), -math.sin(d)])
     up = np.array([0, 0, 1.0]) if abs(depress_deg) < 89 else np.array([math.cos(y), math.sin(y), 0]); r = np.cross(f, up); r /= np.linalg.norm(r); u = np.cross(r, f)
-    return dict(pos=np.array(pos), f=f, r=r, u=u, name=name, yaw=yaw_deg, dep=depress_deg)
+    return dict(pos=np.array(pos), f=f, r=r, u=u, name=name, yaw=yaw_deg, dep=depress_deg, hf=math.radians(fov[0]) if fov else HF, vf=math.radians(fov[1]) if fov else VF)
 BOX = (np.array([-.2, -.15, -.28]), np.array([.2, .15, -.03]))
+OCC = [BOX] + [(np.array([-GSK / 2, s_ * GT - .008, -GH]), np.array([GSK / 2, s_ * GT + .008, -GH + .016])) for s_ in (1, -1)] + \
+      [(np.array([-.0125, s_ * GT - .0125, -GH + .016]), np.array([.0125, s_ * GT + .0125, 0])) for s_ in (1, -1)]      # box, skids, downtubes
 def ray_box(o, d, lo=BOX[0], hi=BOX[1]):
     with np.errstate(divide='ignore', invalid='ignore'):
         t1, t2 = (lo - o) / d, (hi - o) / d
@@ -472,31 +518,31 @@ def ray_box(o, d, lo=BOX[0], hi=BOX[1]):
 def sees(c, pt):
     d = pt - c['pos']; n = np.linalg.norm(d); d = d / n; z = d @ c['f']
     if z <= 0: return False
-    if abs(math.atan2(d @ c['r'], z)) > HF / 2 or abs(math.atan2(d @ c['u'], z)) > VF / 2: return False
-    return not ray_box(c['pos'], d)
+    if abs(math.atan2(d @ c['r'], z)) > c['hf'] / 2 or abs(math.atan2(d @ c['u'], z)) > c['vf'] / 2: return False
+    return not any(ray_box(c['pos'], d, lo, hi) for lo, hi in OCC)
 nose = cam((.23, 0, -.01), 0, 30, 'nose (today)')
 CONF = {
  'A': dict(name='Today: nose camera only', cams=[nose]),
- 'B': dict(name='+2 cameras on the skid tees, straight down (stereo, 0.48 m)', cams=[nose, cam((0, .24, -.325), 0, 90, 'left tee'), cam((0, -.24, -.325), 0, 90, 'right tee')]),
- 'C': dict(name='+4 cameras on the skid ends, 15 deg outward', cams=[nose] + [cam((sx * .24, sy * .24, -.33), math.degrees(math.atan2(sy, sx)), 75, f'skid {"front" if sx>0 else "rear"} {"left" if sy>0 else "right"}') for sx in (1, -1) for sy in (1, -1)]),
+ 'B': dict(name='+2 cameras on top of the skid tees, straight down (the skid blocks them)', cams=[nose, cam((0, GT, -GH + .02), 0, 90, 'left tee'), cam((0, -GT, -GH + .02), 0, 90, 'right tee')]),
+ 'C': dict(name='+4 cameras on the skid ends, 15 deg outward', cams=[nose] + [cam((sx * GSK / 2, sy * GT, -GH + .012), math.degrees(math.atan2(sy, sx)), 75, f'skid {"front" if sx>0 else "rear"} {"left" if sy>0 else "right"}') for sx in (1, -1) for sy in (1, -1)]),
+ 'D': dict(name='Chosen: nose + 2 down cameras on the outer side of the gear legs, 8 deg inward', cams=[nose, cam((0, GT + .03, -GH + .075), -90, 82, 'left leg (outer side)', CAMS['down_fov']), cam((0, -GT - .03, -GH + .075), 90, 82, 'right leg (outer side)', CAMS['down_fov'])]),
 }
-GROUND = -.345
 def coverage(conf, h, half=4.0, n=41):
     xs = np.linspace(-half, half, n); cnt = np.zeros((n, n), int)
     for i, x in enumerate(xs):
         for j, y in enumerate(xs):
-            pt = np.array([x, y, GROUND - h]); cnt[j, i] = sum(sees(c, pt) for c in conf['cams'][1:] if True) + (2 if sees(conf['cams'][0], pt) and False else 0)
+            pt = np.array([x, y, -GH - h]); cnt[j, i] = sum(sees(c, pt) for c in conf['cams'][1:] if True) + (2 if sees(conf['cams'][0], pt) and False else 0)
             if sees(conf['cams'][0], pt): cnt[j, i] += 10           # tens digit = nose view
     disk = [(i, j) for i, x in enumerate(xs) for j, y in enumerate(xs) if math.hypot(x, y) <= 1.5]
     any_ = sum(1 for i, j in disk if cnt[j, i] > 0) / len(disk); st = sum(1 for i, j in disk if cnt[j, i] % 10 >= 2) / len(disk)
-    under = all(cnt[j, i] > 0 for i, x in enumerate(xs) for j, y in enumerate(xs) if abs(x) <= .2 and abs(y) <= .15)
+    under = sum(1 for i, x in enumerate(xs) for j, y in enumerate(xs) if abs(x) <= .2 and abs(y) <= .15 and cnt[j, i] % 10 > 0) >= .95 * max(1, sum(1 for x in xs for y in xs if abs(x) <= .2 and abs(y) <= .15))
     return dict(grid=cnt.tolist(), half=half, n=n, touchdown_disk_seen=round(any_ * 100), touchdown_disk_stereo=round(st * 100), under_box_seen=bool(under))
-cov = {k: dict(name=v['name'], cams=[dict(name=c['name'], pos=c['pos'].round(3).tolist(), yaw=c['yaw'], dep=c['dep']) for c in v['cams']],
+cov = {k: dict(name=v['name'], cams=[dict(name=c['name'], pos=c['pos'].round(3).tolist(), yaw=c['yaw'], dep=c['dep'], hfov=round(math.degrees(c['hf']), 1), vfov=round(math.degrees(c['vf']), 1)) for c in v['cams']],
                h={str(h): coverage(v, h) for h in (2, 5, 10)}) for k, v in CONF.items()}
 fpx = CAMS['stream_w'] / (2 * math.tan(HF / 2))
 OUT['cameras'] = dict(configs=cov, hfov=CAMS['hfov'], vfov=CAMS['vfov'], stream=f"{CAMS['stream_w']}x{CAMS['stream_h']}", f_px=round(fpx),
     gsd_cm={str(h): round(h / fpx * 100, 2) for h in (2, 5, 10, 30, 60)},
-    stereo_dz_cm={str(h): round(h * h * .25 / (fpx * .48) * 100, 1) for h in (2, 5, 10, 15)},
+    stereo_dz_cm={str(h): round(h * h * .25 / (fpx * (2 * GT + .06)) * 100, 1) for h in (2, 5, 10, 15)}, baseline_m=round(2 * GT + .06, 3),
     blur_mm_8ms={'descent 0.7 m/s': 5.6, 'drift 2 m/s': 16.0}, hw_options=CAMS['options'])
 for k, v in cov.items(): print('cov', k, {h: (c['touchdown_disk_seen'], c['touchdown_disk_stereo'], c['under_box_seen']) for h, c in v['h'].items()})
 
@@ -531,77 +577,85 @@ OUT['aero']['cfd_note'] = (f"Solver check: the same code on a plain 0.4 m cube g
     f"On the drone it gives CdA {cf0['CdA_m2']:.3f} m2 raw; scaled from the voxel frontal area ({cf0['frontal_m2']:.3f} m2, thin parts come out about one cell too thick) to the true {A_true:.3f} m2 that is {CdA_cfd0:.3f} m2. "
     f"A handbook build-up (Hoerner, part by part) gives only {CdA_build:.3f} m2: it misses how the box, gear and motors disturb each other's flow. We use the CFD value for all performance numbers and show the handbook curve as the optimistic bound."
     + (f" Pitching 15 deg nose-down raises drag by {(ratio15-1)*100:.0f} %." if CFD['p15'] else '')) if (cf0 and CUBE_CD) else 'CFD not run.'
-p_ = OUT['propulsion']; st_ = OUT['structures']; vb = OUT['vibration']; ct = OUT['control']; dy = OUT['dynamics']; cm = OUT['cameras']; ae = OUT['aero']
+if not CFG.get('own_cfd'):
+    OUT['aero']['cfd_note'] = (f"This design has no CFD run of its own. Its drag is its handbook build-up ({CdA_build:.3f} m2) times the factor our CFD found on Santanero Uno "
+        f"({CFD_FACTOR:.2f}: CFD drag / handbook drag, validated on a cube), so CdA = {CdA_nom:.3f} m2. Export its STL and run it in SimScale if the number matters.")
+
+# ---------------------------------------------------------------- 10. cost landed in Aruba (L2 route, calibrated on Santanero Uno's breakdown)
+CO = CFG['cost']; RT = CFG['route']
+drone_lines = [b for b in CO['bom'] if b.get('leg', 'drone') == 'drone']; bat_lines = [b for b in CO['bom'] if b.get('leg') == 'battery']
+dg = sum(b['total_eu'] for b in drone_lines); dg_ex = sum(b['total_eu'] / (1.21 if b.get('vat', True) else 1) for b in drone_lines)
+shops = {b['shop'] for b in drone_lines}; non_eu = {b['shop'] for b in drone_lines if b.get('region', 'EU') != 'EU'}
+inbound = sum(RT['inbound'][next(b.get('region', 'EU') for b in drone_lines if b['shop'] == sh)] for sh in shops)
+nl_imp = sum(RT['non_eu_import_rate'] * b['total_eu'] for b in drone_lines if b.get('region', 'EU') != 'EU') + RT['nl_clearance'] * min(len(non_eu), 1)
+drone_base = dg_ex + inbound + RT['consumables_packaging'] + RT['outbound_drone'] + nl_imp
+drone_leg = dg + inbound + nl_imp + RT['consumables_packaging'] + RT['outbound_drone'] + RT['aruba_duty'] * drone_base + RT['aruba_clearance'] + RT['calib_eur']
+bg = sum(b['total_eu'] for b in bat_lines); bfr = RT['battery_freight'][CO.get('battery_route', 'US')]
+bat_leg = bg + bfr + RT['aruba_duty'] * (bg / (1.21 if any(b.get('vat') for b in bat_lines) else 1) + bfr) + RT['aruba_clearance']
+OUT['cost'] = dict(landed=round(drone_leg + bat_leg), drone_leg=round(drone_leg), battery_leg=round(bat_leg), drone_goods=round(dg), battery_goods=round(bg), inbound=round(inbound),
+    nl_import=round(nl_imp), aruba_duty=round(RT['aruba_duty'] * (drone_base + bg + bfr)), battery_freight=bfr, battery_route=CO.get('battery_route', 'US'), cap=RT['cap'],
+    margin=round(RT['cap'] - drone_leg - bat_leg), bom=CO['bom'], calibration=f"route model reproduces Santanero Uno's €2,485 within a few euro; freight for a battery from {CO.get('battery_route','US')} = €{bfr} (estimate)")
+
+# ---------------------------------------------------------------- 11. requirements + summary text (generic; numbers pulled from above)
+p_ = OUT['propulsion']; st_ = OUT['structures']; vb = OUT['vibration']; ct = OUT['control']; dy = OUT['dynamics']; cm = OUT['cameras']; ae = OUT['aero']; co = OUT['cost']
 def fos_of(part, lc): return min(c['fos'] for c in st_['cases'] if c['part'].startswith(part) and c['lc'].startswith(lc))
+RQ = CFG['requirements']
+req = [dict(k='Flight time with 2 kg, 20 % reserve', need=f"≥ {RQ['endurance_min']} min", got=f"{ae['hover_endurance_min']:.1f} min", ok=ae['hover_endurance_min'] >= RQ['endurance_min']),
+       dict(k='Delivery radius, 8 m/s trade wind', need=f"≥ {RQ['radius_km_8']} km", got=f"{ae['mission_radius_km']['8 m/s']} km", ok=ae['mission_radius_km']['8 m/s'] >= RQ['radius_km_8']),
+       dict(k='Landed cost in Aruba', need=f"≤ €{RQ['cap']:,}", got=f"€{co['landed']:,}", ok=co['landed'] <= RQ['cap']),
+       dict(k='Thrust / weight (ESC-limited)', need=f"≥ {RQ['tw']}", got=f"{p_['TW_at_50A']:.2f}", ok=p_['TW_at_50A'] >= RQ['tw']),
+       dict(k='Holds position in wind', need=f"≥ {RQ['wind_ms']} m/s", got=f"{ae['max_airspeed_ms']:.1f} m/s", ok=ae['max_airspeed_ms'] >= RQ['wind_ms']),
+       dict(k='Skid safety factor at 1.5 m/s landing', need='≥ 1.5', got=f"{fos_of('Skid','LC5'):.2f}", ok=fos_of('Skid', 'LC5') >= 1.5),
+       dict(k='ESC current at full throttle', need=f"≤ {p_['esc_rating_A']} A (or capped)", got=f"{p_['max_current_per_motor_A']:.0f} A", ok=p_['max_current_per_motor_A'] <= p_['esc_rating_A'] or p_['TW_at_50A'] >= RQ['tw']),
+       dict(k='Battery current at full throttle', need=f"≤ {BA.get('A_cont','?')} A per pack", got=f"{p_['pack_A_at_max']:.0f} A", ok=(BA.get('A_cont') or 1e9) >= p_['pack_A_at_max'] * .87)]
+OUT['requirements'] = req
+nm_ = CFG['name']; tw_cap = p_['u_at_50A'] < .99
 OUT['summary'] = dict(
  findings=[
-  ['warn', f"<b>Heavier than the site model:</b> {mt:.2f} kg at take-off vs {7.41+2:.2f} kg. The researched parts (X6212S 310 g, MF2009 blades 59 g each, packs 1,855 g) add up higher than the earlier estimate. Weigh the real drone once built."],
-  ['bad', f"<b>ESCs are marginal at full throttle:</b> at 100 % throttle each X6212S pulls {CFG['prop']['max_test'][1]:.0f} A on a 20x6.5 prop (SunnySky's own test) and about {p_['max_current_per_motor_A']:.0f} A on the larger MF2009 (our model); the XRotor Pro is rated 50 A and SunnySky recommends 80 A. Fix: cap PX4 throttle at {p_['u_at_50A']:.2f} (MPC_THR_MAX), which still leaves T/W {p_['TW_at_50A']:.2f}, or fit 80 A ESCs."],
-  ['ok', f"<b>Plenty of thrust:</b> hover at {p_['throttle_hover']:.2f} throttle ({p_['hover_rpm']:.0f} rpm, {p_['hover_power_total_W']:.0f} W). Even ESC-limited, T/W {p_['TW_at_50A']:.2f} beats the usual 1.8-2.0 rule for payload drones."],
-  ['warn', f"<b>Endurance and radius are below the site:</b> {ae['hover_endurance_min']:.1f} min hover to 20 % reserve (site {ae['site_endurance_min']} min). Delivery radius at 14 m/s: {ae['mission_radius_km']['0 m/s']} km calm, <b>{ae['mission_radius_km']['8 m/s']} km in an 8 m/s trade wind</b> (site {ae['site_radius_km']} km)."],
-  ['bad', f"<b>The '100 km/h wind' claim does not hold:</b> holding position needs airspeed = wind speed. With 35 deg max tilt and 20 % thrust kept for control the drone holds about {ae['max_airspeed_ms']:.0f} m/s ({ae['max_airspeed_ms']*3.6:.0f} km/h). Set the go/no-go at ~12 m/s sustained and 15 m/s gusts for the POC."],
-  ['ok', f"<b>Arms, plates, screws and the box chain are strong:</b> arm FoS {fos_of('Arm','LC2'):.0f} at full thrust plus a 220 deg/s roll; release pin {fos_of('Release','LC8'):.1f}; cable-tie loop {fos_of('Cable','LC8'):.0f}. The airframe is sized by stiffness and vibration, not strength."],
-  ['bad', f"<b>The skids are the weak link:</b> FoS {fos_of('Skid','LC4'):.1f} at a normal 0.7 m/s landing, <b>{fos_of('Skid','LC5'):.2f}</b> at 1.5 m/s and {fos_of('Skid','LC6'):.2f} in a 1 m drop (they break, the box survives: deflection stays under the 65 mm gap only up to ~1.5 m/s). Use 16/12 mm tube or foam feet, keep MPC_LAND_SPEED at 0.5 m/s, and treat the skids as a cheap crash fuse."],
-  ['warn', f"<b>Resonance risk on the arms:</b> arm torsion ~{vb['arm_torsion_Hz']} Hz and first bending ~{vb['arm_bending_Hz'][0]} Hz sit inside the rotor's 1P ({vb['rotor_1P_range_Hz'][0]}-{vb['rotor_1P_range_Hz'][1]} Hz) and 2P ({vb['blade_pass_range_Hz'][0]}-{vb['blade_pass_range_Hz'][1]} Hz) ranges. Balance the props, check the first hover log's FFT, and turn on PX4's dynamic notch (IMU_GYRO_FFT_EN)."],
-  ['info', f"<b>PX4 defaults fly it, but softly:</b> roll-rate bandwidth {ct['roll_default']['fc_Hz']} Hz with {ct['roll_default']['PM_deg']} deg phase margin. Raising P to {ct['roll_suggested']['P']} and D to {ct['roll_suggested']['D']} gives {ct['roll_suggested']['fc_Hz']} Hz with {ct['roll_suggested']['PM_deg']} deg margin. Spin-up lag of the big props ({ct['tau_motor_s']*1000:.0f} ms) is the limit. Yaw is weak ({ct['yaw_accel_max']:.1f} rad/s2): keep yaw rates low."],
-  ['ok', f"<b>Gusts are handled:</b> in the 6-DOF sim an 8 m/s trade wind plus a 6 m/s gust moves the hovering drone {dy['gust_max_dev_m']} m; a 100 m leg at 14 m/s tracks within {dy['step_track_err_m']} m with up to {dy['step_max_tilt']} deg tilt."],
-  ['bad', f"<b>The nose camera cannot see where it lands:</b> 0 % of the touchdown circle is visible at any height; the box blocks the view down. Two cheap cameras on the skid tees see {cm['configs']['B']['h']['5']['touchdown_disk_seen']} % of it from 5 m, including under the box, and give stereo depth (±{cm['stereo_dz_cm']['5']} cm at 5 m)."],
-  ['ok', f"<b>The video link has margin:</b> a 720p stream needs ~{OUT['telecom']['video_need_Mbps']} Mbit/s; the LTE uplink budget above the roofs is tens of Mbit/s within 3 km of a mast. Watch for handovers and downlink interference at height (3GPP TR 36.777); keep the drone below ~120 m."],
- ],
- actions=[
-  f"Set <code>MPC_THR_MAX</code> = {p_['u_at_50A']:.2f} (ESC current) or buy 80 A ESCs.",
-  "Thicker skids (16/12 mm) or rubber/foam feet; <code>MPC_LAND_SPEED</code> 0.5 m/s; add the downward rangefinder (open item) so the last metres are slow and measured.",
-  "Two downward cameras on the skid tees (layout B): full view under the drone + stereo depth for landing-spot checks.",
-  "First hover: PX4 autotune, then check vibration (Flight Review) for the arm modes; enable the FFT notch.",
-  "Cruise at the best-range airspeed for the wind (table in Aerodynamics) instead of a fixed 14 m/s.",
-  "Weigh every part on arrival and rerun this page's script with the real masses.",
- ],
+  ['ok' if req[0]['ok'] else ('warn' if ae['hover_endurance_min'] >= RQ['endurance_min'] - 3 else 'bad'), f"<b>Flight time:</b> {ae['hover_endurance_min']:.1f} min hovering with {PAYLOAD:.1f} kg to a 20 % reserve (target {RQ['endurance_min']} min). Delivery radius {ae['mission_radius_km']['0 m/s']} km in calm air, <b>{ae['mission_radius_km']['8 m/s']} km in an 8 m/s trade wind</b>."],
+  ['ok' if req[2]['ok'] else 'bad', f"<b>Cost landed in Aruba: €{co['landed']:,}</b> ({'€' + format(co['margin'], ',') + ' under' if co['margin'] >= 0 else '€' + format(-co['margin'], ',') + ' over'} the €{RQ['cap']:,} cap): drone €{co['drone_leg']:,}, battery leg €{co['battery_leg']:,} incl. €{co['battery_freight']} dangerous-goods freight."],
+  ['ok' if p_['TW_at_50A'] >= RQ['tw'] else 'bad', f"<b>Thrust:</b> hover at {p_['throttle_hover']:.2f} throttle ({p_['hover_rpm']:.0f} rpm, {p_['hover_power_total_W']:.0f} W, {p_['g_per_W']} g/W). T/W {p_['TW_full']:.2f} at full throttle" + (f", {p_['TW_at_50A']:.2f} with each ESC held to {p_['esc_rating_A']} A (MPC_THR_MAX {p_['u_at_50A']:.2f})." if tw_cap else '.')],
+  ['ok' if ae['max_airspeed_ms'] >= RQ['wind_ms'] else 'warn', f"<b>Wind:</b> holds position up to about {ae['max_airspeed_ms']:.0f} m/s ({ae['max_airspeed_ms']*3.6:.0f} km/h) with 35 deg max tilt and 20 % thrust kept for control. Best cruise ≈ {ae['rule']}."],
+  ['ok' if fos_of('Skid', 'LC5') >= 1.5 else 'warn', f"<b>Structure:</b> arm FoS {fos_of('Arm','LC2'):.0f}, release pin {fos_of('Release','LC8'):.1f}; skids {fos_of('Skid','LC4'):.1f} at 0.7 m/s and <b>{fos_of('Skid','LC5'):.2f}</b> at 1.5 m/s landings ({GE['skid_tube'][0]*1000:.0f}/{GE['skid_tube'][1]*1000:.0f} mm tube)."],
+  ['warn' if any(vb['rotor_1P_range_Hz'][0] <= f <= vb['rotor_1P_range_Hz'][1] or vb['blade_pass_range_Hz'][0] <= f <= vb['blade_pass_range_Hz'][1] for f in [vb['arm_torsion_Hz'], vb['arm_bending_Hz'][0]]) else 'ok',
+   f"<b>Vibration:</b> arm torsion ~{vb['arm_torsion_Hz']} Hz, bending ~{vb['arm_bending_Hz'][0]} Hz vs rotor 1P {vb['rotor_1P_range_Hz'][0]}-{vb['rotor_1P_range_Hz'][1]} Hz and 2P {vb['blade_pass_range_Hz'][0]}-{vb['blade_pass_range_Hz'][1]} Hz. Balance props, check the first hover log FFT, enable IMU_GYRO_FFT_EN."],
+  ['info', f"<b>Control:</b> PX4 default roll-rate loop {ct['roll_default']['fc_Hz']} Hz / {ct['roll_default']['PM_deg']} deg margin; suggested P {ct['roll_suggested']['P']}, D {ct['roll_suggested']['D']} gives {ct['roll_suggested']['fc_Hz']} Hz / {ct['roll_suggested']['PM_deg']} deg. Motor spin-up {ct['tau_motor_s']*1000:.0f} ms; yaw accel {ct['yaw_accel_max']:.1f} rad/s2."],
+  ['ok', f"<b>Gusts:</b> 8 m/s trade wind + 6 m/s gust moves the hovering drone {dy['gust_max_dev_m']} m; a 100 m leg at 14 m/s tracks within {dy['step_track_err_m']} m (max tilt {dy['step_max_tilt']} deg)."],
+  ['ok' if cm['configs']['D']['h']['5']['touchdown_disk_seen'] >= 90 else 'warn', f"<b>Cameras (nose + 2 on the gear legs):</b> the two down cameras see {cm['configs']['D']['h']['5']['touchdown_disk_seen']} % of the touchdown circle from 5 m ({cm['configs']['D']['h']['5']['touchdown_disk_stereo']} % with both, for depth); the nose camera alone sees 0 %."],
+ ] + [['info', n] for n in CFG.get('notes', [])],
+ actions=CFG.get('actions', []) + [f"Set <code>MPC_THR_MAX</code> = {p_['u_at_50A']:.2f} so no ESC goes above {p_['esc_rating_A']} A." if tw_cap else "No throttle cap needed for the ESCs.",
+  "First hover: PX4 autotune, then check vibration (Flight Review); enable the FFT notch.", "Cruise at the best-range airspeed for the wind (table in Aerodynamics).", "Weigh every part on arrival and rerun the engine with the real masses."],
  params=[
   ['MC_ROLLRATE_P / MC_PITCHRATE_P', '0.15', str(ct['roll_suggested']['P']), 'heavier, slower airframe needs more gain'],
   ['MC_ROLLRATE_I / MC_PITCHRATE_I', '0.2', str(ct['roll_suggested']['I']), 'keep I ~ P'],
   ['MC_ROLLRATE_D / MC_PITCHRATE_D', '0.003', str(ct['roll_suggested']['D']), 'phase lead against motor lag'],
-  ['MPC_THR_MAX', '1.0', f"{p_['u_at_50A']:.2f}", 'keeps each ESC at or below 50 A'],
+  ['MPC_THR_MAX', '1.0', f"{p_['u_at_50A']:.2f}", f"keeps each ESC at or below {p_['esc_rating_A']} A"],
   ['MPC_THR_HOVER', '0.5', f"{p_['throttle_hover']:.2f}", 'hover throttle from the model'],
   ['MPC_TILTMAX_AIR', '45', '35', 'protects the thrust reserve for control'],
-  ['MPC_LAND_SPEED', '0.7', '0.5', 'skid FoS at 0.7 m/s is only ' + f"{fos_of('Skid','LC4'):.1f}"],
-  ['MC_YAWRATE_MAX', '200', '60', 'yaw authority is small with 20" props'],
+  ['MPC_LAND_SPEED', '0.7', '0.5', f"skid FoS at 0.7 m/s is {fos_of('Skid','LC4'):.1f}"],
+  ['MC_YAWRATE_MAX', '200', '60', 'yaw authority is small with big props'],
   ['IMU_GYRO_FFT_EN', '0', '1', 'dynamic notch for arm/prop vibration'],
   ['IMU_GYRO_CUTOFF', '40', '30', 'big props: lower noise band'],
   ['THR_MDL_FAC', '0', '0.3', 'thrust ~ rpm^2 linearisation, tune on bench'],
   ['COM_DL_LOSS_T', '10', '10 (RTL)', 'LTE link loss: return home'],
+  ['BAT1_N_CELLS / BAT1_V_EMPTY', '-', f"6 / {'3.0' if BA.get('chem') == 'liion' else '3.5'} V", f"{BA.get('chem','lipo')} pack"],
  ],
- limits=[
-  f"Wind: about {ae['max_airspeed_ms']:.0f} m/s is the most it can hold; plan POC flights below 12 m/s sustained.",
-  f"Range: {ae['mission_radius_km']['8 m/s']} km radius in typical trade wind with 2 kg; less in squalls.",
-  "No redundancy: a quad loses control if one motor or ESC fails (no parachute fitted).",
-  "Cannot see below itself today (nose camera only); landing relies on GPS (~2-3 m error) and the barometer.",
-  "No rangefinder: PX4 crawls the last 5 m at slow speed or guesses height from the barometer.",
-  "Skids break in hard landings above ~1.5 m/s (by design they are the cheapest part to replace).",
-  "Not weatherproof: no conformal coating on the ESCs, salt air will corrode them over months.",
-  "LTE only: no backup radio, so a dead zone means a failsafe return, not a human taking over.",
- ],
+ limits=[f"Wind: about {ae['max_airspeed_ms']:.0f} m/s is the most it can hold; plan POC flights below 12 m/s sustained.",
+  f"Range: {ae['mission_radius_km']['8 m/s']} km radius in typical trade wind with {PAYLOAD:.1f} kg; less in squalls.",
+  "No motor redundancy on a quad: one motor or ESC failure means a crash (no parachute)." if NM == 4 else "Hexa: can land after one motor failure only if PX4 failure handling is set up and thrust margin allows.",
+  "Landing relies on GPS + barometer until the rangefinder and down cameras are in.", "Skids are the designed crash fuse above ~1.5 m/s.", "Not weatherproof: coat the ESCs against salt air.", "LTE only: a dead zone means a failsafe return."],
  methods=[
   ['Mass & inertia', 'Part-by-part build-up from datasheets and geometry; parallel-axis theorem for the inertia tensor.'],
-  ['Propeller', 'Blade-element momentum theory with Prandtl tip loss (fixed-point iteration per annulus), thrust scaled to T-Motor MF2009 rpm/thrust points, power scaled to a 20 x 6.5 / 340KV 6S pull test.'],
-  ['Motor & battery', 'DC motor model (Kv, 18 mOhm, no-load current), ESC 95 %, 6S LiPo open-circuit curve with pack resistance; state of charge integrated in 1 s steps.'],
-  ['Aerodynamics', 'Own D3Q19 lattice-Boltzmann LES in C (momentum-exchange drag) + Hoerner component build-up; forward flight by Glauert induced velocity (Newton iteration) and a profile-power term.'],
-  ['Structures', 'Euler-Bernoulli beams, Navier plate solution, energy method for landing, Mohr circles; CFRP by max-stress interaction, metals and PETG by von Mises.'],
-  ['Vibration', 'Finite-element beam (20 Hermite elements) eigenvalue problem for arm bending; torsion from GJ/L and rotor inertia; Campbell diagram.'],
-  ['Control', 'Linearised roll-rate loop (motor lag, gyro/D filters, delay) for margins; nonlinear 6-DOF quaternion simulation with a PX4-style cascade at 500 Hz.'],
-  ['Vision & link', 'Ray-casting of camera frusta with box occlusion; stereo depth from baseline and pixel disparity; LTE uplink budget with the 3GPP TR 36.814 antenna pattern and Shannon capacity with implementation loss.'],
+  ['Propeller & motor', 'Blade-element momentum theory (Prandtl tip loss) scaled to the motor+prop pull-test table: power fitted to the table rows, thrust to the max row (or to rpm data). DC motor model (Kv, R, I0).'],
+  ['Battery', 'Chemistry-specific open-circuit curve (LiPo, semi-solid, Li-ion), pack resistance, state of charge integrated in 1 s steps to a 20 % reserve.'],
+  ['Aerodynamics', "Hoerner component build-up x the CFD/handbook factor from our own lattice-Boltzmann run on Santanero Uno (validated on a cube); Glauert forward flight, Newton iteration."],
+  ['Structures', 'Euler-Bernoulli beams, Navier plate, energy method for landing, Mohr circles; CFRP max-stress interaction, metals/PETG von Mises.'],
+  ['Vibration', 'Finite-element beam eigenvalues for arm bending, GJ/L torsion, Campbell diagram.'],
+  ['Control', 'Linearised roll-rate loop margins; nonlinear 6-DOF quaternion sim with a PX4-style cascade at 500 Hz.'],
+  ['Vision, link, cost', "Ray-cast camera coverage with box/skid/leg occlusion; LTE uplink budget (3GPP antenna, Shannon); landed cost on the L2 route calibrated to Santanero Uno's €2,485."],
  ],
- assumptions=[
-  "Plate lightening 30 %, wiring 220 g, box 380 g: weigh them.",
-  "Arm clamp treated as rigid; a real clamp lowers the arm modes by 10-25 %.",
-  "Landing on uneven ground (skid on its two ends) is the worst case; flat concrete is gentler on the skids.",
-  "CFRP tube strengths are typical roll-wrapped values (600 MPa tension, 70 MPa shear); the supplier's data sheet should replace them.",
-  "Air at 30 C and sea level (rho 1.155 kg/m3) for everything flown in Aruba.",
-  "LTE cell mast 30 m high, 6 deg downtilt; the real SETAR/Digicel site map decides coverage.",
- ],
- sources=[['T-Motor MF2009', 'https://store.tmotor.com/product/mf2009-polymer-folding-prop.html'], ['SunnySky X6212S', 'https://balticdrones.eu/products/motor-sunnysky-x6212s-340kv'],
-  ['20x6.5 / 340KV pull test', 'https://rcdrone.top/products/sunnysky-x5212s-motormotor'], ['Turnigy 16000 6S 20C', 'https://hobbyking.com/turnigy-high-capacity-16000mah-6s-20c-lipo-pack-w-xt90.html'],
-  ['PX4 parameter reference', 'https://docs.px4.io/main/en/advanced_config/parameter_reference.html'], ['PX4 MC tuning', 'https://docs.px4.io/main/en/config_mc/pid_tuning_guide_multicopter.html'],
-  ['3GPP TR 36.777 (aerial UEs)', 'https://www.3gpp.org/ftp/Specs/archive/36_series/36.777/'], ['SimScale', 'https://www.simscale.com/'], ['OpenFOAM', 'https://www.openfoam.com/']],
+ assumptions=CFG.get('assumptions', []) + ["Air at 30 C and sea level (rho 1.155 kg/m3).", "Arm clamp rigid; real clamps lower the arm modes 10-25 %.", "CFRP tube strengths are typical roll-wrapped values."],
+ sources=CFG.get('sources', []),
 )
-json.dump(OUT, open('uno_analysis.json', 'w'), separators=(',', ':'))
-print('wrote', len(json.dumps(OUT)) // 1024, 'kB')
+json.dump(OUT, open(OUTP, 'w'), separators=(',', ':'))
+print('wrote', OUTP, len(json.dumps(OUT)) // 1024, 'kB; landed', OUT['cost']['landed'])

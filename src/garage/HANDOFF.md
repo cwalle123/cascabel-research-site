@@ -71,3 +71,9 @@ A Rocket League-style garage for the POC drone **Santanero Uno** (P1, Quad 20").
 - Source `src/garage/uno/`: `app.html` (layout), `model.js` (own three.js model, every mesh has `userData.pid` = mass-model part id; colour modes Real/Material/Safety factor, explode, camera cones, CFD slice plane, STL export), `ui.js` (8 tabs, SVG charts, Mohr circles, coverage maps, landing-spot demo), `build.py`.
 - Numbers: `src/garage/uno/analysis/analysis.py` (+ `params.json` researched inputs) → `uno_analysis.json`; CFD `lbm.c` / `lbm2.c` (D3Q19 LBM-LES, `CUBE=1` validation) → `cfd_*.json` + `.f32` slices. Rerun: `cd src/garage/uno/analysis && python3 analysis.py && cd .. && python3 -I build.py`.
 - When real masses come in: edit `params.json` mass_g, rerun.
+
+## Done 2026-12-16 (evening): multi-design engineering engine
+- `src/garage/eng/`: `designs.py` (component library + design catalogue → `designs/*.json`), `engine.py` (one design JSON → full analysis JSON, ~4 s; `QUICK=1 PAYLOAD=x` → slider subset), `run_all.py` (all designs, payload sweep 0–2.5 kg, `out/compare.json`), `defaults.json` (air, cameras, LTE, route/cost model, requirements), `lbm.c` + `cfd_*` (Uno CFD; other designs use build-up × Uno CFD factor).
+- Cost model = L2 route, calibrated to Santanero Uno's €2,485 (`route.calib_eur`).
+- Page `garage/uno/`: design switcher (`?d=<id>`), Compare tab, payload slider on Overview, camera layout D (2 down cams on the outer side of the gear legs) is the default.
+- New design = add a `design(...)` line in `designs.py` (and parts to MOT/PROP/BAT if new), rerun the three commands in the README.

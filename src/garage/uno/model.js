@@ -3,8 +3,8 @@ import * as THREE from 'three';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
 import { STLExporter } from 'three/addons/exporters/STLExporter.js';
-const U = window.UNO;
-const B2T = (x, y, z) => new THREE.Vector3(x, z + .345, -y);          // body (x fwd, y left, z up; origin bottom plate) -> three (y up, ground 0)
+let U = window.UNO;
+const B2T = (x, y, z) => new THREE.Vector3(x, z + GH, -y);          // body (x fwd, y left, z up; origin bottom plate) -> three (y up, ground 0)
 const canvas = document.getElementById('gl');
 const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, preserveDrawingBuffer: !!window.__TEST__ });
 renderer.setPixelRatio(Math.min(devicePixelRatio, 2)); renderer.toneMapping = THREE.ACESFilmicToneMapping; renderer.toneMappingExposure = 1.05;
@@ -30,52 +30,62 @@ function cylAt(pid, r1, r2, h, mk, p, seg = 24) { const m = new THREE.Mesh(new T
 function tube(pid, a, b, r, mk, seg = 16) { const d = new THREE.Vector3().subVectors(b, a); const m = new THREE.Mesh(new THREE.CylinderGeometry(r, r, d.length(), seg), MAT[mk]);
   m.position.copy(a).addScaledVector(d, .5); m.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), d.normalize()); return reg(pid, m, mk); }
 
-const MOT = [[.279, .279], [-.279, .279], [-.279, -.279], [.279, -.279]];
-box('plate_bot', [.3, .002, .3], 'carbon', B2T(0, 0, 0)); box('plate_top', [.3, .002, .3], 'carbon', B2T(0, 0, .045));
-for (const [x, y] of [[.12, .12], [-.12, .12], [.12, -.12], [-.12, -.12]]) cylAt('hardware', .004, .004, .045, 'alu', B2T(x, y, .0225), 8);
-const props = [];
-MOT.forEach(([x, y], i) => {
-  const r = Math.hypot(x, y), ux = x / r, uy = y / r;
-  tube(`arm${i}`, B2T(ux * .078, uy * .078, .024), B2T(x, y, .024), .0125, 'carbon');
-  const cl = cylAt('hardware', .019, .019, .05, 'black', B2T(ux * .17, uy * .17, .024)); cl.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), new THREE.Vector3(ux, 0, -uy));
-  box(`esc${i}`, [.055, .012, .028], 'pcbBlue', B2T(x * .55, y * .55, .043), Math.atan2(y, x));
-  box(`mount${i}`, [.07, .006, .07], 'carbon', B2T(x, y, .04), Math.PI / 4);
-  cylAt(`mount${i}`, .016, .016, .03, 'aluDark', B2T(x, y, .026), 16);
-  cylAt(`motor${i}`, .033, .033, .022, 'aluDark', B2T(x, y, .054)); cylAt(`motor${i}`, .036, .035, .03, 'bell', B2T(x, y, .08)); cylAt(`motor${i}`, .0365, .0365, .004, 'acc', B2T(x, y, .066));
-  const P = new THREE.Group(); P.position.copy(B2T(x, y, .102));
-  for (const s of [0, Math.PI]) { const bl = new THREE.Mesh(new THREE.BoxGeometry(.24, .004, .036), MAT.prop); bl.position.set(Math.cos(s) * .127, 0, Math.sin(s) * .127); bl.rotation.y = -s; bl.rotation.x = s ? -.12 : .12; P.add(bl); }
-  P.add(new THREE.Mesh(new THREE.CylinderGeometry(.018, .018, .016, 16), MAT.alu)); P.rotation.y = i * .7; reg(`prop${i}`, P, 'prop'); props.push([P, i % 2 ? 1 : -1]);
-});
-for (const s of [1, -1]) {
-  const nm = s > 0 ? 'left' : 'right';
-  box(`bat_${nm}`, [.2, .075, .09], 'bat', B2T(0, .056 * s, .085)); box(`bat_${nm}`, [.202, .02, .092], 'batBand', B2T(0, .056 * s, .085));
-  tube(`down_${nm}`, B2T(0, .24 * s, -.005), B2T(0, .24 * s, -.33), .0125, 'carbon');
-  tube(`skid_${nm}`, B2T(-.24, .24 * s, -.337), B2T(.24, .24 * s, -.337), .008, 'carbon');
-  box(`tee_${nm}`, [.05, .03, .028], 'alu', B2T(0, .24 * s, -.333)); box(`tab_${nm}`, [.06, .05, .004], 'carbon', B2T(0, .24 * s, .002));
-  for (const gx of [-.15, .15]) box('guides', [.02, .06, .012], 'petg', B2T(gx, .2 * s, -.31));
+let MOT = [], GH = .345, props = [], PL = null;
+function build() {
+  drone.clear(); for (const k of Object.keys(PART)) delete PART[k]; props = [];
+  const G = U.geom || {}; GH = G.gear_h || .345; const parts = U.mass.parts; const pp = id => parts.find(p => p.id === id);
+  const T = (x, y, z) => new THREE.Vector3(x, z + GH, -y);
+  MOT = parts.filter(p => /^motor\d/.test(p.id)).map(p => [p.pos[0], p.pos[1]]);
+  const pw = (G.plate_w || .3) / 2, PD = (G.prop_D || .508), AR = (G.arm_tube || [.025])[0] / 2;
+  box('plate_bot', [pw * 2, .002, pw * 2], 'carbon', T(0, 0, 0)); box('plate_top', [pw * 2, .002, pw * 2], 'carbon', T(0, 0, .045));
+  for (const [x, y] of [[1, 1], [-1, 1], [1, -1], [-1, -1]]) cylAt('hardware', .004, .004, .045, 'alu', T(x * (pw - .03), y * (pw - .03), .0225), 8);
+  MOT.forEach(([x, y], i) => {
+    const r = Math.hypot(x, y), ux = x / r, uy = y / r;
+    tube(`arm${i}`, T(ux * .078, uy * .078, .024), T(x, y, .024), AR, 'carbon');
+    const cl = cylAt('hardware', .019, .019, .05, 'black', T(ux * (pw * 1.1), uy * (pw * 1.1), .024)); cl.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), new THREE.Vector3(ux, 0, -uy));
+    box(`esc${i}`, [.055, .012, .028], 'pcbBlue', T(x * .55, y * .55, .043), Math.atan2(y, x));
+    box(`mount${i}`, [.07, .006, .07], 'carbon', T(x, y, .04), Math.PI / 4); cylAt(`mount${i}`, .016, .016, .03, 'aluDark', T(x, y, .026), 16);
+    cylAt(`motor${i}`, .033, .033, .022, 'aluDark', T(x, y, .054)); cylAt(`motor${i}`, .036, .035, .03, 'bell', T(x, y, .08)); cylAt(`motor${i}`, .0365, .0365, .004, 'acc', T(x, y, .066));
+    const P = new THREE.Group(); P.position.copy(T(x, y, .102)); const bl = PD / 2 - .015;
+    for (const s of [0, Math.PI]) { const b = new THREE.Mesh(new THREE.BoxGeometry(bl, .004, .036), MAT.prop); b.position.set(Math.cos(s) * (bl / 2 + .012), 0, Math.sin(s) * (bl / 2 + .012)); b.rotation.y = -s; b.rotation.x = s ? -.12 : .12; P.add(b); }
+    P.add(new THREE.Mesh(new THREE.CylinderGeometry(.018, .018, .016, 16), MAT.alu)); P.rotation.y = i * .7; reg(`prop${i}`, P, 'prop'); props.push([P, i % 2 ? 1 : -1]);
+  });
+  parts.filter(p => p.id.startsWith('bat')).forEach(p => { const [a, b, c] = p.size; box(p.id, [a, c, b], 'bat', T(p.pos[0], p.pos[1], p.pos[2])); box(p.id, [a + .002, c + .002, .02], 'batBand', T(p.pos[0], p.pos[1], p.pos[2])); });
+  for (const nm of ['left', 'right']) {
+    const d = pp(`down_${nm}`), k = pp(`skid_${nm}`), te = pp(`tee_${nm}`); if (!d) continue; const yy = d.pos[1], L = k.size[0], st = (G.skid_tube || [.016])[0] / 2;
+    tube(`down_${nm}`, T(0, yy, -.005), T(0, yy, -GH + .016), .0125, 'carbon'); tube(`skid_${nm}`, T(-L / 2, yy, -GH + st), T(L / 2, yy, -GH + st), st, 'carbon');
+    box(`tee_${nm}`, [.05, .03, .028], 'alu', T(0, yy, -GH + .012)); box(`tab_${nm}`, [.06, .05, .004], 'carbon', T(0, yy, .002));
+    for (const gx of [-.15, .15]) box('guides', [.02, .06, .012], 'petg', T(gx, yy - Math.sign(yy) * .04, -GH + .035));
+    const dc = pp(`downcam_${nm}`); if (dc) { const g = new THREE.Group(); g.position.copy(T(dc.pos[0], dc.pos[1], dc.pos[2]));
+      const cb = new THREE.Mesh(new THREE.BoxGeometry(.04, .012, .028), MAT.pcb); g.add(cb); const ln = new THREE.Mesh(new THREE.CylinderGeometry(.007, .007, .012, 12), MAT.lens); ln.position.y = -.01; g.add(ln);
+      g.rotation.x = Math.sign(yy) * .14; reg(`downcam_${nm}`, g, 'pcb'); box(`downcam_${nm}`, [.012, .03, .006], 'petg', T(0, yy - Math.sign(yy) * .016, dc.pos[2])); }
+  }
+  for (const x of [-.06, .06]) box('straps', [.02, .004, .25], 'kevlar', T(x, 0, .047 + ((G.battery_dims || [0, 0, .065])[2]) + .002));
+  box('fc', [.036, .008, .036], 'pcb', T(0, 0, .015)); box('pdb', [.06, .01, .06], 'pcbBlue', T(0, 0, .006)); box('wiring', [.03, .012, .12], 'red', T(-.03, 0, .03));
+  box('pi', [.065, .012, .056], 'pcb', T(.08, 0, .055)); box('lte', [.088, .012, .028], 'black', T(.1, -.06, .055));
+  tube('gps', T(-.12, 0, .047), T(-.12, 0, .17), .005, 'aluDark'); cylAt('gps', .03, .03, .012, 'black', T(-.12, 0, .176), 24);
+  box('rid', [.04, .015, .03], 'petg', T(-.1, .09, .055)); box('prints', [.11, .02, .2], 'petg', T(.09, 0, .07));
+  const cm = new THREE.Group(); cm.position.copy(T(.23, 0, -.01)); cm.rotation.z = -Math.PI / 6;
+  const cb = new THREE.Mesh(new THREE.BoxGeometry(.012, .025, .025), MAT.pcb); cm.add(cb); const ln = new THREE.Mesh(new THREE.CylinderGeometry(.006, .006, .01, 12), MAT.lens); ln.rotation.z = Math.PI / 2; ln.position.x = .01; cm.add(ln); reg('cam', cm, 'pcb');
+  box('cam', [.09, .003, .025], 'carbon', T(.19, 0, -.004)); box('release', [.05, .03, .03], 'alu', T(0, 0, -.017));
+  const BOX = new THREE.Group(); const bx = new THREE.Mesh(new THREE.BoxGeometry(.4, .25, .3), MAT.box); bx.position.copy(T(0, 0, -.155)); BOX.add(bx);
+  for (const s of [-1, 1]) { const b1 = new THREE.Mesh(new THREE.BoxGeometry(.405, .255, .012), MAT.band); b1.position.copy(T(0, s * .07, -.155)); BOX.add(b1); }
+  reg('box', BOX, 'box');
+  PL = new THREE.Mesh(new THREE.BoxGeometry(.3, .15, .2), MAT.payload); PL.position.copy(T(0, 0, -.18)); PL.visible = !boxVis; reg('payload', PL, 'payload'); PART.box.objs.forEach(o => o.visible = boxVis);
+    for (const [pid, p] of Object.entries(PART)) { p.v = EXV(pid); p.objs.forEach(o => o.userData.p0 = o.position.clone()); }
+  partMat = Object.fromEntries(U.mass.parts.map(p => [p.id, p.mat])); NAME = Object.fromEntries(U.mass.parts.map(p => [p.id, p.name])); ex = exT;
+  for (const p of Object.values(PART)) p.objs.forEach(o => o.position.copy(o.userData.p0).addScaledVector(p.v, ex));
+  for (const k of Object.keys(matCache)) delete matCache[k]; paint();
 }
-for (const x of [-.06, .06]) box('straps', [.02, .004, .25], 'kevlar', B2T(x, 0, .132));
-box('fc', [.036, .008, .036], 'pcb', B2T(0, 0, .015)); box('pdb', [.06, .01, .06], 'pcbBlue', B2T(0, 0, .006)); box('wiring', [.03, .012, .12], 'red', B2T(-.03, 0, .03));
-box('pi', [.065, .012, .056], 'pcb', B2T(.08, 0, .055)); box('lte', [.088, .012, .028], 'black', B2T(.1, -.06, .055));
-tube('gps', B2T(-.12, 0, .047), B2T(-.12, 0, .17), .005, 'aluDark'); cylAt('gps', .03, .03, .012, 'black', B2T(-.12, 0, .176), 24);
-box('rid', [.04, .015, .03], 'petg', B2T(-.1, .09, .055)); box('prints', [.11, .02, .2], 'petg', B2T(.09, 0, .07));
-const cm = new THREE.Group(); cm.position.copy(B2T(.23, 0, -.01)); cm.rotation.z = -Math.PI / 6;
-const cb = new THREE.Mesh(new THREE.BoxGeometry(.012, .025, .025), MAT.pcb); cm.add(cb); const ln = new THREE.Mesh(new THREE.CylinderGeometry(.006, .006, .01, 12), MAT.lens); ln.rotation.z = Math.PI / 2; ln.position.x = .01; cm.add(ln); reg('cam', cm, 'pcb');
-box('cam', [.09, .003, .025], 'carbon', B2T(.19, 0, -.004));
-box('release', [.05, .03, .03], 'alu', B2T(0, 0, -.017));
-const BOX = new THREE.Group(); reg('box', BOX, 'box');
-const bx = new THREE.Mesh(new THREE.BoxGeometry(.4, .25, .3), MAT.box); bx.position.copy(B2T(0, 0, -.155)); BOX.add(bx);
-for (const s of [-1, 1]) { const b1 = new THREE.Mesh(new THREE.BoxGeometry(.405, .255, .012), MAT.band); b1.position.copy(B2T(0, s * .07, -.155)); BOX.add(b1); }
-BOX.traverse(m => { if (m.isMesh) { m.userData.pid = 'box'; m.userData.base = m.material; m.userData.mk = 'box'; } });
-const PL = new THREE.Mesh(new THREE.BoxGeometry(.3, .15, .2), MAT.payload); PL.position.copy(B2T(0, 0, -.18)); PL.visible = false; reg('payload', PL, 'payload');
-
+let boxVis = true;
+export function load(data) { U = data; build(); }
 /* ---------- colour modes ---------- */
 const S = getComputedStyle(document.documentElement);
 const col = v => new THREE.Color(S.getPropertyValue(v).trim() || '#888');
 const MATCLASS = { cfrp_tube: ['CFRP (tube, plate)', '--s1'], cfrp_plate: ['CFRP (tube, plate)', '--s1'], al6061: ['Aluminium 6061', '--s2'], petg: ['PETG print', '--s3'], lipo: ['LiPo', '--s4'],
   electronics: ['Electronics', null, 0x7b8496], motor: ['Motor (Cu/steel/Nd)', null, 0x9aa3b5], polymer_prop: ['Glass-filled polymer', null, 0xc9ccd4], steel: ['Stainless', null, 0xd0d3da],
   kevlar: ['Kevlar', null, 0xb39b5a], copper: ['Copper', null, 0xb87333], cardboard: ['Cardboard', null, 0x8a6a48], payload: ['Payload', null, 0x6c7a99] };
-const partMat = Object.fromEntries(U.mass.parts.map(p => [p.id, p.mat]));
+let partMat = {}, NAME = {};
 export function fosOf(pid, lc) {
   const key = p => String(p).replace(/(\d|_left|_right)$/, ''); const k = key(pid);
   const c = U.structures.cases.filter(c => key(c.part_id) === k && (lc ? c.lc === lc : !c.lc.startsWith('LC6'))); return c.length ? Math.min(...c.map(c => c.fos)) : null;
@@ -106,13 +116,12 @@ export function select(pid, fly) {
 }
 /* ---------- explode ---------- */
 let ex = 0, exT = 0;
-const EXV = pid => { if (/^(arm|mount|motor|prop|esc)/.test(pid)) { const i = +pid.slice(-1); const [x, y] = MOT[i]; return B2T(x * .55, y * .55, pid.startsWith('prop') ? .3 : pid.startsWith('motor') ? .2 : pid.startsWith('mount') ? .12 : 0).sub(B2T(0, 0, 0)); }
+const EXV = pid => { if (/^(arm|mount|motor|prop|esc)\d/.test(pid)) { const i = +pid.replace(/\D/g, ''); const [x, y] = MOT[i]; return B2T(x * .55, y * .55, pid.startsWith('prop') ? .3 : pid.startsWith('motor') ? .2 : pid.startsWith('mount') ? .12 : 0).sub(B2T(0, 0, 0)); }
   if (pid.startsWith('bat')) return new THREE.Vector3(0, .35, pid.endsWith('left') ? -.12 : .12); if (pid === 'straps') return new THREE.Vector3(0, .5, 0);
   if (pid === 'plate_top' || pid === 'gps' || pid === 'pi' || pid === 'lte' || pid === 'rid' || pid === 'prints') return new THREE.Vector3(0, .2, 0);
   if (pid === 'box' || pid === 'payload') return new THREE.Vector3(0, -.12, 0).add(new THREE.Vector3(.5, 0, 0));
   if (/^(down|skid|tee|tab|guides)/.test(pid)) return new THREE.Vector3(0, -.12, pid.endsWith('left') ? -.15 : pid.endsWith('right') ? .15 : 0);
   if (pid === 'cam') return new THREE.Vector3(.25, 0, 0); if (pid === 'release') return new THREE.Vector3(0, -.06, 0); if (pid === 'plate_bot') return new THREE.Vector3(0, -.04, 0); return new THREE.Vector3(0, .1, 0); };
-for (const [pid, p] of Object.entries(PART)) { p.v = EXV(pid); p.objs.forEach(o => o.userData.p0 = o.position.clone()); }
 export function setExplode(on) { exT = on ? 1 : 0; if (on) { ctl.target.set(0, .4, 0); cam.position.set(2.3, 1.7, 2.6); } }
 /* ---------- overlays: camera frustums, CFD slice, thrust arrows ---------- */
 const OV = new THREE.Group(); scene.add(OV);
@@ -149,7 +158,7 @@ export function exportSTL(withProps) {
   a.download = withProps ? 'santanero_uno_with_props.stl' : 'santanero_uno_airframe.stl'; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 4000);
 }
 /* ---------- interaction ---------- */
-const ray = new THREE.Raycaster(), mp = new THREE.Vector2(); const tip = document.getElementById('tip3d'); const NAME = Object.fromEntries(U.mass.parts.map(p => [p.id, p.name]));
+const ray = new THREE.Raycaster(), mp = new THREE.Vector2(); const tip = document.getElementById('tip3d'); 
 function pick(e) { const r = canvas.getBoundingClientRect(); mp.set(((e.clientX - r.left) / r.width) * 2 - 1, -((e.clientY - r.top) / r.height) * 2 + 1); ray.setFromCamera(mp, cam);
   const h = ray.intersectObjects(drone.children, true).find(h => h.object.visible && h.object.userData.pid); return h ? h.object.userData.pid : null; }
 let down = null; canvas.addEventListener('pointerdown', e => down = [e.clientX, e.clientY]);
@@ -158,9 +167,9 @@ canvas.addEventListener('pointermove', e => { if (e.buttons) { tip.style.display
   if (pid) { tip.textContent = NAME[pid] || pid; tip.style.display = 'block'; tip.style.left = e.clientX + 14 + 'px'; tip.style.top = e.clientY + 10 + 'px'; } else tip.style.display = 'none'; });
 canvas.addEventListener('pointerleave', () => tip.style.display = 'none');
 let spin = false; export function setSpin(s) { spin = s; }
-export function setBox(v) { PART.box.objs.forEach(o => o.visible = v); PL.visible = !v; }
+export function setBox(v) { boxVis = v; PART.box.objs.forEach(o => o.visible = v); PL.visible = !v; }
 function size() { const w = canvas.clientWidth, h = canvas.clientHeight; renderer.setSize(w, h, false); cam.aspect = w / h; cam.updateProjectionMatrix(); }
-addEventListener('resize', size); size(); paint();
+addEventListener('resize', size); size(); build();
 const clock = new THREE.Clock();
 function frame() {
   const dt = Math.min(clock.getDelta(), .05);

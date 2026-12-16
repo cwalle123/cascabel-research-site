@@ -1,0 +1,369 @@
+{
+ "id": "N6",
+ "name": "Uno-22 MN6007 semi-solid: 22\" + MN6007 II + 2x DOGCOM 22 Ah",
+ "label": "Uno-22 MN6007 semi-solid: 22\" + MN6007 II + 2x DOGCOM 22 Ah",
+ "status": "new",
+ "base": "P1",
+ "own_cfd": false,
+ "notes": [
+  "Semi-solid packs: highest energy, but price and the DOGCOM mass (listed 1390 g, 1800 g assumed) need checking."
+ ],
+ "actions": [],
+ "geom": {
+  "motor_r": 0.425,
+  "skid_tube": [
+   0.016,
+   0.012
+  ],
+  "n_motors": 4
+ },
+ "mass_g": {
+  "motor": 180,
+  "motor_est": false,
+  "prop": 154,
+  "prop_est": false,
+  "esc": 56,
+  "esc_est": false,
+  "battery": 1800,
+  "battery_est": true
+ },
+ "prop": {
+  "D": 0.569,
+  "pitch": 0.2032,
+  "blade_g": 71,
+  "test": [],
+  "rho_test": 1.225,
+  "power_test": [
+   [
+    1573,
+    143.85
+   ],
+   [
+    2543,
+    283.5
+   ],
+   [
+    3061,
+    374.85
+   ],
+   [
+    4112,
+    588.0
+   ]
+  ],
+  "max_test": [
+   5547,
+   38.3
+  ],
+  "test_V": 24,
+  "src": "T-Motor MN6007 + P22x6.6 CF table (24 V); +5 % for the polymer MF2211",
+  "power_src": "T-Motor MN6007 P22x6.6 table +5 %"
+ },
+ "motor": {
+  "kv": 320,
+  "Rm": 0.05,
+  "I0": 1.0,
+  "rec_esc_A": 40,
+  "eta_shaft": 0.85,
+  "src": "T-Motor: 180 g (MN6007), 50 mOhm; koningdrone.be \u20ac99.17",
+  "name": "T-Motor Antigravity MN6007 II KV320"
+ },
+ "battery": {
+  "n": 2,
+  "name": "DOGCOM 6S 22000 mAh semi-solid 5C (XT90)",
+  "chem": "semisolid",
+  "mat": "lipo",
+  "Ah": 22,
+  "Wh": 488,
+  "R_pack": 0.016,
+  "A_cont": 90,
+  "dims": [
+   0.2,
+   0.09,
+   0.07
+  ],
+  "usable_cap": 0.95,
+  "src": "iFlight EU \u20ac295.92, listed 1390 g (doubtful: Tattu same size 1807 g) -> 1800 g used"
+ },
+ "esc": {
+  "name": "Hobbywing XRotor Pro 50A",
+  "A": 50,
+  "g": 56
+ },
+ "cost": {
+  "bom": [
+   {
+    "part": "Arms (carbon tube, per m)",
+    "name": "Carbon fibre roll-wrapped tube 25 mm OD x 22 mm ID, 1 m \u2014 arms 4 x 0.31 m",
+    "qty": 2.11,
+    "total_eu": 85.79,
+    "shop": "www.easycomposites.eu",
+    "region": "EU",
+    "leg": "drone",
+    "vat": true
+   },
+   {
+    "part": "Centre plates (carbon sheet, cut in-house)",
+    "name": "3K carbon plate 2.0 mm, 600 x 500 mm (matt) - cut in-house: 2 centre plates 300 x 300, 4 gear tabs, 4 motor plates",
+    "qty": 1,
+    "total_eu": 94.65,
+    "shop": "kopterworx.com",
+    "region": "EU",
+    "leg": "drone",
+    "vat": true
+   },
+   {
+    "part": "3D prints (non-structural: covers, cassette guides, GPS mast)",
+    "name": "3D-printed non-structural parts (PETG, ~0.5 kg incl. supports, printed in-house/Makerzone)",
+    "qty": 1,
+    "total_eu": 11.25,
+    "shop": "123-3D.nl",
+    "region": "EU",
+    "leg": "drone",
+    "vat": true
+   },
+   {
+    "part": "Motor mounts",
+    "name": "Motor mount per arm: Tarot 25 mm metal tube clamp + 2 mm carbon motor plate cut from the sheet",
+    "qty": 4,
+    "total_eu": 31.2,
+    "shop": "www.flyingtech.co.uk",
+    "region": "UK",
+    "leg": "drone",
+    "vat": false
+   },
+   {
+    "part": "Landing gear skids (16 mm tube)",
+    "name": "Roll-wrapped carbon tube 16/12 mm, 1 m (thicker wall)",
+    "qty": 1.0,
+    "total_eu": 29.0,
+    "shop": "www.easycomposites.eu",
+    "region": "EU",
+    "leg": "drone",
+    "vat": true
+   },
+   {
+    "part": "Landing gear tees",
+    "name": "Tarot TL1802 aluminium T-piece pair (25 mm downtube to 16 mm skid)",
+    "qty": 1,
+    "total_eu": 21.0,
+    "shop": "www.flyingtech.co.uk",
+    "region": "UK",
+    "leg": "drone",
+    "vat": false
+   },
+   {
+    "part": "Landing gear tabs",
+    "name": "Gear tabs with 25 mm sockets (cut from the same 600 x 500 mm sheet)",
+    "qty": 1,
+    "total_eu": 0.0,
+    "shop": "kopterworx.com",
+    "region": "EU",
+    "leg": "drone",
+    "vat": true
+   },
+   {
+    "part": "Motors",
+    "name": "4x T-Motor Antigravity MN6007 II KV320",
+    "qty": 4,
+    "total_eu": 396.68,
+    "shop": "koningdrone.be",
+    "region": "EU",
+    "leg": "drone",
+    "vat": true
+   },
+   {
+    "part": "ESCs",
+    "name": "Hobbywing XRotor Pro 50A (4-6S), per unit - dual pack from Flyingtech (UK)",
+    "qty": 4,
+    "total_eu": 143.76,
+    "shop": "www.flyingtech.co.uk",
+    "region": "UK",
+    "leg": "drone",
+    "vat": false
+   },
+   {
+    "part": "Propellers (pairs)",
+    "name": "2x T-Motor MF2211 22.4x8 polymer folding (pair)",
+    "qty": 2,
+    "total_eu": 115.8,
+    "shop": "onedrone.com",
+    "region": "EU",
+    "leg": "drone",
+    "vat": true
+   },
+   {
+    "part": "Battery pack",
+    "name": "2x DOGCOM 6S 22000 mAh semi-solid 5C (XT90)",
+    "qty": 2,
+    "total_eu": 591.84,
+    "shop": "iflight-rc.eu",
+    "region": "EU",
+    "leg": "battery",
+    "vat": true
+   },
+   {
+    "part": "Flight controller",
+    "name": "Holybro Kakute H7 V1.5 (STM32H743, PX4 target holybro_kakuteh7) - FC only",
+    "qty": 1,
+    "total_eu": 86.4,
+    "shop": "www.flyingtech.co.uk",
+    "region": "UK",
+    "leg": "drone",
+    "vat": false
+   },
+   {
+    "part": "GNSS",
+    "name": "Holybro M10 GPS (u-blox M10 + IST8310 compass)",
+    "qty": 1,
+    "total_eu": 52.68,
+    "shop": "www.flyingtech.co.uk",
+    "region": "UK",
+    "leg": "drone",
+    "vat": false
+   },
+   {
+    "part": "Remote ID",
+    "name": "Holybro Remote ID (ArduRemoteID), un-cased - print the case in PETG",
+    "qty": 1,
+    "total_eu": 29.88,
+    "shop": "www.flyingtech.co.uk",
+    "region": "UK",
+    "leg": "drone",
+    "vat": false
+   },
+   {
+    "part": "LTE modem",
+    "name": "Huawei E3372-325 4G USB modem",
+    "qty": 1,
+    "total_eu": 44.99,
+    "shop": "www.conrad.nl",
+    "region": "EU",
+    "leg": "drone",
+    "vat": true
+   },
+   {
+    "part": "Companion (MAVLink-LTE bridge)",
+    "name": "Raspberry Pi 3 Model A+ (MAVLink-to-LTE bridge; E3372 plugs straight into its USB-A port)",
+    "qty": 1,
+    "total_eu": 31.99,
+    "shop": "www.conrad.nl",
+    "region": "EU",
+    "leg": "drone",
+    "vat": true
+   },
+   {
+    "part": "Camera",
+    "name": "Joy-IT rb-camera_JT 5 MP camera (OV5647, 1080p30 / 720p60, 75\u00b0) - plugs into the Pi 3A+'s camera port",
+    "qty": 1,
+    "total_eu": 5.54,
+    "shop": "www.conrad.nl",
+    "region": "EU",
+    "leg": "drone",
+    "vat": true
+   },
+   {
+    "part": "Camera cable",
+    "name": "Raspberry Pi camera cable 15-pin CSI, 30 cm (the camera's own 16 cm cable is too short from the top plate to the nose)",
+    "qty": 1,
+    "total_eu": 2.52,
+    "shop": "www.conrad.nl",
+    "region": "EU",
+    "leg": "drone",
+    "vat": true
+   },
+   {
+    "part": "Power distribution & wiring",
+    "name": "Power: Matek FCHUB-12S V2 PDB (440 A sensor, 5/12 V BEC) + 3 XT90 pairs + 2 m 10 AWG + heat-shrink/14 AWG/LED",
+    "qty": 1,
+    "total_eu": 57.14,
+    "shop": "rotorama.com",
+    "region": "EU",
+    "leg": "drone",
+    "vat": true
+   },
+   {
+    "part": "Automatic box release (servo pin)",
+    "name": "Tarot servo-driven payload release, single throw (6061 aluminium sliding pin, HENGE MD752 metal-gear servo included, 8-10 kg rated)",
+    "qty": 1,
+    "total_eu": 45.59,
+    "shop": "www.flyingtech.co.uk",
+    "region": "UK",
+    "leg": "drone",
+    "vat": false
+   },
+   {
+    "part": "Box guides and release bracket",
+    "name": "Box guides + release bracket: aluminium angle bracket for the release (any NL DIY store), 4 printed PETG skid guides (print line) - stay on the drone",
+    "qty": 1,
+    "total_eu": 5.0,
+    "shop": "DIY store (NL)",
+    "region": "EU",
+    "leg": "drone",
+    "vat": true
+   },
+   {
+    "part": "Box strapping kit (consumable)",
+    "name": "Box strapping kit (consumable, stays on the box): PP band 12 x 0.55 mm, 600 m with 200 buckles in a dispenser box (130 kg break strength) + 100 nylon cable ties 7.6 x 300 mm for the top loops",
+    "qty": 1,
+    "total_eu": 33.5,
+    "shop": "123-3D.nl",
+    "region": "EU",
+    "leg": "drone",
+    "vat": true
+   },
+   {
+    "part": "Manual quick-release battery tray",
+    "name": "Manual quick-release battery tray: 2 Kevlar straps 20x450 + Amass AS150U pair + anti-slip pad",
+    "qty": 1,
+    "total_eu": 23.67,
+    "shop": "rotorama.com",
+    "region": "EU",
+    "leg": "drone",
+    "vat": true
+   },
+   {
+    "part": "Camera mount",
+    "name": "Camera mount: 25 mm wide carbon strip cut from the same 600 x 500 sheet, bolted under the bottom-plate nose so the lens sits ~80 mm ahead of the plate (about 30 mm ahead of the box's front face); printed PETG bracket on it, tilted 30\u00b0 down, + 2 M2 nylon screws and 3 mm foam pads (vibration)",
+    "qty": 1,
+    "total_eu": 1.0,
+    "shop": "DIY store (NL)",
+    "region": "EU",
+    "leg": "drone",
+    "vat": true
+   },
+   {
+    "part": "Down cameras (2x wide-angle, gear legs)",
+    "name": "2x ESP32-CAM OV2640 + 120 deg lens, Wi-Fi to the Pi (AZ-Delivery class)",
+    "qty": 2,
+    "total_eu": 22.0,
+    "shop": "az-delivery.de",
+    "region": "EU",
+    "leg": "drone",
+    "vat": true
+   }
+  ],
+  "battery_route": "EU"
+ },
+ "site": {},
+ "parts": {
+  "motor": "T-Motor Antigravity MN6007 II KV320",
+  "prop": "T-Motor MF2211 22.4x8 polymer folding",
+  "battery": "2x DOGCOM 6S 22000 mAh semi-solid 5C (XT90)",
+  "esc": "Hobbywing XRotor Pro 50A"
+ },
+ "sources": [
+  [
+   "T-Motor Antigravity MN6007 II KV320",
+   "T-Motor: 180 g (MN6007), 50 mOhm; koningdrone.be \u20ac99.17"
+  ],
+  [
+   "T-Motor MF2211 22.4x8 polymer folding",
+   "T-Motor MN6007 + P22x6.6 CF table (24 V); +5 % for the polymer MF2211"
+  ],
+  [
+   "DOGCOM 6S 22000 mAh semi-solid 5C (XT90)",
+   "iFlight EU \u20ac295.92, listed 1390 g (doubtful: Tattu same size 1807 g) -> 1800 g used"
+  ]
+ ]
+}

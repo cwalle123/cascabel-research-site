@@ -1,0 +1,335 @@
+{
+ "id": "V1-1",
+ "name": "V1-1: hexa 16\", MN5008, 2x Tattu semi-solid 22 Ah (production concept)",
+ "label": "V1-1: hexa 16\", MN5008, 2x Tattu semi-solid 22 Ah (production concept)",
+ "status": "concept",
+ "base": "V1-1",
+ "own_cfd": false,
+ "notes": [
+  "Production concept (V1, cap \u20ac5,000): shown for reference only."
+ ],
+ "actions": [],
+ "geom": {
+  "n_motors": 6,
+  "motor_r": 0.447,
+  "gear_track": 0.5,
+  "skid_len": 0.5,
+  "gear_h": 0.33
+ },
+ "mass_g": {
+  "motor": 135,
+  "motor_est": false,
+  "prop": 52,
+  "prop_est": false,
+  "esc": 56,
+  "esc_est": false,
+  "battery": 1807,
+  "battery_est": false
+ },
+ "prop": {
+  "D": 0.406,
+  "pitch": 0.137,
+  "blade_g": 20,
+  "test": [],
+  "rho_test": 1.225,
+  "power_test": [
+   [
+    1224,
+    130.0
+   ],
+   [
+    1697,
+    206.96
+   ],
+   [
+    2176,
+    298.48
+   ],
+   [
+    2701,
+    410.8
+   ]
+  ],
+  "max_test": [
+   3300,
+   25.0
+  ],
+  "test_V": 23,
+  "src": "MN5008 17x5.8 table +4 % (16\")",
+  "power_src": "MN5008 17x5.8 table +4 %"
+ },
+ "motor": {
+  "kv": 340,
+  "Rm": 0.055,
+  "I0": 0.8,
+  "rec_esc_A": 40,
+  "eta_shaft": 0.85,
+  "src": "ligpower table, 135 g, 55 mOhm",
+  "name": "T-Motor Antigravity MN5008 KV340"
+ },
+ "battery": {
+  "n": 2,
+  "name": "Tattu G-Tech semi-solid 6S 22000 mAh 5C",
+  "chem": "semisolid",
+  "mat": "lipo",
+  "Ah": 22,
+  "Wh": 488,
+  "R_pack": 0.016,
+  "A_cont": 66,
+  "dims": [
+   0.196,
+   0.108,
+   0.082
+  ],
+  "usable_cap": 0.95,
+  "src": "gensace.de: 1807 g, \u20ac446 (3C continuous)"
+ },
+ "esc": {
+  "name": "Hobbywing XRotor Pro 50A",
+  "A": 50,
+  "g": 56
+ },
+ "cost": {
+  "bom": [
+   {
+    "part": "Arms (carbon tube, per m)",
+    "name": "Carbon fibre roll-wrapped tube 25 mm OD x 22 mm ID, 1 m \u2014 arms 6 x 0.36 m",
+    "qty": 2.66,
+    "total_eu": 108.16,
+    "shop": "www.easycomposites.eu",
+    "region": "EU",
+    "leg": "drone",
+    "vat": true
+   },
+   {
+    "part": "Centre plates (CNC/laser-cut carbon)",
+    "name": "Waterjet/laser-cut carbon plates set (2-3 mm, centre plates) via online service",
+    "qty": 1,
+    "total_eu": 100.0,
+    "shop": "carbonwebshop.com (NL, quote)",
+    "region": "EU",
+    "leg": "drone",
+    "vat": true
+   },
+   {
+    "part": "3D prints (non-structural: covers, cassette guides, GPS mast)",
+    "name": "3D-printed non-structural parts (PETG, ~0.5 kg incl. supports, printed in-house/Makerzone)",
+    "qty": 1,
+    "total_eu": 11.25,
+    "shop": "123-3D.nl",
+    "region": "EU",
+    "leg": "drone",
+    "vat": true
+   },
+   {
+    "part": "Motor mounts",
+    "name": "Motor mount per arm: 3K carbon motor plate (25 mm tube) + Tarot 25 mm metal tube clamp",
+    "qty": 6,
+    "total_eu": 66.18,
+    "shop": "ebay.de + flyingtech.co.uk",
+    "region": "UK",
+    "leg": "drone",
+    "vat": false
+   },
+   {
+    "part": "Landing gear",
+    "name": "Landing gear: 2 x 0.5 m carbon tube 20 mm + T-clamps",
+    "qty": 1,
+    "total_eu": 45.0,
+    "shop": "easycomposites.co.uk",
+    "region": "EU",
+    "leg": "drone",
+    "vat": true
+   },
+   {
+    "part": "Motors",
+    "name": "T-Motor Antigravity MN5008 KV340",
+    "qty": 6,
+    "total_eu": 567.72,
+    "shop": "mabrobotics.pl",
+    "region": "EU",
+    "leg": "drone",
+    "vat": true
+   },
+   {
+    "part": "ESCs",
+    "name": "Hobbywing XRotor Pro 40A (3-6S), per unit",
+    "qty": 6,
+    "total_eu": 173.52,
+    "shop": "hobbywingdirect.com",
+    "region": "US",
+    "leg": "drone",
+    "vat": false
+   },
+   {
+    "part": "Propellers (pairs)",
+    "name": "T-Motor P16x5.4 carbon prop (pair)",
+    "qty": 3,
+    "total_eu": 208.47,
+    "shop": "eu.robotshop.com",
+    "region": "EU",
+    "leg": "drone",
+    "vat": true
+   },
+   {
+    "part": "Battery pack",
+    "name": "Tattu semi-solid 6S 22000 mAh",
+    "qty": 2,
+    "total_eu": 866.32,
+    "shop": "gensace.de",
+    "region": "EU",
+    "leg": "battery",
+    "vat": true
+   },
+   {
+    "part": "Flight controller",
+    "name": "Holybro Pixhawk 6C (plastic case)",
+    "qty": 1,
+    "total_eu": 274.53,
+    "shop": "mybotshop.de",
+    "region": "EU",
+    "leg": "drone",
+    "vat": true
+   },
+   {
+    "part": "GNSS",
+    "name": "Holybro M10 GPS",
+    "qty": 1,
+    "total_eu": 46.27,
+    "shop": "holybro.com",
+    "region": "CN",
+    "leg": "drone",
+    "vat": false
+   },
+   {
+    "part": "Remote ID",
+    "name": "Holybro Remote ID (with case)",
+    "qty": 1,
+    "total_eu": 31.12,
+    "shop": "holybro.com",
+    "region": "CN",
+    "leg": "drone",
+    "vat": false
+   },
+   {
+    "part": "LTE modem",
+    "name": "Huawei E3372-325 4G USB modem",
+    "qty": 1,
+    "total_eu": 44.99,
+    "shop": "www.conrad.nl",
+    "region": "EU",
+    "leg": "drone",
+    "vat": true
+   },
+   {
+    "part": "Companion (MAVLink-LTE bridge)",
+    "name": "Raspberry Pi Zero 2 W (MAVLink-to-LTE bridge)",
+    "qty": 1,
+    "total_eu": 18.9,
+    "shop": "berrybase.de",
+    "region": "EU",
+    "leg": "drone",
+    "vat": true
+   },
+   {
+    "part": "Telemetry radio (backup link)",
+    "name": "Holybro SiK Telemetry Radio V3 100 mW (pair)",
+    "qty": 1,
+    "total_eu": 62.04,
+    "shop": "holybro.com",
+    "region": "CN",
+    "leg": "drone",
+    "vat": false
+   },
+   {
+    "part": "Power distribution & wiring",
+    "name": "Power: Matek FCHUB-12S V2 PDB (440 A sensor, 5/12 V BEC) + 3 XT90 pairs + 2 m 10 AWG + heat-shrink/14 AWG/LED",
+    "qty": 1,
+    "total_eu": 57.14,
+    "shop": "rotorama.com",
+    "region": "EU",
+    "leg": "drone",
+    "vat": true
+   },
+   {
+    "part": "Insulated box (40x30x25 inside)",
+    "name": "EPS insulated box 45 L (outer 600x400x400, inner 500x300x300 mm)",
+    "qty": 1,
+    "total_eu": 28.19,
+    "shop": "cooledsolutions.nl",
+    "region": "EU",
+    "leg": "drone",
+    "vat": true
+   },
+   {
+    "part": "Box mount",
+    "name": "Box mount: 4 x RS PRO stainless toggle latch 50 x 22 mm + Kevlar strap + bracket",
+    "qty": 1,
+    "total_eu": 39.75,
+    "shop": "rs-online.com",
+    "region": "EU",
+    "leg": "drone",
+    "vat": true
+   },
+   {
+    "part": "Battery swap cassette (rails, guides, latch, pogo)",
+    "name": "Battery quick-release / cassette: rails, guide pins, latch, 3D-printed/laser-cut adapters",
+    "qty": 1,
+    "total_eu": 70.52,
+    "shop": "ebay.de + estimate",
+    "region": "EU",
+    "leg": "drone",
+    "vat": true
+   },
+   {
+    "part": "Blind-mate power connector",
+    "name": "Amass AS150U connector pair",
+    "qty": 1,
+    "total_eu": 13.09,
+    "shop": "www.rotorama.com",
+    "region": "EU",
+    "leg": "drone",
+    "vat": true
+   },
+   {
+    "part": "Weather protection (IP43-class coating + covers)",
+    "name": "Conformal coating: Electrolube clear acrylic 200 ml aerosol (MG 422C equivalent)",
+    "qty": 1,
+    "total_eu": 25.11,
+    "shop": "rs-online.com",
+    "region": "EU",
+    "leg": "drone",
+    "vat": true
+   }
+  ],
+  "battery_route": "EU"
+ },
+ "site": {
+  "e20": 36.2,
+  "r20": 11.0,
+  "empty_kg": 7.31,
+  "TW": 2.32,
+  "wind": 27.8,
+  "landed": 4005
+ },
+ "parts": {
+  "motor": "T-Motor Antigravity MN5008 KV340",
+  "prop": "16x5.4 carbon",
+  "battery": "2x Tattu G-Tech semi-solid 6S 22000 mAh 5C",
+  "esc": "Hobbywing XRotor Pro 50A"
+ },
+ "sources": [
+  [
+   "T-Motor Antigravity MN5008 KV340",
+   "ligpower table, 135 g, 55 mOhm"
+  ],
+  [
+   "16x5.4 carbon",
+   "MN5008 17x5.8 table +4 % (16\")"
+  ],
+  [
+   "Tattu G-Tech semi-solid 6S 22000 mAh 5C",
+   "gensace.de: 1807 g, \u20ac446 (3C continuous)"
+  ]
+ ]
+}

@@ -1,0 +1,148 @@
+{
+ "air": {
+  "rho": 1.155,
+  "T_C": 30,
+  "note": "Aruba sea level, 30 C, 1013 hPa"
+ },
+ "plate_cutout": 0.3,
+ "avionics_w": 9,
+ "aero": {
+  "CdA0_est": 0.16
+ },
+ "camera": {
+  "hfov": 62.2,
+  "vfov": 48.8,
+  "stream_w": 640,
+  "stream_h": 480,
+  "options": [
+   [
+    "2x ESP32-CAM (OV2640) + 120 deg lens on the outer side of the gear legs (layout D)",
+    "~\u20ac22",
+    "~25 g",
+    "Wi-Fi to the Pi 3A+ (its Wi-Fi is free; LTE is on USB); 640x480 JPEG 10-15 fps; not frame-synced",
+    "Chosen for the POC: cheapest, light, sees under the box, no extra Pi ports"
+   ],
+   [
+    "Arducam 4-camera multiplexer + 2 OV5647",
+    "~\u20ac60",
+    "~20 g",
+    "one CSI port shared with the nose camera, switches cameras (~5 fps each)",
+    "Neat but over the \u20ac2,500 cap"
+   ],
+   [
+    "2x USB UVC 640x480 + mini hub",
+    "~\u20ac25",
+    "~40 g",
+    "shares the single USB port with the LTE stick (USB 2.0, enough for 2x MJPEG)",
+    "OK; more cables"
+   ],
+   [
+    "Pi 5 + 2x Camera Module 3 (stereo)",
+    "~\u20ac150",
+    "~60 g",
+    "two CSI ports, synced stereo, but Pi 5 has no H.264 encoder",
+    "V1 direction, not POC"
+   ]
+  ],
+  "down_fov": [
+   100,
+   75
+  ],
+  "down_note": "down cameras: wide 120 deg (diagonal) lens, e.g. OV2640/OV5647 wide-angle module"
+ },
+ "lte": {
+  "f_mhz": 1800,
+  "iot_db": 3,
+  "note": "tbd"
+ },
+ "latency_ms": [
+  [
+   "Exposure + readout (30 fps)",
+   "33"
+  ],
+  [
+   "H.264 encode on the Pi 3A+ (hardware)",
+   "30-60"
+  ],
+  [
+   "LTE uplink scheduling",
+   "10-25"
+  ],
+  [
+   "Internet / Tailscale to the ground",
+   "30-120"
+  ],
+  [
+   "Jitter buffer + decode + display",
+   "60-120"
+  ],
+  [
+   "Total, camera to screen",
+   "~200-350"
+  ]
+ ],
+ "mass_g": {
+  "motor_mount": 38,
+  "tee": 14,
+  "tee_est": false,
+  "fc": 8,
+  "fc_est": false,
+  "gps": 32,
+  "gps_est": false,
+  "wiring": 220,
+  "prints": 200,
+  "box": 380
+ },
+ "geom": {
+  "n_motors": 4,
+  "motor_r": 0.3946,
+  "plate_w": 0.3,
+  "plate_t": 0.002,
+  "arm_tube": [
+   0.025,
+   0.022
+  ],
+  "gear_track": 0.48,
+  "skid_len": 0.48,
+  "gear_h": 0.345,
+  "skid_tube": [
+   0.016,
+   0.014
+  ]
+ },
+ "esc": {
+  "name": "Hobbywing XRotor Pro 50A",
+  "A": 50,
+  "g": 56
+ },
+ "route": {
+  "cap": 2500,
+  "inbound": {
+   "EU": 10,
+   "UK": 18,
+   "US": 30,
+   "CN": 20
+  },
+  "nl_clearance": 15,
+  "consumables_packaging": 57,
+  "outbound_drone": 50,
+  "aruba_duty": 0.1984,
+  "aruba_clearance": 30,
+  "battery_freight": {
+   "US": 300,
+   "EU": 330,
+   "UK": 340,
+   "CN": 360
+  },
+  "note": "L2: parts to NL (VAT paid), assemble + test-fly, drone by PostNL; battery by dangerous-goods freight to Aruba; 19.84 % Aruba duty+taxes, ~\u20ac30 clearance per import",
+  "non_eu_import_rate": 0.03,
+  "calib_eur": 8
+ },
+ "requirements": {
+  "endurance_min": 30,
+  "radius_km_8": 5.0,
+  "cap": 2500,
+  "tw": 1.8,
+  "wind_ms": 12
+ }
+}
