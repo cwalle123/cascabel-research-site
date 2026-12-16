@@ -60,3 +60,8 @@ A Rocket League-style garage for the POC drone **Santanero Uno** (P1, Quad 20").
 ## Tutorial (15 Dec 2026)
 - 16-step spotlight tutorial: steps in `src/garage/tour.js`, engine in `src/common/tour.js` (shared with the Dock Lab), injected by `build.py`. **?** button in the top-right bar; opens by itself on the first visit (localStorage `cascabel-garage-tour-seen`), never with `__TEST__` or `?notour`.
 - Covers frames, slots, Compare, sort/filter, tiles, ⓘ details, the Dock slot (incl. Dock Lab docks), HUD, timeline, tools, Update/Loadouts/Undo/Reset, Risks, Mission, Dock Lab. **When you add a feature, add or edit a step there.** It restores the tab and slot it changed.
+
+## Done 2026-12-16: POC dock in the garage
+- New dock option `dock_poc_cabinet` (viz `poc_cabinet`): the Santanero Uno POC dock, same model as the private Site Planner. `src/garage/pocdock.js` is a COPY of `cascabel-drone-site-planner/source/web/sim/pocdock.js`: edit there, copy here, rebuild.
+- 9 s dock cycle: land empty, bars centre + clamps, cassette swap, courier drawer restock, lift loads the box, release, take off. `buildGround()` passes `cassY` so the swap height follows the fitted drone's battery and stays under its props (audit: 0 clashes on P1, P2, H1, V1-1).
+- Open task: the dock mechanism still has to be fully designed (see the Site Planner repo's CLAUDE.md, "OPEN TASK").

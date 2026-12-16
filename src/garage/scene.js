@@ -770,6 +770,22 @@ function buildGround(frame, sel, opt, LK = {}, drone = null) {
       return { dy, spin: u < .26 || u > .78 };
     };
   }
+  else if (dv === 'poc_cabinet' && window.POCDOCK) { // Santanero Uno POC dock: same model as the Site Planner (pocdock.js)
+    // swap height follows this drone's battery, kept >= 4 cm under its props (audit: test/audit.js)
+    let cassY; if (drone && drone.userData.slots && drone.userData.slots.battery) { const by = partY(drone, 'battery'); cassY = Math.min((by.min + by.max) / 2, F.pMin - .0425 - .04); }
+    const PD = POCDOCK.build(THREE, { cassY }), pad = PD.anchors.pad; PD.group.position.set(-pad.x, .085, -pad.z); DK.add(PD.group); h = pad.y;
+    const parts = (drone, k) => drone && drone.userData.slots && drone.userData.slots[k];
+    DK.userData.anim = (u, t, drone) => {
+      const P = parts(drone, 'payload'), B = parts(drone, 'battery');
+      if (u == null) { PD.set('idle', 0); if (P) P.visible = true; if (B) B.visible = true; return { dy: 0 }; }
+      // land empty -> centre + clamp -> swap cassette -> courier restocks drawer -> lift loads box -> release -> take off
+      const dy = u < .14 ? .7 * (1 - seg(u, 0, .14)) : u > .88 ? .7 * seg(u, .88, 1) : 0;
+      if (u < .14) PD.set('idle', 0); else if (u < .22) PD.set('lock', seg(u, .14, .22)); else if (u < .46) PD.set('swap', seg(u, .22, .46));
+      else if (u < .62) PD.set('restock', seg(u, .46, .62)); else if (u < .8) PD.set('load', seg(u, .62, .8)); else PD.set('unlock', seg(u, .8, .86));
+      if (P) P.visible = u >= .8; if (B) B.visible = !PD.state.hideDroneBatteries;
+      return { dy, spin: u < .14 || u > .86 };
+    };
+  }
   else if (dv === 'tower' || dv === 'drop_box' || dv === 'lander_box') {
     const L = LK[sel.dock] || {}; const dm = L.dims_mm || [1000, 1000, 1200]; const gH = (frame.geometry.landing_gear_height_mm || 340) / 1000;
     const white = new THREE.MeshStandardMaterial({ color: L.color || '#f2f2f2', metalness: .2, roughness: .5 }), acc = new THREE.MeshStandardMaterial({ color: L.accent || '#1f6feb', metalness: .3, roughness: .45 });

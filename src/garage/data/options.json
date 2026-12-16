@@ -4419,6 +4419,63 @@
   "default": false
  },
  {
+  "id": "dock_poc_cabinet",
+  "slot": "dock",
+  "name": "POC dock: plywood swap + load cabinet",
+  "tagline": "Lands, centres, swaps the cassette and loads the box by itself",
+  "viz": "poc_cabinet",
+  "pros": [
+   "Battery swap in about 5 min, not a 2 h charge",
+   "Courier drawer + lift: staff never touch the drone",
+   "Same model as the Site Planner"
+  ],
+  "cons": [
+   "Mechanism not fully designed yet (concept)",
+   "Plywood needs sealing against heat and salt",
+   "Drone reboots during the swap (about 1 min without power)"
+  ],
+  "lead_days": 21,
+  "dev_weeks": 8,
+  "autonomy": 1,
+  "source": "-",
+  "estimate": true,
+  "maker": "Cascabel own build",
+  "supplier_tier": "boutique",
+  "score_poc": 85,
+  "score_v1": 55,
+  "why": "The chosen POC dock for Santanero Uno: as cheap as possible but automated. Four push bars centre the drone, servo clamps hold it, a tail tower swaps the 2-pack cassette, and a lift raises the box from a courier drawer onto the release pin.",
+  "specs": {
+   "footprint_m": "1.6 x 1.2",
+   "height_m": 1.1,
+   "deck_m": 0.55,
+   "swap_min": 5,
+   "bom_eur": 1249
+  },
+  "price_abs": 1249,
+  "mass_abs": 0,
+  "requires": [],
+  "conflicts": [],
+  "wh": null,
+  "ground_cost_eur": 1249,
+  "cost_eur": 0,
+  "mass_g": 0,
+  "scale": 3,
+  "functions": [
+   "land",
+   "guide",
+   "swap",
+   "charge",
+   "payload_load",
+   "storage"
+  ],
+  "stage": "POC",
+  "family": "swap",
+  "anim": "Drone lands empty; bars centre it and clamps hold it; the tower swaps the battery cassette; the courier drops a box in the drawer; the lift raises it onto the release pin; the drone takes off.",
+  "ground_note": "Dock unit, BOM about EUR 1,249 incl. spare cassette (est.)",
+  "parts": "Cascabel own build · 1.6 x 1.2 x 1.1 m plywood cabinet, 7 actuators, ESP32, 2x ISDT 608PD (see Site Planner repo source/poc_dock.md)",
+  "default": false
+ },
+ {
   "id": "dock_lander_box_v1",
   "slot": "dock",
   "name": "Powered clamshell hangar with charge",

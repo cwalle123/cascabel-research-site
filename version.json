@@ -1,9 +1,9 @@
 {
- "version": "2026.12.15-0024-177033",
- "built": "2026-12-15T00:24:54Z",
+ "version": "2026.12.16-0115-5cc5fa",
+ "built": "2026-12-16T01:15:00Z",
  "notes": [
+  "Drone garage: POC dock (plywood swap + load cabinet) added to the Dock slot",
   "Tutorials for the Drone garage (16 steps, ? button) and the Dock Lab (10 steps), covering Risks, Mission, Dock slot, ratings and Swipe & rate",
-  "Garage docks never touch the props (all 4 drones × 16 docks checked); Update and Home are icon buttons; C logo removed",
-  "Garage: tiles fixed, risk scenes show where the drone really is, compact Mission panel with dock swap/charge"
+  "Garage docks never touch the props (all 4 drones × 16 docks checked); Update and Home are icon buttons; C logo removed"
  ]
 }

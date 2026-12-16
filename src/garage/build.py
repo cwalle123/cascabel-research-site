@@ -108,7 +108,7 @@ looks = json.load(open(D / 'looks.json'))
 notes = json.load(open(D / 'slot_notes.json')) if (D / 'slot_notes.json').exists() else {}
 site_model = json.load(open(D / 'pharmacy.json'))
 data = dict(site=site_model, notes=notes, looks=looks, frames=frames, slots=slots, options=opts, risks=risks, riskMap=RM, presets=presets)
-code = (H / 'scene.js').read_text().replace('export function', 'function') + '\n' + (H / 'ui.js').read_text()
+code = (H / 'pocdock.js').read_text() + '\n' + (H / 'scene.js').read_text().replace('export function', 'function') + '\n' + (H / 'ui.js').read_text()
 VER = json.load(open(ROOT / 'version.json', encoding='utf-8'))
 BUILD = {'version': VER['version'], 'built': VER['built']}
 upjs = (H / 'update.js').read_text().replace('__HOME_JSON__', json.dumps(HOME))
