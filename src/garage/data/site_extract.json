@@ -1,32 +1,32 @@
 {
  "P1": {
   "id": "P1",
-  "name": "Quad 22\" · T-Motor Antigravity MN6007 II KV320 · 2x Turnigy High Capacity 6S 16000 mAh 20C · custom · 50 km/h · H7 · manual swap",
+  "name": "Quad 20\" · SunnySky X6212S 340KV · 2x Turnigy High Capacity 6S 16000 mAh 20C · custom · 50 km/h · H7 · manual swap",
   "geometry": {
-   "wheelbase_mm": 850,
+   "wheelbase_mm": 789,
    "arm_count": 4,
-   "arm_length_mm": 275,
+   "arm_length_mm": 245,
    "arm_diameter_mm": 25,
    "motor_positions_m": [
     [
-     0.3005,
-     0.3005
+     0.279,
+     0.279
     ],
     [
-     -0.3005,
-     0.3005
+     -0.279,
+     0.279
     ],
     [
-     -0.3005,
-     -0.3005
+     -0.279,
+     -0.279
     ],
     [
-     0.3005,
-     -0.3005
+     0.279,
+     -0.279
     ]
    ],
-   "prop_diameter_in": 22.4,
-   "prop_diameter_mm": 569,
+   "prop_diameter_in": 20.3,
+   "prop_diameter_mm": 516,
    "coaxial": false,
    "body_plate_mm": [
     300,
@@ -46,8 +46,8 @@
    "box_insulated": false,
    "landing_gear_height_mm": 345,
    "footprint_m": [
-    1.17,
-    1.17
+    1.074,
+    1.074
    ],
    "motor_height_mm": 30,
    "body_shape": "square",
@@ -62,56 +62,56 @@
     "skid_d_mm": 16,
     "box_gap_mm": 30,
     "box_ground_clearance_mm": 65,
-    "note": "Box-straddling T-skid gear: two 25 mm downtubes socketed in tabs on both centre plates at ±240 mm, Tarot TL1802 tees, 16/12 mm (thick-wall) skids 480 mm long. The 40 × 30 × 25 cm box hangs between the skids, 65 mm off the ground; after landing PX4 opens the servo release, only the box (with its own PP straps and cable-tie loop) settles on the ground, and the drone takes off over it with the release, bracket and guides. Down cameras: one wide-angle camera on the outer side of each gear leg, 75 mm above the skid, 8° inward. Down cameras: one wide-angle camera on the outer side of each gear leg, 75 mm above the skid, 8° inward. Down cameras: one wide-angle camera on the outer side of each gear leg, 75 mm above the skid, 8° inward."
+    "note": "Box-straddling T-skid gear: two 25 mm downtubes socketed in tabs on both centre plates at ±240 mm, Tarot TL1802 tees, 16/12 mm (thick-wall) skids 480 mm long. The 40 × 30 × 25 cm box hangs between the skids, 65 mm off the ground; after landing PX4 opens the servo release, only the box (with its own PP straps and cable-tie loop) settles on the ground, and the drone takes off over it with the release, bracket and guides. Down cameras: one wide-angle camera on the outer side of each gear leg, 75 mm above the skid, 8° inward. Down cameras: one wide-angle camera on the outer side of each gear leg, 75 mm above the skid, 8° inward. Down cameras: one wide-angle camera on the outer side of each gear leg, 75 mm above the skid, 8° inward. Down cameras: one wide-angle camera on the outer side of each gear leg, 75 mm above the skid, 8° inward."
    },
    "battery_riser_mm": 80
   },
   "specs": {
-   "mtow_kg_design": 9.51,
-   "mtow_kg_max": 10.01,
-   "empty_kg_incl_box_battery": 7.51,
+   "mtow_kg_design": 10.03,
+   "mtow_kg_max": 10.53,
+   "empty_kg_incl_box_battery": 8.025,
    "thrust_to_weight": {
-    "at_2_0": 2.08,
-    "at_2_25": 2.03,
-    "at_2_5": 1.98
+    "at_2_0": 1.81,
+    "at_2_25": 1.76,
+    "at_2_5": 1.72
    },
    "by_payload": {
     "0.0": {
-     "endurance_min": 40.7,
-     "radius_deliver_km_27": 8.1
+     "endurance_min": 29.0,
+     "radius_deliver_km_27": 6.0
     },
     "0.54": {
-     "endurance_min": 36.74,
-     "radius_deliver_km_27": 7.65
+     "endurance_min": 26.41,
+     "radius_deliver_km_27": 5.58
     },
     "1.0": {
-     "endurance_min": 33.9,
-     "radius_deliver_km_27": 7.2
+     "endurance_min": 24.4,
+     "radius_deliver_km_27": 5.3
     },
     "1.5": {
-     "endurance_min": 31.2,
-     "radius_deliver_km_27": 6.8
+     "endurance_min": 22.5,
+     "radius_deliver_km_27": 4.9
     },
     "2.0": {
-     "endurance_min": 28.8,
-     "radius_deliver_km_27": 6.4
+     "endurance_min": 20.8,
+     "radius_deliver_km_27": 4.6
     },
     "2.25": {
-     "endurance_min": 27.7,
-     "radius_deliver_km_27": 6.2
+     "endurance_min": 20.0,
+     "radius_deliver_km_27": 4.4
     },
     "2.5": {
-     "endurance_min": 26.6,
-     "radius_deliver_km_27": 6.1
+     "endurance_min": 19.3,
+     "radius_deliver_km_27": 4.3
     }
    },
-   "endurance_design_min": 28.8,
-   "delivery_radius_design_km": 6.4,
-   "wind_tolerance_kmh": 68,
-   "wind_tolerance_ms": 19.0,
+   "endurance_design_min": 20.8,
+   "delivery_radius_design_km": 4.6,
+   "wind_tolerance_kmh": 70,
+   "wind_tolerance_ms": 19.5,
    "footprint_m": [
-    1.17,
-    1.17
+    1.074,
+    1.074
    ],
    "noise": "low",
    "cruise_kmh": 50,
@@ -123,15 +123,15 @@
     "R-06: 5.9 km < 8 km at 2.25 kg",
     "R-16: no insulated box"
    ],
-   "motors": "T-Motor Antigravity MN6007 II KV320",
-   "props": "T-Motor MF2211 22.4x8 polymer folding",
-   "esc": "Hobbywing XRotor 40A OPTO",
-   "engine_design": "N2c",
+   "motors": "SunnySky X6212S 340KV",
+   "props": "T-Motor MF2009 20.4x7.3 polymer folding",
+   "esc": "Hobbywing XRotor Pro 50A",
+   "engine_design": "P1b",
    "engine_note": "numbers from src/garage/eng (engine.py), 20 % reserve, Aruba air, radius in 8 m/s wind"
   },
   "cost": {
    "route": "L2: parts → NL, assemble & test-fly with a test pack; drone by PostNL without battery; flight battery US shop → Miami forwarder → Amerijet DG",
-   "landed_strict": 2530,
+   "landed_strict": 2535,
    "landed_L3": 2791,
    "landed_L1": 2978,
    "landed_L4": 1791,
@@ -140,7 +140,7 @@
    "first_unit_incl_test_pack": 2628,
    "spare_pack_eur": 305,
    "battery_freight": 300,
-   "drone_via_nl": 1839,
+   "drone_via_nl": 1843,
    "battery_leg": 692,
    "breakdown": {
     "strict": {
@@ -165,30 +165,31 @@
      "total": 2485
     },
     "engine": {
-     "drone_goods": 1292,
+     "drone_goods": 1274,
      "battery_goods": 252,
-     "inbound": 108,
-     "nl_import": 24,
-     "aruba_duty": 379,
+     "inbound": 116,
+     "nl_import": 31,
+     "aruba_duty": 387,
      "battery_freight": 300,
-     "total": 2530,
-     "margin": -30
+     "total": 2535,
+     "margin": -35
     }
    }
   },
   "performance": {
    "ok20": true,
-   "tw20": 2.08,
-   "tw25": 1.98,
-   "e20": 28.8,
-   "e15": 31.2,
-   "e054": 36.74,
-   "r20": 6.4,
-   "r15": 6.8,
+   "tw20": 1.81,
+   "tw25": 1.72,
+   "e20": 20.8,
+   "e15": 22.5,
+   "e054": 26.41,
+   "r20": 4.6,
+   "r15": 4.9,
    "spare_pack_eur": 305,
    "weak": false
   },
   "risks": [
+   "Over the cap: €2,535 landed (€35 over €2,500), accepted on 16 Dec for 20.8 min with 2 kg. The battery leg is still an estimate (€300 ±80 freight, no written quote).",
    "Over the cap: €2,530 landed (€30 over €2,500), accepted on 16 Dec for 28.8 min with 2 kg. The battery leg is still an estimate (€300 ±80 freight, no written quote).",
    "Over the cap: €2,530 landed (€30 over €2,500), accepted on 16 Dec for 28.8 min with 2 kg. The battery leg is still an estimate (€300 ±80 freight, no written quote).",
    "Over the cap: €2,519 landed (€19 over €2,500), accepted on 16 Dec for 28.9 min with 2 kg. The battery leg is still an estimate (€300 ±80 freight, no written quote).",
@@ -249,8 +250,8 @@
    {
     "part": "Arms (carbon tube, per m)",
     "name": "Carbon fibre roll-wrapped tube 25 mm OD x 22 mm ID, 1 m — arms 4 x 0.31 m",
-    "qty": 2.11,
-    "total_eu": 85.79,
+    "qty": 1.99,
+    "total_eu": 80.91,
     "shop": "www.easycomposites.eu",
     "url": ""
    },
@@ -280,9 +281,9 @@
    },
    {
     "part": "Landing gear skids (16 mm tube)",
-    "name": "Roll-wrapped carbon tube 16/12 mm, 1 m (thicker wall)",
+    "name": "Carbon fibre tube 16 mm OD x 14 mm ID, 1 m (2 skids x 0.48 m)",
     "qty": 1.0,
-    "total_eu": 29.0,
+    "total_eu": 24.14,
     "shop": "www.easycomposites.eu",
     "url": ""
    },
@@ -304,26 +305,26 @@
    },
    {
     "part": "Motors",
-    "name": "4x T-Motor Antigravity MN6007 II KV320",
+    "name": "4x SunnySky X6212S 340KV",
     "qty": 4,
-    "total_eu": 396.68,
-    "shop": "koningdrone.be",
+    "total_eu": 295.2,
+    "shop": "hobbydrone.cz",
     "url": ""
    },
    {
     "part": "ESCs",
-    "name": "4x Hobbywing XRotor 40A OPTO",
+    "name": "Hobbywing XRotor Pro 50A (4-6S), per unit - dual pack from Flyingtech (UK)",
     "qty": 4,
-    "total_eu": 86.0,
+    "total_eu": 143.76,
     "shop": "www.flyingtech.co.uk",
     "url": ""
    },
    {
     "part": "Propellers (pairs)",
-    "name": "2x T-Motor MF2211 22.4x8 polymer folding (pair)",
+    "name": "2x T-Motor MF2009 20.4x7.3 polymer folding (pair)",
     "qty": 2,
-    "total_eu": 115.8,
-    "shop": "onedrone.com",
+    "total_eu": 119.76,
+    "shop": "www.3dxr.co.uk",
     "url": ""
    },
    {
@@ -400,10 +401,10 @@
    },
    {
     "part": "Automatic box release (servo pin)",
-    "name": "MG996R metal-gear servo + 3D-printed pin and bracket (DIY)",
+    "name": "Tarot servo-driven payload release, single throw (6061 aluminium sliding pin, HENGE MD752 metal-gear servo included, 8-10 kg rated)",
     "qty": 1,
-    "total_eu": 14.0,
-    "shop": "123-3D.nl",
+    "total_eu": 45.59,
+    "shop": "www.flyingtech.co.uk",
     "url": ""
    },
    {
@@ -458,8 +459,8 @@
   "changed": {
    "date": "2026-12-16",
    "from_": "quad 20\" SunnySky X6212S + MF2009, XRotor Pro 50A, Tarot release, 16/14 skids, nose camera only",
-   "to": "quad 22\" T-Motor Antigravity MN6007 II KV320 + T-Motor MF2211 22.4x8 polymer folding, Hobbywing XRotor 40A OPTO, DIY MG996R servo release, 16/12 skids, nose + 2 gear-leg down cameras",
-   "design": "N2c"
+   "to": "quad 22\" SunnySky X6212S 340KV + T-Motor MF2009 20.4x7.3 polymer folding, Hobbywing XRotor Pro 50A, DIY MG996R servo release, 16/12 skids, nose + 2 gear-leg down cameras",
+   "design": "P1b"
   }
  },
  "P2": {

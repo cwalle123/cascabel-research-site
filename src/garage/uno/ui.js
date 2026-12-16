@@ -165,7 +165,7 @@ function mountCharts() {
       g += `<g class="dot" data-design="${r.id}" style="cursor:pointer"><circle cx="${X(lx)}" cy="${Y(r.e20)}" r="${r.id === U.design.id ? 8 : 6}" fill="${c}" stroke="var(--surf)" stroke-width="2"/><text x="${X(lx) + 9}" y="${Y(r.e20) + 4}" fill="#eef2fc" font-size="11">${r.id}${off ? ` → ${eur(r.landed)}` : ''}</text><title>${esc(r.name)}: ${f1(r.e20)} min, ${eur(r.landed)}</title></g>`; });
     $('#cmpChart').innerHTML = `<div class="leg"><span><i style="background:var(--ac)"></i>Santanero Uno (now)</span><span><i style="background:var(--s4)"></i>earlier concepts</span><span><i style="background:var(--s1)"></i>new, under the cap</span><span><i style="background:var(--s2)"></i>new, over the cap</span></div><svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Flight time vs landed cost">${g}</svg>`;
     document.querySelectorAll('#cmpChart .dot').forEach(d => d.onclick = () => loadDesign(d.dataset.design, 'cmp'));
-    const top = [...rows].sort((a, b) => b.e20 - a.e20).filter(r => ['P1', 'N3c', 'N2c', 'N5c'].includes(r.id) || r.id === U.design.id).slice(0, 4);
+    const top = [...rows].sort((a, b) => b.e20 - a.e20).filter(r => ['P1b', 'P1', 'N2c', 'N3c'].includes(r.id) || r.id === U.design.id).slice(0, 4);
     lineChart($('#cmpPl'), { series: top.map(r => ({ name: r.id, pts: CMP.payloads.map((p, i) => [p, r.e_by_payload[i]]) })), xLabel: 'Payload (kg)', yLabel: 'Flight time (min)', unit: 'min', xDec: 2, hlines: [[30, '30 min target']] });
   }
   if (tab === 'ov') {

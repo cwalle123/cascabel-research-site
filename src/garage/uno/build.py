@@ -49,7 +49,7 @@ for f in sorted((A / 'out').glob('*.json')):
     U = enrich(json.load(open(f)), json.load(open(A / 'designs' / f'{f.stem}.json')))
     if U['aero'].get('cfd_own'): U['cfd_img'] = CFDI
     (out / 'data' / f'{f.stem}.json').write_text(json.dumps(U, ensure_ascii=False, separators=(',', ':')), encoding='utf-8')
-U = json.loads((out / 'data' / 'N2c.json').read_text()); U.pop('cfd_img', None)   # default design = current Santanero Uno
+U = json.loads((out / 'data' / 'P1b.json').read_text()); U.pop('cfd_img', None)   # default design = current Santanero Uno
 J = lambda o: json.dumps(o, ensure_ascii=False, separators=(',', ':')).replace('</', '<\\/')
 page = (H / 'app.html').read_text().replace('__DATA__', J(U) + ';window.UNO_CMP = ' + J(CMP) + ';window.UNO_CFD = ' + J(CFDI)).replace('__CODE__', model + '\n' + ui).replace('__HOME__', HOME).replace('__UPDATE__', snippet)
 (out / 'index.html').write_text(page, encoding='utf-8')

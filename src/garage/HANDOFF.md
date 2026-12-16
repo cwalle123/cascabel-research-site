@@ -82,3 +82,8 @@ A Rocket League-style garage for the POC drone **Santanero Uno** (P1, Quad 20").
 - `src/garage/eng/promote.py N2c` wrote the engine result into `data/site_extract.json` P1 (geometry 22″ / 850 mm wheelbase / 1.17 m footprint, specs, cost €2,530, BOM, risks). Santanero Uno v0 is frozen in `eng/base_P1_v0.json` (designs.py uses it as the base for every Uno variant).
 - Garage: P1 includes `cam_nose_legs` (new camera viz: nose + 2 leg down cams) and `props_mf2211`; battery tray on an 80 mm riser (`geometry.battery_riser_mm`).
 - POC dock (`pocdock.js`): tower moved 50 mm out (z -0.71..-1.23), arm stages 0.32 m (stroke 0.777 m), default cassette height 0.5175 m; scene.js passes the real pack height when the pack sits above the props. Same change is needed in the Site Planner copy (cascabel-drone-site-planner/source/web/sim/pocdock.js).
+
+## Done 2026-12-16 (late): back to the ordered build (engine design P1b)
+- N2c was dropped the same evening: the v0 parts were already ordered on 14 Dec. `promote.py P1b` wrote the ordered build (X6212S, MF2009 20″, 50 A ESCs, Tarot release, 16/14 skids) + 2 leg down cameras + 80 mm battery riser into `data/site_extract.json` P1. N2c stays in the engine as an upgrade path (status 'new').
+- Garage P1: `cam_nose_legs` kept, 22″ props option no longer included. Engineering page defaults to P1b.
+- POC dock: tower back at z -0.66..-1.18, 0.30 m arm stages (stroke 0.727 m); cassette height 0.5175 m (riser) kept; drone model = P1b geometry (motors 0.3946 m out, 20.4″ props, prop plane ~0.44 m).

@@ -1,8 +1,8 @@
 /* COPY of cascabel-drone-site-planner/source/web/sim/pocdock.js (the POC dock model). Keep both in sync: edit there, copy here. */
 /* POC dock for Santanero Uno. Plain script, global THREE (r128). Metres, Y up.
    Dock local origin: ground centre of the 1.6 x 1.2 cabinet. +x = drone nose, +z = drone left (courier side), +y up.
-   Battery swap lives in a SIDE tower on the -z side (z -0.71..-1.23), outside the landing envelope (x PAD +-0.64, z +-0.64, above the deck).
-   16 Dec: tower moved 50 mm out for the 22" props (tips reach 0.585 m from the drone centre; >= 0.125 m to the tower face); Santanero Uno's
+   Battery swap lives in a SIDE tower on the -z side (z -0.66..-1.18), outside the landing envelope (x PAD +-0.64, z +-0.64, above the deck).
+   16 Dec: Santanero Uno as ordered (20" MF2009, motors 0.3946 m out): prop tips reach 0.537 m in z, 0.123 m short of the tower face; its
    battery tray sits on an 80 mm riser, so the cassette and the arm pass OVER the prop discs (cassette centre 0.5175 m above the skid bottoms).
    A 3-stage telescopic arm at cassette height reaches along z, hooks the cassette's -z end, pulls it into an empty shuttle slot, the
    2-slot shuttle shifts along x, the arm pushes the charged cassette on and retracts fully into the tower. */
@@ -135,18 +135,18 @@
     // ---- side tower (-z side, outside the cabinet wall): pedestal, posts, roof, charger shelf, 2-slot shuttle,
     //      3-stage telescopic arm with a hook plate. The arm retracts fully into the tower, so the landing envelope stays clear.
     var tw = new T.Group(); tw.name = 'SWAPTOWER'; group.add(tw);
-    var TZ0 = -0.71, TZ1 = -1.23, TZC = (TZ0 + TZ1) / 2, TXC = PAD.x, TXW = 0.88, PT = 0.60;   // tower footprint z -0.71..-1.23, x PAD.x +-0.44 (16 Dec: +50 mm for 22" props)
+    var TZ0 = -0.66, TZ1 = -1.18, TZC = (TZ0 + TZ1) / 2, TXC = PAD.x, TXW = 0.88, PT = 0.60;   // tower footprint z -0.66..-1.18, x PAD.x +-0.44
     var ROOF = Math.max(1.2, CA + 0.2);
-    var SLOT_Z = -0.777, PITCH = 0.24, HOOK0 = SLOT_Z - 0.073, ST = -HOOK0 - 0.073;           // slot centre z, slot pitch (x), arm tip rest z, arm stroke 0.777
+    var SLOT_Z = -0.727, PITCH = 0.24, HOOK0 = SLOT_Z - 0.073, ST = -HOOK0 - 0.073;           // slot centre z, slot pitch (x), arm tip rest z, arm stroke 0.727
     bx(T, TXW, PT, TZ0 - TZ1, M.ply, TXC, PT / 2, TZC, tw);                                    // pedestal (closed ply box)
     [[-1, 1], [1, 1], [-1, -1], [1, -1]].forEach(function (s) {
-      bx(T, 0.04, ROOF - PT, 0.04, M.alu, TXC + s[0] * 0.40, (PT + ROOF) / 2, s[1] > 0 ? -0.73 : -1.17, tw);
+      bx(T, 0.04, ROOF - PT, 0.04, M.alu, TXC + s[0] * 0.40, (PT + ROOF) / 2, s[1] > 0 ? -0.68 : -1.12, tw);
     });
     bx(T, TXW, ROOF - PT, 0.012, M.ply, TXC, (PT + ROOF) / 2, TZ1 + 0.006, tw);                // back panel
     bx(T, TXW + 0.04, 0.018, TZ0 - TZ1 + 0.02, M.plyDark, TXC, ROOF + 0.009, TZC - 0.01, tw);         // roof
-    bx(T, 0.12, 0.05, 0.06, M.green, TXC - 0.15, PT + 0.025, -1.00, tw);                        // charger shelf: 2x ISDT 608PD
-    bx(T, 0.12, 0.05, 0.06, M.green, TXC + 0.15, PT + 0.025, -1.00, tw);
-    bx(T, 0.30, 0.07, 0.10, M.pla, TXC, PT + 0.035, -1.15, tw);                                 // charger PSU / control board
+    bx(T, 0.12, 0.05, 0.06, M.green, TXC - 0.15, PT + 0.025, -0.95, tw);                        // charger shelf: 2x ISDT 608PD
+    bx(T, 0.12, 0.05, 0.06, M.green, TXC + 0.15, PT + 0.025, -0.95, tw);
+    bx(T, 0.30, 0.07, 0.10, M.pla, TXC, PT + 0.035, -1.10, tw);                                 // charger PSU / control board
     var shuttle = new T.Group(); tw.add(shuttle);                                                // moves along x by -PITCH (0 .. -0.24)
     var trayY = CA - 0.0515, TR0 = PAD.x - 0.125, TR1 = PAD.x + PITCH + 0.125;
     bx(T, TR1 - TR0, 0.012, 0.15, M.pla, (TR0 + TR1) / 2, trayY, SLOT_Z, shuttle);
@@ -160,9 +160,9 @@
     [-1, 1].forEach(function (k) { bx(T, 0.03, sAcc - 0.036 - PT, 0.03, M.alu, sBodyX0 + 0.10 + k * 0.10, (PT + sAcc - 0.036) / 2, -1.0, tw); });
     // telescopic arm at x = PAD.x, height CA; guide plates are fixed, 3 stages slide
     var arm = new T.Group(); tw.add(arm);
-    [-1.00, -1.15].forEach(function (z) { bx(T, 0.10, 0.09, 0.02, M.pla, PAD.x, CA, z, tw); });
-    bx(T, 0.05, 0.05, 0.04, M.act, PAD.x, CA, -1.20, tw);                                        // arm drive motor (belt)
-    var stages = [bx(T, 0.06, 0.06, 0.32, M.alu, PAD.x, CA, 0, arm), bx(T, 0.048, 0.048, 0.32, M.alu, PAD.x, CA, 0, arm), bx(T, 0.036, 0.036, 0.32, M.act, PAD.x, CA, 0, arm)];
+    [-0.95, -1.10].forEach(function (z) { bx(T, 0.10, 0.09, 0.02, M.pla, PAD.x, CA, z, tw); });
+    bx(T, 0.05, 0.05, 0.04, M.act, PAD.x, CA, -1.15, tw);                                        // arm drive motor (belt)
+    var stages = [bx(T, 0.06, 0.06, 0.30, M.alu, PAD.x, CA, 0, arm), bx(T, 0.048, 0.048, 0.30, M.alu, PAD.x, CA, 0, arm), bx(T, 0.036, 0.036, 0.30, M.act, PAD.x, CA, 0, arm)];
     var hook = new T.Group(); hook.name = 'HOOK'; arm.add(hook);
     bx(T, 0.10, 0.05, 0.012, M.alu, 0, 0, 0, hook);
     bx(T, 0.012, 0.012, 0.014, M.orange, -0.03, 0, 0.013, hook); bx(T, 0.012, 0.012, 0.014, M.orange, 0.03, 0, 0.013, hook);   // latch pins into the cassette end
@@ -217,7 +217,7 @@
       shuttle.position.x = sx;
       cOld.visible = oldVis; cOld.position.set(PAD.x + sx, CA, oldCz);
       cNew.visible = newVis; cNew.position.set(PAD.x + PITCH + sx, CA, newCz);
-      stages.forEach(function (s, i) { s.position.z = HOOK0 + ((i + 1) / 3) * ST * u - 0.16; });   // 0.32 m stages: >= 60 mm overlap at full 0.777 m stroke
+      stages.forEach(function (s, i) { s.position.z = HOOK0 + ((i + 1) / 3) * ST * u - 0.15; });   // 0.30 m stages: >= 57 mm overlap at full 0.727 m stroke
       hook.position.set(PAD.x, CA, HOOK0 + ST * u + 0.006);
       var rodTip = sBodyX0, rodEnd = PAD.x + PITCH - 0.005 + sx, rl2 = Math.max(0.005, rodTip - rodEnd);
       sRod.scale.y = rl2; sRod.position.x = rodEnd + rl2 / 2;
@@ -230,16 +230,18 @@
 
   function buildDrone(T) {
     var M = mats(T), g = new T.Group(); g.name = 'SantaneroUno';
-    var PY = 0.345, plate = 0.30, topY = PY + 0.045, ARM = 0.650 / 2 / Math.SQRT2, PR = 0.254, PLANE = 0.525;
+    // Santanero Uno (as ordered 14 Dec, engine design P1b): motors 0.3946 m from the centre (0.279 m in x and z), 20.4" MF2009 props, prop plane ~0.44 m,
+    // battery cassette on an 80 mm riser tray so it (and the dock's swap arm) passes over the prop discs.
+    var PY = 0.345, plate = 0.30, topY = PY + 0.045, ARM = 0.3946 / Math.SQRT2, PR = 0.2579, PLANE = 0.44, RISE = 0.08, ARMY = PY + 0.024;
     bx(T, plate, 0.004, plate, M.carbon, 0, PY, 0, g); bx(T, plate, 0.004, plate, M.carbon, 0, topY, 0, g);
     [[0.12, 0.12], [-0.12, 0.12], [0.12, -0.12], [-0.12, -0.12]].forEach(function (s) { cy(T, 0.004, 0.045, M.alu, s[0], PY + 0.0225, s[1], 'y', g); });
     bx(T, 0.06, 0.012, 0.09, M.pla, -0.05, PY + 0.022, 0, g); bx(T, 0.07, 0.012, 0.06, M.green, 0.05, PY + 0.022, 0.06, g);
     var props = [];
     [[1, 1], [1, -1], [-1, 1], [-1, -1]].forEach(function (s) {
       var x = s[0] * ARM, z = s[1] * ARM, len = Math.hypot(x, z);
-      var arm = cy(T, 0.0125, len, M.carbon, x / 2, PLANE - 0.0605, z / 2, 'x', g); arm.rotation.set(0, 0, 0);
+      var arm = cy(T, 0.0125, len, M.carbon, x / 2, ARMY, z / 2, 'x', g); arm.rotation.set(0, 0, 0);
       arm.rotation.z = Math.PI / 2; arm.rotation.y = 0; arm.rotation.order = 'YXZ'; arm.rotation.y = -Math.atan2(z, x);
-      cy(T, 0.031, 0.04, M.pla, x, PLANE - 0.032, z, 'y', g); cy(T, 0.016, 0.016, M.alu, x, PLANE - 0.008, z, 'y', g);
+      cy(T, 0.0345, 0.04, M.pla, x, ARMY + 0.0325, z, 'y', g); cy(T, 0.016, 0.03, M.alu, x, PLANE - 0.015, z, 'y', g);   // X6212S on its clamp
       var pg = new T.Group(); pg.position.set(x, PLANE, z);
       var disc = new T.Mesh(new T.CircleGeometry(PR, 36), new T.MeshBasicMaterial({ color: 0x8a8f96, transparent: true, opacity: 0, side: T.DoubleSide, depthWrite: false }));
       disc.rotation.x = -Math.PI / 2; disc.position.y = 0.002; pg.add(disc); pg.userData.disc = disc;
@@ -248,17 +250,19 @@
     });
     // cassette: 2 packs on tray, straps
     var bat = [];
-    [-1, 1].forEach(function (k) { bat.push(bx(T, 0.203, 0.085, 0.054, M.pack, 0, topY + 0.005 + 0.0425, k * 0.0285, g)); });
-    bx(T, 0.213, 0.004, 0.122, M.pla, 0, topY + 0.003, 0, g);
-    [-0.06, 0.06].forEach(function (x) { bat.push(bx(T, 0.024, 0.091, 0.12, M.pla, x, topY + 0.0485, 0, g)); });
+    [-1, 1].forEach(function (k) { bat.push(bx(T, 0.203, 0.085, 0.054, M.pack, 0, topY + RISE + 0.005 + 0.0425, k * 0.0285, g)); });
+    bx(T, 0.213, 0.004, 0.122, M.pla, 0, topY + RISE + 0.003, 0, g);
+    [-0.06, 0.06].forEach(function (x) { bat.push(bx(T, 0.024, 0.091, 0.12, M.pla, x, topY + RISE + 0.0485, 0, g)); });
+    [[0.08, 0.05], [0.08, -0.05], [-0.08, 0.05], [-0.08, -0.05]].forEach(function (s) { cy(T, 0.004, RISE, M.alu, s[0], topY + RISE / 2, s[1], 'y', g); });   // riser standoffs
     // GPS mast + puck
-    cy(T, 0.005, 0.12, M.carbon, 0, topY + 0.06, -0.085, 'y', g); cy(T, 0.025, 0.012, M.pla, 0, topY + 0.126, -0.085, 'y', g);
+    cy(T, 0.005, 0.12, M.carbon, -0.12, topY + 0.06, 0, 'y', g); cy(T, 0.025, 0.012, M.pla, -0.12, topY + 0.126, 0, 'y', g);
     // nose camera on bracket, tilted
     bx(T, 0.08, 0.006, 0.03, M.carbon, plate / 2 + 0.04, PY - 0.004, 0, g); var cam = bx(T, 0.012, 0.024, 0.025, M.pla, plate / 2 + 0.08, PY - 0.008, 0, g); cam.rotation.z = -0.5;
     // T-skid gear
     [-1, 1].forEach(function (k) {
       cy(T, 0.0125, 0.30, M.carbon, 0, 0.18, k * 0.24, 'y', g).scale.y = 1; bx(T, 0.045, 0.03, 0.032, M.pla, 0, 0.03, k * 0.24, g);
       cy(T, 0.008, 0.48, M.carbon, 0, 0.008, k * 0.24, 'x', g);
+      var dc = bx(T, 0.04, 0.012, 0.028, M.green, 0, 0.075, k * 0.27, g); dc.rotation.x = k * 0.14;   // wide-angle down camera on the outer side of the leg
     });
     // release + box (400 wide x 300 long x 250 high, top 30 mm under plate)
     bx(T, 0.05, 0.03, 0.032, M.pla, 0, PY - 0.015, 0, g);
