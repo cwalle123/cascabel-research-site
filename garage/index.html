@@ -198,7 +198,10 @@ table{width:100%;border-collapse:collapse;font-size:12.5px}th,td{text-align:left
 <script type="module">
 /* COPY of cascabel-drone-site-planner/source/web/sim/pocdock.js (the POC dock model). Keep both in sync: edit there, copy here. */
 /* POC dock for Santanero Uno. Plain script, global THREE (r128). Metres, Y up.
-   Dock local origin: ground centre of the footprint. +x = drone nose, +z = drone left (courier side), +y up. */
+   Dock local origin: ground centre of the 1.6 x 1.2 cabinet. +x = drone nose, +z = drone left (courier side), +y up.
+   Battery swap lives in a SIDE tower on the -z side (z -0.66..-1.18), outside the landing envelope (x PAD +-0.64, z +-0.64, above the deck).
+   A 3-stage telescopic arm at cassette height reaches along z, hooks the cassette's -z end, pulls it into an empty shuttle slot, the
+   2-slot shuttle shifts along x, the arm pushes the charged cassette on and retracts fully into the tower. */
 (function () {
   var DIMS = { L: 1.6, W: 1.2, H: 1.1, deckY: 0.55 };
   var PAD = { x: 0.2, z: 0 };               // drone centre on the deck
@@ -251,7 +254,7 @@ table{width:100%;border-collapse:collapse;font-size:12.5px}th,td{text-align:left
   }
 
   // opts.cassY: cassette centre above the skid bottoms of the drone this dock serves (default: Santanero Uno sim model).
-  // The swap tower's rails, shuttle and puller follow it, so the swap height always matches the drone's own cassette.
+  // The swap arm, shuttle and cassettes follow it, so the swap height always matches the drone's own cassette.
   function build(T, opts) {
     var M = mats(T), group = new T.Group(); group.name = 'POCDOCK';
     var D = DIMS, dy = D.deckY, T18 = 0.018, CA = dy + ((opts && opts.cassY) || CASS_Y);   // cassette centre y in dock frame
@@ -325,29 +328,47 @@ table{width:100%;border-collapse:collapse;font-size:12.5px}th,td{text-align:left
     bx(T, 0.015, 0.03, 0.08, M.pla, 0, 0.14, 0, parcel);
     bx(T, 0.05, LB - T18, 0.05, M.act, PAD.x, (T18 + LB) / 2, 0, group);   // lift actuator body
     var liftRod = cy(T, 0.012, 1, M.alu, PAD.x, LB, 0, 'y', group);
-    // ---- tower (tail): posts, top bar, rails, shuttle, plate puller, charger
-    var tw = new T.Group(); group.add(tw);
-    [-0.25, 0.25].forEach(function (z) { bx(T, 0.04, 0.55, 0.04, M.alu, -0.76, dy + 0.275, z, tw); });
-    bx(T, 0.05, 0.05, 0.56, M.alu, -0.76, 1.075, 0, tw);
-    bx(T, 0.80, 0.025, 0.03, M.alu, -0.40, CA - 0.0575, -0.2, tw); bx(T, 0.80, 0.025, 0.03, M.alu, -0.40, CA - 0.0575, 0.2, tw);  // cantilever rails
-    bx(T, 0.20, 0.012, 0.30, M.pla, -0.36, CA - 0.0725, 0, tw);
-    var shuttle = new T.Group(); tw.add(shuttle);
-    var SX = PAD.x - 0.30;                                   // slot centre x (dock)
-    bx(T, 0.23, 0.012, 0.30, M.pla, SX, CA - 0.0515, 0, shuttle);
-    [-0.15, 0, 0.15].forEach(function (z) { bx(T, 0.23, 0.07, 0.006, M.pla, SX, CA - 0.0125, z, shuttle); });
-    bx(T, 0.006, 0.07, 0.30, M.pla, SX - 0.115, CA - 0.0125, 0, shuttle);   // tail wall
-    var cOld = bx(T, 0.213, 0.085, 0.122, M.pack, SX, 0, 0, shuttle), cNew = bx(T, 0.213, 0.085, 0.122, M.pack, SX, 0, 0, shuttle);
+    // ---- side tower (-z side, outside the cabinet wall): pedestal, posts, roof, charger shelf, 2-slot shuttle,
+    //      3-stage telescopic arm with a hook plate. The arm retracts fully into the tower, so the landing envelope stays clear.
+    var tw = new T.Group(); tw.name = 'SWAPTOWER'; group.add(tw);
+    var TZ0 = -0.66, TZ1 = -1.18, TZC = (TZ0 + TZ1) / 2, TXC = PAD.x, TXW = 0.88, PT = 0.60;   // tower footprint z -0.66..-1.18, x PAD.x +-0.44
+    var ROOF = Math.max(1.2, CA + 0.2);
+    var SLOT_Z = -0.727, PITCH = 0.24, HOOK0 = SLOT_Z - 0.073, ST = -HOOK0 - 0.073;           // slot centre z, slot pitch (x), arm tip rest z, arm stroke 0.727
+    bx(T, TXW, PT, TZ0 - TZ1, M.ply, TXC, PT / 2, TZC, tw);                                    // pedestal (closed ply box)
+    [[-1, 1], [1, 1], [-1, -1], [1, -1]].forEach(function (s) {
+      bx(T, 0.04, ROOF - PT, 0.04, M.alu, TXC + s[0] * 0.40, (PT + ROOF) / 2, s[1] > 0 ? -0.68 : -1.12, tw);
+    });
+    bx(T, TXW, ROOF - PT, 0.012, M.ply, TXC, (PT + ROOF) / 2, TZ1 + 0.006, tw);                // back panel
+    bx(T, TXW + 0.04, 0.018, TZ0 - TZ1 + 0.02, M.plyDark, TXC, ROOF + 0.009, TZC - 0.01, tw);         // roof
+    bx(T, 0.12, 0.05, 0.06, M.green, TXC - 0.15, PT + 0.025, -0.95, tw);                        // charger shelf: 2x ISDT 608PD
+    bx(T, 0.12, 0.05, 0.06, M.green, TXC + 0.15, PT + 0.025, -0.95, tw);
+    bx(T, 0.30, 0.07, 0.10, M.pla, TXC, PT + 0.035, -1.10, tw);                                 // charger PSU / control board
+    var shuttle = new T.Group(); tw.add(shuttle);                                                // moves along x by -PITCH (0 .. -0.24)
+    var trayY = CA - 0.0515, TR0 = PAD.x - 0.125, TR1 = PAD.x + PITCH + 0.125;
+    bx(T, TR1 - TR0, 0.012, 0.15, M.pla, (TR0 + TR1) / 2, trayY, SLOT_Z, shuttle);
+    [TR0, PAD.x + PITCH / 2, TR1].forEach(function (x) { bx(T, 0.006, 0.015, 0.15, M.pla, x, trayY + 0.0135, SLOT_Z, shuttle); });  // low rails (below the hook)
+    bx(T, 0.02, 0.012, 0.23, M.pla, TR1 - 0.005, trayY, -0.90, shuttle);                         // tail plate to the actuator bracket
+    bx(T, 0.02, 0.06, 0.02, M.pla, TR1 - 0.005, trayY - 0.03, -1.0, shuttle);                    // bracket
+    var sAcc = trayY - 0.04, sBodyX0 = PAD.x + 0.42;
+    bx(T, 0.24, 0.04, 0.04, M.act, sBodyX0 + 0.12, sAcc, -1.0, tw);                              // shuttle actuator body (outboard of the +x post)
+    var sRod = cy(T, 0.007, 1, M.alu, 0, sAcc, -1.0, 'x', tw);
+    bx(T, 0.28, 0.012, 0.10, M.ply, sBodyX0 + 0.10, sAcc - 0.03, -1.0, tw);                      // actuator shelf
+    [-1, 1].forEach(function (k) { bx(T, 0.03, sAcc - 0.036 - PT, 0.03, M.alu, sBodyX0 + 0.10 + k * 0.10, (PT + sAcc - 0.036) / 2, -1.0, tw); });
+    // telescopic arm at x = PAD.x, height CA; guide plates are fixed, 3 stages slide
+    var arm = new T.Group(); tw.add(arm);
+    [-0.95, -1.10].forEach(function (z) { bx(T, 0.10, 0.09, 0.02, M.pla, PAD.x, CA, z, tw); });
+    bx(T, 0.05, 0.05, 0.04, M.act, PAD.x, CA, -1.15, tw);                                        // arm drive motor (belt)
+    var stages = [bx(T, 0.06, 0.06, 0.30, M.alu, PAD.x, CA, 0, arm), bx(T, 0.048, 0.048, 0.30, M.alu, PAD.x, CA, 0, arm), bx(T, 0.036, 0.036, 0.30, M.act, PAD.x, CA, 0, arm)];
+    var hook = new T.Group(); hook.name = 'HOOK'; arm.add(hook);
+    bx(T, 0.10, 0.05, 0.012, M.alu, 0, 0, 0, hook);
+    bx(T, 0.012, 0.012, 0.014, M.orange, -0.03, 0, 0.013, hook); bx(T, 0.012, 0.012, 0.014, M.orange, 0.03, 0, 0.013, hook);   // latch pins into the cassette end
+    var cOld = bx(T, 0.213, 0.085, 0.122, M.pack, PAD.x, CA, SLOT_Z, tw), cNew = bx(T, 0.213, 0.085, 0.122, M.pack, PAD.x + PITCH, CA, SLOT_Z, tw);
+    cOld.name = 'cOld'; cNew.name = 'cNew';
     [cOld, cNew].forEach(function (c) { bx(T, 0.215, 0.004, 0.124, M.orange, 0, 0.0425, 0, c); });
-    var chg = bx(T, 0.12, 0.05, 0.06, M.green, -0.76, dy + 0.12, 0, tw);   // charger shelf (2x ISDT 608PD)
-    bx(T, 0.12, 0.05, 0.06, M.green, -0.60, dy + 0.12, 0, tw);
-    var plate = new T.Group(); group.add(plate);
-    bx(T, 0.012, 0.05, 0.16, M.alu, 0, 0, 0, plate); bx(T, 0.06, 0.012, 0.012, M.orange, 0.03, 0, -0.05, plate); bx(T, 0.06, 0.012, 0.012, M.orange, 0.03, 0, 0.05, plate);
-    var pAct = actuator(T, M, 0.30, group); pAct.g.position.set(-0.76, CA, 0);
-    var sAct = actuator(T, M, 0.10, group); sAct.g.rotation.y = Math.PI / 2; sAct.g.position.set(-0.60, CA - 0.0975, -0.16);
     // electronics box
     bx(T, 0.25, 0.1, 0.18, M.pla, 0.6, 0.3, -0.5, cab);
 
-    var anchors = { pad: new T.Vector3(PAD.x, dy, PAD.z), courier: new T.Vector3(PAD.x, TRAY_TOP, 0.9), boxIn: new T.Vector3(PAD.x, dy + HANG_Y, 0) };
+    var anchors = { pad: new T.Vector3(PAD.x, dy, PAD.z), courier: new T.Vector3(PAD.x, TRAY_TOP, 0.9), boxIn: new T.Vector3(PAD.x, dy + HANG_Y, 0), stand: new T.Vector3(PAD.x, 0, 1.55) };
     var state = { hideDroneBatteries: false, hideDroneBox: false, phase: 'idle', p: 0 };
 
     function set(phase, p) {
@@ -358,7 +379,7 @@ table{width:100%;border-collapse:collapse;font-size:12.5px}th,td{text-align:left
       if (phase === 'swap' || phase === 'load') closed = 1;
       var clampT = (phase === 'lock') ? ease(seg(p, 0.55, 1)) : (phase === 'unlock') ? 1 - ease(seg(p, 0, 0.45)) : (phase === 'swap' || phase === 'load') ? 1 : 0;
       if (phase === 'load') { lift01 = ease(seg(p, 0.05, 0.85)); showParcel = true; }
-      if (phase === 'restock') { drw = p < 0.35 ? ease(p / 0.35) : p < 0.65 ? 1 : 1 - ease((p - 0.65) / 0.35); showParcel = p > 0.2; }
+      if (phase === 'restock') { drw = p < 0.35 ? ease(p / 0.35) : p < 0.65 ? 1 : 1 - ease((p - 0.65) / 0.35); showParcel = p > 0.45; }
       // bars
       bars.forEach(function (b) {
         var open = b.ax === 'z' ? 0.42 : 0.40, shut = b.ax === 'z' ? 0.263 : 0.268, d = lerp(open, shut, closed);
@@ -379,43 +400,25 @@ table{width:100%;border-collapse:collapse;font-size:12.5px}th,td{text-align:left
       lift.position.set(PAD.x, forkY, 0); lift.visible = (phase === 'load');
       var rl = Math.max(0.005, forkY - 0.006 - LB); liftRod.scale.y = rl; liftRod.position.y = LB + rl / 2;
       state.hideDroneBox = (phase === 'load' && p < 0.999);   // caller shows the drone's box only after loading
-      // battery swap: plate x moves -0.45 -> -0.15 (reach), pull back, shuttle shifts, push new in
-      var plateX = -0.45, shiftZ = 0.07, oldX = PAD.x, newZ = 0.14, cassNewX = SX, cassOldX = PAD.x, cassOldZ = 0, cassNewZ = 0.14, hook = 0;
-      shiftZ = 0.07;
+      // battery swap (side arm along z at x = PAD.x): reach, hook, pull old into empty slot A, shuttle shifts one slot (slot B with the
+      // charged cassette comes in line), push the charged cassette on, retract. u = arm extension 0..1 (tip z = HOOK0 + ST*u).
+      var u = 0, sx = 0, oldCz = SLOT_Z, newCz = SLOT_Z, oldVis = false, newVis = true;
       if (phase === 'swap') {
-        var a = ease(seg(p, 0, 0.18)), b = ease(seg(p, 0.18, 0.40)), c = ease(seg(p, 0.40, 0.55)), d = ease(seg(p, 0.55, 0.78)), e = ease(seg(p, 0.78, 1));
-        var px = PAD.x - 0.45;  // dock-x of plate parked
-        plateX = lerp(0, 0.30, a) - lerp(0, 0.30, b) - 0.0;          // reach then retract (relative)
-        plateX = -0.45 + 0.30 * a * (1 - b) + 0.0;
-        cassOldX = lerp(PAD.x, SX, b); cassOldZ = 0;
-        var sh = lerp(0.07, -0.07, c); shiftZ = sh;
-        cassNewZ = 0.14 + sh - 0.07 + 0.0 + (0.07 - 0.07);
-        cassNewZ = 0.14 + (sh - 0.07);                              // new slot moves with shuttle: 0.14 -> 0
-        // old cassette sits in slot A, which moves with the shuttle once pulled in
-        if (b >= 1) cassOldZ = (sh - 0.07) * 1 + 0;
-        // push phase: plate carries new cassette forward then retracts
-        if (c >= 1) { plateX = -0.45 + 0.30 * d * (1 - e); cassNewX = lerp(SX, PAD.x, d); cassNewZ = 0; cassOldZ = -0.14 * 0 - 0.14; }
-        state.hideDroneBatteries = p > 0.0 && p < 0.999;
-        if (p >= 0.999) { cassNewX = PAD.x; }
+        var a = ease(seg(p, 0, 0.28)), b = ease(seg(p, 0.34, 0.62)), c = ease(seg(p, 0.62, 0.74)), d = ease(seg(p, 0.76, 0.92)), e = ease(seg(p, 0.92, 1));
+        u = p < 0.7 ? a * (1 - b) : d * (1 - e);
+        sx = -PITCH * c; oldCz = SLOT_Z + ST * (1 - b); newCz = SLOT_Z + ST * d;
+        oldVis = p > 0; newVis = p < 0.999;
+        state.hideDroneBatteries = p > 0 && p < 0.999;
       } else state.hideDroneBatteries = false;
-      shuttle.position.z = (phase === 'swap') ? (shiftZ - 0.07) : 0;
-      plate.position.set(plateX + PAD.x * 0 + (PAD.x - 0.0) * 0 + 0.0 + 0.0 + 0, 0.99 - 0.0, 0);
-      plate.position.x = PAD.x - 0.45 + (plateX + 0.45) + 0.0 + 0.0 - 0.0 + (-0.0);
-      plate.position.x = (PAD.x - 0.45) + (plateX + 0.45);
-      plate.position.y = CA + 0.0; plate.position.z = 0;
-      pAct.rod.position.x = pAct.len + pAct.len / 2 - 0.30 + (plateX + 0.45) - 0.0; pAct.g.position.y = CA; pAct.g.position.x = PAD.x - 0.45 - 0.30 - 0.0 + 0.0;
-      pAct.g.position.x = PAD.x - 0.45 - 0.30 + 0.0;
-      // cassettes in the shuttle (children of shuttle, local coords == dock coords except shuttle z offset)
-      var showCass = (phase === 'swap'), idleNew = (phase !== 'swap');
-      cOld.visible = showCass; cNew.visible = showCass || idleNew;
-      cOld.position.set(cassOldX, CA, cassOldZ - (shuttle.position.z) * (b1(phase, p) ? 0 : 0) + (cassOldX > SX + 0.01 ? -shuttle.position.z : 0));
-      cNew.position.set(phase === 'swap' ? cassNewX : SX, CA, phase === 'swap' ? (cassNewX > SX + 0.01 ? cassNewZ - shuttle.position.z : 0.14) : 0.14);
-      if (phase !== 'swap') cNew.visible = true;
-      if (phase === 'swap' && p >= 0.999) cOld.position.set(SX, CA, -0.14 - shuttle.position.z);
-      sAct.rod.position.x = sAct.len + sAct.len / 2;
-      state.oldOut = phase === 'swap' ? clamp(seg(p, 0.18, 0.40)) : 0;
+      shuttle.position.x = sx;
+      cOld.visible = oldVis; cOld.position.set(PAD.x + sx, CA, oldCz);
+      cNew.visible = newVis; cNew.position.set(PAD.x + PITCH + sx, CA, newCz);
+      stages.forEach(function (s, i) { s.position.z = HOOK0 + ((i + 1) / 3) * ST * u - 0.15; });
+      hook.position.set(PAD.x, CA, HOOK0 + ST * u + 0.006);
+      var rodTip = sBodyX0, rodEnd = PAD.x + PITCH - 0.005 + sx, rl2 = Math.max(0.005, rodTip - rodEnd);
+      sRod.scale.y = rl2; sRod.position.x = rodEnd + rl2 / 2;
+      state.oldOut = phase === 'swap' ? clamp(seg(p, 0.34, 0.62)) : 0;
     }
-    function b1() { return false; }
     set('idle', 0);
     group.traverse(function (o) { if (o.isMesh) { o.castShadow = true; o.receiveShadow = true; } });
     return { group: group, set: set, anchors: anchors, state: state };
@@ -2170,7 +2173,7 @@ setTab(initTab);
 addEventListener('hashchange', () => setTab((location.hash || '').slice(1) === 'risks' ? 'risks' : 'garage'));
 
 </script>
-<style>#upPanel{position:fixed;top:64px;right:12px;width:230px;padding:12px 14px;z-index:6;font:13px Inter,sans-serif}#upPanel h4{font:600 14px "Chakra Petch";margin:0 0 6px}#upPanel p{margin:0 0 8px}#upPanel .uf{color:var(--mut);font-size:11px;margin:8px 0 0}.upb{padding:7px 10px;border-radius:9px;background:var(--ac);color:#111;font:600 13px "Chakra Petch";margin:0 4px 4px 0}</style><script>const BUILD = {"version": "2026.12.16-0115-5cc5fa", "built": "2026-12-16T01:15:00Z"};
+<style>#upPanel{position:fixed;top:64px;right:12px;width:230px;padding:12px 14px;z-index:6;font:13px Inter,sans-serif}#upPanel h4{font:600 14px "Chakra Petch";margin:0 0 6px}#upPanel p{margin:0 0 8px}#upPanel .uf{color:var(--mut);font-size:11px;margin:8px 0 0}.upb{padding:7px 10px;border-radius:9px;background:var(--ac);color:#111;font:600 13px "Chakra Petch";margin:0 4px 4px 0}</style><script>const BUILD = {"version": "2026.12.16-1152-c253ac", "built": "2026-12-16T11:52:26Z"};
 // Garage Update button: same behaviour as the other sections (reads the site-wide version.json, no-cache).
 (() => {
   const $ = id => document.getElementById(id), btn = $('upBtn'), panel = $('upPanel'), dot = $('upDot');
