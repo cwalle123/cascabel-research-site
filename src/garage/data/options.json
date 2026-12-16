@@ -7438,5 +7438,63 @@
   "anim": "Sweep deck, land, push-bars clamp, drum swaps the pack, parcel goes through the hatch, bars release, lift-off.",
   "ground_note": "Dock Lab V01 · lean DIY build",
   "dock_lab": "V01"
+ },
+ {
+  "id": "cam_nose_legs",
+  "slot": "camera",
+  "name": "Nose + 2 leg down cameras",
+  "tagline": "Sees ahead and 100 % of the landing spot, also under the box",
+  "viz": "cam_nose_legs",
+  "default": false,
+  "cost_eur": 40,
+  "ground_cost_eur": 0,
+  "mass_g": 36,
+  "wh": null,
+  "lead_days": 5,
+  "dev_weeks": 2,
+  "autonomy": 0,
+  "pros": [
+   "Sees under the box: 100 % of the touchdown circle from 2-10 m",
+   "Two cameras ~0.54 m apart give stereo depth for flatness checks",
+   "Cheap and light (ESP32-CAM, Wi-Fi to the Pi)"
+  ],
+  "cons": [
+   "Two extra Wi-Fi video streams on the Pi 3A+",
+   "Not frame-synced: depth only while hovering"
+  ],
+  "requires": [],
+  "conflicts": [],
+  "parts": "Joy-IT OV5647 nose cam + 2x ESP32-CAM OV2640 120 deg (AZ-Delivery class) on the gear legs",
+  "source": "",
+  "estimate": true
+ },
+ {
+  "id": "props_mf2211",
+  "slot": "props",
+  "name": "T-Motor MF2211 22\" folding (4)",
+  "tagline": "22.4x8 polymer folding, matched to MN6007 II",
+  "viz": "folding_poly",
+  "default": false,
+  "cost_eur": 135,
+  "ground_cost_eur": 0,
+  "mass_g": 610,
+  "wh": null,
+  "lead_days": 5,
+  "dev_weeks": 0,
+  "autonomy": 0,
+  "pros": [
+   "~30 % less hover power with MN6007 II than 20\" on X6212S",
+   "Folds for transport",
+   "Energy-absorbing root"
+  ],
+  "cons": [
+   "Footprint grows to 1.17 m across the props",
+   "71 g per blade: heavier rotor, slower spin-up"
+  ],
+  "requires": [],
+  "conflicts": [],
+  "parts": "T-Motor MF2211 22.4x8 folding pair x2, onedrone.com €57.90/pair",
+  "source": "https://store.tmotor.com/product/mf2211-polymer-folding-prop.html",
+  "estimate": false
  }
 ]

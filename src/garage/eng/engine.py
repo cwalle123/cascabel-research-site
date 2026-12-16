@@ -41,7 +41,9 @@ P('plate_bot', 'Bottom centre plate', 'Centre plates', 'cfrp_plate', plate_m, (0
 P('plate_top', 'Top centre plate', 'Centre plates', 'cfrp_plate', plate_m, (0, 0, .045), (PW_, PW_, PT_), True)
 for k in range(NP):
     yk = (k - (NP - 1) / 2) * (PD[1] + .004); nm = ('left' if yk > 0 else 'right') if NP > 1 else 'centre'
-    P(f'bat_{nm}' if NP <= 2 else f'bat{k}', f'Battery ({nm})', 'Battery pack', CFG['battery'].get('mat', 'lipo'), M['battery'] / 1000, (0, yk, .047 + PD[2] / 2), tuple(PD), M.get('battery_est', True))
+    P(f'bat_{nm}' if NP <= 2 else f'bat{k}', f'Battery ({nm})', 'Battery pack', CFG['battery'].get('mat', 'lipo'), M['battery'] / 1000, (0, yk, .047 + GE.get('battery_raise', 0) + PD[2] / 2), tuple(PD), M.get('battery_est', True))
+if GE.get('battery_raise', 0) > 0:
+    P('riser', 'Battery tray riser (4 standoffs + carbon tray)', 'Manual quick-release battery tray', 'al6061', .045, (0, 0, .047 + GE['battery_raise'] / 2), (.2, .18, GE['battery_raise']), True, f"lifts the battery cassette {GE['battery_raise']*1000:.0f} mm so the dock's side swap clears the props")
 for s, nm in ((1, 'left'), (-1, 'right')):
     P(f'down_{nm}', f'Gear downtube ({nm})', 'Landing gear tabs', 'cfrp_tube', tube_m(.025, .022, GH - .008), (0, GT * s, -(GH - .008) / 2), (.025, .025, GH - .008), False)
     P(f'skid_{nm}', f'Skid ({nm})', 'Landing gear skids (16 mm tube)', 'cfrp_tube', tube_m(*GE['skid_tube'], GSK), (0, GT * s, -GH + .008), (GSK, .016, .016), False)

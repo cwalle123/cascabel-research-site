@@ -5,6 +5,7 @@ Every new design gets the chosen camera layout: nose + 2 wide-angle down cameras
 import json, copy, pathlib
 H = pathlib.Path(__file__).resolve().parent
 SITE = json.load(open(H.parent / 'data/site_extract.json'))
+SITE['P1'] = json.load(open(H / 'base_P1_v0.json'))   # frozen Santanero Uno v0 (8 Dec); the garage's P1 is now the promoted design (promote.py)
 UK, NONEU = ('.co.uk',), ('hobbyking', 'chinahobbyline', 'genstattu', 'getfpv', 'hobbywingdirect', 'holybro', 'ligpower', 'tmotor', 'rcdrone')
 def region(shop):
     s = shop.lower()
@@ -92,8 +93,8 @@ ESC40 = dict(name='Hobbywing XRotor 40A OPTO', A=40, g=26, price4=4 * 21.5, shop
 CD = dict(esc=ESC40, cheap_release=True)
 CDN = ['Cost-down: Hobbywing XRotor 40A ESCs (€86 for 4, 26 g each; max motor current here is ~38 A) and a DIY MG996R servo + printed pin release (€14 instead of €46).']
 OUT = [
- design('P1', 'Santanero Uno (today): quad 20", X6212S, 2x Turnigy 16 Ah', 'P1', 'X6212S', 'MF2009/20x6.5', 'turnigy16', 2, own_cfd=True, cams=False, status='concept',
-        notes=['The POC as ordered. Camera layout analysed as-is (nose only); the down cameras are an add-on.']),
+ design('P1', 'Santanero Uno v0 (8 Dec, superseded): quad 20", X6212S, 2x Turnigy 16 Ah', 'P1', 'X6212S', 'MF2009/20x6.5', 'turnigy16', 2, own_cfd=True, cams=False, status='concept',
+        notes=['The POC as specified on 8 Dec, replaced on 16 Dec by N2c. Camera layout as-is (nose only).']),
  design('P2', 'P2: quad 18", MN5008, 2x CNHL 12 Ah', 'P2', 'MN5008', 'MN5008/18', 'cnhl12', 2, geom=dict(motor_r=.355, gear_track=.46), cams=False, status='concept',
         notes=['Prop table is the MN5008 17x5.8 (no 18" table published): treat flight time as +/- 5 %.']),
  design('H1', 'H1: hexa 17" Tarot X6, MN5008, 2x Turnigy 16 Ah', 'H1', 'MN5008', 'MN5008/17', 'turnigy16', 2, geom=dict(n_motors=6, motor_r=.48, plate_w=.328, gear_track=.5, skid_len=.5, gear_h=.32), cams=False, status='concept'),
@@ -111,7 +112,8 @@ OUT = [
  design('N6', 'Uno-22 MN6007 semi-solid: 22" + MN6007 II + 2x DOGCOM 22 Ah', 'P1', 'MN6007II', 'MN6007II/22', 'dogcom22', 2, geom=G22,
         notes=['Semi-solid packs: highest energy, but price and the DOGCOM mass (listed 1390 g, 1800 g assumed) need checking.']),
  design('N7', 'Uno-22 MN501-S Li-ion: 22" + MN501-S + 3x Flywoo 6S2P', 'P1', 'MN501S', 'MN501S/22', 'flywoo9', 3, geom=G22),
- design('N2c', 'Uno-22 MN6007 cost-down: N2 + 40 A ESCs + DIY release', 'P1', 'MN6007II', 'MN6007II/22', 'turnigy16', 2, geom=G22, notes=CDN, **CD),
+ design('N2c', 'Santanero Uno (16 Dec): quad 22", MN6007 II, 2x Turnigy 16 Ah, 40 A ESCs', 'P1', 'MN6007II', 'MN6007II/22', 'turnigy16', 2, geom=dict(G22, battery_raise=.08), status='poc',
+        extra_lines=[dict(part='Manual quick-release battery tray riser', name='4x M3 aluminium standoffs 80 mm + carbon offcut tray (dock swap clears the props)', qty=1, total_eu=10.0, shop='rotorama.com', region='EU', leg='drone', vat=True)], notes=['Chosen as Santanero Uno on 16 Dec (was N2c): €30 over the €2,500 cap (incl. the €10 battery riser for the dock), accepted for +8 min of flight over v0.'] + CDN, **CD),
  design('N3c', 'Uno-22 MN501-S cost-down: N3 + 40 A ESCs + DIY release', 'P1', 'MN501S', 'MN501S/22', 'turnigy16', 2, geom=G22, notes=CDN, **CD),
  design('N4c', 'Uno-22 MN6007 Li-ion cost-down: N4 + 40 A ESCs + DIY release', 'P1', 'MN6007II', 'MN6007II/22', 'flywoo9', 3, geom=G22, notes=CDN, **CD),
  design('N8c', 'Uno-22 MN501-S Li-ion x4 cost-down: MN501-S + 4x Flywoo 6S2P + 40 A ESCs + DIY release', 'P1', 'MN501S', 'MN501S/22', 'flywoo9', 4, geom=G22, notes=CDN, **CD),

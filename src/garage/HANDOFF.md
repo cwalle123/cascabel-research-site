@@ -77,3 +77,8 @@ A Rocket League-style garage for the POC drone **Santanero Uno** (P1, Quad 20").
 - Cost model = L2 route, calibrated to Santanero Uno's €2,485 (`route.calib_eur`).
 - Page `garage/uno/`: design switcher (`?d=<id>`), Compare tab, payload slider on Overview, camera layout D (2 down cams on the outer side of the gear legs) is the default.
 - New design = add a `design(...)` line in `designs.py` (and parts to MOT/PROP/BAT if new), rerun the three commands in the README.
+
+## Done 2026-12-16 (night): N2c is the new Santanero Uno
+- `src/garage/eng/promote.py N2c` wrote the engine result into `data/site_extract.json` P1 (geometry 22″ / 850 mm wheelbase / 1.17 m footprint, specs, cost €2,530, BOM, risks). Santanero Uno v0 is frozen in `eng/base_P1_v0.json` (designs.py uses it as the base for every Uno variant).
+- Garage: P1 includes `cam_nose_legs` (new camera viz: nose + 2 leg down cams) and `props_mf2211`; battery tray on an 80 mm riser (`geometry.battery_riser_mm`).
+- POC dock (`pocdock.js`): tower moved 50 mm out (z -0.71..-1.23), arm stages 0.32 m (stroke 0.777 m), default cassette height 0.5175 m; scene.js passes the real pack height when the pack sits above the props. Same change is needed in the Site Planner copy (cascabel-drone-site-planner/source/web/sim/pocdock.js).

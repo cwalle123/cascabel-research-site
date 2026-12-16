@@ -60,7 +60,9 @@ function build() {
       const cb = new THREE.Mesh(new THREE.BoxGeometry(.04, .012, .028), MAT.pcb); g.add(cb); const ln = new THREE.Mesh(new THREE.CylinderGeometry(.007, .007, .012, 12), MAT.lens); ln.position.y = -.01; g.add(ln);
       g.rotation.x = Math.sign(yy) * .14; reg(`downcam_${nm}`, g, 'pcb'); box(`downcam_${nm}`, [.012, .03, .006], 'petg', T(0, yy - Math.sign(yy) * .016, dc.pos[2])); }
   }
-  for (const x of [-.06, .06]) box('straps', [.02, .004, .25], 'kevlar', T(x, 0, .047 + ((G.battery_dims || [0, 0, .065])[2]) + .002));
+  const bp = parts.find(p => p.id.startsWith('bat')), btop = bp ? bp.pos[2] + bp.size[2] / 2 : .112;
+  for (const x of [-.06, .06]) box('straps', [.02, .004, .25], 'kevlar', T(x, 0, btop + .002));
+  const rs = pp('riser'); if (rs) { const h = rs.size[2]; box('riser', [.2, .003, .18], 'carbon', T(0, 0, .047 + h)); for (const [a, b] of [[1, 1], [1, -1], [-1, 1], [-1, -1]]) cylAt('riser', .004, .004, h, 'alu', T(a * .08, b * .07, .047 + h / 2), 8); }
   box('fc', [.036, .008, .036], 'pcb', T(0, 0, .015)); box('pdb', [.06, .01, .06], 'pcbBlue', T(0, 0, .006)); box('wiring', [.03, .012, .12], 'red', T(-.03, 0, .03));
   box('pi', [.065, .012, .056], 'pcb', T(.08, 0, .055)); box('lte', [.088, .012, .028], 'black', T(.1, -.06, .055));
   tube('gps', T(-.12, 0, .047), T(-.12, 0, .17), .005, 'aluDark'); cylAt('gps', .03, .03, .012, 'black', T(-.12, 0, .176), 24);

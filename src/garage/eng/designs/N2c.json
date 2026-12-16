@@ -1,11 +1,12 @@
 {
  "id": "N2c",
- "name": "Uno-22 MN6007 cost-down: N2 + 40 A ESCs + DIY release",
- "label": "Uno-22 MN6007 cost-down: N2 + 40 A ESCs + DIY release",
- "status": "new",
+ "name": "Santanero Uno (16 Dec): quad 22\", MN6007 II, 2x Turnigy 16 Ah, 40 A ESCs",
+ "label": "Santanero Uno (16 Dec): quad 22\", MN6007 II, 2x Turnigy 16 Ah, 40 A ESCs",
+ "status": "poc",
  "base": "P1",
  "own_cfd": false,
  "notes": [
+  "Chosen as Santanero Uno on 16 Dec (was N2c): \u20ac19 over the \u20ac2,500 cap, accepted for +8 min of flight over v0.",
   "Cost-down: Hobbywing XRotor 40A ESCs (\u20ac86 for 4, 26 g each; max motor current here is ~38 A) and a DIY MG996R servo + printed pin release (\u20ac14 instead of \u20ac46)."
  ],
  "actions": [],
@@ -15,6 +16,7 @@
    0.016,
    0.012
   ],
+  "battery_raise": 0.08,
   "n_motors": 4
  },
  "mass_g": {
@@ -341,6 +343,16 @@
     "qty": 2,
     "total_eu": 22.0,
     "shop": "az-delivery.de",
+    "region": "EU",
+    "leg": "drone",
+    "vat": true
+   },
+   {
+    "part": "Manual quick-release battery tray riser",
+    "name": "4x M3 aluminium standoffs 80 mm + carbon offcut tray (dock swap clears the props)",
+    "qty": 1,
+    "total_eu": 10.0,
+    "shop": "rotorama.com",
     "region": "EU",
     "leg": "drone",
     "vat": true

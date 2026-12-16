@@ -1,12 +1,12 @@
 {
  "id": "P1",
- "name": "Santanero Uno (today): quad 20\", X6212S, 2x Turnigy 16 Ah",
- "label": "Santanero Uno (today): quad 20\", X6212S, 2x Turnigy 16 Ah",
+ "name": "Santanero Uno v0 (8 Dec, superseded): quad 20\", X6212S, 2x Turnigy 16 Ah",
+ "label": "Santanero Uno v0 (8 Dec, superseded): quad 20\", X6212S, 2x Turnigy 16 Ah",
  "status": "concept",
  "base": "P1",
  "own_cfd": true,
  "notes": [
-  "The POC as ordered. Camera layout analysed as-is (nose only); the down cameras are an add-on."
+  "The POC as specified on 8 Dec, replaced on 16 Dec by N2c. Camera layout as-is (nose only)."
  ],
  "actions": [],
  "geom": {

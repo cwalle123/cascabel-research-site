@@ -16,7 +16,7 @@ def frame(k, short, sub, cap, lead, asm, included):
                 geometry=g, included=included)
 
 frames = {
-  'P1': frame('P1', 'Santanero Uno', 'POC · quad 20″', 2500, 5, 7, {}),
+  'P1': frame('P1', 'Santanero Uno', 'POC · quad 22″', 2500, 5, 7, {'camera': 'cam_nose_legs', 'props': 'props_mf2211'}),
   'P2': frame('P2', 'P2', 'POC · quad 18″', 2500, 5, 7, {'battery': 'pack_2x12'}),
   'H1': frame('H1', 'H1', 'Mid · hexa 17″', 3500, 6, 8, {'fc': 'fc_pixhawk_6c'}),
   'V1-1': frame('V1-1', 'V1', 'Production · hexa 16″', 5000, 7, 10,

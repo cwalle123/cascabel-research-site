@@ -379,7 +379,9 @@ export function buildDrone(frame, sel, opt, LK = {}) {
   const packMat = new THREE.MeshStandardMaterial({ color: pc, roughness: .55 });
   const lab = new THREE.MeshStandardMaterial({ map: labelTex('6S', (opt[sel.battery] && opt[sel.battery].wh ? Math.round(opt[sel.battery].wh) + ' Wh' : 'LiPo'), pc, lc), roughness: .6 });
   const sv = vizOf('battery_swap') || 'strap';
-  const packBase = bottomCass ? plateY - .01 - ph : topY + .004 + (sv === 'latch' || sv === 'side_cassette' || sv === 'top_swap' ? .008 : 0);
+  const RISE = bottomCass ? 0 : (g.battery_riser_mm || 0) / 1000;   // Santanero Uno (16 Dec): tray on 80 mm standoffs so the dock's side swap passes over the props
+  const packBase = bottomCass ? plateY - .01 - ph : topY + .004 + RISE + (sv === 'latch' || sv === 'side_cassette' || sv === 'top_swap' ? .008 : 0);
+  if (RISE > 0) { box(.2, .003, .18, carbon, [0, topY + RISE + .002, 0], BT); for (const [a, b] of [[1, 1], [1, -1], [-1, 1], [-1, -1]]) cyl(.004, .004, RISE, M.alu, [a * .08, topY + RISE / 2, b * .07], BT); }
   const cols = n === 4 ? [[-.09, -1.5], [-.09, -.5], [.09, .5], [.09, 1.5]] : n === 2 ? [[0, -.5], [0, .5]] : [[0, 0]];
   const packs = [];
   const nn = n === 4 ? 2 : n;
@@ -471,6 +473,11 @@ export function buildDrone(frame, sel, opt, LK = {}) {
   const noseX = Math.max(.15, boxFront + .045); const cml = lk('camera');
   if (noseX > .16) box(noseX - .12, .004, .022, carbon, [(noseX + .12) / 2, plateY - .003, 0], CA); /* nose boom */ const cbody = cml.color ? matOf(cml) : null;
   if (cav === 'cam_nose') { box(.08, .003, .025, carbon, [noseX + .03, plateY - .004, 0], CA); const c = grp(CA, 'cam'); c.position.set(noseX + .065, plateY - .016, 0); c.rotation.z = -.52; box(.025, .024, .008, M.pcb, [0, 0, 0], c).rotation.y = Math.PI / 2; cyl(.006, .006, .008, M.lens, [.006, 0, 0], c, [0, 0, Math.PI / 2]); }
+  else if (cav === 'cam_nose_legs') {   // Santanero Uno (16 Dec): nose camera + 2 wide-angle down cameras on the outer side of the gear legs, 8 deg inward
+    box(.08, .003, .025, carbon, [noseX + .03, plateY - .004, 0], CA); const c = grp(CA, 'cam'); c.position.set(noseX + .065, plateY - .016, 0); c.rotation.z = -.52; box(.025, .024, .008, M.pcb, [0, 0, 0], c).rotation.y = Math.PI / 2; cyl(.006, .006, .008, M.lens, [.006, 0, 0], c, [0, 0, Math.PI / 2]);
+    for (const s of [-1, 1]) { const d = grp(CA, 'cam'); d.position.set(s * (track + .03), .075, 0); d.rotation.z = s * .14;
+      box(.028, .012, .04, M.pcbBlack, [0, 0, 0], d); cyl(.007, .007, .012, M.lens, [0, -.01, 0], d); box(.006, .03, .012, M.white, [-s * .016, 0, 0], d); }
+  }
   else if (cav === 'cam_gimbal') { const c = grp(CA, 'cam'); c.position.set(noseX + .02, plateY - .02, 0); cyl(.02, .02, .02, M.black, [0, 0, 0], c); box(.012, .05, .06, M.black, [0, -.035, 0], c); mesh(new THREE.SphereGeometry(Math.min(.04, mm(cml, 1, .06) / 2), 20, 14), cbody || M.white, [.0, -.065, 0], null, c); cyl(.014, .014, .012, M.lens, [.026, -.065, 0], c, [0, 0, Math.PI / 2]); }
   else if (cav === 'cam_down') {
     const dx = Math.min(-.16, boxRear - .07); box(Math.abs(dx) - .12, .004, .022, carbon, [(dx - .12) / 2, plateY - .003, 0], CA); // rear boom
@@ -772,7 +779,8 @@ function buildGround(frame, sel, opt, LK = {}, drone = null) {
   }
   else if (dv === 'poc_cabinet' && window.POCDOCK) { // Santanero Uno POC dock: same model as the Site Planner (pocdock.js)
     // swap height follows this drone's battery, kept >= 4 cm under its props (audit: test/audit.js)
-    let cassY; if (drone && drone.userData.slots && drone.userData.slots.battery) { const by = partY(drone, 'battery'); cassY = Math.min((by.min + by.max) / 2, F.pMin - .0425 - .04); }
+    let cassY; if (drone && drone.userData.slots && drone.userData.slots.battery) { const by = partY(drone, 'battery'); const mid = (by.min + by.max) / 2;
+      cassY = by.min >= F.pMax + .01 ? mid : Math.min(mid, F.pMin - .0425 - .04); }   // pack above the props (riser): swap passes over them; else the model keeps it under the discs
     const PD = POCDOCK.build(THREE, { cassY }), pad = PD.anchors.pad; PD.group.position.set(-pad.x, .085, -pad.z); DK.add(PD.group); h = pad.y;
     const parts = (drone, k) => drone && drone.userData.slots && drone.userData.slots[k];
     DK.userData.anim = (u, t, drone) => {

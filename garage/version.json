@@ -1,9 +1,9 @@
 {
- "version": "2026.12.16-1619-024e76",
- "built": "2026-12-16T16:19:36Z",
+ "version": "2026.12.16-1725-2fd096",
+ "built": "2026-12-16T17:25:34Z",
  "notes": [
+  "New Santanero Uno: quad 22″ MN6007 II + MF2211, 40 A ESCs, 2 gear-leg down cameras, battery riser; POC dock tower moved 50 mm for the bigger props",
   "New: 16 drone designs compared with one engine (Compare tab, payload slider, design switcher); best under €2,500: Uno-22 MN501-S (N3c)",
-  "Santanero Uno engineering page: motor data from SunnySky's X6212S pull test (50 mOhm, 323 g)",
-  "New: Santanero Uno engineering page (right-click Santanero Uno in the garage): loads, safety factors, own CFD, PX4 control, camera and landing-spot analysis"
+  "Santanero Uno engineering page: motor data from SunnySky's X6212S pull test (50 mOhm, 323 g)"
  ]
 }

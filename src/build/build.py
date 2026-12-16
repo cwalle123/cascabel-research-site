@@ -106,28 +106,29 @@ risky = ul(["<b>1</b> carbon cutting and drilling (dust, skill; ~4 h)",
 
 bom = [
     ("Frame", "Carbon plate 3K 2.0 mm, 600×500", "Kopterworx (HR)", "94.65", "~Mon 21 Dec + 1 d cutting {est} · last part"),
-    ("Frame", "Arm tubes 25×22, 4 × 0.31 m", "Easy Composites EU", "80.91", "Tue 15 Dec"),
-    ("Frame", "Skid tubes 16×14", "Easy Composites EU", "24.14", "Tue 15 Dec"),
+    ("Frame", "Arm tubes 25×22: 22″ props need 4 × 0.34 m arms (+30 mm each); arms + downtubes ≈ 2.1 m of tube", "Easy Composites EU", "~86", "Tue 15 Dec · check: 1.99 m ordered may be ~0.1 m short {unsure}"),
+    ("Frame", "Skid tubes 16×12 thick wall (replaces 16×14: landing safety factor 1.2 → 1.6)", "Easy Composites EU", "~29", "to order (16 Dec switch)"),
     ("Frame", "Tarot 25 mm tube clamps ×4", "Flyingtech UK", "31.20", "Thu 17 – Mon 21 Dec"),
     ("Frame", "Tarot TL1802 tees", "Flyingtech UK", "21.00", "Thu 17 – Mon 21 Dec"),
     ("Frame", "PETG prints", "123-3D", "11.25", "Tue 15 Dec"),
-    ("Propulsion", "Motors SunnySky X6212S 340KV ×4", "hobbydrone.cz", "295.20", "Thu 17 Dec"),
-    ("Propulsion", "ESC Hobbywing XRotor Pro 50A ×4", "Flyingtech", "143.76", "not stated"),
-    ("Propulsion", "Props T-Motor MF2009 20\" folding, 2 pairs", "3DXR UK", "119.76", "not stated"),
+    ("Propulsion", "Motors T-Motor MN6007 II KV320 ×4 (replace X6212S: cancel or return those)", "koningdrone.be", "396.68", "to order (16 Dec switch)"),
+    ("Propulsion", "ESC Hobbywing XRotor 40A OPTO ×4 (replace XRotor Pro 50A; max motor current ~36 A)", "Flyingtech", "~86", "to order (16 Dec switch)"),
+    ("Propulsion", "Props T-Motor MF2211 22.4×8 folding, 2 pairs (replace MF2009)", "onedrone.com", "115.80", "to order (16 Dec switch)"),
     ("Power", "Matek FCHUB-12S, XT90s, 10 AWG", "Rotorama CZ", "57.14", "Thu 17 – Mon 21 {est}"),
     ("Power", "Battery tray: Kevlar straps, AS150U", "Rotorama CZ", "23.67", "not stated"),
     ("Avionics", "FC Holybro Kakute H7 V1.5 (PX4)", "Flyingtech", "86.40", "not stated"),
     ("Avionics", "GPS Holybro M10 (Micro M10 ~€34 if in stock)", "Holybro; reseller not stated", "52.68", "not stated"),
     ("Avionics", "Remote ID", "Holybro; reseller not stated", "29.88", "not stated"),
     ("Avionics", "Pi 3A+ €31.99 · LTE E3372-325 €44.99 · OV5647 camera €5.54 · CSI 30 cm €2.52", "Conrad NL", "85.04", "Wed 16 Dec (backup 50 cm cable: Tinytronics €3)"),
-    ("Payload", "Tarot servo release", "Flyingtech", "45.59", "business orders only; stock {unsure}"),
+    ("Payload", "MG996R metal-gear servo + 3D-printed pin and bracket (replaces the Tarot release)", "123-3D / any NL shop", "~14", "to order (16 Dec switch)"),
+    ("Avionics", "2× ESP32-CAM OV2640 + 120° lens: down cameras on the outer side of the gear legs", "AZ-Delivery DE", "~22", "to order (16 Dec switch)"),
     ("Payload", "PP strapping kit €33.50 + aluminium bracket, guides ~€5", "not stated", "~38.50", "not stated"),
     ("Battery", "2× Turnigy HC 16 Ah 6S 20C (USD 147.99 listed, 1,855 g, 8 left)", "HobbyKing US → Miami forwarder → Amerijet", "see cost", "LA → Miami ~22–23 Dec {est}"),
     ("Test only", "NL test pack DOGCOM 6S 12 Ah", "iFlight EU", "143.91", "not stated"),
 ]
 bom_html = table(["Group", "Part", "Supplier", "€ €", "Arrival (order Mon 14 Dec)"], bom, "bom")
 
-cost_body = f'''<p><b>€2,485 landed</b> as given on the research site: goods €1,240 + VAT €216; to NL €163; consumables €57; PostNL €50; Aruba duty on the drone €251; batteries €252 + freight €300 {tag("est")} + duty €110; clearance €60.</p>
+cost_body = f'''<p><b>Updated 16 Dec: €2,530 landed</b> for the new Santanero Uno (quad 22″, MN6007 II, MF2211, 40 A ESCs, DIY release, 2 down cameras, battery tray raised 80 mm for the dock swap; engine on the research site's engineering page, €30 over the cap, accepted for 28.8 min with 2 kg). The old breakdown below is the 8 Dec version: <b>€2,485 landed</b> as given on the research site: goods €1,240 + VAT €216; to NL €163; consumables €57; PostNL €50; Aruba duty on the drone €251; batteries €252 + freight €300 {tag("est")} + duty €110; clearance €60.</p>
 <p class="sub">Check: the components listed here add up to ≈ €2,699, not €2,485 {tag("conflict")}. The 12 Dec meeting also said parts ~€1K and battery €250, vs goods €1,240 + VAT in this breakdown {tag("conflict")}. Re-check the breakdown against the POC tab before ordering.</p>
 <h3>Over-cap risks</h3>{ul(["Freight quote above ~€310.", "12C pack sold out: ≈ €2,540 with alternatives.",
  "Extras ~€100–150 {unverified}: ELRS receiver ~€27 (missing from the BOM; without it, takeover only via QGC over 4G), BEC, LiPo bag, rangefinder.",
