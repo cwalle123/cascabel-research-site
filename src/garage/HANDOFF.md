@@ -87,3 +87,6 @@ A Rocket League-style garage for the POC drone **Santanero Uno** (P1, Quad 20").
 - N2c was dropped the same evening: the v0 parts were already ordered on 14 Dec. `promote.py P1b` wrote the ordered build (X6212S, MF2009 20″, 50 A ESCs, Tarot release, 16/14 skids) + 2 leg down cameras + 80 mm battery riser into `data/site_extract.json` P1. N2c stays in the engine as an upgrade path (status 'new').
 - Garage P1: `cam_nose_legs` kept, 22″ props option no longer included. Engineering page defaults to P1b.
 - POC dock: tower back at z -0.66..-1.18, 0.30 m arm stages (stroke 0.727 m); cassette height 0.5175 m (riser) kept; drone model = P1b geometry (motors 0.3946 m out, 20.4″ props, prop plane ~0.44 m).
+
+## 2026-12-16 (evening): engineering page off the public site
+- The right-click link, home news items and `garage/uno/` were removed. The engine (`src/garage/eng/`) and the page source (`src/garage/uno/`) stay here; `uno/build.py OUT.html` builds ONE self-contained file (all designs embedded) that goes to the private Orbit repo, branch `data`, `pages/drone-engineering.html`. Orbit shows it inside the app.

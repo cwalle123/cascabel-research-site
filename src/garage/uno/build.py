@@ -39,18 +39,16 @@ for k, lab in (('p0', 'level'), ('p15', '15° nose-down (cruise)')):
 CFDI = imgs
 model = (H / 'model.js').read_text().replace('export function', 'function').replace('export const', 'const')
 ui = (H / 'ui.js').read_text().replace("import * as M3 from './model.js';", 'const M3 = { fosCls, fosOf, setMode, select, setExplode, showCams, resetView, showSlice, showArrows, exportSTL, setSpin, setBox, load };')
-VER = json.load(open(ROOT / 'version.json', encoding='utf-8'))
-upjs = (H.parent / 'update.js').read_text().replace('__HOME_JSON__', json.dumps(HOME)).replace("HOME + 'garage/'", "HOME + 'garage/uno/'")
-snippet = '<style>#upPanel{position:fixed;top:64px;right:12px;width:230px;padding:12px 14px;z-index:7;font:13px Inter,sans-serif}#upPanel h4{font:600 14px "Chakra Petch";margin:0 0 6px}#upPanel p{margin:0 0 8px}#upPanel .uf{color:var(--mut);font-size:11px;margin:8px 0 0}.upb{padding:7px 10px;border-radius:9px;background:var(--ac);color:#111;font:600 13px "Chakra Petch";margin:0 4px 4px 0}</style>'
-snippet += '<script>const BUILD = ' + json.dumps({'version': VER['version'], 'built': VER['built']}) + ';\n' + upjs.replace('</', '<\\/') + '</script>'
-CMP = json.load(open(A / 'out/compare.json')); out = ROOT / 'garage/uno'; (out / 'data').mkdir(parents=True, exist_ok=True)
+import sys
+CMP = json.load(open(A / 'out/compare.json')); DATA = {}
 for f in sorted((A / 'out').glob('*.json')):
     if f.stem == 'compare': continue
-    U = enrich(json.load(open(f)), json.load(open(A / 'designs' / f'{f.stem}.json')))
-    if U['aero'].get('cfd_own'): U['cfd_img'] = CFDI
-    (out / 'data' / f'{f.stem}.json').write_text(json.dumps(U, ensure_ascii=False, separators=(',', ':')), encoding='utf-8')
-U = json.loads((out / 'data' / 'P1b.json').read_text()); U.pop('cfd_img', None)   # default design = current Santanero Uno
+    U = enrich(json.load(open(f)), json.load(open(A / 'designs' / f'{f.stem}.json'))); U.pop('cfd_img', None); DATA[f.stem] = U
+U = DATA['P1b']   # default design = current Santanero Uno
 J = lambda o: json.dumps(o, ensure_ascii=False, separators=(',', ':')).replace('</', '<\\/')
-page = (H / 'app.html').read_text().replace('__DATA__', J(U) + ';window.UNO_CMP = ' + J(CMP) + ';window.UNO_CFD = ' + J(CFDI)).replace('__CODE__', model + '\n' + ui).replace('__HOME__', HOME).replace('__UPDATE__', snippet)
-(out / 'index.html').write_text(page, encoding='utf-8')
-print('wrote', out / 'index.html', len(page) // 1024, 'kB')
+# One self-contained file (all designs embedded, no update check). Not published on the research site:
+# it goes to the private Orbit repo (branch data, pages/drone-engineering.html), which shows it inside Orbit.
+out = pathlib.Path(sys.argv[1] if len(sys.argv) > 1 else '/tmp/drone-engineering.html'); out.parent.mkdir(parents=True, exist_ok=True)
+page = (H / 'app.html').read_text().replace('__DATA__', J(U) + ';window.UNO_CMP = ' + J(CMP) + ';window.UNO_CFD = ' + J(CFDI) + ';window.UNO_DATA = ' + J(DATA)).replace('__CODE__', model + '\n' + ui).replace('__HOME__', HOME).replace('__UPDATE__', '')
+out.write_text(page, encoding='utf-8')
+print('wrote', out, len(page) // 1024, 'kB,', len(DATA), 'designs')

@@ -12,7 +12,7 @@
     end() { shut(); tab('garage'); if (was.slot) slot(was.slot); if (was.tab !== 'garage') tab(was.tab); },
     steps: [
       { sel: null, h: 'Welcome to the Drone garage', p: 'Build your own Cascabel delivery drone. Swap parts on the 3D drone and watch <b>cost, flight time, range and arrival date on Aruba</b> change live. Drag the 3D view to turn it, scroll or pinch to zoom.' },
-      { sel: '#frames', h: 'Pick a base drone', p: '<b>Santanero Uno</b> is the POC (quad 20″, cap €2,500). <b>P2</b> is the backup quad 18″, <b>H1</b> a mid hexa 17″ (cap €3,500) and <b>V1</b> the production hexa 16″ (cap €5,000). <b>Right-click (or long-press) Santanero Uno</b> for its engineering page: loads, safety factors, CFD, control, camera and landing analysis.' },
+      { sel: '#frames', h: 'Pick a base drone', p: '<b>Santanero Uno</b> is the POC (quad 20″, cap €2,500). <b>P2</b> is the backup quad 18″, <b>H1</b> a mid hexa 17″ (cap €3,500) and <b>V1</b> the production hexa 16″ (cap €5,000).' },
       { sel: '#cats', h: '15 part slots', p: 'Battery swap, battery, flight controller, camera, sensors, radio, payload, dock, autonomy, safety and more. An orange dot means you changed that slot from stock.' },
       { sel: ['.sh', '#slotTitle'], h: 'Compare', p: 'The slot name with <b>Compare</b>: a short note on how the options in this slot differ and which one suits the POC or V1.' },
       { sel: '#flt', h: 'Sort and filter', p: '<b>Best for this drone</b> sorts by fit score; you can also sort by price, weight, A–Z, fastest delivery or least engineering. <b>Filter</b> sets a max price and weight, the maker type, verified prices only, and POC or V1 fit.' },

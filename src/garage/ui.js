@@ -81,12 +81,7 @@ function residual(r) {
 const root = $('#garage'); const THUMB = {}; const LOOKS = DATA.looks || {};
 const ICK = '<svg viewBox="0 0 24 24"><path d="M5 12l5 5 9-10"/></svg>';
 const img = (id) => THUMB[id] ? `<img src="${THUMB[id]}" alt="">` : '<span class="ph"></span>';
-function renderFrames() { $('#frames').innerHTML = Object.entries(FR).map(([k, f]) => `<button class="fr${st.frame === k ? ' on' : ''}" data-frame="${k}" title="${esc(f.sub)}${k === 'P1' ? ' · right-click (or long-press): engineering page' : ''}">${esc(f.short)}</button>`).join(''); }
-// Santanero Uno engineering page: right-click (desktop) or long-press (touch) on its frame button
-(() => { const fb = document.getElementById('frames'); if (!fb) return; const go = () => { location.href = './uno/'; };
-  fb.addEventListener('contextmenu', e => { const b = e.target.closest('[data-frame="P1"]'); if (b) { e.preventDefault(); go(); } });
-  let lp = 0; fb.addEventListener('touchstart', e => { if (e.target.closest('[data-frame="P1"]')) lp = setTimeout(go, 650); }, { passive: true });
-  ['touchend', 'touchmove', 'touchcancel'].forEach(t => fb.addEventListener(t, () => clearTimeout(lp), { passive: true })); })();
+function renderFrames() { $('#frames').innerHTML = Object.entries(FR).map(([k, f]) => `<button class="fr${st.frame === k ? ' on' : ''}" data-frame="${k}" title="${esc(f.sub)}">${esc(f.short)}</button>`).join(''); }
 /* ---------- render: inventory ---------- */
 const repOf = (s) => { const v = st.sel[s.id]; const pick = s.multi ? v[v.length - 1] : v; if (pick && OPT[pick].viz !== 'none') return pick; return (DATA.options.find(o => o.slot === s.id && o.viz !== 'none' && !o.default) || OPT[pick]).id; };
 function renderSlots() {

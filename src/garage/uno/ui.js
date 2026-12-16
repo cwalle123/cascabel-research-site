@@ -287,7 +287,7 @@ function show(t) {
 let PARTS = Object.fromEntries(U.mass.parts.map(p => [p.id, p]));
 async function loadDesign(id, keepTab) {
   if (id === U.design.id) return; document.body.style.cursor = 'progress';
-  try { const r = await fetch(`./data/${id}.json`); U = await r.json(); } catch (e) { alert('Could not load design ' + id); document.body.style.cursor = ''; return; }
+  try { if (window.UNO_DATA && UNO_DATA[id]) { U = JSON.parse(JSON.stringify(UNO_DATA[id])); if (U.aero.cfd_own) U.cfd_img = window.UNO_CFD; } else { const r = await fetch(`./data/${id}.json`); U = await r.json(); } } catch (e) { alert('Could not load design ' + id); document.body.style.cursor = ''; return; }
   bind(); PARTS = Object.fromEntries(U.mass.parts.map(p => [p.id, p])); M3.load(U); $('#info').style.display = 'none'; document.body.style.cursor = '';
   $('#dsel').value = id; history.replaceState(null, '', `?d=${id}#${keepTab || tab}`); show(keepTab || tab);
 }

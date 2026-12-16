@@ -1875,12 +1875,7 @@ function residual(r) {
 const root = $('#garage'); const THUMB = {}; const LOOKS = DATA.looks || {};
 const ICK = '<svg viewBox="0 0 24 24"><path d="M5 12l5 5 9-10"/></svg>';
 const img = (id) => THUMB[id] ? `<img src="${THUMB[id]}" alt="">` : '<span class="ph"></span>';
-function renderFrames() { $('#frames').innerHTML = Object.entries(FR).map(([k, f]) => `<button class="fr${st.frame === k ? ' on' : ''}" data-frame="${k}" title="${esc(f.sub)}${k === 'P1' ? ' · right-click (or long-press): engineering page' : ''}">${esc(f.short)}</button>`).join(''); }
-// Santanero Uno engineering page: right-click (desktop) or long-press (touch) on its frame button
-(() => { const fb = document.getElementById('frames'); if (!fb) return; const go = () => { location.href = './uno/'; };
-  fb.addEventListener('contextmenu', e => { const b = e.target.closest('[data-frame="P1"]'); if (b) { e.preventDefault(); go(); } });
-  let lp = 0; fb.addEventListener('touchstart', e => { if (e.target.closest('[data-frame="P1"]')) lp = setTimeout(go, 650); }, { passive: true });
-  ['touchend', 'touchmove', 'touchcancel'].forEach(t => fb.addEventListener(t, () => clearTimeout(lp), { passive: true })); })();
+function renderFrames() { $('#frames').innerHTML = Object.entries(FR).map(([k, f]) => `<button class="fr${st.frame === k ? ' on' : ''}" data-frame="${k}" title="${esc(f.sub)}">${esc(f.short)}</button>`).join(''); }
 /* ---------- render: inventory ---------- */
 const repOf = (s) => { const v = st.sel[s.id]; const pick = s.multi ? v[v.length - 1] : v; if (pick && OPT[pick].viz !== 'none') return pick; return (DATA.options.find(o => o.slot === s.id && o.viz !== 'none' && !o.default) || OPT[pick]).id; };
 function renderSlots() {
@@ -2192,7 +2187,7 @@ setTab(initTab);
 addEventListener('hashchange', () => setTab((location.hash || '').slice(1) === 'risks' ? 'risks' : 'garage'));
 
 </script>
-<style>#upPanel{position:fixed;top:64px;right:12px;width:230px;padding:12px 14px;z-index:6;font:13px Inter,sans-serif}#upPanel h4{font:600 14px "Chakra Petch";margin:0 0 6px}#upPanel p{margin:0 0 8px}#upPanel .uf{color:var(--mut);font-size:11px;margin:8px 0 0}.upb{padding:7px 10px;border-radius:9px;background:var(--ac);color:#111;font:600 13px "Chakra Petch";margin:0 4px 4px 0}</style><script>const BUILD = {"version": "2026.12.16-1745-d5414f", "built": "2026-12-16T17:45:49Z"};
+<style>#upPanel{position:fixed;top:64px;right:12px;width:230px;padding:12px 14px;z-index:6;font:13px Inter,sans-serif}#upPanel h4{font:600 14px "Chakra Petch";margin:0 0 6px}#upPanel p{margin:0 0 8px}#upPanel .uf{color:var(--mut);font-size:11px;margin:8px 0 0}.upb{padding:7px 10px;border-radius:9px;background:var(--ac);color:#111;font:600 13px "Chakra Petch";margin:0 4px 4px 0}</style><script>const BUILD = {"version": "2026.12.16-1849-3e942f", "built": "2026-12-16T18:49:21Z"};
 // Garage Update button: same behaviour as the other sections (reads the site-wide version.json, no-cache).
 (() => {
   const $ = id => document.getElementById(id), btn = $('upBtn'), panel = $('upPanel'), dot = $('upDot');
@@ -2335,7 +2330,7 @@ window.CTour = function (cfg) {
     end() { shut(); tab('garage'); if (was.slot) slot(was.slot); if (was.tab !== 'garage') tab(was.tab); },
     steps: [
       { sel: null, h: 'Welcome to the Drone garage', p: 'Build your own Cascabel delivery drone. Swap parts on the 3D drone and watch <b>cost, flight time, range and arrival date on Aruba<\/b> change live. Drag the 3D view to turn it, scroll or pinch to zoom.' },
-      { sel: '#frames', h: 'Pick a base drone', p: '<b>Santanero Uno<\/b> is the POC (quad 20″, cap €2,500). <b>P2<\/b> is the backup quad 18″, <b>H1<\/b> a mid hexa 17″ (cap €3,500) and <b>V1<\/b> the production hexa 16″ (cap €5,000). <b>Right-click (or long-press) Santanero Uno<\/b> for its engineering page: loads, safety factors, CFD, control, camera and landing analysis.' },
+      { sel: '#frames', h: 'Pick a base drone', p: '<b>Santanero Uno<\/b> is the POC (quad 20″, cap €2,500). <b>P2<\/b> is the backup quad 18″, <b>H1<\/b> a mid hexa 17″ (cap €3,500) and <b>V1<\/b> the production hexa 16″ (cap €5,000).' },
       { sel: '#cats', h: '15 part slots', p: 'Battery swap, battery, flight controller, camera, sensors, radio, payload, dock, autonomy, safety and more. An orange dot means you changed that slot from stock.' },
       { sel: ['.sh', '#slotTitle'], h: 'Compare', p: 'The slot name with <b>Compare<\/b>: a short note on how the options in this slot differ and which one suits the POC or V1.' },
       { sel: '#flt', h: 'Sort and filter', p: '<b>Best for this drone<\/b> sorts by fit score; you can also sort by price, weight, A–Z, fastest delivery or least engineering. <b>Filter<\/b> sets a max price and weight, the maker type, verified prices only, and POC or V1 fit.' },

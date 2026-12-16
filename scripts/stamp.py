@@ -12,11 +12,11 @@ prev = datetime.datetime.strptime(old["built"], "%Y-%m-%dT%H:%M:%SZ")
 now = max(now, prev + datetime.timedelta(minutes=1))
 ver = now.strftime("%Y.%m.%d-%H%M") + "-" + hashlib.sha1((note + now.isoformat()).encode()).hexdigest()[:6]
 V = {"version": ver, "built": now.strftime("%Y-%m-%dT%H:%M:%SZ"), "notes": [note] + old.get("notes", [])[:2]}
-for p in ("version.json", "design/version.json", "garage/version.json", "garage/uno/version.json"):
+for p in ("version.json", "design/version.json", "garage/version.json"):
     json.dump(V, open(os.path.join(R, p), "w", encoding="utf-8"), ensure_ascii=False, indent=1)
 p = os.path.join(R, "design/index.html"); t = open(p, encoding="utf-8").read()
 t, n = re.subn(r'const BUILD = \{.*?\};', lambda m: "const BUILD = " + json.dumps(V, ensure_ascii=False) + ";", t, count=1)
 assert n == 1; open(p, "w", encoding="utf-8").write(t)
-for b in ("src/build/build.py", "src/garage/build.py", "src/garage/uno/build.py", "src/home/build.py"):
+for b in ("src/build/build.py", "src/garage/build.py", "src/home/build.py"):
     subprocess.run([sys.executable, "-I", os.path.join(R, b)], check=True)
 print("stamped", ver)
