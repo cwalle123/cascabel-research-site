@@ -3,14 +3,14 @@
    Dock local origin: ground centre of the 1.6 x 1.2 cabinet. +x = drone nose, +z = drone left (courier side), +y up.
    Battery swap lives in a SIDE tower on the -z side (z -0.66..-1.18), outside the landing envelope (x PAD +-0.64, z +-0.64, above the deck).
    16 Dec: Santanero Uno as ordered (20" MF2009, motors 0.3946 m out): prop tips reach 0.537 m in z, 0.123 m short of the tower face; its
-   battery tray sits on an 80 mm riser, so the cassette and the arm pass OVER the prop discs (cassette centre 0.5175 m above the skid bottoms).
+   battery tray sits on a 150 mm riser, so the cassette and the arm pass OVER the prop discs (cassette centre 0.5875 m above the skid bottoms).
    A 3-stage telescopic arm at cassette height reaches along z, hooks the cassette's -z end, pulls it into an empty shuttle slot, the
    2-slot shuttle shifts along x, the arm pushes the charged cassette on and retracts fully into the tower. */
 (function () {
   var DIMS = { L: 1.6, W: 1.2, H: 1.1, deckY: 0.55 };
   var PAD = { x: 0.2, z: 0 };               // drone centre on the deck
   var HANG_Y = 0.19;                         // box centre above skid bottoms (from the drone model)
-  var CASS_Y = 0.5175;                       // cassette centre above skid bottoms (0.4375 + 80 mm riser, 16 Dec)
+  var CASS_Y = 0.5875;                       // cassette centre above skid bottoms (0.4375 + 150 mm riser, 16 Dec: 80 put the swap 14 mm into the prop blade band, dock CAD rev A)
   function clamp(v) { return Math.max(0, Math.min(1, v)); }
   function seg(p, a, b) { return clamp((p - a) / (b - a)); }
   function ease(t) { return t * t * (3 - 2 * t); }
@@ -231,8 +231,8 @@
   function buildDrone(T) {
     var M = mats(T), g = new T.Group(); g.name = 'SantaneroUno';
     // Santanero Uno (as ordered 14 Dec, engine design P1b): motors 0.3946 m from the centre (0.279 m in x and z), 20.4" MF2009 props, prop plane ~0.44 m,
-    // battery cassette on an 80 mm riser tray so it (and the dock's swap arm) passes over the prop discs.
-    var PY = 0.345, plate = 0.30, topY = PY + 0.045, ARM = 0.3946 / Math.SQRT2, PR = 0.2579, PLANE = 0.44, RISE = 0.08, ARMY = PY + 0.024;
+    // battery cassette on a 150 mm riser tray so it (and the dock's swap arm) passes over the prop discs.
+    var PY = 0.345, plate = 0.30, topY = PY + 0.045, ARM = 0.3946 / Math.SQRT2, PR = 0.2579, PLANE = 0.44, RISE = 0.15, ARMY = PY + 0.024;
     bx(T, plate, 0.004, plate, M.carbon, 0, PY, 0, g); bx(T, plate, 0.004, plate, M.carbon, 0, topY, 0, g);
     [[0.12, 0.12], [-0.12, 0.12], [0.12, -0.12], [-0.12, -0.12]].forEach(function (s) { cy(T, 0.004, 0.045, M.alu, s[0], PY + 0.0225, s[1], 'y', g); });
     bx(T, 0.06, 0.012, 0.09, M.pla, -0.05, PY + 0.022, 0, g); bx(T, 0.07, 0.012, 0.06, M.green, 0.05, PY + 0.022, 0.06, g);

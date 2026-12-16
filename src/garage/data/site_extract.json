@@ -51,7 +51,7 @@
    ],
    "motor_height_mm": 30,
    "body_shape": "square",
-   "battery_position": "top of centre body on an 80 mm riser tray (4 standoffs) so the dock side swap clears the props; strap + quick-release",
+   "battery_position": "top of centre body on a 150 mm riser tray (4 M4 standoffs) so the dock side swap clears the props; strap + quick-release",
    "box_position": "underslung between the skids; the box carries its own PP strapping (2 bands crossed underneath) with a cable-tie top loop that hangs on the pin of a servo release recessed through the bottom centre plate (65 mm ground clearance); PETG guides on the skids stop it swinging; PX4 opens the release after landing and only the box drops",
    "gear": {
     "type": "t_skid",
@@ -62,9 +62,9 @@
     "skid_d_mm": 16,
     "box_gap_mm": 30,
     "box_ground_clearance_mm": 65,
-    "note": "Box-straddling T-skid gear: two 25 mm downtubes socketed in tabs on both centre plates at ±240 mm, Tarot TL1802 tees, 16/12 mm (thick-wall) skids 480 mm long. The 40 × 30 × 25 cm box hangs between the skids, 65 mm off the ground; after landing PX4 opens the servo release, only the box (with its own PP straps and cable-tie loop) settles on the ground, and the drone takes off over it with the release, bracket and guides. Down cameras: one wide-angle camera on the outer side of each gear leg, 75 mm above the skid, 8° inward. Down cameras: one wide-angle camera on the outer side of each gear leg, 75 mm above the skid, 8° inward. Down cameras: one wide-angle camera on the outer side of each gear leg, 75 mm above the skid, 8° inward. Down cameras: one wide-angle camera on the outer side of each gear leg, 75 mm above the skid, 8° inward."
+    "note": "Box-straddling T-skid gear: two 25 mm downtubes socketed in tabs on both centre plates at ±240 mm, Tarot TL1802 tees, 16/12 mm (thick-wall) skids 480 mm long. The 40 × 30 × 25 cm box hangs between the skids, 65 mm off the ground; after landing PX4 opens the servo release, only the box (with its own PP straps and cable-tie loop) settles on the ground, and the drone takes off over it with the release, bracket and guides. Down cameras: one wide-angle camera on the outer side of each gear leg, 75 mm above the skid, 8° inward. Down cameras: one wide-angle camera on the outer side of each gear leg, 75 mm above the skid, 8° inward. Down cameras: one wide-angle camera on the outer side of each gear leg, 75 mm above the skid, 8° inward. Down cameras: one wide-angle camera on the outer side of each gear leg, 75 mm above the skid, 8° inward. Down cameras: one wide-angle camera on the outer side of each gear leg, 75 mm above the skid, 8° inward."
    },
-   "battery_riser_mm": 80
+   "battery_riser_mm": 150
   },
   "specs": {
    "mtow_kg_design": 10.03,
@@ -189,6 +189,7 @@
    "weak": false
   },
   "risks": [
+   "Over the cap: €2,535 landed (€35 over €2,500), accepted on 16 Dec for 20.8 min with 2 kg. The battery leg is still an estimate (€300 ±80 freight, no written quote).",
    "Over the cap: €2,535 landed (€35 over €2,500), accepted on 16 Dec for 20.8 min with 2 kg. The battery leg is still an estimate (€300 ±80 freight, no written quote).",
    "Over the cap: €2,530 landed (€30 over €2,500), accepted on 16 Dec for 28.8 min with 2 kg. The battery leg is still an estimate (€300 ±80 freight, no written quote).",
    "Over the cap: €2,530 landed (€30 over €2,500), accepted on 16 Dec for 28.8 min with 2 kg. The battery leg is still an estimate (€300 ±80 freight, no written quote).",
@@ -449,7 +450,7 @@
    },
    {
     "part": "Manual quick-release battery tray riser",
-    "name": "4x M3 aluminium standoffs 80 mm + carbon offcut tray (dock swap clears the props)",
+    "name": "4x M4 aluminium standoffs 150 mm (7 mm hex; M3 too weak sideways at this height) + carbon offcut tray (dock swap clears the prop blade band by ≥ 50 mm, dock CAD rev A)",
     "qty": 1,
     "total_eu": 10.0,
     "shop": "rotorama.com",

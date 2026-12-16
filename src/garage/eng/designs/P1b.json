@@ -10,7 +10,7 @@
  ],
  "actions": [],
  "geom": {
-  "battery_raise": 0.08,
+  "battery_raise": 0.15,
   "n_motors": 4
  },
  "mass_g": {
@@ -357,7 +357,7 @@
    },
    {
     "part": "Manual quick-release battery tray riser",
-    "name": "4x M3 aluminium standoffs 80 mm + carbon offcut tray (dock swap clears the props)",
+    "name": "4x M4 aluminium standoffs 150 mm (7 mm hex; M3 too weak sideways at this height) + carbon offcut tray (dock swap clears the prop blade band by \u2265 50 mm, dock CAD rev A)",
     "qty": 1,
     "total_eu": 10.0,
     "shop": "rotorama.com",
