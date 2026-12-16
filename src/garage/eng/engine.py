@@ -612,11 +612,12 @@ req = [dict(k='Flight time with 2 kg, 20 % reserve', need=f"≥ {RQ['endurance_m
        dict(k='Battery current at full throttle', need=f"≤ {BA.get('A_cont','?')} A per pack", got=f"{p_['pack_A_at_max']:.0f} A", ok=(BA.get('A_cont') or 1e9) >= p_['pack_A_at_max'] * .87)]
 OUT['requirements'] = req
 nm_ = CFG['name']; tw_cap = p_['u_at_50A'] < .99
+pw0, pw1 = CFG['esc'].get('pwm_us', [1100, 1940]); pwm_cap = int(pw0 + p_['u_at_50A'] * (pw1 - pw0))   # hard per-motor cap: ESC's fixed PWM range (XRotor Pro: 1100-1940 us)
 OUT['summary'] = dict(
  findings=[
   ['ok' if req[0]['ok'] else ('warn' if ae['hover_endurance_min'] >= RQ['endurance_min'] - 3 else 'bad'), f"<b>Flight time:</b> {ae['hover_endurance_min']:.1f} min hovering with {PAYLOAD:.1f} kg to a 20 % reserve (target {RQ['endurance_min']} min). Delivery radius {ae['mission_radius_km']['0 m/s']} km in calm air, <b>{ae['mission_radius_km']['8 m/s']} km in an 8 m/s trade wind</b>."],
   ['ok' if req[2]['ok'] else 'bad', f"<b>Cost landed in Aruba: €{co['landed']:,}</b> ({'€' + format(co['margin'], ',') + ' under' if co['margin'] >= 0 else '€' + format(-co['margin'], ',') + ' over'} the €{RQ['cap']:,} cap): drone €{co['drone_leg']:,}, battery leg €{co['battery_leg']:,} incl. €{co['battery_freight']} dangerous-goods freight."],
-  ['ok' if p_['TW_at_50A'] >= RQ['tw'] else 'bad', f"<b>Thrust:</b> hover at {p_['throttle_hover']:.2f} throttle ({p_['hover_rpm']:.0f} rpm, {p_['hover_power_total_W']:.0f} W, {p_['g_per_W']} g/W). T/W {p_['TW_full']:.2f} at full throttle" + (f", {p_['TW_at_50A']:.2f} with each ESC held to {p_['esc_rating_A']} A (MPC_THR_MAX {p_['u_at_50A']:.2f})." if tw_cap else '.')],
+  ['ok' if p_['TW_at_50A'] >= RQ['tw'] else 'bad', f"<b>Thrust:</b> hover at {p_['throttle_hover']:.2f} throttle ({p_['hover_rpm']:.0f} rpm, {p_['hover_power_total_W']:.0f} W, {p_['g_per_W']} g/W). T/W {p_['TW_full']:.2f} at full throttle" + (f", {p_['TW_at_50A']:.2f} with each ESC held to {p_['esc_rating_A']} A (motor PWM capped at {pwm_cap} µs = {p_['u_at_50A']:.2f} throttle)." if tw_cap else '.')],
   ['ok' if ae['max_airspeed_ms'] >= RQ['wind_ms'] else 'warn', f"<b>Wind:</b> holds position up to about {ae['max_airspeed_ms']:.0f} m/s ({ae['max_airspeed_ms']*3.6:.0f} km/h) with 35 deg max tilt and 20 % thrust kept for control. Best cruise ≈ {ae['rule']}."],
   ['ok' if fos_of('Skid', 'LC5') >= 1.5 else 'warn', f"<b>Structure:</b> arm FoS {fos_of('Arm','LC2'):.0f}, release pin {fos_of('Release','LC8'):.1f}; skids {fos_of('Skid','LC4'):.1f} at 0.7 m/s and <b>{fos_of('Skid','LC5'):.2f}</b> at 1.5 m/s landings ({GE['skid_tube'][0]*1000:.0f}/{GE['skid_tube'][1]*1000:.0f} mm tube)."],
   ['warn' if any(vb['rotor_1P_range_Hz'][0] <= f <= vb['rotor_1P_range_Hz'][1] or vb['blade_pass_range_Hz'][0] <= f <= vb['blade_pass_range_Hz'][1] for f in [vb['arm_torsion_Hz'], vb['arm_bending_Hz'][0]]) else 'ok',
@@ -625,16 +626,16 @@ OUT['summary'] = dict(
   ['ok', f"<b>Gusts:</b> 8 m/s trade wind + 6 m/s gust moves the hovering drone {dy['gust_max_dev_m']} m; a 100 m leg at 14 m/s tracks within {dy['step_track_err_m']} m (max tilt {dy['step_max_tilt']} deg)."],
   ['ok' if cm['configs']['D']['h']['5']['touchdown_disk_seen'] >= 90 else 'warn', f"<b>Cameras (nose + 2 on the gear legs):</b> the two down cameras see {cm['configs']['D']['h']['5']['touchdown_disk_seen']} % of the touchdown circle from 5 m ({cm['configs']['D']['h']['5']['touchdown_disk_stereo']} % with both, for depth); the nose camera alone sees 0 %."],
  ] + [['info', n] for n in CFG.get('notes', [])],
- actions=CFG.get('actions', []) + [f"Set <code>MPC_THR_MAX</code> = {p_['u_at_50A']:.2f} so no ESC goes above {p_['esc_rating_A']} A." if tw_cap else "No throttle cap needed for the ESCs.",
+ actions=CFG.get('actions', []) + [f"Set <code>PWM_MAIN_MAX1</code>–<code>4</code> = {pwm_cap} µs ({p_['u_at_50A']:.2f} of the ESC's {pw0}–{pw1} µs range) so no ESC goes above {p_['esc_rating_A']} A. Calibrate the ESCs at {pw1} µs first, then set the cap. Not <code>MPC_THR_MAX</code>: it limits only the collective (one motor can still hit full throttle in a correction) and with <code>THR_MDL_FAC</code> 0.5 it is thrust, not throttle. Bench test: full-throttle current ≤ {p_['esc_rating_A']} A per ESC; if the real figure is lower (maker test {p_['test_max_current_A']} A), raise the cap." if tw_cap else "No throttle cap needed for the ESCs.",
   "First hover: PX4 autotune, then check vibration (Flight Review); enable the FFT notch.", "Cruise at the best-range airspeed for the wind (table in Aerodynamics).", "Weigh every part on arrival and rerun the engine with the real masses."],
  params=[
   ['MC_ROLLRATE_P / MC_PITCHRATE_P', '0.15', str(ct['roll_suggested']['P']), 'heavier, slower airframe needs more gain'],
   ['MC_ROLLRATE_I / MC_PITCHRATE_I', '0.2', str(ct['roll_suggested']['I']), 'keep I ~ P'],
   ['MC_ROLLRATE_D / MC_PITCHRATE_D', '0.003', str(ct['roll_suggested']['D']), 'phase lead against motor lag'],
-  ['MPC_THR_MAX', '1.0', f"{p_['u_at_50A']:.2f}", f"keeps each ESC at or below {p_['esc_rating_A']} A"],
-  ['MPC_THR_HOVER', '0.5', f"{p_['throttle_hover']:.2f}", 'hover throttle from the model'],
+  ['PWM_MAIN_MAX1-4', f"{pw1}", f"{pwm_cap}", f"keeps each ESC at or below {p_['esc_rating_A']} A"],
+  ['MPC_THR_HOVER', '0.5', f"{(lambda x: .5 * x + .5 * x * x)(min(p_['throttle_hover'] / (p_['u_at_50A'] if tw_cap else 1), 1)):.2f}", 'hover from the model, in PX4 thrust units (THR_MDL_FAC 0.5' + (', PWM cap' if tw_cap else '') + '); PX4 learns the real value'],
   ['MPC_TILTMAX_AIR', '45', '35', 'protects the thrust reserve for control'],
-  ['MPC_LAND_SPEED', '0.7', '0.5', f"skid FoS at 0.7 m/s is {fos_of('Skid','LC4'):.1f}"],
+  ['MPC_LAND_SPEED', '0.7', '0.6', f"PX4's lowest allowed value; skid FoS {fos_of('Skid','LC4') * .7 / .6:.1f} at 0.6 m/s ({fos_of('Skid','LC4'):.1f} at 0.7)"],
   ['MC_YAWRATE_MAX', '200', '60', 'yaw authority is small with big props'],
   ['IMU_GYRO_FFT_EN', '0', '1', 'dynamic notch for arm/prop vibration'],
   ['IMU_GYRO_CUTOFF', '40', '30', 'big props: lower noise band'],
