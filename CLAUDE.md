@@ -11,6 +11,5 @@ Engine result: €2,478 landed (€22 under the €2,500 cap), 26.4 min and 6.1 
   the engineering page (`src/garage/uno/build.py`) defaults to N3c and goes to Orbit (`cwalle123/orbit`, branch `data`, `pages/drone-engineering.html`).
 - Design research (`design/index.html`): the full build needs files outside this repo, so changes to `src/r2/site_r2.json` and `src/site_template.html`
   are also patched into the built page in place (replace the embedded JSON / text), then `python3 -I scripts/stamp.py "<what>"`.
-- Still on the 20″ geometry: the dock animation `src/garage/pocdock.js` (copy of the Site Planner's, rev A model) and the dock CAD rev E
-  (cascabel-drone-site-planner `source/dock_cad_revD/`). Dock work is done from the Site Planner repo first, then copied here.
+- Garage dock = dock CAD rev E for N3c (17 Dec): `src/garage/pocdock.js` + generated `pocdock_mesh.js` (from cascabel-drone-site-planner `source/dock_cad_revD/export_garage.py`), 4 bottom casters, cones/cups, box-first drone (box hangs 365 mm under the plate; `boxFirst` in scene.js). The Site Planner's `sim/pocdock.js` is still the old rev A model: copy this pair there when it is updated.
 - The digital twin (`cwalle123/cascabel_digital_twin`) is not updated to N3c yet (CJ's call, 17 Dec).

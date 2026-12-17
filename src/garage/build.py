@@ -16,7 +16,7 @@ def frame(k, short, sub, cap, lead, asm, included):
                 geometry=g, included=included)
 
 frames = {
-  'P1': frame('P1', 'Santanero Uno', 'POC · quad 22″', 2500, 5, 7, {'camera': 'cam_nose_legs', 'props': 'props_mf2211', 'payload': 'payload_diy_mg996r'}),
+  'P1': frame('P1', 'Santanero Uno', 'POC · quad 22″', 2500, 5, 7, {'camera': 'cam_nose_legs', 'props': 'props_mf2211', 'payload': 'payload_diy_mg996r', 'battery_swap': 'swap_bottom_cassette'}),
   'P2': frame('P2', 'P2', 'POC · quad 18″', 2500, 5, 7, {'battery': 'pack_2x12'}),
   'H1': frame('H1', 'H1', 'Mid · hexa 17″', 3500, 6, 8, {'fc': 'fc_pixhawk_6c'}),
   'V1-1': frame('V1-1', 'V1', 'Production · hexa 16″', 5000, 7, 10,
@@ -108,7 +108,7 @@ looks = json.load(open(D / 'looks.json'))
 notes = json.load(open(D / 'slot_notes.json')) if (D / 'slot_notes.json').exists() else {}
 site_model = json.load(open(D / 'pharmacy.json'))
 data = dict(site=site_model, notes=notes, looks=looks, frames=frames, slots=slots, options=opts, risks=risks, riskMap=RM, presets=presets)
-code = (H / 'pocdock.js').read_text() + '\n' + (H / 'scene.js').read_text().replace('export function', 'function') + '\n' + (H / 'ui.js').read_text()
+code = (H / 'pocdock_mesh.js').read_text() + '\n' + (H / 'pocdock.js').read_text() + '\n' + (H / 'scene.js').read_text().replace('export function', 'function') + '\n' + (H / 'ui.js').read_text()
 VER = json.load(open(ROOT / 'version.json', encoding='utf-8'))
 BUILD = {'version': VER['version'], 'built': VER['built']}
 upjs = (H / 'update.js').read_text().replace('__HOME_JSON__', json.dumps(HOME))

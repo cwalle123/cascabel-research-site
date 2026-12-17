@@ -268,7 +268,8 @@ export function buildDrone(frame, sel, opt, LK = {}) {
   const S = {}; const slotG = (s) => S[s] || (S[s] = grp(D, s));
   const hexa = g.body_shape === 'hexagon';
   const bottomCass = vizOf('battery_swap') === 'bottom_cassette';
-  let gearH = (g.landing_gear_height_mm || 345) / 1000 + (vizOf('gear') === 'tall_skid' ? .12 : 0) + (bottomCass ? .1 : 0);
+  const boxFirst = /^box-first/.test(g.box_position || '');   // dock rev E: short legs, box hangs lowest (latched 365 mm under the bottom plate)
+  let gearH = (g.landing_gear_height_mm || 345) / 1000 + (vizOf('gear') === 'tall_skid' ? .12 : 0) + (bottomCass && !boxFirst ? .1 : 0);
   const plateY = gearH, topY = gearH + .045, armY = gearH + .024;
   const coat = vizOf('protection') === 'coating';
   const carbon = coat ? M.carbon.clone() : M.carbon; if (coat) { carbon.clearcoat = 1; carbon.clearcoatRoughness = .05; carbon.roughness = .2; }
@@ -340,7 +341,7 @@ export function buildDrone(frame, sel, opt, LK = {}) {
   /* payload */
   const PL = slotG('payload'); const pv = vizOf('payload') || 'servo_pin';
   const bx = g.box_mm || [400, 300, 250]; const bw = bx[1] / 1000, bl = bx[0] / 1000, bh = bx[2] / 1000;
-  const boxBottom = Math.max(.065, plateY - bh - .03);
+  const boxBottom = boxFirst ? plateY - .365 : Math.max(.065, plateY - bh - .03);
   const cardboard = () => {
     const b = box(bw, bh, bl, M.cardboard, [0, boxBottom + bh / 2, 0], PL);
     for (const z of [-bl * .25, bl * .25]) box(bw + .004, bh + .004, .012, M.pp, [0, boxBottom + bh / 2, z], PL);
@@ -554,7 +555,7 @@ export function buildDrone(frame, sel, opt, LK = {}) {
   D.userData.motors.forEach(m => m.y += lift); D.userData.propLift = lift;
   // shadow/visibility tidy
   D.traverse(o => { if (o.isMesh) { o.castShadow = true; } });
-  D.userData.slots = S; D.userData.gearH = gearH; D.userData.topY = topY;
+  D.userData.slots = S; D.userData.gearH = gearH; D.userData.topY = topY; D.userData.boxDrop = boxFirst ? Math.max(0, -boxBottom) : 0;
   D.userData.span = Math.max(...motors.map(p => Math.hypot(p.x, p.z))) + propR;
   return D;
 }
@@ -878,7 +879,7 @@ function buildGround(frame, sel, opt, LK = {}, drone = null) {
     const r = mesh(new THREE.TorusGeometry(1.25 + i * .07, .006, 6, 96, Math.PI * (1.2 + i * .15)), new THREE.MeshBasicMaterial({ color: lc, transparent: true, opacity: .75 }), [0, .2 + i * .22, 0], [Math.PI / 2, 0, i], AU);
     r.castShadow = false; rings.push(r);
   }
-  G.userData = { dockH: h, rings, lvl, lc, dockAnim: DK.userData.anim || null };
+  G.userData = { dockH: h, rings, lvl, lc, dockAnim: DK.userData.anim || null, boxHole: dv === 'poc_cabinet' };
   return G;
 }
 
@@ -1043,7 +1044,7 @@ export function createGarage(canvas, opts = {}) {
   let baseY = .37, lastBig = false; let drone = null, ground = null, risk = null, spin = false, pop = [], hover = 0, hoverT = 0, auto = true, riskViz = null;
   const clock = new THREE.Clock();
   // where the drone is in a risk story: 'air' (flying, no dock under it), 'drop' (on the ground at the customer, no dock), 'base' (home base: its dock if it has one), 'indoor'
-  const dH = () => ground && ground.visible ? ground.userData.dockH : 0;
+  const dH = () => (ground && ground.visible ? ground.userData.dockH : 0) + (drone && drone.userData.boxDrop && !(ground && ground.visible && ground.userData.boxHole) ? drone.userData.boxDrop : 0);   // box-first drone stands on its box unless the dock has a box hole
   function applyLoc() {
     if (!ground) return; loc = RA ? (RA.loc || (env === 'outdoor_flight' ? 'air' : env === 'outdoor_dock' ? 'base' : 'indoor')) : 'indoor';
     ground.visible = loc !== 'air' && loc !== 'drop';
@@ -1057,7 +1058,7 @@ export function createGarage(canvas, opts = {}) {
   function setBuild(frame, sel, opt, changedSlot, LK) {
     if (drone) stage.remove(drone); if (ground) stage.remove(ground);
     drone = buildDrone(frame, sel, opt, LK); ground = buildGround(frame, sel, opt, LK, drone);
-    drone.position.y = .085 + ground.userData.dockH; stage.add(ground); stage.add(drone);
+    drone.position.y = .085 + dH(); stage.add(ground); stage.add(drone);
     pop = [];
     const target = changedSlot && (drone.userData.slots[changedSlot] || ground.getObjectByName(changedSlot));
     if (target) { target.scale.setScalar(.01); pop.push({ o: target, t: 0 }); }
