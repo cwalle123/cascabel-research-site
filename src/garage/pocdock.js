@@ -3,7 +3,7 @@
    buildDrone(T) = N3c rev E drone in the dock frame for the Site Planner mission; the garage draws its own drone. Plain script, global THREE-like T. Metres, Y up. Dock local origin: ground centre of the cabinet.
    +x = battery bay / door side (CAD +Y), +z = CAD +X. Cabinet 492 x 848 mm on 4 bottom casters, deck ears 568 mm, deck 620 mm, head 800 mm.
    Landing: 4 aluminium cones on the deck, printed cups on the drone's skids (shown here, seated). Box-first drone: the box hangs in the deck hole.
-   Cycle (set(phase, p)): idle -> lock (seated) -> swap (dog pulls the pack, tray shifts, full pack pushed in) -> restock (courier: sled out, door,
+   Cycle (set(phase, p)): idle -> lock (seated) -> swap (MANUAL since 18 Dec: push-pull T-handle + trigger, see S()) -> restock (courier: sled out, door,
    box on the plate, sled in) -> load (lever: scissor lifts the box onto the latch posts) -> unlock (plate drops away, ready for take-off). */
 (function () {
   var DIMS = { L: 0.848, W: 0.492, Wears: 0.568, H: 0.8, deckY: 0.62 };
@@ -28,20 +28,45 @@
     ['cabinet', 'deck', 'lrails', 'casters', 'sled', 'plate', 'platform', 'lever', 'box', 'tray', 'guides', 'head', 'car', 'fin', 'cones', 'cups', 'sw'].forEach(function (n) { P[n] = mk(n); root.add(P[n]); });
     P.cA = mk('cass'); root.add(P.cA); P.cB = mk('cass', 0x2f7d32); root.add(P.cB);
     var dp = new T.Group(), dm = mk('door'); dm.position.set(0, -K.HY, -K.HZ); dp.add(dm); dp.position.set(0, K.HY, K.HZ); root.add(dp);
+    function cyl(r, h, col, x, y, z, ax, par) { var o = new T.Mesh(new T.CylinderGeometry(r, r, h, 16), new T.MeshStandardMaterial({ color: col, metalness: 0.4, roughness: 0.45 }));
+      if (ax === 'x') o.rotation.z = Math.PI / 2; if (ax === 'y') o.rotation.x = 0; if (ax === 'z') o.rotation.x = Math.PI / 2; o.position.set(x, y, z); o.castShadow = true; (par || root).add(o); return o; }
+    function box(w, d, h, col, x, y, z, par) { var o = new T.Mesh(new T.BoxGeometry(w, d, h), new T.MeshStandardMaterial({ color: col, roughness: 0.6 })); o.position.set(x, y, z); o.castShadow = true; (par || root).add(o); return o; }
+    // push-pull rod (16 mm alu tube) from the carriage out of the head beam, yellow T-handle 460 mm from the hook, red trigger under the grip, Bowden cable to the pawl
+    var hdl = new T.Group(); root.add(hdl);
+    cyl(8, 446, 0xb9c0c8, 0, 16 + 223, 687, 'y', hdl); cyl(14, 130, 0xf2b705, 0, 470, 687, 'x', hdl); box(24, 30, 20, 0xf2b705, 0, 455, 687, hdl);
+    var trig = new T.Group(); trig.position.set(0, 462, 676); hdl.add(trig); box(10, 8, 26, 0xc1121f, 0, 0, -13, trig);
+    cyl(1.6, 440, 0x15161a, 6, 16 + 230, 697, 'y', hdl);
+    // catch pin on each cassette's end cap (the hook drops behind it): steel, 6 mm, across the cassette top
+    P.cA.add(cyl(3, 34, 0xd9dde2, 0, 88, 671, 'x', P.cA)); P.cB.add(cyl(3, 34, 0xd9dde2, 0, 88, 671, 'x', P.cB));
+    // tray knob: rod through a slot in the cabinet side wall, slid by hand to bring the fresh cassette in line
+    var knob = new T.Group(); root.add(knob); cyl(6, 180, 0xb9c0c8, -168, 358, 600, 'x', knob); cyl(16, 30, 0xf2b705, -264, 358, 600, 'x', knob);
     var arms = [];
     K.ARMS.forEach(function (a) { [1, -1].forEach(function (k) { var o = mk('sarm'); root.add(o); arms.push({ g: o, x: K.PADX + k * a[1], kind: a[2], st: a[3] }); }); });
     var state = { hideDroneBatteries: false, hideDroneBox: false, latch: 1, pull: 0 };
     // viewer timeline (Dock rev E page): 4-15 s swap, 15-22.5 courier restock, 22.5-27.5 lift + latch, 27.5 plate away
+    /* 18 Dec: MANUAL swap (POC, no motors). The red carriage + hook ('car'/'fin') is pushed and pulled by hand with a rod and a yellow T-handle that sticks out of
+       the head beam at the door side. The hook is a spring pawl: its bevel rides over the cassette's end-cap catch pin and snaps down behind it (click). A red trigger
+       on the handle lifts the pawl through a Bowden cable (click off). Steps (s): 4-5 push in a bit -> click on | 5.4-8.4 pull all the way: old cassette onto the tray |
+       8.4-8.8 trigger: click off | 8.8-10 slide the 2-lane tray by its knob: fresh cassette in line | 10-10.4 release trigger: click on | 10.4-13.2 push all the way in:
+       cassette latches in the drone rails, XT90-S mates | 13.2-13.6 trigger: click off | 13.6-14.4 pull back a bit to rest, release trigger. */
+    var REST = K.REACH + 40;
     function S(t) {
-      var s = {}, tr = K.SLOT - K.CY, c = K.PARK, fz = 1, sh = 0;
-      if (t < 4) c = K.PARK; else if (t < 6) c = K.PARK + (K.REACH - K.PARK) * seg(t, 4, 6); else if (t < 6.4) { c = K.REACH; fz = 1 - seg(t, 6, 6.4); }
-      else if (t < 8.8) { c = K.REACH + tr * seg(t, 6.4, 8.8); fz = 0; } else if (t < 9.2) { c = K.REACH + tr; fz = seg(t, 8.8, 9.2); }
-      else if (t < 10.4) { c = K.REACH + tr; sh = seg(t, 9.2, 10.4); } else if (t < 10.8) { c = K.REACH + tr; sh = 1; fz = 1 - seg(t, 10.4, 10.8); }
-      else if (t < 13.2) { c = K.REACH + tr - tr * seg(t, 10.8, 13.2); sh = 1; fz = 0; } else if (t < 13.6) { c = K.REACH; sh = 1; fz = seg(t, 13.2, 13.6); }
-      else if (t < 15) { c = K.REACH + (K.PARK - K.REACH) * seg(t, 13.6, 15); sh = 1; } else { c = K.PARK; sh = 1; }
-      s.c = c; s.fz = fz; s.sh = sh;
-      s.eY = t < 6.4 ? K.CY : t < 8.8 ? K.CY + tr * seg(t, 6.4, 8.8) : K.SLOT; s.eX = t < 9.2 ? 0 : -K.LANE * sh; s.eIn = t < 6.4;
-      s.fY = t < 10.8 ? K.SLOT : t < 13.2 ? K.SLOT - tr * seg(t, 10.8, 13.2) : K.CY; s.fX = t < 10.8 ? K.LANE - K.LANE * sh : 0; s.fIn = t >= 13.2;
+      var s = {}, tr = K.SLOT - K.CY, c = REST, fz = 0, sh = 0, tg = 0;
+      if (t < 4) c = REST;
+      else if (t < 5) { c = REST - 40 * seg(t, 4, 5); fz = t > 4.45 && t < 4.95 ? Math.sin(Math.PI * (t - 4.45) / 0.5) : 0; }   // bevel rides over the pin, snaps down
+      else if (t < 5.4) c = K.REACH;
+      else if (t < 8.4) c = K.REACH + tr * seg(t, 5.4, 8.4);
+      else if (t < 8.8) { c = K.REACH + tr; fz = tg = seg(t, 8.4, 8.6); }
+      else if (t < 10) { c = K.REACH + tr; fz = tg = 1; sh = seg(t, 8.8, 10); }
+      else if (t < 10.4) { c = K.REACH + tr; sh = 1; fz = tg = 1 - seg(t, 10, 10.4); }
+      else if (t < 13.2) { c = K.REACH + tr - tr * seg(t, 10.4, 13.2); sh = 1; }
+      else if (t < 13.6) { c = K.REACH; sh = 1; fz = tg = seg(t, 13.2, 13.4); }
+      else if (t < 14.4) { c = K.REACH + 40 * seg(t, 13.6, 14.4); sh = 1; fz = tg = 1; }
+      else if (t < 15) { c = REST; sh = 1; fz = tg = 1 - seg(t, 14.4, 14.8); }
+      else { c = REST; sh = 1; }
+      s.c = c; s.fz = fz; s.sh = sh; s.tg = tg;
+      s.eY = t < 5.4 ? K.CY : t < 8.4 ? K.CY + tr * seg(t, 5.4, 8.4) : K.SLOT; s.eX = t < 8.8 ? 0 : -K.LANE * sh; s.eIn = t < 5.4;
+      s.fY = t < 10.4 ? K.SLOT : t < 13.2 ? K.SLOT - tr * seg(t, 10.4, 13.2) : K.CY; s.fX = t < 10 ? K.LANE - K.LANE * sh : 0; s.fIn = t >= 13.2;
       s.a = t < 15 ? 1 : t < 16.5 ? 1 - seg(t, 15, 16.5) : t < 20.5 ? 0 : t < 22.5 ? seg(t, 20.5, 22.5) : 1;
       s.d = t < 16.5 ? 0 : t < 17.5 ? seg(t, 16.5, 17.5) : t < 19.5 ? 1 : t < 20.5 ? 1 - seg(t, 19.5, 20.5) : 0;
       s.boxOff = t < 18 ? 1 : t < 19.5 ? 1 - seg(t, 18, 19.5) : 0;
@@ -51,7 +76,7 @@
     }
     function apply(t) {
       var s = S(t);
-      P.car.position.y = s.c; P.fin.position.set(0, s.c, 8 * s.fz); P.tray.position.x = -K.LANE * s.sh;
+      P.car.position.y = s.c; P.fin.position.set(0, s.c, 8 * s.fz); hdl.position.y = s.c; trig.rotation.x = -0.5 * s.tg; knob.position.x = -K.LANE * s.sh; P.tray.position.x = -K.LANE * s.sh;
       P.cA.visible = !s.eIn && t < 30; P.cA.position.set(s.eX, s.eY, 0);
       P.cB.visible = !s.fIn; P.cB.position.set(s.fX, s.fY, 0);
       var th = K.TH0 + (K.TH1 - K.TH0) * s.b, c = K.L * Math.cos(th), sn = K.L * Math.sin(th);
@@ -59,7 +84,7 @@
       var ztop = K.ZB + 2 * sn; P.platform.position.z = ztop; var pt = ztop + K.PLAT_OFF, sy = K.SLED_LOAD * (1 - s.a), pz = s.a > 0.995 ? Math.max(K.PLATE_Z0, pt) : K.PLATE_Z0;
       P.sled.position.y = sy; P.plate.position.set(0, sy, pz); P.lever.position.set(0, K.YF, K.ZB); P.lever.rotation.x = K.ALPHA0 - (th - K.TH0); dp.rotation.x = -Math.PI / 2 * s.d;
       P.box.visible = s.boxVis; P.box.position.set(0, sy + s.boxOff * 420, pz + K.PLATE_T);
-      state.hideDroneBatteries = t >= 6.4 && t < 13.2; state.hideDroneBox = t < 25.2;
+      state.hideDroneBatteries = t >= 5.4 && t < 13.2; state.hideDroneBox = t < 25.2;
       // self-latching: box bottom h (CAD mm). Eye top meets the bolt ramp at h 300, eye pushes both spring bolts back, eye hole lines up at h 315 -> bolts snap through
       var h = pz + K.PLATE_T; state.latch = t >= 25.2 ? 1 : h < 300 ? 1 : h < 309 ? 1 - (h - 300) / 9 : h < 314.5 ? 0 : 1; state.pull = 0;
     }
@@ -110,7 +135,7 @@
     });
     var bat = [];   // cassette under the bottom plate: x -0.0405..0.1725 (CAD Y), z +-0.061, CAD Z 587..676
     [-1, 1].forEach(function (k) { bat.push(bx(0.19, 0.077, 0.059, M.pack, 0.056, (587 - S) / 1000 + 0.0425, k * 0.0305)); });
-    bat.push(bx(0.193, 0.004, 0.132, M.tray, 0.056, (K.PB - 6 - S) / 1000, 0)); bat.push(bx(0.02, 0.089, 0.122, M.tray, 0.1625, (587 - S) / 1000 + 0.0445, 0));
+    bat.push(bx(0.193, 0.004, 0.132, M.tray, 0.056, (K.PB - 6 - S) / 1000, 0)); bat.push(cy(0.003, 0.003, 0.034, M.alu, 0.154, (671 - S) / 1000, 0, null, 'z'));   // end-cap catch pin: the dock's hand-pushed hook clicks behind it bat.push(bx(0.02, 0.089, 0.122, M.tray, 0.1625, (587 - S) / 1000 + 0.0445, 0));
     [-1, 1].forEach(function (k) { bx(0.24, 0.014, 0.003, M.alu, 0.058, PB - 0.007, k * 0.0685); });   // C-rails
     bx(0.0155, 0.042, 0.048, M.cup, -0.0543, PB - 0.049, 0); [-1, 1].forEach(function (k) { bx(0.006, 0.028, 0.006, M.alu, -0.0543, PB - 0.016, k * 0.02); });   // floating XT90-S socket plate on 2 standoffs from the bottom plate
     bx(0.054, 0.01, 0.013, M.pack, -0.05, TOP + 0.009, 0.06);                                        // 2S backup pack

@@ -465,6 +465,7 @@ export function buildDrone(frame, sel, opt, LK = {}) {
     box(.02, .089, .122, cm, [.1625, plateY - .0485, 0], SW);                                  // front end cap, 22 mm past the plate edge, V-notch for the dog
     for (const s of [-1, 1]) { box(.24, .014, .003, M.alu, [.058, plateY - .007, s * .0685], SW); box(.24, .003, .0085, M.alu, [.058, plateY - .0125, s * .066], SW); }   // C-rails
     for (const s of [-1, 1]) box(.006, .005, .008, M.accent, [.175, plateY - .0085, s * .066], SW);   // spring latch (dock key)
+    cyl(.003, .003, .034, M.alu, [.154, plateY - .009, 0], SW, [Math.PI / 2, 0, 0]);   // end-cap catch pin: the dock's hand-pushed hook clicks behind it (manual swap, 18 Dec)
     box(.0155, .042, .048, M.petg, [-.0543, plateY - .049, 0], SW); box(.006, .012, .02, M.gold, [-.046, plateY - .045, 0], SW);   // floating socket plate + XT90-S
     box(.054, .01, .013, M.blue, [-.05, topY + .009, .06], SW);                                  // 2S 300 mAh backup pack + ideal diode
   } else if (sv === 'bottom_cassette') {
