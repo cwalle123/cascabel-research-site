@@ -2,7 +2,7 @@
 """Design catalogue -> designs/<id>.json for engine.py.
 Existing concepts (from the Design research page) + new configurations. Prices: EU shops incl. VAT, UK/US/CN ex VAT.
 Every new design gets the chosen camera layout: nose + 2 wide-angle down cameras on the outer side of the gear legs."""
-import json, copy, pathlib
+import json, copy, pathlib, math
 H = pathlib.Path(__file__).resolve().parent
 SITE = json.load(open(H.parent / 'data/site_extract.json'))
 SITE['P1'] = json.load(open(H / 'base_P1_v0.json'))   # frozen Santanero Uno v0 (8 Dec); the garage's P1 is now the promoted design (promote.py)
@@ -94,6 +94,33 @@ G22 = dict(motor_r=.425, skid_tube=[.016, .012])   # 22" props; thicker-wall ski
 ESC40 = dict(name='Hobbywing XRotor 40A OPTO', A=40, g=26, price4=4 * 21.5, shop='www.flyingtech.co.uk', url='https://www.flyingtech.co.uk/product/hobbywing-xrotor-40a-2-6s-opto-multirotor-esc', src='flyingtech.co.uk £17.99 incl. VAT, 26 g, 40 A cont / 60 A 10 s')
 CD = dict(esc=ESC40, cheap_release=True)
 CDN = ['Cost-down: Hobbywing XRotor 40A ESCs (€86 for 4, 26 g each; max motor current here is ~38 A) and a DIY MG996R servo + printed pin release (€14 instead of €46).']
+# rev E drone-side extras (17 Dec, site planner source/dock_cad_revD, dock_reve.py): were missing from N3c's BOM until 17 Dec
+REVE_LINES = [
+ dict(part='Landing cups (rev E)', name='4x FDM ASA landing cups for the dock cones (19.8 g each, printed in-house, incl. spares); estimate', qty=4, total_eu=4.0, shop='123-3D.nl', region='EU', leg='drone', vat=True),
+ dict(part='Backup pack for the battery swap (rev E)', name='GNB 300 mAh 2S 60C HV LiPo, on the top plate: keeps the FC/Pi alive during the cassette swap', qty=1, total_eu=7.59, shop='rotorama.com', url='https://www.rotorama.com/baterie/2s', region='EU', leg='drone', vat=True),
+ dict(part='Ideal diode (backup OR-ing, rev E)', name='Pololu Power ORing ideal diode pair 4-60 V 6 A (#5398) or equivalent; US list $7.95, EU price estimated', qty=1, total_eu=9.0, shop='www.conrad.nl', url='https://www.pololu.com/product/5398', region='EU', leg='drone', vat=True),
+ dict(part='Cassette connector (rev E)', name='Amass XT90-S anti-spark pair (drone socket + cassette plug)', qty=1, total_eu=3.69, shop='rotorama.com', url='https://www.rotorama.com/prislusenstvi/xt90s-antispark-konektor-par', region='EU', leg='drone', vat=True),
+ dict(part='Floating socket plate (rev E)', name='Printed floating XT90 socket plate + 2 x 4 mm steel guide pins + springs; estimate', qty=1, total_eu=3.0, shop='123-3D.nl', region='EU', leg='drone', vat=True),
+]
+REVE_PARTS = [dict(id='backup2s', name='2S 300 mAh backup pack + ideal diode (top plate)', bom='Backup pack for the battery swap (rev E)', mat='lipo', g=19, pos=(-.05, 0, .055), size=(.054, .013, .01)),
+              dict(id='xt90plate', name='XT90-S socket + floating plate + guide pins (rear of the bay)', bom='Floating socket plate (rev E)', mat='petg', g=23, pos=(-.12, 0, -.03), size=(.06, .04, .03))]
+
+# ---------------------------------------------------------------- prop guard variants of N3c (17 Dec, not promoted)
+# Geometry: 4 full rings centred on the motors (x/y 300.5 mm), ring centreline r 300.5 mm, so neighbouring rings touch at 4 points
+# (motors 601 mm apart) and are tied there; ring hangs 15 mm under the prop plane (PROP_Z = bottom plate + 114 mm).
+# Each ring sits on 3 struts from a hub clamp on the 25 mm arm just inboard of the motor mount. No ready-made 22" guard or duct was found.
+GR = .3005; GZ = .114 - .015
+def guard_variant(base, gid, name, per_g, lines, drag, pf, tf, notes, zr=(-.02, .0)):
+    d = copy.deepcopy(base); d.update(id=gid, name=name, label=name, status='new')
+    d['cost']['bom'] += lines
+    d['extra_parts'] = d.get('extra_parts', []) + [dict(id=f'guard{i}', name=f'Prop guard {i+1}', bom=lines[0]['part'], mat='al6061', g=per_g,
+                       pos=(GR * sx, GR * sy, GZ), size=(.62, .62, .03), note='ring + 3 struts + hub clamp') for i, (sx, sy) in enumerate(((1, 1), (-1, 1), (-1, -1), (1, -1)))]
+    d['extra_drag'] = drag; d['guard'] = dict(g=per_g, r=GR)
+    d['prop']['power_test'] = [[t, round(w * pf, 1)] for t, w in d['prop']['power_test']]; d['prop']['max_test'] = [round(d['prop']['max_test'][0] * tf), d['prop']['max_test'][1]]
+    d['prop']['power_src'] += f'; x{pf} power for the guard (estimate)'
+    d['notes'] = d['notes'] + notes; return d
+CLAMPS = dict(part='Prop guard hub clamps', name='4x Tarot 25 mm metal tube clamp (strut hub on each arm)', qty=4, total_eu=26.0, shop='www.flyingtech.co.uk', url='https://www.flyingtech.co.uk/product/tarot-multirotor-16-22-25mm-metal-tube-clamp-1pcs', region='UK', leg='drone', vat=False)
+STRUT_A = 4 * 3 * .31 * .008 * .5          # 12 struts 8 mm, crossflow average over heading (sin^2 = 0.5)
 OUT = [
  design('P1b', 'P1b: quad 20", X6212S, MF2009, 2x Turnigy 16 Ah, 50 A ESCs (Uno plan of 14-16 Dec; superseded 17 Dec by N3c, nothing was ordered)', 'P1', 'X6212S', 'MF2009/20x6.5', 'turnigy16', 2, geom=dict(battery_raise=.15), own_cfd=True, status='concept',
         extra_lines=[dict(part='Manual quick-release battery tray riser', name='4x M4 aluminium standoffs 150 mm (7 mm hex; M3 too weak sideways at this height) + carbon offcut tray (dock swap clears the prop blade band by ≥ 50 mm, dock CAD rev A)', qty=1, total_eu=10.0, shop='rotorama.com', region='EU', leg='drone', vat=True)], notes=['Santanero Uno as ordered on 14 Dec (motors, props, ESCs, release, batteries, tubes), plus the two leg down cameras (€22) and the 80 mm battery riser for the dock (€10).']),
@@ -119,7 +146,7 @@ OUT = [
  design('N2c', 'N2c: quad 22", MN6007 II, 2x Turnigy 16 Ah, 40 A ESCs (+8 min, not chosen: v0 parts already ordered)', 'P1', 'MN6007II', 'MN6007II/22', 'turnigy16', 2, geom=dict(G22, battery_raise=.15), status='new',
         extra_lines=[dict(part='Manual quick-release battery tray riser', name='4x M4 aluminium standoffs 150 mm (7 mm hex; M3 too weak sideways at this height) + carbon offcut tray (dock swap clears the prop blade band by ≥ 50 mm, dock CAD rev A)', qty=1, total_eu=10.0, shop='rotorama.com', region='EU', leg='drone', vat=True)], notes=['Briefly chosen on 16 Dec, then dropped the same day because the v0 parts were already ordered on 14 Dec. Upgrade path for a second unit: +8 min of flight, €30 over the cap.'] + CDN, **CD),
  design('N3c', 'Santanero Uno (POC since 17 Dec): quad 22", T-Motor MN501-S, MF2211, 2x Turnigy 16 Ah, 40 A ESCs, DIY release, dock rev E layout', 'P1', 'MN501S', 'MN501S/22', 'turnigy16', 2, geom=dict(G22, battery_raise=-.127, gear_h=.13, skid_len=.35), status='poc',
-        extra_lines=[dict(part='Battery bay rails (rev E)', name='C-channel rails + spring latch under the bottom plate for the slide-in battery cassette (dock rev D/E one-lane swap); estimate', qty=1, total_eu=10.0, shop='rotorama.com', region='EU', leg='drone', vat=True)],
+        extra_lines=[dict(part='Battery bay rails (rev E)', name='C-channel rails + spring latch under the bottom plate for the slide-in battery cassette (dock rev D/E one-lane swap); estimate', qty=1, total_eu=10.0, shop='rotorama.com', region='EU', leg='drone', vat=True)] + REVE_LINES,
         notes=CDN + ['Chosen as the POC on 17 Dec 2026 (nothing of the 20" plan had been ordered): best design under the €2,500 cap.',
                      'Dock rev E layout (17 Dec): box-first short legs (130 mm), battery cassette under the bottom plate, 4 printed PA12 landing cups as feet (prints 367 g), skids 350 mm (16/12 mm tube).',
                      'Camera layout D: nose camera + 2 down cameras on the outer side of the gear legs.'], **CD),
@@ -128,7 +155,28 @@ OUT = [
  design('N5c', 'Uno-22 MN6007 Li-ion x4 cost-down: N5 + 40 A ESCs + DIY release', 'P1', 'MN6007II', 'MN6007II/22', 'flywoo9', 4, geom=G22, notes=CDN, **CD),
 ]
 for d in OUT:
-    if d['id'] == 'N3c': d['mass_g']['prints'] = 367   # rev E: PA12 landing cups (P1e variant, site planner source/dock_cad_revD)
+    if d['id'] == 'N3c':
+        d['mass_g']['prints'] = 388   # rev E: 4 FDM ASA landing cups, +21 g vs PA12 (N3c_revE_engine_variant, site planner source/dock_cad_revD)
+        d['extra_parts'] = copy.deepcopy(REVE_PARTS)
+        d['notes'].append('Rev E extras in the BOM since 17 Dec: 4 ASA cups, 2S 300 mAh backup pack + ideal diode, XT90-S + floating socket plate (about EUR 27, 42 g; bought from shops already in the BOM).')
+N3C = next(d for d in OUT if d['id'] == 'N3c')
+OUT += [
+ guard_variant(N3C, 'N3cG1', 'N3c + aluminium ring guards: 10x1 mm 6060 tube rings + 8x1 mm struts (DIY)', 229,
+   [dict(part='Prop guards (4 rings, aluminium)', name='12 m round aluminium tube (8 m 10x1 mm rings rolled on a 600 mm plywood former, 4 m 8x1 mm struts), sleeves, rivets, printed strut sockets; DIY', qty=1, total_eu=39.0, shop='hornbach.nl', url='https://www.hornbach.nl/p/kaiserthal-ronde-buis-o-10x1-mm-aluminium-100-cm/8829151/', region='EU', leg='drone', vat=True), dict(CLAMPS)],
+   [('4 guard rings 10 mm tube (crossflow)', 4 * math.pi / 2 * .611 * .010, 1.2), ('12 guard struts 8 mm', STRUT_A, 1.2)], 1.02, .99,
+   ['Prop guard estimate: ring 144 g + struts 55 g + hub 30 g per prop. Tip clearance 11 mm; thin ring, so thrust about -1 % and hover power about +2 % (estimate, no test).',
+    'Torsion mode: each ring adds roll inertia at the arm tip (rings not tied together in the model: conservative).']),
+ guard_variant(N3C, 'N3cG2', 'N3c + carbon strip ring guards: 12x2 mm pultruded strip on edge + 8x1 mm struts (DIY)', 160,
+   [dict(part='Prop guards (4 rings, carbon strip)', name='8 m pultruded carbon strip 12x2 mm, bent on edge to r 300 mm (0.33 % strain), spliced; struts 8x1 mm aluminium tube; printed sockets; DIY', qty=1, total_eu=130.0, shop='easycomposites.eu', url='https://www.easycomposites.co.uk/12mm-x-2mm-carbon-fibre-flat-bar-strip', region='EU', leg='drone', vat=True), dict(CLAMPS)],
+   [('4 guard rings 12x2 strip on edge (crossflow)', 4 * math.pi / 2 * .603 * .012, 1.9), ('12 guard struts 8 mm', STRUT_A, 1.2)], 1.02, .99,
+   ['Prop guard estimate: ring 75 g + struts 55 g + hub 30 g per prop. Strip price from the EasyComposites UK list (GBP 9.20/m ex VAT) as an EU estimate. Tip clearance 15 mm; thrust about -1 %, hover power about +2 % (estimate).',
+    'Torsion mode: each ring adds roll inertia at the arm tip (rings not tied together in the model: conservative).']),
+ guard_variant(N3C, 'N3cG3', 'N3c + short ducts: 60 mm polycarbonate band with an aluminium lip ring (DIY)', 331,
+   [dict(part='Prop guards (4 short ducts)', name='3 sheets 0.75 mm polycarbonate (60 mm bands), 8 m 10x1 mm aluminium lip rings, 4 m 8x1 mm struts, rivets, printed sockets; DIY', qty=1, total_eu=70.0, shop='conrad.nl', region='EU', leg='drone', vat=True), dict(CLAMPS)],
+   [('4 duct bands 66 mm tall (projected D x h)', 4 * .62 * .066, 1.6), ('12 guard struts 8 mm', STRUT_A, 1.2)], .96, 1.03,
+   ['Short duct estimate: band 102 g + lip ring 144 g + struts 55 g + hub 30 g per prop. With 11 mm tip gap (4 % of R) and no shaped inlet, static thrust is estimated +3 % (could be -2 to +8 %); not tested.',
+    'Duct drag uses Cd 1.6 on D x h per duct (front and rear arcs + momentum drag of the turned inflow), times the Uno CFD factor: rough.']),
+]
 (H / 'designs').mkdir(exist_ok=True)
 for d in OUT: json.dump(d, open(H / 'designs' / f"{d['id']}.json", 'w'), indent=1)
 print('wrote', [d['id'] for d in OUT])

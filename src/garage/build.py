@@ -22,6 +22,8 @@ frames = {
   'V1-1': frame('V1-1', 'V1', 'Production · hexa 16″', 5000, 7, 10,
                 {'fc': 'fc_pixhawk_6c', 'battery': 'pack_2x22ss', 'battery_swap': 'swap_side_cassette', 'payload': 'payload_insulated_box'}),
 }
+# parts in use on Santanero Uno (N3c, dock rev E): tiles get a POC tag
+POC_IDS = ['swap_bottom_cassette', 'pack_2x16', 'fc_kakute', 'compute_pi3a', 'cam_nose_legs', 'payload_diy_mg996r', 'dock_poc_cabinet', 'sf_rid_holybro', 'gear_tskid', 'props_mf2211']
 frames['P2']['name'] = 'P2 · Quad 18″'; frames['H1']['name'] = 'H1 · Hexa 17″'; frames['V1-1']['name'] = 'V1 · Hexa 16″'
 
 slots = [
@@ -107,7 +109,8 @@ assert set(RM) <= {r['id'] for r in risks}
 looks = json.load(open(D / 'looks.json'))
 notes = json.load(open(D / 'slot_notes.json')) if (D / 'slot_notes.json').exists() else {}
 site_model = json.load(open(D / 'pharmacy.json'))
-data = dict(site=site_model, notes=notes, looks=looks, frames=frames, slots=slots, options=opts, risks=risks, riskMap=RM, presets=presets)
+for i in POC_IDS: assert i in ids, i
+data = dict(poc=POC_IDS, site=site_model, notes=notes, looks=looks, frames=frames, slots=slots, options=opts, risks=risks, riskMap=RM, presets=presets)
 code = (H / 'pocdock_mesh.js').read_text() + '\n' + (H / 'pocdock.js').read_text() + '\n' + (H / 'scene.js').read_text().replace('export function', 'function') + '\n' + (H / 'ui.js').read_text()
 VER = json.load(open(ROOT / 'version.json', encoding='utf-8'))
 BUILD = {'version': VER['version'], 'built': VER['built']}

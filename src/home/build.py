@@ -39,6 +39,7 @@ chain = [("design", "Island market"), ("design", "Requirements"), ("design", "Co
 chain_html = '<ol class="chain">' + "".join(f'<li class="{s}"><span class="label">{"Design research" if s == "design" else "Build &amp; manufacturing"}</span><b>{h}</b></li>' for s, h in chain) + "</ol>"
 
 WN = [
+    {"d": "17 Dec 2026", "h": "23:55", "s": "Design research", "t": "Rev E parts added: Santanero Uno €9 over the cap", "x": "Landing cups, 2S backup pack + ideal diode, XT90-S + socket plate are now in the N3c parts list: €2,509 landed, 26.2 min, 6.0 km with 2 kg. Assembly guide landing-gear and battery steps follow rev E; the garage shows the rev E box latch, battery cassette and POC tags.", "url": "design/"},
     {"d": "17 Dec 2026", "h": "22:45", "s": "Whole site", "t": "New POC: Santanero Uno is the 22″ N3c", "x": "MN501-S + MF2211, XRotor 40A, DIY release, dock rev E layout: €2,478 landed, 26.4 min, 6.1 km in 8 m/s wind with 2 kg.", "url": "garage/"},
     {"d": "13 Dec 2026", "h": "15:00", "s": "Home", "t": "Home tutorial", "x": "A short 5-step tutorial on Home: the two routes, how they connect, Update.", "url": ""},
     {"d": "13 Dec 2026", "h": "14:55", "s": "Home", "t": "Update button on Home; latest updates folded", "x": "Home has the same Update panel as both sections. Latest updates is a closed fold.", "url": ""},

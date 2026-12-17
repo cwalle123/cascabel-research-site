@@ -18,6 +18,7 @@ const save = () => { try { localStorage.setItem('cascabelGarage1', JSON.stringif
 const undoStack = [];
 const selected = () => SLOTS.flatMap(sl => (sl.multi ? st.sel[sl.id] : [st.sel[sl.id]]).filter(Boolean).map(id => OPT[id]).filter(Boolean));
 const included = (slot) => OPT[(FR[st.frame].included || {})[slot]] || DATA.options.find(o => o.slot === slot && o.default) || { cost_eur: 0, mass_g: 0, dev_weeks: 0, ground_cost_eur: 0 };
+const POC = new Set(DATA.poc || []);
 const isIncluded = o => { const inc = (FR[st.frame].included || {})[o.slot]; return inc ? inc === o.id : !!o.default; };
 const delta = (o, k) => { const sl = SLOTS.find(s => s.id === o.slot); if (sl.multi) return o[k] || 0; return (o[k] || 0) - (included(o.slot)[k] || 0); };
 
@@ -99,7 +100,7 @@ function renderItems() {
   const shown = sortFilter(items, s); renderFilter(items, shown, s);
   $('#items').innerHTML = shown.map(o => {
     const [, , rc] = rarity(o); const on = s.multi ? st.sel[s.id].includes(o.id) : st.sel[s.id] === o.id;
-    return `<button class="tile${on ? ' on' : ''}" data-opt="${o.id}" style="--r:${rc}" title="${esc(o.name)}">${img(o.id)}${on ? `<span class="ck">${ICK}</span>` : ''}${st.sort === 'fit' && fitOf(o) != null ? `<span class="fs" title="Fit for this frame (0-100)">${fitOf(o)}</span>` : ''}<span class="tn">${esc(o.short || o.name)}</span></button>`;
+    return `<button class="tile${on ? ' on' : ''}" data-opt="${o.id}" style="--r:${rc}" title="${esc(o.name)}">${img(o.id)}${on ? `<span class="ck">${ICK}</span>` : ''}${POC.has(o.id) ? '<span class="poc" title="In use on Santanero Uno (POC)">POC</span>' : ''}${st.sort === 'fit' && fitOf(o) != null ? `<span class="fs" title="Fit for this frame (0-100)">${fitOf(o)}</span>` : ''}<span class="tn">${esc(o.short || o.name)}</span></button>`;
   }).join('') || '<p class="mut" style="grid-column:1/-1;padding:10px">Nothing matches these filters.</p>';
   fitNames('#items');
   focus = DATA.options.find(o => o.id === (s.multi ? st.sel[s.id][st.sel[s.id].length - 1] : st.sel[s.id])) || items[0];

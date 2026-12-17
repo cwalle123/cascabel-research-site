@@ -9,7 +9,8 @@
   "Cost-down: Hobbywing XRotor 40A ESCs (\u20ac86 for 4, 26 g each; max motor current here is ~38 A) and a DIY MG996R servo + printed pin release (\u20ac14 instead of \u20ac46).",
   "Chosen as the POC on 17 Dec 2026 (nothing of the 20\" plan had been ordered): best design under the \u20ac2,500 cap.",
   "Dock rev E layout (17 Dec): box-first short legs (130 mm), battery cassette under the bottom plate, 4 printed PA12 landing cups as feet (prints 367 g), skids 350 mm (16/12 mm tube).",
-  "Camera layout D: nose camera + 2 down cameras on the outer side of the gear legs."
+  "Camera layout D: nose camera + 2 down cameras on the outer side of the gear legs.",
+  "Rev E extras in the BOM since 17 Dec: 4 ASA cups, 2S 300 mAh backup pack + ideal diode, XT90-S + floating socket plate (about EUR 27, 42 g; bought from shops already in the BOM)."
  ],
  "actions": [],
  "geom": {
@@ -32,7 +33,7 @@
   "esc_est": false,
   "battery": 1855,
   "battery_est": false,
-  "prints": 367
+  "prints": 388
  },
  "prop": {
   "D": 0.569,
@@ -370,6 +371,59 @@
     "region": "EU",
     "leg": "drone",
     "vat": true
+   },
+   {
+    "part": "Landing cups (rev E)",
+    "name": "4x FDM ASA landing cups for the dock cones (19.8 g each, printed in-house, incl. spares); estimate",
+    "qty": 4,
+    "total_eu": 4.0,
+    "shop": "123-3D.nl",
+    "region": "EU",
+    "leg": "drone",
+    "vat": true
+   },
+   {
+    "part": "Backup pack for the battery swap (rev E)",
+    "name": "GNB 300 mAh 2S 60C HV LiPo, on the top plate: keeps the FC/Pi alive during the cassette swap",
+    "qty": 1,
+    "total_eu": 7.59,
+    "shop": "rotorama.com",
+    "url": "https://www.rotorama.com/baterie/2s",
+    "region": "EU",
+    "leg": "drone",
+    "vat": true
+   },
+   {
+    "part": "Ideal diode (backup OR-ing, rev E)",
+    "name": "Pololu Power ORing ideal diode pair 4-60 V 6 A (#5398) or equivalent; US list $7.95, EU price estimated",
+    "qty": 1,
+    "total_eu": 9.0,
+    "shop": "www.conrad.nl",
+    "url": "https://www.pololu.com/product/5398",
+    "region": "EU",
+    "leg": "drone",
+    "vat": true
+   },
+   {
+    "part": "Cassette connector (rev E)",
+    "name": "Amass XT90-S anti-spark pair (drone socket + cassette plug)",
+    "qty": 1,
+    "total_eu": 3.69,
+    "shop": "rotorama.com",
+    "url": "https://www.rotorama.com/prislusenstvi/xt90s-antispark-konektor-par",
+    "region": "EU",
+    "leg": "drone",
+    "vat": true
+   },
+   {
+    "part": "Floating socket plate (rev E)",
+    "name": "Printed floating XT90 socket plate + 2 x 4 mm steel guide pins + springs; estimate",
+    "qty": 1,
+    "total_eu": 3.0,
+    "shop": "123-3D.nl",
+    "region": "EU",
+    "leg": "drone",
+    "vat": true
    }
   ],
   "battery_route": "US"
@@ -394,5 +448,41 @@
    "Turnigy High Capacity 6S 16000 mAh 20C",
    "HobbyKing: 1855 g, 179x77x65 mm, $147.99"
   ]
+ ],
+ "extra_parts": [
+  {
+   "id": "backup2s",
+   "name": "2S 300 mAh backup pack + ideal diode (top plate)",
+   "bom": "Backup pack for the battery swap (rev E)",
+   "mat": "lipo",
+   "g": 19,
+   "pos": [
+    -0.05,
+    0,
+    0.055
+   ],
+   "size": [
+    0.054,
+    0.013,
+    0.01
+   ]
+  },
+  {
+   "id": "xt90plate",
+   "name": "XT90-S socket + floating plate + guide pins (rear of the bay)",
+   "bom": "Floating socket plate (rev E)",
+   "mat": "petg",
+   "g": 23,
+   "pos": [
+    -0.12,
+    0,
+    -0.03
+   ],
+   "size": [
+    0.06,
+    0.04,
+    0.03
+   ]
+  }
  ]
 }

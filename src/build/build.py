@@ -66,7 +66,7 @@ score_html = f'''<div class="card"><div class="scroll"><table class="score"><the
 
 decide = [
     ("Timing risk", "open", "The Kopterworx carbon plate is the last part: it arrives ~21 Dec {est}, after Clifton leaves ~18 Dec. NL prep needs the plates in hand before then; a cutting shop's lead time is {unsure}."),
-    ("Budget", "open", "Santanero Uno (N3c, 17 Dec) lands at €2,478 against the €2,500 cap: €22 margin. Outsourced plates are est. +€50–250 {est} vs the €94.65 Kopterworx plate cut in-house."),
+    ("Budget", "open", "Santanero Uno (N3c with the rev E parts, 17 Dec) lands at €2,509 against the €2,500 cap: €9 over. Outsourced plates are est. +€50–250 {est} vs the €94.65 Kopterworx plate cut in-house."),
     ("Where the final build happens", "open", "The research site plans build + test in NL; the team board says Derwin builds and flies in Aruba with no NL test flight {conflict}. Decide with Derwin."),
 ]
 decide_html = '<div class="grid3">' + "".join(
@@ -84,7 +84,7 @@ overview = f'''<div class="page" data-page="overview">
       "Santanero Uno (the Cascabel POC, Quad 20\") is most likely built solo in Aruba. This page compares six ways to get from parts to a flying drone — from fully DIY to contract assembly — and lists the workshops, suppliers and tests that make the build reliable. It takes the drone chosen in Design research and works out how to build it.",
       "For the POC, outsource or pre-cut the carbon plates, pre-wire the power and pre-flash PX4 in NL, then ship subassemblies (route 4) {proposed}; for V1 at 5–20 units, outsource frame + harness and keep integration in-house (route 6).")}
 {kpis([("POC route", "Route 4", "outsourced plates + prints, NL prep", True), ("V1 route", "Route 6", "hybrid: plates + harness/PDB", False),
-       ("Landed cost", "€2,478", "€22 under the €2,500 cap (N3c)", False), ("First build", "54.5 h", "~6–7 days for 2 people {est}", False),
+       ("Landed cost", "€2,509", "€9 over the €2,500 cap (N3c + rev E parts)", False), ("First build", "54.5 h", "~6–7 days for 2 people {est}", False),
        ("Last part", "~21 Dec", "carbon plate, after Clifton leaves", False)])}
 {block("From parts to first flight", "The proposed path: everything risky or tool-heavy happens in NL.", flow_html)}
 {block("Open decisions", "These three decide whether route 4 works for the POC.", decide_html)}
@@ -129,7 +129,7 @@ bom = [
 ]
 bom_html = table(["Group", "Part", "Supplier", "€ €", "Arrival (nothing ordered yet)"], bom, "bom")
 
-cost_body = f'''<p><b>Updated 17 Dec: new POC, Santanero Uno N3c: €2,478 landed</b> (€22 under the cap): quad 22″ T-Motor MN501-S + MF2211, XRotor 40A ESCs, DIY MG996R release, 2 gear-leg down cameras, dock rev E layout. 26.4 min and 6.1 km in an 8 m/s wind with 2 kg (drone engine, 20 % reserve). Nothing of the 20″ X6212S plan (€2,535, 20.8 min) had been ordered. The old breakdown below is the 8 Dec version of the 20″ build: <b>€2,485 landed</b>: goods €1,240 + VAT €216; to NL €163; consumables €57; PostNL €50; Aruba duty on the drone €251; batteries €252 + freight €300 {tag("est")} + duty €110; clearance €60.</p>
+cost_body = f'''<p><b>Updated 17 Dec: new POC, Santanero Uno N3c: €2,509 landed</b> (€9 over the cap since the rev E parts were added: cups, 2S backup pack + ideal diode, XT90-S + socket plate; €2,478 without them): quad 22″ T-Motor MN501-S + MF2211, XRotor 40A ESCs, DIY MG996R release, 2 gear-leg down cameras, dock rev E layout. 26.2 min and 6.0 km in an 8 m/s wind with 2 kg (drone engine, 20 % reserve). Nothing of the 20″ X6212S plan (€2,535, 20.8 min) had been ordered. The old breakdown below is the 8 Dec version of the 20″ build: <b>€2,485 landed</b>: goods €1,240 + VAT €216; to NL €163; consumables €57; PostNL €50; Aruba duty on the drone €251; batteries €252 + freight €300 {tag("est")} + duty €110; clearance €60.</p>
 <p class="sub">Check: the components listed here add up to ≈ €2,699, not €2,485 {tag("conflict")}. The 12 Dec meeting also said parts ~€1K and battery €250, vs goods €1,240 + VAT in this breakdown {tag("conflict")}. Re-check the breakdown against the POC tab before ordering.</p>
 <h3>Over-cap risks</h3>{ul(["Freight quote above ~€310.", "12C pack sold out: ≈ €2,540 with alternatives.",
  "Extras ~€100–150 {unverified}: ELRS receiver ~€27 (missing from the BOM; without it, takeover only via QGC over 4G), BEC, LiPo bag, rangefinder.",
@@ -141,7 +141,7 @@ plan = f'''<div class="page" data-page="plan" hidden>
       "Route L2 on the research site builds and test-flies in NL, then ships by PostNL. The team progress board now says Derwin builds (~54 h {est}) and flies in Aruba with no NL test flight, because parts land in NL ~18 Dec, the day Clifton leaves. Shipping every shop straight to Aruba costs ≈ €2,800, over the cap.",
       "Where the final assembly happens is <b>unresolved</b> {conflict}; either way, cut, wire and flash in NL while Clifton is still there.")}
 {kpis([("First unit", "54.5 h", "~6–7 working days for 2 people", True), ("Repeat units", "29.5 h", "incl. ~4 h plate cutting {est}", False),
-       ("One-time tools", "≈ €622", "charger, soldering, RC transmitter, LiPo safety", False), ("Landed cost", "€2,478", "€22 margin (N3c, 17 Dec)", False)])}
+       ("One-time tools", "≈ €622", "charger, soldering, RC transmitter, LiPo safety", False), ("Landed cost", "€2,509", "€9 over (N3c + rev E parts, 17 Dec)", False)])}
 {block("The 13-step build", "Steps marked risky need tools, skill or care that is easier in NL.", steps_html + f'<div class="callout warn"><b>Risky steps.</b>{risky}<p class="sub">The camera adds ~0.5 h.</p></div>')}
 {block("Effort, skills and money", "What the build costs in time, tools and euros.", f"""<div class="grid3">
 {card("Skills needed", ul(["Intermediate soldering.", "Careful carbon cutting and drilling.", "PX4 / QGroundControl setup.", "An experienced pilot for the first hover and payload tests.", "Build guide is AI-generated; no walk-through video."]))}
@@ -155,7 +155,7 @@ plan = f'''<div class="page" data-page="plan" hidden>
 # ───────────────────────── 02 Routes ─────────────────────────
 routes = [
     ("1", "DIY assembly (baseline)", "", "€0; own labour 20–30 h {est}", "parts 1–3 wk + 1 wk build", "High: wiring, PX4 tuning", "depends on your soldering/QC", "1", "POC yes · V1 doesn't scale",
-     "Soldering and QC depend on you. No scale for V1. PX4 tuning takes your time.", "Parts shipped to NL. BOM €2,478 (cap €2,500)."),
+     "Soldering and QC depend on you. No scale for V1. PX4 tuning takes your time.", "Parts shipped to NL. BOM €2,509 landed (cap €2,500)."),
     ("2", "ARF / PNP kit near spec", "", "+€0–300 {est}; saves 5–8 h {est}", "1–3 wk (EU/UK stock varies)", "Medium: add FC, Pi, LTE, payload", "good: factory-matched arms/props", "1", "POC maybe · MTOW mismatch",
      "Holybro X650 too small: MTOW 6.3 kg vs our 9.4–9.9 kg. Tarot X4 MTOW 8 kg. A kit still needs our own plates for a custom 22\" layout.",
      f'{a("Holybro X650", "https://holybro.com/products/x650-kits")} (ARF $899, frame $249) · {a("Unmanned Tech", "https://www.unmannedtechshop.co.uk/products/holybro-x650-v2-quadcopter-arf-drone-kit")} · {a("Tarot X4", "https://www.unmannedtechshop.co.uk/products/tarot-x4-heavy-lift-professional-uav-quadcopter-frame")} (GBP 274.89, sold out) · {a("Tarot X6 hexa", "https://www.flyingtech.co.uk/product/tarot-x6-960mm-carbon-fibre-foldable-hexacopter-frame")} (GBP 329.90 incl. VAT). Foxtech, CUAV: no EU prices {{unverified}}.'),
@@ -172,14 +172,14 @@ routes = [
      "Plates: as route 4. Harness/PDB: ask local NL/DE harness makers {unverified}. Spec: IPC/WHMA-A-620, J-STD-001 class 3 for the flight-critical harness."),
 ]
 rt_rows = [(f'<b>{n}</b> {name} {tag(k) if k else ""}', cost, lead, eff, fit) for n, name, k, cost, lead, eff, rel, moq, fit, *_ in routes]
-rt_table = table(["Route", "Cost vs €2,478", "Lead time", "Effort for us", "POC / V1 fit"], rt_rows, "routes")
+rt_table = table(["Route", "Cost vs €2,509", "Lead time", "Effort for us", "POC / V1 fit"], rt_rows, "routes")
 rt_cards = "".join(more(f'<span class="mono dim">{n}</span> {name} {"{" + k + "}" if k else ""}', f"reliability: {rel} · MOQ {moq}",
                         f'<div class="grid2"><div><span class="label">Risks</span><p>{risk}</p></div><div><span class="label">Suppliers</span><p>{sup}</p></div></div>',
                         open_=bool(k), cls="rec" if k else "")
                    for n, name, k, cost, lead, eff, rel, moq, fit, risk, sup in routes)
 routes_page = f'''<div class="page" data-page="routes" hidden>
 {hero("02", "Routes · 6 ways from parts to a drone", "Route 4 is the cheap upgrade; route 6 scales.",
-      "All euro deltas are estimates against the €2,478 baseline (N3c) {est}; no supplier quotes yet. Kits are too small for a 9.4–9.9 kg quad, and no ready-to-fly drone fits €2.5–5k.",
+      "All euro deltas are estimates against the €2,509 baseline (N3c) {est}; no supplier quotes yet. Kits are too small for a 9.4–9.9 kg quad, and no ready-to-fly drone fits €2.5–5k.",
       "Outsourcing only the plates and prints (route 4) improves quality for +€50–250 per drone; a hybrid with an outsourced harness (route 6) is the V1 path.")}
 {block("Compare the routes", "Cost, lead time, effort and fit.", f'<div class="card flush">{rt_table}</div>')}
 {block("Risks and suppliers per route", "Open a route for details. The POC and V1 picks are open.", '<div class="stack">' + rt_cards + "</div>")}

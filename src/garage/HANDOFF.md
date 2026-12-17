@@ -93,3 +93,8 @@ A Rocket League-style garage for the POC drone **Santanero Uno** (P1, Quad 20").
 
 ## 2026-12-16 (evening): engineering page off the public site
 - The right-click link, home news items and `garage/uno/` were removed. The engine (`src/garage/eng/`) and the page source (`src/garage/uno/`) stay here; `uno/build.py OUT.html` builds ONE self-contained file (all designs embedded) that goes to the private Orbit repo, branch `data`, `pages/drone-engineering.html`. Orbit shows it inside the app.
+
+## Done 2026-12-17 (late): rev E garage
+- P1 drone (`boxFirst` + `bottom_cassette`): rev E gear (130 mm legs, skids along x at z ±0.24, 4 cups as feet at x ±0.15), box 400 along x with lid bar + 2 eyes (z ±0.115) latched by spring bolts in 2 posts under the plate (box bottom 365 mm under it), MG996R between the plates, cassette 213 x 122 mm in C-rails under the plate (x -0.04..0.17), XT90-S socket plate at the rear, 2S backup pack on the top plate; down cameras on the outer side of the legs (z).
+- POC tags on the tiles of the parts in use on Santanero Uno (`POC_IDS`, `DATA.poc`).
+- `pocdock.js`: `build(T, {noCups})` (default hides the dock's copy of the cups: the drone carries them), Vector3 anchors (pad, boxIn, tray, courier, stand), `buildDrone(T)` for the Site Planner.

@@ -13,7 +13,10 @@ P['name'] = f"Quad {pd / .0254:.0f}\" · {D['parts']['motor']} · {D['parts']['b
 g = P['geometry']
 g.update(wheelbase_mm=round(2 * r * 1000), arm_length_mm=round((r - .15) * 1000), motor_positions_m=[[xy, xy], [-xy, xy], [-xy, -xy], [xy, -xy]],
          prop_diameter_in=round(pd / .0254, 1), prop_diameter_mm=round(pd * 1000), footprint_m=[round(2 * (xy + pd / 2), 3)] * 2, motor_height_mm=30, battery_riser_mm=round(G.get('battery_raise', 0) * 1000))
-g['gear'].update(skid_d_mm=16, note=g['gear']['note'].replace('16 mm skids', '16/12 mm (thick-wall) skids') + ' Rev E (17 Dec): short legs (130 mm), box lowest, 4 PA12 landing cups as feet, skids 350 mm, battery cassette in rails under the bottom plate. Down cameras: one wide-angle camera on the outer side of each gear leg, 75 mm above the skid, 8° inward.')
+_n = g['gear']['note'].replace('16 mm skids', '16/12 mm (thick-wall) skids').split(' Down cameras:')[0].split(' Rev E (17 Dec)')[0]   # idempotent: base text only
+g['gear'].update(skid_d_mm=16, skid_length_mm=round(G.get('skid_len', .48) * 1000), height_mm=round(G.get('gear_h', .345) * 1000), track_mm=round(G.get('gear_track', .48) * 1000),
+                 note=('Dock rev E gear (17 Dec): two 25 mm downtubes in tabs at ±240 mm make 130 mm legs, Tarot TL1802 tees, 350 mm 16/12 mm skids with 4 printed ASA/PA12 cups as feet at ±150 mm (they seat on the dock cones). The box is the lowest point: its lid bar (2 eyes at ±115 mm) is latched by 2 spring bolts in posts under the bottom plate, so the box hangs with its bottom 365 mm under the plate; one MG996R releases both bolts. The battery cassette (2 packs) slides in C-rails under the bottom plate (XT90-S at the rear, spring latch at the front); a 2S 300 mAh backup pack on the top plate bridges the swap.' if G.get('battery_raise', 0) < 0 else _n)
+                 + ' Down cameras: one wide-angle camera on the outer side of each gear leg, 8° inward.')
 sp = P['specs']; m2 = U['mass']['total_kg']
 sp.update(mtow_kg_design=round(m2, 2), mtow_kg_max=round(at(2.5, 'mass'), 2), empty_kg_incl_box_battery=U['mass']['empty_kg'],
           thrust_to_weight={'at_2_0': at(2.0, 'TW'), 'at_2_25': at(2.25, 'TW'), 'at_2_5': at(2.5, 'TW')},
@@ -34,7 +37,7 @@ risks.insert(0, (f"Over the cap: €{c['landed']:,} landed (€{-c['margin']} ov
 P['risks'] = risks
 import datetime
 P['changed'] = dict(date=datetime.date.today().isoformat(), from_='quad 20" SunnySky X6212S + MF2009, XRotor Pro 50A, Tarot release, 16/14 skids, nose camera only (plan of 14-16 Dec; nothing was ordered)',
-                    to=f"quad 22\" {D['parts']['motor']} + {D['parts']['prop']}, {D['parts']['esc']}, DIY MG996R servo release, 16/12 skids, 150 mm battery riser, nose + 2 gear-leg down cameras", design=did)
+                    to=f"quad 22\" {D['parts']['motor']} + {D['parts']['prop']}, {D['parts']['esc']}, DIY MG996R servo release, 16/12 skids, " + ('dock rev E layout (130 mm legs, box lowest, battery cassette under the bottom plate)' if G.get('battery_raise', 0) < 0 else '150 mm battery riser') + ", nose + 2 gear-leg down cameras", design=did)
 if G.get('battery_raise', 0) < 0:   # dock rev E layout (17 Dec)
     g.update(landing_gear_height_mm=round(G['gear_h'] * 1000), battery_riser_mm=0,
              battery_position='cassette (2 packs) slides in C-channel rails under the bottom plate, spring latch opened by the dock key; XT90-S blind-mate at the rear (dock rev D/E one-lane swap)',

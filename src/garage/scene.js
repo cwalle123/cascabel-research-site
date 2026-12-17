@@ -317,7 +317,21 @@ export function buildDrone(frame, sel, opt, LK = {}) {
   /* landing gear */
   const GR = slotG('gear'); const gv = vizOf('gear') || 't_skid';
   const track = (g.gear && g.gear.track_mm ? g.gear.track_mm : 480) / 2000, skidL = (g.gear && g.gear.skid_length_mm ? g.gear.skid_length_mm : 480) / 1000;
-  for (const s of [-1, 1]) {
+  const revE = boxFirst && gv === 't_skid';   // dock rev E (N3c): CAD X -> garage z, CAD Y -> garage x (same frame as pocdock.js)
+  if (revE) {
+    const cupM = new THREE.MeshStandardMaterial({ color: 0xf0a63a, roughness: .6 }), skY = .043;   // cup sole = ground, skid centre 43 mm up (CAD SK_Z 596 vs sole 553)
+    for (const s of [-1, 1]) {
+      const z = s * track;
+      tube(V(0, plateY, z), V(0, skY + .008, z), .0125, M.carbonTube, GR);                     // 25 mm downtube, 130 mm leg
+      box(.05, .03, .03, M.alu, [0, skY + .006, z], GR);                                        // Tarot TL1802 tee
+      tube(V(-skidL / 2, skY, z), V(skidL / 2, skY, z), .008, M.carbonTube, GR);                 // 16/12 skid, 350 mm
+      box(.04, .02, .035, M.alu, [0, plateY - .01, z], GR);                                     // gear tab
+      for (const x of [-.15, .15]) {                                                             // printed cup = foot, slides on the dock cone
+        cyl(.012, .04, .035, cupM, [x, .0175, z], GR, null, 20); box(.034, .012, .024, cupM, [x, .036, z], GR);
+      }
+    }
+  }
+  if (!revE) for (const s of [-1, 1]) {
     const x = s * track;
     if (gv === 'retract') {
       tube(V(s * .1, plateY, 0), V(x * 1.15, gearH * .45, 0), .012, M.carbonTube, GR);
@@ -340,14 +354,28 @@ export function buildDrone(frame, sel, opt, LK = {}) {
 
   /* payload */
   const PL = slotG('payload'); const pv = vizOf('payload') || 'servo_pin';
-  const bx = g.box_mm || [400, 300, 250]; const bw = bx[1] / 1000, bl = bx[0] / 1000, bh = bx[2] / 1000;
+  const bx = g.box_mm || [400, 300, 250]; let bw = bx[1] / 1000, bl = bx[0] / 1000; const bh = bx[2] / 1000;
+  if (boxFirst) [bw, bl] = [bl, bw];   // rev E: 400 mm along the skids (garage x), 300 mm across (z), as the dock CAD
   const boxBottom = boxFirst ? plateY - .365 : Math.max(.065, plateY - bh - .03);
   const cardboard = () => {
     const b = box(bw, bh, bl, M.cardboard, [0, boxBottom + bh / 2, 0], PL);
     for (const z of [-bl * .25, bl * .25]) box(bw + .004, bh + .004, .012, M.pp, [0, boxBottom + bh / 2, z], PL);
     return b;
   };
-  if (pv === 'servo_pin' || pv === 'cradle_hook' || pv === 'dual_hook') {
+  if (pv === 'servo_pin' && boxFirst) {   // rev E: lid bar with 2 eyes (z +-115) latched by spring bolts in 2 posts under the bottom plate; one servo pulls both
+    cardboard(); const bt = boxBottom + bh;
+    box(.03, .008, .254, M.black, [0, bt + .004, 0], PL);                                       // lid bar, strapped to the box
+    for (const s of [-1, 1]) {
+      const z = s * .115;
+      box(.008, .03, .024, M.alu, [0, bt + .023, z], PL);                                        // eye plate
+      mesh(new THREE.TorusGeometry(.0065, .0022, 6, 16), M.aluDark, [.0045, plateY - .092, z], [0, Math.PI / 2, 0], PL);
+      box(.024, .07, .024, M.petg, [0, plateY - .035, z], PL);                                   // post body (CAD 610..680)
+      for (const k of [-1, 1]) box(.007, .032, .024, M.petg, [k * .0085, plateY - .086, z], PL);   // fork cheeks either side of the eye
+      cyl(.004, .004, .03, M.alu, [0, plateY - .092, z], PL, [0, 0, Math.PI / 2]);              // spring bolt through the eye
+      tube(V(-.0325, plateY + .015, 0), V(-.01, plateY - .02, z), .0012, M.black, PL, 4);      // pull cable to the bolt
+    }
+    box(.025, .026, .04, M.black, [-.0325, plateY + .017, 0], PL);                              // MG996R on the bottom plate, between the plates
+  } else if (pv === 'servo_pin' || pv === 'cradle_hook' || pv === 'dual_hook') {
     cardboard();
     const loops = pv === 'dual_hook' ? [-.08, .08] : [0];
     loops.forEach(z => {
@@ -381,14 +409,16 @@ export function buildDrone(frame, sel, opt, LK = {}) {
   const lab = new THREE.MeshStandardMaterial({ map: labelTex('6S', (opt[sel.battery] && opt[sel.battery].wh ? Math.round(opt[sel.battery].wh) + ' Wh' : 'LiPo'), pc, lc), roughness: .6 });
   const sv = vizOf('battery_swap') || 'strap';
   const RISE = bottomCass ? 0 : (g.battery_riser_mm || 0) / 1000;   // Santanero Uno (16 Dec): tray on 80 mm standoffs so the dock's side swap passes over the props
-  const packBase = bottomCass ? plateY - .01 - ph : topY + .004 + RISE + (sv === 'latch' || sv === 'side_cassette' || sv === 'top_swap' ? .008 : 0);
+  const cassE = bottomCass && boxFirst;   // rev E (dock CAD): cassette X -40.5..172.5 mm (garage x), Z 587..676 under the plate at 680
+  if (cassE) { n = 2; pl = .19; pw = .059; ph = .077; }
+  const packBase = cassE ? plateY - .093 : bottomCass ? plateY - .01 - ph : topY + .004 + RISE + (sv === 'latch' || sv === 'side_cassette' || sv === 'top_swap' ? .008 : 0);
   if (RISE > 0) { box(.2, .003, .18, carbon, [0, topY + RISE + .002, 0], BT); for (const [a, b] of [[1, 1], [1, -1], [-1, 1], [-1, -1]]) cyl(.004, .004, RISE, M.alu, [a * .08, topY + RISE / 2, b * .07], BT); }
   const cols = n === 4 ? [[-.09, -1.5], [-.09, -.5], [.09, .5], [.09, 1.5]] : n === 2 ? [[0, -.5], [0, .5]] : [[0, 0]];
   const packs = [];
   const nn = n === 4 ? 2 : n;
   cols.forEach(([ox, k], i) => {
-    const z = n === 4 ? (i % 2 ? .5 : -.5) * (pw + .006) : k * (pw + .006);
-    const x = n === 4 ? (i < 2 ? -.085 : .085) : 0;
+    const z = n === 4 ? (i % 2 ? .5 : -.5) * (pw + .002) : k * (pw + (cassE ? .002 : .006));
+    const x = n === 4 ? (i < 2 ? -.085 : .085) : cassE ? .056 : 0;
     const p = box(pl, ph, pw, [packMat, packMat, packMat, packMat, lab, lab], [x, packBase + ph / 2, z], BT);
     packs.push(p);
     box(.012, .012, .012, M.red, [x - pl / 2 - .008, packBase + ph * .6, z + pw * .2], BT); box(.012, .012, .012, M.black, [x - pl / 2 - .008, packBase + ph * .6, z - pw * .2], BT);
@@ -422,6 +452,14 @@ export function buildDrone(frame, sel, opt, LK = {}) {
       box(.09, .03, .045, M.red, [-wx / 2 - .06, topY + .02, 0], SW);
       box(.04, .006, .04, M.pcb, [-wx / 2 - .06, topY + .04, 0], SW);
     }
+  } else if (sv === 'bottom_cassette' && cassE) {   // rev E: tray + end cap + rails + spring latch + floating XT90-S socket plate (rear) + 2S backup pack (top plate)
+    const cm = new THREE.MeshStandardMaterial({ color: 0x3a3f47, metalness: .5, roughness: .45 });
+    box(.193, .004, .132, cm, [.056, plateY - .006, 0], SW);                                    // tray (CAD 672..676)
+    box(.02, .089, .122, cm, [.1625, plateY - .0485, 0], SW);                                  // front end cap, 22 mm past the plate edge, V-notch for the dog
+    for (const s of [-1, 1]) { box(.24, .014, .003, M.alu, [.058, plateY - .007, s * .0685], SW); box(.24, .003, .0085, M.alu, [.058, plateY - .0125, s * .066], SW); }   // C-rails
+    for (const s of [-1, 1]) box(.006, .005, .008, M.accent, [.175, plateY - .0085, s * .066], SW);   // spring latch (dock key)
+    box(.0155, .042, .048, M.petg, [-.0543, plateY - .049, 0], SW); box(.006, .012, .02, M.gold, [-.046, plateY - .045, 0], SW);   // floating socket plate + XT90-S
+    box(.054, .01, .013, M.blue, [-.05, topY + .009, .06], SW);                                  // 2S 300 mAh backup pack + ideal diode
   } else if (sv === 'bottom_cassette') {
     const cm = new THREE.MeshStandardMaterial({ color: 0x2a2f37, metalness: .6, roughness: .4 });
     box(spanX + .03, .006, spanZ + .02, cm, [0, packBase - .004, 0], SW);
@@ -476,7 +514,9 @@ export function buildDrone(frame, sel, opt, LK = {}) {
   if (cav === 'cam_nose') { box(.08, .003, .025, carbon, [noseX + .03, plateY - .004, 0], CA); const c = grp(CA, 'cam'); c.position.set(noseX + .065, plateY - .016, 0); c.rotation.z = -.52; box(.025, .024, .008, M.pcb, [0, 0, 0], c).rotation.y = Math.PI / 2; cyl(.006, .006, .008, M.lens, [.006, 0, 0], c, [0, 0, Math.PI / 2]); }
   else if (cav === 'cam_nose_legs') {   // Santanero Uno (16 Dec): nose camera + 2 wide-angle down cameras on the outer side of the gear legs, 8 deg inward
     box(.08, .003, .025, carbon, [noseX + .03, plateY - .004, 0], CA); const c = grp(CA, 'cam'); c.position.set(noseX + .065, plateY - .016, 0); c.rotation.z = -.52; box(.025, .024, .008, M.pcb, [0, 0, 0], c).rotation.y = Math.PI / 2; cyl(.006, .006, .008, M.lens, [.006, 0, 0], c, [0, 0, Math.PI / 2]);
-    for (const s of [-1, 1]) { const d = grp(CA, 'cam'); d.position.set(s * (track + .03), .075, 0); d.rotation.z = s * .14;
+    for (const s of [-1, 1]) { const d = grp(CA, 'cam');
+      if (boxFirst) { d.position.set(0, Math.min(.118, plateY - .02), s * (track + .03)); d.rotation.x = -s * .14; box(.04, .012, .028, M.pcbBlack, [0, 0, 0], d); cyl(.007, .007, .012, M.lens, [0, -.01, 0], d); box(.012, .03, .006, M.white, [0, 0, -s * .016], d); continue; }
+      d.position.set(s * (track + .03), .075, 0); d.rotation.z = s * .14;
       box(.028, .012, .04, M.pcbBlack, [0, 0, 0], d); cyl(.007, .007, .012, M.lens, [0, -.01, 0], d); box(.006, .03, .012, M.white, [-s * .016, 0, 0], d); }
   }
   else if (cav === 'cam_gimbal') { const c = grp(CA, 'cam'); c.position.set(noseX + .02, plateY - .02, 0); cyl(.02, .02, .02, M.black, [0, 0, 0], c); box(.012, .05, .06, M.black, [0, -.035, 0], c); mesh(new THREE.SphereGeometry(Math.min(.04, mm(cml, 1, .06) / 2), 20, 14), cbody || M.white, [.0, -.065, 0], null, c); cyl(.014, .014, .012, M.lens, [.026, -.065, 0], c, [0, 0, Math.PI / 2]); }
@@ -555,7 +595,7 @@ export function buildDrone(frame, sel, opt, LK = {}) {
   D.userData.motors.forEach(m => m.y += lift); D.userData.propLift = lift;
   // shadow/visibility tidy
   D.traverse(o => { if (o.isMesh) { o.castShadow = true; } });
-  D.userData.slots = S; D.userData.gearH = gearH; D.userData.topY = topY; D.userData.boxDrop = boxFirst ? Math.max(0, -boxBottom) : 0;
+  D.userData.revE = revE; D.userData.slots = S; D.userData.gearH = gearH; D.userData.topY = topY; D.userData.boxDrop = boxFirst ? Math.max(0, -boxBottom) : 0;
   D.userData.span = Math.max(...motors.map(p => Math.hypot(p.x, p.z))) + propR;
   return D;
 }
@@ -782,7 +822,7 @@ function buildGround(frame, sel, opt, LK = {}, drone = null) {
     // swap height follows this drone's battery, kept >= 4 cm under its props (audit: test/audit.js)
     let cassY; if (drone && drone.userData.slots && drone.userData.slots.battery) { const by = partY(drone, 'battery'); const mid = (by.min + by.max) / 2;
       cassY = by.min >= F.pMax + .01 ? mid : Math.min(mid, F.pMin - .0425 - .04); }   // pack above the props (riser): swap passes over them; else the model keeps it under the discs
-    const PD = POCDOCK.build(THREE, { cassY }), pad = PD.anchors.pad; PD.group.position.set(-pad.x, .085, -pad.z); DK.add(PD.group); h = pad.y;
+    const PD = POCDOCK.build(THREE, { cassY, noCups: !!(drone && drone.userData.revE) }), pad = PD.anchors.pad; PD.group.position.set(-pad.x, .085, -pad.z); DK.add(PD.group); h = pad.y;
     const parts = (drone, k) => drone && drone.userData.slots && drone.userData.slots[k];
     DK.userData.anim = (u, t, drone) => {
       const P = parts(drone, 'payload'), B = parts(drone, 'battery');

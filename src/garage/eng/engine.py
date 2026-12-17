@@ -66,6 +66,8 @@ P('box', 'Delivery box 40x30x25 (empty) + PP straps', 'Box strapping kit (consum
 if any(b['part'].startswith('Down cameras') for b in CFG.get('cost', {}).get('bom', [])):
     for s_, nm in ((1, 'left'), (-1, 'right')):
         P(f'downcam_{nm}', f'Down camera ({nm} gear leg, outer side)', 'Down cameras (2x wide-angle, gear legs)', 'electronics', .012, (0, s_ * (GT + .03), -GH + .075), (.04, .03, .03), True, 'wide-angle module looking down, 8 deg inward')
+for e in CFG.get('extra_parts', []):   # variant add-ons (e.g. prop guards): id, name, bom, mat, g, pos, size
+    P(e['id'], e['name'], e['bom'], e['mat'], e['g'] / 1000, tuple(e['pos']), tuple(e.get('size', (0, 0, 0))), True, e.get('note', ''))
 P('payload', f'Payload ({PAYLOAD:.2f} kg)', '-', 'payload', max(PAYLOAD, 1e-6), (0, 0, -.18), (.3, .2, .15), False)
 mt = sum(p['m'] for p in parts)
 cg = np.sum([np.array(p['pos']) * p['m'] for p in parts], 0) / mt
@@ -202,6 +204,7 @@ def build_up(NMx, RMx, packs_w, pack_h, gh, plate_w):
             ('2 gear downtubes', 2 * .025 * (gh - .015), 1.2), ('tees, GPS mast, camera, release', .009, 1.0)]
 BUILD_UNO = build_up(4, .3946, .154, .065, .345, .3)
 BUILD = build_up(NM, RM, NP * PD[1], PD[2], GH, PW_)
+BUILD += [tuple(x) for x in CFG.get('extra_drag', [])]   # variant add-ons: [item, frontal m2, Cd]
 CdA_build = 1.1 * sum(a * c for _, a, c in BUILD); A_true = sum(a for _, a, _ in BUILD)
 CdA_build_uno = 1.1 * sum(a * c for _, a, c in BUILD_UNO); A_true_uno = sum(a for _, a, _ in BUILD_UNO)
 corr = (CUBE_CD / 1.05) if CUBE_CD else 1.0     # solver check: plain cube in the same grid vs wind-tunnel Cd ~1.05
@@ -369,8 +372,9 @@ def beam_modes(EI, mu, L, mtip, Jtip, ne=20):
     from scipy.linalg import eigh as geigh
     w2 = geigh(K, Mm, eigvals_only=True); return np.sqrt(np.abs(w2[:3])) / (2 * math.pi)
 mtip = (CFG['mass_g']['motor'] + CFG['mass_g']['prop'] + CFG['mass_g']['motor_mount']) / 1000
+GUARD = CFG.get('guard') or {}; mtip += GUARD.get('g', 0) / 1000   # prop guard per arm (hub at the motor, conservative: rings not tied together)
 f_bend = beam_modes(MAT['cfrp_tube']['E'] * ARM['I'], ARM['A'] * 1550, L_arm, mtip, mtip * .03 ** 2)
-kt = MAT['cfrp_tube']['G'] * ARM['J'] / L_arm; Jt = .5 * J_rot + CFG['mass_g']['motor'] / 1000 * (.05 ** 2 + .036 ** 2 / 4) + CFG['mass_g']['prop'] / 1000 * .09 ** 2
+kt = MAT['cfrp_tube']['G'] * ARM['J'] / L_arm; Jt = .5 * J_rot + CFG['mass_g']['motor'] / 1000 * (.05 ** 2 + .036 ** 2 / 4) + CFG['mass_g']['prop'] / 1000 * .09 ** 2 + GUARD.get('g', 0) / 1000 * GUARD.get('r', 0) ** 2 / 2   # ring rolls about the arm axis
 f_tors = math.sqrt(kt / Jt) / (2 * math.pi)
 f1p_h, f1p_max = rpm_h / 60, rpm_max / 60
 OUT['vibration'] = dict(arm_bending_Hz=[round(float(f), 1) for f in f_bend], arm_torsion_Hz=round(f_tors, 1), rotor_1P_hover_Hz=round(f1p_h, 1),

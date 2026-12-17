@@ -1,6 +1,6 @@
 /* POC dock rev E for Santanero Uno N3c (17 Dec 2026), built from the dock CAD (cascabel-drone-site-planner source/dock_cad_revD,
-   export_garage.py -> pocdock_mesh.js). AHEAD of the Site Planner's sim/pocdock.js (still the rev A side-tower model): copy this pair there when
-   the Site Planner is updated. Plain script, global THREE-like T. Metres, Y up. Dock local origin: ground centre of the cabinet.
+   export_garage.py -> pocdock_mesh.js). Same file as the Site Planner's sim/pocdock.js (copied there 17 Dec with pocdock_mesh.js): edit here or there, keep both equal.
+   buildDrone(T) = N3c rev E drone in the dock frame for the Site Planner mission; the garage draws its own drone. Plain script, global THREE-like T. Metres, Y up. Dock local origin: ground centre of the cabinet.
    +x = battery bay / door side (CAD +Y), +z = CAD +X. Cabinet 492 x 848 mm on 4 bottom casters, deck ears 568 mm, deck 620 mm, head 800 mm.
    Landing: 4 aluminium cones on the deck, printed cups on the drone's skids (shown here, seated). Box-first drone: the box hangs in the deck hole.
    Cycle (set(phase, p)): idle -> lock (seated) -> swap (dog pulls the pack, tray shifts, full pack pushed in) -> restock (courier: sled out, door,
@@ -14,7 +14,8 @@
     plate: [0xc1121f, 1], box: [0xc9a26b, 1], platform: [0x2f7fd0, 1], sarm: [0x2f7fd0, 1], lever: [0x1d1f24, 1], cass: [0x3a3f47, 1], tray: [0x9aa0aa, 1],
     guides: [0x9aa0aa, 1], head: [0x2f5f9a, 1], car: [0xc1121f, 1], fin: [0xc1121f, 1], cones: [0xb4bac3, 1], cups: [0xf0a63a, 1], sw: [0x1d1f24, 1] };
 
-  function build(T) {
+  function build(T, opt) {
+    opt = opt || {}; var noCups = opt.noCups == null ? true : !!opt.noCups;   // default: the drone model (buildDrone / garage) carries its own cups
     var D = window.POCDOCK_MESH, K = D.k, group = new T.Group(); group.name = 'POCDOCK';
     var outer = new T.Group(); outer.rotation.y = -Math.PI / 2; outer.position.y = -K.GROUND / 1000; group.add(outer);
     var root = new T.Group(); root.rotation.x = -Math.PI / 2; root.scale.setScalar(0.001); outer.add(root);   // CAD mm, Z up -> metres, Y up
@@ -63,13 +64,68 @@
     function set(phase, p) {
       p = clamp(p || 0);
       var t = phase === 'lock' ? 3.6 + 0.4 * p : phase === 'swap' ? 4 + 11 * p : phase === 'restock' ? 15 + 7.5 * p : phase === 'load' ? 22.5 + 4.99 * p : phase === 'unlock' ? 27.5 : 3.6;
-      apply(t); P.cups.visible = phase !== 'idle'; P.sw.material.color.setHex(phase !== 'idle' ? 0x2f9d44 : 0x1d1f24);
+      apply(t); P.cups.visible = phase !== 'idle' && !noCups; P.sw.material.color.setHex(phase !== 'idle' ? 0x2f9d44 : 0x1d1f24);
       if (phase === 'idle') state.hideDroneBox = false;
       if (phase === 'unlock') state.hideDroneBox = false;
     }
-    var anchors = { pad: { x: 0, y: (K.SOLE - K.GROUND) / 1000, z: 0 } };   // cup soles (drone's skid line in the garage model)
+    var V3 = function (x, y, z) { return new T.Vector3(x, y, z); }, gy = function (z) { return (z - K.GROUND) / 1000; };
+    var anchors = { pad: V3(0, gy(K.SOLE), 0),                                   // cup soles = drone origin (buildDrone, garage skid line)
+      boxIn: V3(0, gy(K.BOX_UP + 125), 0),                                       // latched box centre
+      tray: V3(K.SLED_LOAD / 1000, gy(K.PLATE_Z0 + K.PLATE_T + 125), K.PADX / 1000),   // box centre on the plate, drawer open (door side)
+      courier: V3(K.SLED_LOAD / 1000 + 0.55, gy(K.PLATE_Z0 + K.PLATE_T), K.PADX / 1000), stand: V3(K.SLED_LOAD / 1000 + 0.8, 0, K.PADX / 1000) };
     set('idle', 0);
     return { group: group, set: set, anchors: anchors, state: state };
   }
-  window.POCDOCK = { dims: DIMS, build: build };
+  /* Santanero Uno N3c, dock rev E layout, in the dock's local frame (+x = nose = CAD +Y, +z = CAD +X, y up, origin = cup soles).
+     For the Site Planner mission (the garage draws its own drone). Numbers from dock_reve.py / dock_revd.py (mm -> m). */
+  function buildDrone(T) {
+    var K = window.POCDOCK_MESH.k, g = new T.Group(); g.name = 'SantaneroUnoN3c'; g.position.y = (K.SOLE - K.GROUND) / 1000;
+    function mt(c, o) { return new T.MeshStandardMaterial(Object.assign({ color: c, roughness: 0.55, metalness: 0.15 }, o || {})); }
+    var M = { carbon: mt(0x1c1f24, { roughness: 0.35, metalness: 0.3 }), alu: mt(0xc3c7cf, { metalness: 0.9, roughness: 0.35 }), cup: mt(0xf0a63a), pack: mt(0x2b4a8c),
+      tray: mt(0x3a3f47), black: mt(0x15161a), card: mt(0xc9a26b, { roughness: 0.85 }), motor: mt(0x2b2b2b, { metalness: 0.6 }), green: mt(0x2f7d32) };
+    function bx(w, h, d, m, x, y, z, p) { var o = new T.Mesh(new T.BoxGeometry(w, h, d), m); o.position.set(x, y, z); (p || g).add(o); return o; }
+    function cy(r1, r2, h, m, x, y, z, p, axis) { var o = new T.Mesh(new T.CylinderGeometry(r1, r2, h, 20), m); o.position.set(x, y, z); if (axis === 'x') o.rotation.z = Math.PI / 2; if (axis === 'z') o.rotation.x = Math.PI / 2; (p || g).add(o); return o; }
+    var S = K.SOLE, PB = (K.PB - S) / 1000, TOP = PB + 0.045, ARMY = PB + 0.0165, PLANE = (K.PB + 114 - S) / 1000, MOT = 0.3005, PR = 0.2845, SK = 0.043;
+    bx(0.3, 0.004, 0.3, M.carbon, 0, PB, 0); bx(0.3, 0.004, 0.3, M.carbon, 0, TOP, 0);
+    [[0.12, 0.12], [-0.12, 0.12], [0.12, -0.12], [-0.12, -0.12]].forEach(function (q) { cy(0.004, 0.004, 0.045, M.alu, q[0], PB + 0.0225, q[1]); });
+    var props = [];
+    [[1, 1], [1, -1], [-1, 1], [-1, -1]].forEach(function (q) {
+      var x = q[0] * MOT, z = q[1] * MOT, L = Math.hypot(x, z) - 0.1, a = Math.atan2(z, x);
+      var arm = cy(0.0125, 0.0125, L, M.carbon, Math.cos(a) * (0.1 + L / 2), ARMY, Math.sin(a) * (0.1 + L / 2)); arm.rotation.order = 'YXZ'; arm.rotation.set(0, -a, Math.PI / 2);
+      cy(0.0278, 0.0278, 0.04, M.motor, x, ARMY + 0.035, z); cy(0.012, 0.012, 0.02, M.alu, x, PLANE - 0.012, z);   // MN501-S
+      var pg = new T.Group(); pg.position.set(x, PLANE, z);
+      var disc = new T.Mesh(new T.CircleGeometry(PR, 40), new T.MeshBasicMaterial({ color: 0x8a8f96, transparent: true, opacity: 0, side: T.DoubleSide, depthWrite: false }));
+      disc.rotation.x = -Math.PI / 2; disc.position.y = 0.002; pg.add(disc); pg.userData.disc = disc;
+      var bl = new T.Group(); bx(2 * PR, 0.003, 0.032, M.carbon, 0, 0, 0, bl); pg.userData.blades = bl; pg.add(bl); g.add(pg); props.push(pg);
+    });
+    [-1, 1].forEach(function (k) {   // rev E gear: 130 mm legs, 350 mm 16/12 skids along x at z +-0.24, cups at x +-0.15 (the feet)
+      var z = k * 0.24; cy(0.0125, 0.0125, PB - SK - 0.008, M.carbon, 0, (PB + SK + 0.008) / 2, z); bx(0.05, 0.03, 0.03, M.alu, 0, SK + 0.006, z);
+      cy(0.008, 0.008, 0.35, M.carbon, 0, SK, z, null, 'x');
+      [-0.15, 0.15].forEach(function (x) { cy(0.012, 0.04, 0.035, M.cup, x, 0.0175, z); bx(0.034, 0.012, 0.024, M.cup, x, 0.036, z); });
+      var dc = bx(0.04, 0.012, 0.028, M.green, 0, Math.min(0.118, PB - 0.02), k * 0.27); dc.rotation.x = -k * 0.14;   // down camera, outer side of the leg
+    });
+    var bat = [];   // cassette under the bottom plate: x -0.0405..0.1725 (CAD Y), z +-0.061, CAD Z 587..676
+    [-1, 1].forEach(function (k) { bat.push(bx(0.19, 0.077, 0.059, M.pack, 0.056, (587 - S) / 1000 + 0.0425, k * 0.0305)); });
+    bat.push(bx(0.193, 0.004, 0.132, M.tray, 0.056, (K.PB - 6 - S) / 1000, 0)); bat.push(bx(0.02, 0.089, 0.122, M.tray, 0.1625, (587 - S) / 1000 + 0.0445, 0));
+    [-1, 1].forEach(function (k) { bx(0.24, 0.014, 0.003, M.alu, 0.058, PB - 0.007, k * 0.0685); });   // C-rails
+    bx(0.0155, 0.042, 0.048, M.cup, -0.0543, PB - 0.049, 0);                                         // floating XT90-S socket plate
+    bx(0.054, 0.01, 0.013, M.pack, -0.05, TOP + 0.009, 0.06);                                        // 2S backup pack
+    cy(0.005, 0.005, 0.12, M.carbon, -0.12, TOP + 0.06, 0); cy(0.025, 0.025, 0.012, M.black, -0.12, TOP + 0.126, 0);   // GPS mast
+    bx(0.08, 0.004, 0.022, M.carbon, 0.24, PB - 0.004, 0); var cam = bx(0.012, 0.024, 0.025, M.black, 0.275, PB - 0.016, 0); cam.rotation.z = -0.5;   // nose camera
+    [-1, 1].forEach(function (k) { var z = k * 0.115; bx(0.024, 0.07, 0.024, M.cup, 0, PB - 0.035, z); bx(0.024, 0.032, 0.007, M.cup, 0, PB - 0.086, z + 0.0085); bx(0.024, 0.032, 0.007, M.cup, 0, PB - 0.086, z - 0.0085); cy(0.004, 0.004, 0.03, M.alu, 0, PB - 0.092, z, null, 'x'); });   // latch posts + bolts
+    bx(0.04, 0.026, 0.025, M.black, -0.0325, PB + 0.017, 0);                                         // MG996R between the plates
+    var box = new T.Group(); box.position.set(0, (K.BOX_UP - S) / 1000 + 0.125, 0); g.add(box);   // 400 along x, 300 across, bottom 365 mm under the plate
+    var boxMesh = bx(0.4, 0.25, 0.3, M.card, 0, 0, 0, box); bx(0.06, 0.254, 0.304, mt(0xf2f2f2), 0.1, 0, 0, box); bx(0.06, 0.254, 0.304, mt(0xf2f2f2), -0.1, 0, 0, box);
+    bx(0.03, 0.008, 0.254, M.black, 0, 0.129, 0, box); [-1, 1].forEach(function (k) { bx(0.008, 0.03, 0.024, M.alu, 0, 0.148, k * 0.115, box); });   // lid bar + 2 eyes
+    g.traverse(function (o) { if (o.isMesh && o.material && o.material.transparent !== true) o.castShadow = true; });
+    function setBox(v) { box.visible = !!v; }
+    var propAng = 0, lastT = 0;
+    function setProps(s) {
+      var now = (window.performance && performance.now ? performance.now() : Date.now()) / 1000, dt = lastT ? Math.min(0.1, now - lastT) : 0.016; lastT = now;
+      s = clamp(s || 0); propAng += s * 70 * dt;
+      for (var i = 0; i < props.length; i++) { var u = props[i].userData; u.blades.rotation.y = propAng * (i % 2 ? -1 : 1); u.disc.material.opacity = 0.2 * s; }
+    }
+    return { group: g, setProps: setProps, box: box, boxMesh: boxMesh, batteries: bat, setBox: setBox };
+  }
+  window.POCDOCK = { dims: DIMS, build: build, buildDrone: buildDrone };
 })();
