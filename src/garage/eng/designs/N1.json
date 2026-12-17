@@ -198,7 +198,8 @@
     "shop": "onedrone.com",
     "region": "EU",
     "leg": "drone",
-    "vat": true
+    "vat": true,
+    "url": "https://store.tmotor.com/product/mf2211-polymer-folding-prop.html"
    },
    {
     "part": "Battery pack",

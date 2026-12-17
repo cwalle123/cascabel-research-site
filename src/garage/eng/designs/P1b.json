@@ -1,8 +1,8 @@
 {
  "id": "P1b",
- "name": "Santanero Uno (ordered parts): quad 20\", X6212S, MF2009, 2x Turnigy 16 Ah, 50 A ESCs",
- "label": "Santanero Uno (ordered parts): quad 20\", X6212S, MF2009, 2x Turnigy 16 Ah, 50 A ESCs",
- "status": "poc",
+ "name": "P1b: quad 20\", X6212S, MF2009, 2x Turnigy 16 Ah, 50 A ESCs (Uno plan of 14-16 Dec; superseded 17 Dec by N3c, nothing was ordered)",
+ "label": "P1b: quad 20\", X6212S, MF2009, 2x Turnigy 16 Ah, 50 A ESCs (Uno plan of 14-16 Dec; superseded 17 Dec by N3c, nothing was ordered)",
+ "status": "concept",
  "base": "P1",
  "own_cfd": true,
  "notes": [
@@ -368,7 +368,14 @@
   ],
   "battery_route": "US"
  },
- "site": {},
+ "site": {
+  "e20": 28.1,
+  "r20": 6.1,
+  "empty_kg": 7.41,
+  "TW": 2.13,
+  "wind": 27.8,
+  "landed": 2485
+ },
  "parts": {
   "motor": "SunnySky X6212S 340KV",
   "prop": "T-Motor MF2009 20.4x7.3 polymer folding",

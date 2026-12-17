@@ -3320,6 +3320,48 @@
   "mass_abs": 55
  },
  {
+  "id": "payload_diy_mg996r",
+  "slot": "payload",
+  "name": "DIY servo pin release (MG996R + printed pin)",
+  "tagline": "Santanero Uno default: metal-gear servo pulls a printed pin",
+  "viz": "servo_pin",
+  "default": false,
+  "cost_eur": 14,
+  "ground_cost_eur": 0,
+  "mass_g": 85,
+  "wh": null,
+  "lead_days": 3,
+  "dev_weeks": 1,
+  "autonomy": 0,
+  "pros": [
+   "€14",
+   "Parts in NL stock (TinyTronics)",
+   "PX4 servo output"
+  ],
+  "cons": [
+   "Own design: needs a load test",
+   "Open mechanism, salt corrodes"
+  ],
+  "requires": [],
+  "conflicts": [],
+  "parts": "MG996R metal-gear servo (TinyTronics €7) + 3D-printed PETG pin, bracket and guide",
+  "source": "https://www.tinytronics.nl/nl/mechanica-en-actuatoren/motoren/servomotoren/mg996r-servo",
+  "estimate": true,
+  "maker": "Cascabel DIY",
+  "supplier_tier": "diy",
+  "score_poc": 80,
+  "score_v1": 45,
+  "why": "Cost-down of the servo pin release (€14 instead of €46); pin FoS 4.1 in the engine. Test with a 2.5 kg box before flying.",
+  "specs": {
+   "max_load_kg": 5,
+   "actuation": "servo PWM",
+   "sealed": false,
+   "size_mm": "40x20x43 servo"
+  },
+  "price_abs": 14,
+  "mass_abs": 85
+ },
+ {
   "id": "payload_cradle_hook",
   "slot": "payload",
   "name": "Cradle-capture hook",
@@ -7472,7 +7514,7 @@
   "id": "props_mf2211",
   "slot": "props",
   "name": "T-Motor MF2211 22\" folding (4)",
-  "tagline": "22.4x8 polymer folding, matched to MN6007 II",
+  "tagline": "22.4x8 polymer folding: Santanero Uno props (with MN501-S)",
   "viz": "folding_poly",
   "default": false,
   "cost_eur": 135,
@@ -7483,7 +7525,7 @@
   "dev_weeks": 0,
   "autonomy": 0,
   "pros": [
-   "~30 % less hover power with MN6007 II than 20\" on X6212S",
+   "Best flight time per euro with MN501-S (engine design N3c)",
    "Folds for transport",
    "Energy-absorbing root"
   ],

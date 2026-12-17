@@ -8,7 +8,7 @@
  "camera": "POC needs only cheap eyes: Pi Cam 3 forward plus Arducam OV9281 global-shutter down cam; mount all clear of box. V1 gets A8 mini gimbal and OAK-D Lite for obstacle sensing. All camera mounts keep the 400x300x250 mm box outside the FOV (nose above box line, down-looking cams 150 mm ahead of box).",
  "payload": "Servo pin is lightest and cheapest for POC. V1 wants winch or insulated box for cold chain and safe delivery height.",
  "gear": "T-skid or fixed carbon skid for POC; wide-stance tall legs for V1 with winch/clearance.",
- "props": "G20x6.5 carbon fixed is the POC pick; folding adds slop. V1 stays with T-Motor props sized to the 16\" MN5008.",
+ "props": "T-Motor MF2211 22\" folding is the POC pick (Santanero Uno, N3c); folding adds a little slop. V1 stays with T-Motor props sized to the 16\" MN5008.",
  "protection": "ACF-50 + conformal coat is the cheap POC default; V1 should get potted ESCs and carbon IP54 canopy with Gore vent.",
  "safety": "Pick by role. Remote ID and geofence are baseline for any flight; a chute only matters over people, and is the biggest cost. POC: Holybro Remote ID + ArduPilot geofence + FTS + Lume strobe + Mars/Fruity chute if budget allows. V1: Dronetag Remote ID, DRS or ParaZero chute, Firehouse strobes. Prop guards cost too much in wind.",
  "autonomy": "Price = setup + first-year licence. POC: L1 ArduPilot + QGC (free) and AprilTag precision landing. V1: Auterion or FlytBase only if a BVLOS permit demands it; otherwise ArduPilot + IR-Lock + Unifly for EU airspace.",

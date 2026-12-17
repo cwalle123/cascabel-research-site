@@ -39,6 +39,7 @@ chain = [("design", "Island market"), ("design", "Requirements"), ("design", "Co
 chain_html = '<ol class="chain">' + "".join(f'<li class="{s}"><span class="label">{"Design research" if s == "design" else "Build &amp; manufacturing"}</span><b>{h}</b></li>' for s, h in chain) + "</ol>"
 
 WN = [
+    {"d": "17 Dec 2026", "h": "22:45", "s": "Whole site", "t": "New POC: Santanero Uno is the 22″ N3c", "x": "MN501-S + MF2211, XRotor 40A, DIY release, dock rev E layout: €2,478 landed, 26.4 min, 6.1 km in 8 m/s wind with 2 kg.", "url": "garage/"},
     {"d": "13 Dec 2026", "h": "15:00", "s": "Home", "t": "Home tutorial", "x": "A short 5-step tutorial on Home: the two routes, how they connect, Update.", "url": ""},
     {"d": "13 Dec 2026", "h": "14:55", "s": "Home", "t": "Update button on Home; latest updates folded", "x": "Home has the same Update panel as both sections. Latest updates is a closed fold.", "url": ""},
     {"d": "14 Dec 2026", "h": "00:20", "s": "Drone garage", "t": "New section: Drone garage", "x": "Swap Santanero Uno parts in 3D (battery swap, docks, cameras, autonomy) and see cost, timeline and risks live.", "url": "garage/"},
@@ -49,7 +50,7 @@ WN = [
     {"d": "12 Dec 2026", "h": "23:50", "s": "Design research", "t": "Santanero Uno gets a live camera", "x": "OV5647 on the Pi, video over 4G; €2,485 landed.", "url": "design/#poc"},
     {"d": "12 Dec 2026", "h": "16:12", "s": "Design research", "t": "Alternatives tab", "x": "Semi- and fully autonomous POC variants.", "url": "design/#alternatives"},
 ]
-news = [("16 Dec", "garage/", "Santanero Uno stays as ordered", "Quad 20″ X6212S + MF2009 as ordered 14 Dec, plus 2 gear-leg down cameras and a battery riser for the dock: 20.8 min, 4.6 km in 8 m/s wind with 2 kg, €2,535 landed"), ("15 Dec", "https://claude.ai/artifact/HWone3vzFGAEg7zq4XMX5Z", "Site Planner", "New private section: Aruba pharmacies in 3D, dock spots and full delivery missions"), ("14 Dec", "garage/", "Drone garage", "New section: build your own Santanero Uno in 3D, with cost, timeline and risks"), ("13 Dec", "build/", "Build &amp; manufacturing", "New section: build routes, suppliers, workshops, test ladder, with its own tutorial"),
+news = [("17 Dec", "garage/", "New POC: Santanero Uno N3c", "Quad 22″ T-Motor MN501-S + MF2211, XRotor 40A, DIY release, 2 gear-leg down cameras, dock rev E layout: 26.4 min, 6.1 km in 8 m/s wind with 2 kg, €2,478 landed"), ("15 Dec", "https://claude.ai/artifact/HWone3vzFGAEg7zq4XMX5Z", "Site Planner", "New private section: Aruba pharmacies in 3D, dock spots and full delivery missions"), ("14 Dec", "garage/", "Drone garage", "New section: build your own Santanero Uno in 3D, with cost, timeline and risks"), ("13 Dec", "build/", "Build &amp; manufacturing", "New section: build routes, suppliers, workshops, test ladder, with its own tutorial"),
         ("13 Dec", "design/#poc", "Design research", "Camera moved ahead of the box; cheaper-parts check"),
         ("12 Dec", "design/#poc", "Design research", "Santanero Uno gets a live camera over 4G (€2,485 landed)"),
         ("12 Dec", "design/#alternatives", "Design research", "Alternatives tab: semi- and fully autonomous POC variants")]

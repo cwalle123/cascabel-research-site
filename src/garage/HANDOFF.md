@@ -1,5 +1,8 @@
 # Drone garage: handoff for the next Claude chat
 
+> **17 Dec 2026: Santanero Uno is now engine design N3c (quad 22″ MN501-S + MF2211, rev E layout). See /CLAUDE.md. Lines below about the 20″ X6212S build are history.**
+
+
 **Live:** https://cwalle123.github.io/cascabel-research-site/garage/ (repo `cwalle123/cascabel-research-site`, branch `main`).
 **Private copy:** artifact https://claude.ai/artifact/CxEQtkdh9HQEsHAKyhRj8a (republish from `garage/index.html`).
 

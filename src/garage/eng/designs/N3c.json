@@ -1,12 +1,15 @@
 {
  "id": "N3c",
- "name": "Uno-22 MN501-S cost-down: N3 + 40 A ESCs + DIY release",
- "label": "Uno-22 MN501-S cost-down: N3 + 40 A ESCs + DIY release",
- "status": "new",
+ "name": "Santanero Uno (POC since 17 Dec): quad 22\", T-Motor MN501-S, MF2211, 2x Turnigy 16 Ah, 40 A ESCs, DIY release, dock rev E layout",
+ "label": "Santanero Uno (POC since 17 Dec): quad 22\", T-Motor MN501-S, MF2211, 2x Turnigy 16 Ah, 40 A ESCs, DIY release, dock rev E layout",
+ "status": "poc",
  "base": "P1",
  "own_cfd": false,
  "notes": [
-  "Cost-down: Hobbywing XRotor 40A ESCs (\u20ac86 for 4, 26 g each; max motor current here is ~38 A) and a DIY MG996R servo + printed pin release (\u20ac14 instead of \u20ac46)."
+  "Cost-down: Hobbywing XRotor 40A ESCs (\u20ac86 for 4, 26 g each; max motor current here is ~38 A) and a DIY MG996R servo + printed pin release (\u20ac14 instead of \u20ac46).",
+  "Chosen as the POC on 17 Dec 2026 (nothing of the 20\" plan had been ordered): best design under the \u20ac2,500 cap.",
+  "Dock rev E layout (17 Dec): box-first short legs (130 mm), battery cassette under the bottom plate, 4 printed PA12 landing cups as feet (prints 367 g), skids 350 mm (16/12 mm tube).",
+  "Camera layout D: nose camera + 2 down cameras on the outer side of the gear legs."
  ],
  "actions": [],
  "geom": {
@@ -15,6 +18,9 @@
    0.016,
    0.012
   ],
+  "battery_raise": -0.127,
+  "gear_h": 0.13,
+  "skid_len": 0.35,
   "n_motors": 4
  },
  "mass_g": {
@@ -25,7 +31,8 @@
   "esc": 26,
   "esc_est": false,
   "battery": 1855,
-  "battery_est": false
+  "battery_est": false,
+  "prints": 367
  },
  "prop": {
   "D": 0.569,
@@ -95,6 +102,7 @@
   "g": 26,
   "price4": 86.0,
   "shop": "www.flyingtech.co.uk",
+  "url": "https://www.flyingtech.co.uk/product/hobbywing-xrotor-40a-2-6s-opto-multirotor-esc",
   "src": "flyingtech.co.uk \u00a317.99 incl. VAT, 26 g, 40 A cont / 60 A 10 s"
  },
  "cost": {
@@ -177,7 +185,8 @@
     "shop": "mabrobotics.pl",
     "region": "EU",
     "leg": "drone",
-    "vat": true
+    "vat": true,
+    "url": "https://www.mabrobotics.pl/product-page/mn501-s-ip45-navigator-type-uav-multi-motor-t-motor"
    },
    {
     "part": "ESCs",
@@ -187,7 +196,8 @@
     "shop": "www.flyingtech.co.uk",
     "region": "UK",
     "leg": "drone",
-    "vat": false
+    "vat": false,
+    "url": "https://www.flyingtech.co.uk/product/hobbywing-xrotor-40a-2-6s-opto-multirotor-esc"
    },
    {
     "part": "Propellers (pairs)",
@@ -197,7 +207,8 @@
     "shop": "onedrone.com",
     "region": "EU",
     "leg": "drone",
-    "vat": true
+    "vat": true,
+    "url": "https://store.tmotor.com/product/mf2211-polymer-folding-prop.html"
    },
    {
     "part": "Battery pack",
@@ -291,13 +302,14 @@
    },
    {
     "part": "Automatic box release (servo pin)",
-    "name": "MG996R metal-gear servo + 3D-printed pin and bracket (DIY)",
+    "name": "MG996R metal-gear servo (TinyTronics, \u20ac7) + 3D-printed pin and bracket (DIY, PETG via 123-3D.nl)",
     "qty": 1,
     "total_eu": 14.0,
-    "shop": "123-3D.nl",
+    "shop": "tinytronics.nl",
     "region": "EU",
     "leg": "drone",
-    "vat": true
+    "vat": true,
+    "url": "https://www.tinytronics.nl/nl/mechanica-en-actuatoren/motoren/servomotoren/mg996r-servo"
    },
    {
     "part": "Box guides and release bracket",
@@ -345,6 +357,16 @@
     "qty": 2,
     "total_eu": 22.0,
     "shop": "az-delivery.de",
+    "region": "EU",
+    "leg": "drone",
+    "vat": true
+   },
+   {
+    "part": "Battery bay rails (rev E)",
+    "name": "C-channel rails + spring latch under the bottom plate for the slide-in battery cassette (dock rev D/E one-lane swap); estimate",
+    "qty": 1,
+    "total_eu": 10.0,
+    "shop": "rotorama.com",
     "region": "EU",
     "leg": "drone",
     "vat": true

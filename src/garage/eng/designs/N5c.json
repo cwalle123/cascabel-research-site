@@ -91,6 +91,7 @@
   "g": 26,
   "price4": 86.0,
   "shop": "www.flyingtech.co.uk",
+  "url": "https://www.flyingtech.co.uk/product/hobbywing-xrotor-40a-2-6s-opto-multirotor-esc",
   "src": "flyingtech.co.uk \u00a317.99 incl. VAT, 26 g, 40 A cont / 60 A 10 s"
  },
  "cost": {
@@ -183,7 +184,8 @@
     "shop": "www.flyingtech.co.uk",
     "region": "UK",
     "leg": "drone",
-    "vat": false
+    "vat": false,
+    "url": "https://www.flyingtech.co.uk/product/hobbywing-xrotor-40a-2-6s-opto-multirotor-esc"
    },
    {
     "part": "Propellers (pairs)",
@@ -193,7 +195,8 @@
     "shop": "onedrone.com",
     "region": "EU",
     "leg": "drone",
-    "vat": true
+    "vat": true,
+    "url": "https://store.tmotor.com/product/mf2211-polymer-folding-prop.html"
    },
    {
     "part": "Battery pack",
@@ -287,13 +290,14 @@
    },
    {
     "part": "Automatic box release (servo pin)",
-    "name": "MG996R metal-gear servo + 3D-printed pin and bracket (DIY)",
+    "name": "MG996R metal-gear servo (TinyTronics, \u20ac7) + 3D-printed pin and bracket (DIY, PETG via 123-3D.nl)",
     "qty": 1,
     "total_eu": 14.0,
-    "shop": "123-3D.nl",
+    "shop": "tinytronics.nl",
     "region": "EU",
     "leg": "drone",
-    "vat": true
+    "vat": true,
+    "url": "https://www.tinytronics.nl/nl/mechanica-en-actuatoren/motoren/servomotoren/mg996r-servo"
    },
    {
     "part": "Box guides and release bracket",

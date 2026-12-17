@@ -44,7 +44,7 @@ CMP = json.load(open(A / 'out/compare.json')); DATA = {}
 for f in sorted((A / 'out').glob('*.json')):
     if f.stem == 'compare': continue
     U = enrich(json.load(open(f)), json.load(open(A / 'designs' / f'{f.stem}.json'))); U.pop('cfd_img', None); DATA[f.stem] = U
-U = DATA['P1b']   # default design = current Santanero Uno
+U = DATA['N3c']   # default design = current Santanero Uno
 J = lambda o: json.dumps(o, ensure_ascii=False, separators=(',', ':')).replace('</', '<\\/')
 # One self-contained file (all designs embedded, no update check). Not published on the research site:
 # it goes to the private Orbit repo (branch data, pages/drone-engineering.html), which shows it inside Orbit.
