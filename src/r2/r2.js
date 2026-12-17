@@ -298,7 +298,7 @@ function card(d, best, group) {
   return `<article class="dcard rd-card${best ? " best" : ""}" id="card-${d.id}">
     <header><span class="rd-eyebrow">${esc(d.id)}${d.nick ? " · " + esc(name) : ""}${badge}</span><h3>${esc(d.nick || name)}</h3></header>
     <div class="rd-price"><b data-count>${eur(c.landed_strict)}</b><span>${c.landed_strict <= cap ? eur(cap - c.landed_strict) + " under the " + eur(cap) + " cap" : eur(c.landed_strict - cap) + " over the " + eur(cap) + " cap"}</span></div>
-    <div class="rd-stats">${stats.map(([v, u, l]) => `<div><b>${v}<small>${u}</small></b><span>${l}</span></div>`).join("")}</div>
+    <div class="rd-stats">${stats.map(([v, u, l]) => `<div><b>${v}<small>${u}</small></b><span>${l}</span></div>`).join("")}</div>${/^P[12]$/.test(d.id) ? `<p class="rd-recheck" style="margin:6px 0 0;padding:4px 9px;border:1px dashed #e0a43a;border-radius:8px;color:#f0c068;font-size:12.5px">⚠ Values need rechecking (18 Dec): cost, flight time and range here predate the N3c rev E update. The garage has the current N3c numbers.</p>` : ""}
     <div class="rd-actions"><button class="rd-pill primary" type="button" data-specs="${d.id}" aria-haspopup="dialog">Specs</button><button class="rd-pill" type="button" data-3d="${d.id}" aria-haspopup="dialog">3D</button><button class="rd-pill" type="button" data-parts="${d.id}" aria-haspopup="dialog">Parts</button>${d.assembly ? `<button class="rd-pill" type="button" data-build="${d.id}" aria-haspopup="dialog">Build</button>` : ""}${hasExport(d.id) ? `<button class="rd-pill" type="button" data-export="${d.id}" aria-haspopup="dialog">Export</button>` : ""}${group ? `<button class="rd-pill" type="button" data-compare="${group}" aria-haspopup="dialog">Compare</button>` : ""}</div>
   </article>`;
 }
@@ -543,8 +543,9 @@ function build3d(T, d, opt = {}) {
   const carbon = mat(0x2b2f36, { roughness: 0.4 }), motorM = mat(0x9aa1ab, { metalness: 0.6, roughness: 0.35 }), propM = mat(0x3a3f47, { roughness: 0.5 }), accent = mat(0x8fd4b4, { emissive: 0x1c3a2f, roughness: 0.4 }), batt = mat(0xd9a75b, { roughness: 0.6 }), boxM = mat(0xe3e6ea, { roughness: 0.85, metalness: 0, transparent: true, opacity: 0.9 }), gearM = mat(0x6b727c);
   const drone = new T.Group(); sc.add(drone);
   const boxG = new T.Group(); boxG.userData.k = "boxgroup"; drone.add(boxG); /* su: box, straps and loop move together in the drop & pick-up */
-  const G = gearOf(g), gh = mm(G.h), bodyY = gh, plate = mm(g.body_plate_mm[0]) / 2, armY = bodyY + 0.03;
-  const DH = deliveryHw(d); let pinM = null;
+  const G = gearOf(g), gh = /^box-first/.test(g.box_position || "") ? mm((g.gear || {}).height_mm || 130) : mm(G.h), bodyY = gh, plate = mm(g.body_plate_mm[0]) / 2, armY = bodyY + 0.03;
+  const BF = /^box-first/.test(g.box_position || "");   /* 18 Dec: N3c rev E: box hangs lowest (365 mm under the plate), battery cassette under the bottom plate, lid-eye latch */
+  const DH = BF ? null : deliveryHw(d); let pinM = null;
   [0, 0.045].forEach(dy => { let p;
     if (DH && !dy) { const sh = new T.Shape(); for (let i = 0; i <= 6; i++) { const a = i * Math.PI / 3; i ? sh.lineTo(plate * Math.cos(a), plate * Math.sin(a)) : sh.moveTo(plate, 0); }
       const hx = mm(DH.hole[0]) / 2, hz = mm(DH.hole[1]) / 2, ho = new T.Path(); ho.moveTo(-hx, -hz); ho.lineTo(hx, -hz); ho.lineTo(hx, hz); ho.lineTo(-hx, hz); ho.lineTo(-hx, -hz); sh.holes.push(ho);
@@ -554,8 +555,8 @@ function build3d(T, d, opt = {}) {
   for (let i = 0; i < 6; i++) { const a = i * Math.PI / 3, st = new T.Mesh(new T.CylinderGeometry(0.004, 0.004, 0.045, 8), motorM); st.position.set(Math.cos(a) * plate * 0.7, bodyY + 0.0225, Math.sin(a) * plate * 0.7); drone.add(st); }
   const ring = new T.Mesh(new T.TorusGeometry(plate * 0.98, 0.003, 6, 6), accent); ring.rotation.x = Math.PI / 2; ring.rotation.z = Math.PI / 6; ring.position.y = bodyY + 0.047; drone.add(ring);
   /* su: quick-release tray (3 mm) with the two flight packs side by side */
-  const bc = g.battery_cassette_mm.map(mm), trayT = 0.003, tray = new T.Mesh(new T.BoxGeometry(bc[0] + 0.01, trayT, bc[1] + 0.01), mat(0x3a3f47, { roughness: 0.75 })); tray.position.y = bodyY + 0.047 + trayT / 2; tray.userData.k = "tray"; drone.add(tray);
-  [-1, 1].forEach(k => { const p = new T.Mesh(new T.BoxGeometry(bc[0], bc[2], bc[1] / 2 - 0.002), batt); p.position.set(0, bodyY + 0.047 + trayT + bc[2] / 2, k * (bc[1] / 4 + 0.001)); p.userData.k = "battery"; drone.add(p); });
+  const bc = g.battery_cassette_mm.map(mm), trayT = 0.003, tray = new T.Mesh(new T.BoxGeometry(bc[0] + 0.01, trayT, bc[1] + 0.01), mat(0x3a3f47, { roughness: 0.75 })); tray.position.y = BF ? bodyY - 0.004 : bodyY + 0.047 + trayT / 2; if (BF) tray.position.x = 0.066; tray.userData.k = "tray"; drone.add(tray);
+  [-1, 1].forEach(k => { const p = new T.Mesh(new T.BoxGeometry(bc[0], bc[2], bc[1] / 2 - 0.002), batt); p.position.set(BF ? 0.066 : 0, BF ? bodyY - 0.006 - trayT - bc[2] / 2 : bodyY + 0.047 + trayT + bc[2] / 2, k * (bc[1] / 4 + 0.001)); p.userData.k = "battery"; drone.add(p); });
   /* su: avionics between the plates (all below the arms, clear of the release cut-out and the standoffs), GPS mast on the top plate */
   const av = (w, h, dd, x, y, z, c, k) => { const o = new T.Mesh(new T.BoxGeometry(w, h, dd), mat(c, { roughness: 0.6, metalness: 0.15 })); o.position.set(x, y, z); o.userData.k = k; drone.add(o); return o; };
   const AV = { fc: [0.055, bodyY + 0.008, 0], pdb: [-0.058, bodyY + 0.006, 0], comp: [0, bodyY + 0.010, 0.07], lte: [0, bodyY + 0.0095, -0.062], rid: [-0.058, bodyY + 0.008, 0.055] };
@@ -574,7 +575,12 @@ function build3d(T, d, opt = {}) {
     const blade = new T.Mesh(new T.BoxGeometry(pr * 2, 0.004, 0.032), propM); pg.add(blade); pg.rotation.y = i * 0.9; drone.add(pg); props.push({ pg, dir: i % 2 ? 1 : -1 });
     const disc = new T.Mesh(new T.CircleGeometry(pr, 40), new T.MeshBasicMaterial({ color: 0x8fd4b4, transparent: true, opacity: 0.07, side: T.DoubleSide, depthWrite: false })); disc.rotation.x = -Math.PI / 2; disc.position.set(x, armY + ad + mh + 0.014, z); drone.add(disc);
     const rim = new T.Mesh(new T.RingGeometry(pr - 0.003, pr, 48), new T.MeshBasicMaterial({ color: 0x8fd4b4, transparent: true, opacity: 0.35, side: T.DoubleSide })); rim.rotation.x = -Math.PI / 2; rim.position.copy(disc.position); drone.add(rim); });
-  const bx = g.box_mm.map(mm), box = new T.Mesh(new T.BoxGeometry(bx[0], bx[2], bx[1]), boxM); box.position.y = bodyY - 0.03 - bx[2] / 2; box.userData.k = "box"; boxG.add(box);
+  const bx = g.box_mm.map(mm), box = new T.Mesh(new T.BoxGeometry(bx[0], bx[2], bx[1]), boxM); box.position.y = BF ? bodyY - 0.365 + bx[2] / 2 : bodyY - 0.03 - bx[2] / 2; box.userData.k = "box"; boxG.add(box);
+  if (BF) { const lat = mat(0xf0a63a, { roughness: 0.6, metalness: 0 }), stl = mat(0xb9c0c8, { metalness: 0.7, roughness: 0.3 }), top = box.position.y + bx[2] / 2;
+    const lb = new T.Mesh(new T.BoxGeometry(0.03, 0.008, 0.254), mat(0x15171a)); lb.position.y = top + 0.004; lb.userData.k = "release"; boxG.add(lb);
+    [-1, 1].forEach(k => { const e = new T.Mesh(new T.BoxGeometry(0.008, 0.03, 0.024), stl); e.position.set(0, top + 0.023, k * 0.115); e.userData.k = "release"; boxG.add(e);
+      const po = new T.Mesh(new T.BoxGeometry(0.024, 0.07, 0.024), lat); po.position.set(0, bodyY - 0.035, k * 0.115); po.userData.k = "release"; drone.add(po);
+      [-1, 1].forEach(j => { const c = new T.Mesh(new T.BoxGeometry(0.007, 0.032, 0.024), lat); c.position.set(j * 0.0085, bodyY - 0.086, k * 0.115); c.userData.k = "release"; drone.add(c); }); }); }
   const edges = new T.LineSegments(new T.EdgesGeometry(new T.BoxGeometry(bx[0], bx[2], bx[1])), new T.LineBasicMaterial({ color: 0x8fd4b4, transparent: true, opacity: 0.6 })); edges.position.copy(box.position); boxG.add(edges);
   if (DH) { /* servo release + bracket + PETG skid guides stay on the drone; PP straps, buckles and cable-tie loop are on the box (boxG). See deliveryHw */
     const pp = mat(0x15171a, { roughness: 0.75, metalness: 0 }), bkM = mat(0x2a2d33, { roughness: 0.6, metalness: 0 }), tieM = mat(0xeef0f2, { roughness: 0.55, metalness: 0 }), alu = mat(0xb9c0c8, { metalness: 0.7, roughness: 0.3 }), servo = mat(0x1f2329, { roughness: 0.6 }), petg = mat(0x5fb894, { roughness: 0.7, metalness: 0 });
@@ -619,7 +625,7 @@ function build3d(T, d, opt = {}) {
     const dt = new T.Mesh(new T.CylinderGeometry(dr, dr, bodyY + 0.05 - sr, 14), gearM); dt.position.set(0, (bodyY + 0.05 + sr) / 2, z); dt.userData.k = "gear"; drone.add(dt);
     const tee = new T.Mesh(new T.BoxGeometry(0.045, 0.03, 0.032), motorM); tee.position.set(0, sr * 2 + 0.006, z); tee.userData.k = "gear"; drone.add(tee);
     const skid = new T.Mesh(new T.CylinderGeometry(sr, sr, sl, 12), gearM); skid.rotation.z = Math.PI / 2; skid.position.set(0, sr, z); skid.userData.k = "gear"; drone.add(skid); });
-  const grid = new T.GridHelper(2, 20, 0x2a3038, 0x1b1f25); sc.add(grid);
+  const grid = new T.GridHelper(2, 20, 0x2a3038, 0x1b1f25); sc.add(grid); if (BF) grid.position.y = gh - 0.365;   /* box-first: the ground is under the box, legs 235 mm up */
   const span = d.specs.footprint_m[0], dim = new T.Group(), lm = new T.LineBasicMaterial({ color: 0x9aa1ab });
   const zf = mm(g.motor_positions_m.reduce((m, p) => Math.max(m, Math.abs(p[1])), 0) * 1000) + pr + 0.08;
   dim.add(new T.Line(new T.BufferGeometry().setFromPoints([new T.Vector3(-span / 2, 0.002, zf), new T.Vector3(span / 2, 0.002, zf)]), lm)); if (!mini) sc.add(dim);
@@ -707,16 +713,16 @@ function build3d(T, d, opt = {}) {
     bl.onclick = () => { labOn = !labOn; LH.hidden = !labOn; bl.textContent = labOn ? "Hide parts" : "Show parts"; bl.setAttribute("aria-pressed", labOn); if (labOn) { LB.forEach(it => { it.w = 0; }); fr = 0; labTick(); } };
     /* drop & pick-up: the box (with straps and loop) is boxG; while it sits on the ground boxG is offset against the drone's motion */
     const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
-    const drop = DH ? mm(DH.bot - DH.so - 2 * DH.st) : mm(G.clr), UP = 0.6, AW = [1.3, 0.9], pinOut = DH ? mm(DH.rel.w / 2 + DH.rel.slot / 2 + 2) : 0, pinZ0 = pinM ? pinM.position.z : 0;
+    const drop = BF ? 0 : DH ? mm(DH.bot - DH.so - 2 * DH.st) : mm(G.clr), UP = 0.6, AW = [1.3, 0.9], pinOut = DH ? mm(DH.rel.w / 2 + DH.rel.slot / 2 + 2) : 0, pinZ0 = pinM ? pinM.position.z : 0;
     const io = t => t < 0.5 ? 2 * t * t : 1 - Math.pow(-2 * t + 2, 2) / 2, ein = t => t * t, eout = t => 1 - (1 - t) * (1 - t);
     const S = { x: 0, y: 0, att: true, rel: 0, pin: 0 };
     const apply = () => { drone.position.set(S.x, S.y, 0); if (S.att) boxG.position.set(0, S.rel, 0); else boxG.position.set(-S.x, -drop - S.y, 0); if (pinM) pinM.position.z = pinZ0 + S.pin * pinOut; };
-    const v1 = !DH;
+    const v1 = !DH && !BF;
     const clr = Math.round(G.clr);
     const STEPS = [["Landing", 1.6, t => { S.att = true; S.rel = 0; S.pin = 0; S.x = 0; S.y = UP * (1 - eout(t)); }],
-      ["Release opens", 1.0, t => { S.y = 0; S.pin = io(t); }, v1 ? "V1 release still to be designed" : "PX4 gripper: the servo pulls the pin out of the tie loop"],
-      [v1 ? "Box set down" : "Only the box drops", 0.9, t => { S.rel = -drop * ein(t); }, v1 ? "the last " + clr + " mm" : "the last " + clr + " mm, with its own straps and cable-tie loop"],
-      ["Take off", 1.9, t => { S.att = false; S.x = AW[0] * ein(t); S.y = AW[1] * io(t); }, v1 ? "without the box" : "without the box; release, bracket and guides stay on the drone"],
+      ["Release opens", 1.0, t => { S.y = 0; S.pin = io(t); }, v1 ? "V1 release still to be designed" : BF ? "the box touched down first; the servo pulls both spring bolts out of the lid eyes" : "PX4 gripper: the servo pulls the pin out of the tie loop"],
+      [v1 ? "Box set down" : BF ? "Box free" : "Only the box drops", 0.9, t => { S.rel = -drop * ein(t); }, v1 ? "the last " + clr + " mm" : BF ? "already on the ground, lid bar and eyes stay on the box" : "the last " + clr + " mm, with its own straps and cable-tie loop"],
+      ["Take off", 1.9, t => { S.att = false; S.x = AW[0] * ein(t); S.y = AW[1] * io(t); }, v1 ? "without the box" : BF ? "without the box; posts, bolts and servo stay on the drone" : "without the box; release, bracket and guides stay on the drone"],
       ["Pick-up: land over the box", 2.0, t => { S.att = false; S.x = AW[0] * (1 - io(t)); S.y = AW[1] * (1 - io(t)); }, v1 ? "" : "pin still open, the box between the guides"],
       [v1 ? "Box re-engages" : "Loop hooked onto the pin by hand (POC)", 1.3, t => { S.x = 0; S.y = 0; S.att = true; S.rel = -drop * (1 - io(t)); }, v1 ? "V1 box mount still to be designed" : "someone lifts the box and hangs the tie loop in the release slot"],
       ["Pin closes", 0.8, t => { S.pin = 1 - io(t); }, v1 ? "" : "gripper close from QGroundControl"],
