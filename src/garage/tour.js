@@ -24,7 +24,7 @@
       { sel: '#tl .tools', h: 'Tools', p: '<b>Build report</b> (full parts list, timeline, pros and cons; a red number counts warnings), spin the props, hover, <b>Run dock</b> to play the fitted dock\'s animation, and reset the view.' },
       { sel: 'header .hb', h: 'Your builds', p: '<b>Update</b> checks for a newer site version, <b>Loadouts</b> loads ready-made builds (marked pads, self-loading, safety max, V1 full autonomy), then <b>Undo</b> and <b>Back to stock</b>. Your build is saved in this browser.' },
       { sel: '.pg.r', pre: () => tab('risks'), h: 'Risks', p: '46 risks as tiles with their score (likelihood × severity). Tap one to watch it play out in 3D on Aruba, then use the <b>equip</b> buttons to fit parts that lower it. <b>This build</b> scores the risks for your parts; the heat map shows where they sit.' },
-      { sel: '#mPanel', pre: () => tab('mission'), h: 'Mission', p: 'A full delivery: pharmacy → customer → back. Pick an autonomy level <b>L0–L4</b> to see what the drone does and what a person does, the staff minutes per delivery, and how the dock swaps or charges the battery.' },
+      { sel: '#spTab', pre: () => tab('garage'), h: 'Site Planner', p: 'Opens the private Site Planner in a new tab: every Aruba pharmacy in 3D, where the POC dock (rev E) fits, and the full delivery mission with Santanero Uno N3c: courier restock, launch, delivery, return, landing on the cones and the battery swap.' },
       { sel: ['#tourBtn', '#homeBtn'], h: 'That\'s it', p: 'Reopen this tutorial any time with the <b>?</b> button. The house icon takes you back to the Cascabel home page.' },
     ],
   });
