@@ -418,7 +418,7 @@ function partsHtml(d) {
 }
 document.addEventListener("click", e => {
   const p = e.target.closest("[data-parts]"); if (p) { const d = BY.get(p.dataset.parts); modalOpen(`${NM(d)} · parts & ordering`, d.label, partsHtml(d)); return; }
-  const m = e.target.closest("[data-3d]"); if (m) { open3d(BY.get(m.dataset["3d"])); }
+  const m = e.target.closest("[data-3d]"); if (m) { if (m.dataset["3d"] === "P1") { location.href = "../garage/"; return; } open3d(BY.get(m.dataset["3d"])); }   /* POC: the garage has the exact N3c rev E model (18 Dec) */
 });
 
 /* ---- 3D ---- */
