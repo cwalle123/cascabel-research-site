@@ -362,19 +362,26 @@ export function buildDrone(frame, sel, opt, LK = {}) {
     for (const z of [-bl * .25, bl * .25]) box(bw + .004, bh + .004, .012, M.pp, [0, boxBottom + bh / 2, z], PL);
     return b;
   };
-  if (pv === 'servo_pin' && boxFirst) {   // rev E: lid bar with 2 eyes (z +-115) latched by spring bolts in 2 posts under the bottom plate; one servo pulls both
-    cardboard(); const bt = boxBottom + bh;
+  if (pv === 'servo_pin' && boxFirst) {   // rev E self-latching box: lid bar with 2 steel eyes (z +-115) -> 2 forked posts under the bottom plate.
+    // A 45 deg funnel on each fork centres the eye; the rising eye pushes the bevelled spring bolt back, the eye hole lines up, the bolt snaps through.
+    // Fail-safe closed (springs). Release: one MG996R horn pulls both bolts back through Bowden cables. Animated by the dock (PD.state.latch) via PL.userData.setLatch.
+    const n0 = PL.children.length; cardboard(); const bt = boxBottom + bh;
     box(.03, .008, .254, M.black, [0, bt + .004, 0], PL);                                       // lid bar, strapped to the box
+    for (const s of [-1, 1]) box(.008, .03, .024, M.alu, [0, bt + .023, s * .115], PL);         // eye plates (10 mm hole)
+    const BX = new THREE.Group(); BX.name = 'boxparts'; PL.children.slice(n0).forEach(o => BX.add(o)); PL.add(BX); PL.userData.boxGroup = BX;
+    const bolts = [];
     for (const s of [-1, 1]) {
       const z = s * .115;
-      box(.008, .03, .024, M.alu, [0, bt + .023, z], PL);                                        // eye plate
-      mesh(new THREE.TorusGeometry(.0065, .0022, 6, 16), M.aluDark, [.0045, plateY - .092, z], [0, Math.PI / 2, 0], PL);
       box(.024, .07, .024, M.petg, [0, plateY - .035, z], PL);                                   // post body (CAD 610..680)
-      for (const k of [-1, 1]) box(.007, .032, .024, M.petg, [k * .0085, plateY - .086, z], PL);   // fork cheeks either side of the eye
-      cyl(.004, .004, .03, M.alu, [0, plateY - .092, z], PL, [0, 0, Math.PI / 2]);              // spring bolt through the eye
-      tube(V(-.0325, plateY + .015, 0), V(-.01, plateY - .02, z), .0012, M.black, PL, 4);      // pull cable to the bolt
+      for (const k of [-1, 1]) { box(.007, .032, .024, M.petg, [k * .0085, plateY - .086, z], PL); box(.007, .02, .024, M.petg, [k * .0145, plateY - .106, z], PL).rotation.z = -k * .78; }   // fork cheeks + funnel
+      box(.016, .016, .016, M.black, [-.022, plateY - .092, z], PL);                             // spring housing
+      const bg = new THREE.Group(); bg.position.set(0, plateY - .092, z); PL.add(bg); bolts.push(bg);
+      cyl(.004, .004, .03, M.alu, [0, 0, 0], bg, [0, 0, Math.PI / 2]); box(.006, .004, .008, M.accent, [.012, -.003, 0], bg);   // bolt + bevelled tip
+      tube(V(-.0325, plateY + .01, 0), V(-.022, plateY - .084, z), .0012, M.black, PL, 4);      // Bowden pull cable
     }
     box(.025, .026, .04, M.black, [-.0325, plateY + .017, 0], PL);                              // MG996R on the bottom plate, between the plates
+    const horn = box(.006, .004, .05, M.white, [-.0325, plateY + .032, 0], PL);
+    PL.userData.setLatch = (e = 1, pull = 0) => { const x = Math.min(e, 1 - pull); bolts.forEach(b => { b.position.x = -.022 * (1 - x); }); horn.rotation.y = .9 * pull; };
   } else if (pv === 'servo_pin' || pv === 'cradle_hook' || pv === 'dual_hook') {
     cardboard();
     const loops = pv === 'dual_hook' ? [-.08, .08] : [0];
@@ -510,10 +517,12 @@ export function buildDrone(frame, sel, opt, LK = {}) {
   D.updateMatrixWorld(true); const plb = new THREE.Box3().setFromObject(S.payload || PL);
   const boxFront = plb.isEmpty() ? .15 : plb.max.x, boxRear = plb.isEmpty() ? -.15 : plb.min.x;
   const noseX = Math.max(.15, boxFront + .045); const cml = lk('camera');
-  if (noseX > .16) box(noseX - .12, .004, .022, carbon, [(noseX + .12) / 2, plateY - .003, 0], CA); /* nose boom */ const cbody = cml.color ? matOf(cml) : null;
+  if (noseX > .16 && !(boxFirst && cav === 'cam_nose_legs')) box(noseX - .12, .004, .022, carbon, [(noseX + .12) / 2, plateY - .003, 0], CA); /* nose boom */ const cbody = cml.color ? matOf(cml) : null;
   if (cav === 'cam_nose') { box(.08, .003, .025, carbon, [noseX + .03, plateY - .004, 0], CA); const c = grp(CA, 'cam'); c.position.set(noseX + .065, plateY - .016, 0); c.rotation.z = -.52; box(.025, .024, .008, M.pcb, [0, 0, 0], c).rotation.y = Math.PI / 2; cyl(.006, .006, .008, M.lens, [.006, 0, 0], c, [0, 0, Math.PI / 2]); }
-  else if (cav === 'cam_nose_legs') {   // Santanero Uno (16 Dec): nose camera + 2 wide-angle down cameras on the outer side of the gear legs, 8 deg inward
-    box(.08, .003, .025, carbon, [noseX + .03, plateY - .004, 0], CA); const c = grp(CA, 'cam'); c.position.set(noseX + .065, plateY - .016, 0); c.rotation.z = -.52; box(.025, .024, .008, M.pcb, [0, 0, 0], c).rotation.y = Math.PI / 2; cyl(.006, .006, .008, M.lens, [.006, 0, 0], c, [0, 0, Math.PI / 2]);
+  else if (cav === 'cam_nose_legs') {   // Santanero Uno: forward camera + 2 wide-angle down cameras on the outer side of the gear legs, 8 deg inward
+    // rev E (18 Dec): the forward camera sits on the top plate's front edge, 25 deg down: under the bottom plate it was in the battery cassette's pull path (+x)
+    if (!boxFirst) box(.08, .003, .025, carbon, [noseX + .03, plateY - .004, 0], CA); const c = grp(CA, 'cam');
+    if (boxFirst) { c.position.set(.158, topY + .018, 0); c.rotation.z = -.44; box(.03, .003, .03, carbon, [-.006, -.016, 0], c); } else { c.position.set(noseX + .065, plateY - .016, 0); c.rotation.z = -.52; } box(.025, .024, .008, M.pcb, [0, 0, 0], c).rotation.y = Math.PI / 2; cyl(.006, .006, .008, M.lens, [.006, 0, 0], c, [0, 0, Math.PI / 2]);
     for (const s of [-1, 1]) { const d = grp(CA, 'cam');
       if (boxFirst) { d.position.set(0, Math.min(.118, plateY - .02), s * (track + .03)); d.rotation.x = -s * .14; box(.04, .012, .028, M.pcbBlack, [0, 0, 0], d); cyl(.007, .007, .012, M.lens, [0, -.01, 0], d); box(.012, .03, .006, M.white, [0, 0, -s * .016], d); continue; }
       d.position.set(s * (track + .03), .075, 0); d.rotation.z = s * .14;
@@ -826,12 +835,13 @@ function buildGround(frame, sel, opt, LK = {}, drone = null) {
     const parts = (drone, k) => drone && drone.userData.slots && drone.userData.slots[k];
     DK.userData.anim = (u, t, drone) => {
       const P = parts(drone, 'payload'), B = parts(drone, 'battery');
-      if (u == null) { PD.set('idle', 0); if (P) P.visible = true; if (B) B.visible = true; return { dy: 0 }; }
+      if (u == null) { PD.set('idle', 0); if (P) { P.visible = true; if (P.userData.boxGroup) P.userData.boxGroup.visible = true; if (P.userData.setLatch) P.userData.setLatch(1, 0); } if (B) B.visible = true; return { dy: 0 }; }
       // land empty -> centre + clamp -> swap cassette -> courier restocks drawer -> lift loads box -> release -> take off
       const dy = u < .14 ? .7 * (1 - seg(u, 0, .14)) : u > .88 ? .7 * seg(u, .88, 1) : 0;
       if (u < .14) PD.set('idle', 0); else if (u < .22) PD.set('lock', seg(u, .14, .22)); else if (u < .46) PD.set('swap', seg(u, .22, .46));
       else if (u < .62) PD.set('restock', seg(u, .46, .62)); else if (u < .8) PD.set('load', seg(u, .62, .8)); else PD.set('unlock', seg(u, .8, .86));
-      if (P) P.visible = u >= .8; if (B) B.visible = !PD.state.hideDroneBatteries;
+      if (P) { const BXg = P.userData.boxGroup; if (BXg) { P.visible = true; BXg.visible = !PD.state.hideDroneBox || u >= .8; } else P.visible = u >= .8; if (P.userData.setLatch) P.userData.setLatch(PD.state.latch, PD.state.pull); }
+      if (B) B.visible = !PD.state.hideDroneBatteries;
       return { dy, spin: u < .14 || u > .86 };
     };
   }
@@ -1292,7 +1302,7 @@ export function createGarage(canvas, opts = {}) {
   }
   if (!opts.noLoop) loop();
   function setOffset(px) { offX = px; resize(); }
-  return { setMission, missionState: () => MS && { t: MS.t, T: MS.T, ph: MS.ph && MS.ph.id, k: MS.k, plan: MS.plan, playing: MS.playing, speed: MS.speed }, missionCtl: (o) => { if (!MS) return; Object.assign(MS, o); }, missionAt: (sec) => { if (!MS) return; MS.t = sec; MS.playing = false; missionTick(0); const ty = drone.position.clone().add(V(0, .4, 0)); const dlt = ty.sub(controls.target); controls.target.add(dlt); camera.position.add(dlt); controls.update(); renderer.render(scene, camera); }, setBuildMission: () => MS && setMission(MS.cfg), setOffset, setBuild, showRisk, riskPhase: () => RA ? RA.k : null, renderRiskAt: (u) => { if (!RA || !drone) return; pop.forEach(p => p.o.scale.setScalar(1)); pop = []; const t = RA.t0 + u * RP; RA.cyc = 0; fxReset(); drone.position.y = .085 + dH() + hover * .55; hoverT = hover; applyRA(t); if (risk) { placeRisk(); risk.userData.update(t - RA.t0); } const ny = env === 'outdoor_flight' ? drone.position.y + .3 : baseY + hover * .55; camera.position.y += ny - controls.target.y; controls.target.set(drone.position.x, ny, 0); controls.update(); renderer.render(scene, camera); }, riskAt: (u) => { if (!RA) return; RA.t0 = clock.elapsedTime - u * RP; RA.cyc = 0; fxReset(); }, setEnv, setSpin, setHover, setDock, hasDock, dockAt: (u) => { pop.forEach(p => p.o.scale.setScalar(1)); pop = []; controls.update(); tickDock(u, u * DOCK_S); if (drone) drone.position.y = .085 + ground.userData.dockH + dockDy; renderer.render(scene, camera); }, resetView, frameShot, renderOnce: () => { pop.forEach(p => p.o.scale.setScalar(1)); pop = []; if (drone) drone.position.y = .085 + dH() + hover * .55; placeRisk(); if (risk) risk.userData.update(2.3); controls.target.y = baseY + hover * .55; controls.update(); renderer.render(scene, camera); }, stop: () => running = false, camera, controls, scene };
+  return { testCam: (p, t) => { const o = drone ? drone.position : V(0, 0, 0); camera.position.set(o.x + p[0], o.y + p[1], o.z + p[2]); controls.target.set(o.x + t[0], o.y + t[1], o.z + t[2]); controls.update(); }, setMission, missionState: () => MS && { t: MS.t, T: MS.T, ph: MS.ph && MS.ph.id, k: MS.k, plan: MS.plan, playing: MS.playing, speed: MS.speed }, missionCtl: (o) => { if (!MS) return; Object.assign(MS, o); }, missionAt: (sec) => { if (!MS) return; MS.t = sec; MS.playing = false; missionTick(0); const ty = drone.position.clone().add(V(0, .4, 0)); const dlt = ty.sub(controls.target); controls.target.add(dlt); camera.position.add(dlt); controls.update(); renderer.render(scene, camera); }, setBuildMission: () => MS && setMission(MS.cfg), setOffset, setBuild, showRisk, riskPhase: () => RA ? RA.k : null, renderRiskAt: (u) => { if (!RA || !drone) return; pop.forEach(p => p.o.scale.setScalar(1)); pop = []; const t = RA.t0 + u * RP; RA.cyc = 0; fxReset(); drone.position.y = .085 + dH() + hover * .55; hoverT = hover; applyRA(t); if (risk) { placeRisk(); risk.userData.update(t - RA.t0); } const ny = env === 'outdoor_flight' ? drone.position.y + .3 : baseY + hover * .55; camera.position.y += ny - controls.target.y; controls.target.set(drone.position.x, ny, 0); controls.update(); renderer.render(scene, camera); }, riskAt: (u) => { if (!RA) return; RA.t0 = clock.elapsedTime - u * RP; RA.cyc = 0; fxReset(); }, setEnv, setSpin, setHover, setDock, hasDock, dockAt: (u) => { pop.forEach(p => p.o.scale.setScalar(1)); pop = []; controls.update(); tickDock(u, u * DOCK_S); if (drone) drone.position.y = .085 + ground.userData.dockH + dockDy; renderer.render(scene, camera); }, resetView, frameShot, renderOnce: () => { pop.forEach(p => p.o.scale.setScalar(1)); pop = []; if (drone) drone.position.y = .085 + dH() + hover * .55; placeRisk(); if (risk) risk.userData.update(2.3); controls.target.y = baseY + hover * .55; controls.update(); renderer.render(scene, camera); }, stop: () => running = false, camera, controls, scene };
 }
 
 /* ---------- item thumbnails (mini 3D renders) ---------- */

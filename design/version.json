@@ -1,9 +1,9 @@
 {
- "version": "2026.12.17-2319-25767a",
- "built": "2026-12-17T23:19:53Z",
+ "version": "2026.12.17-2324-c2c6cd",
+ "built": "2026-12-17T23:24:33Z",
  "notes": [
+  "Garage: box latch visible and animated (eyes into fork funnels, spring bolts click, servo release), x-ray dock while loading, forward camera moved to top plate (clears cassette swap)",
   "Home: Site Planner card and button removed (it lives in the garage now)",
-  "Home: Site Planner card removed (it lives in the garage now)",
-  "Garage: Mission tab replaced by a Site Planner link"
+  "Home: Site Planner card removed (it lives in the garage now)"
  ]
 }

@@ -30,7 +30,7 @@
     var dp = new T.Group(), dm = mk('door'); dm.position.set(0, -K.HY, -K.HZ); dp.add(dm); dp.position.set(0, K.HY, K.HZ); root.add(dp);
     var arms = [];
     K.ARMS.forEach(function (a) { [1, -1].forEach(function (k) { var o = mk('sarm'); root.add(o); arms.push({ g: o, x: K.PADX + k * a[1], kind: a[2], st: a[3] }); }); });
-    var state = { hideDroneBatteries: false, hideDroneBox: false };
+    var state = { hideDroneBatteries: false, hideDroneBox: false, latch: 1, pull: 0 };
     // viewer timeline (Dock rev E page): 4-15 s swap, 15-22.5 courier restock, 22.5-27.5 lift + latch, 27.5 plate away
     function S(t) {
       var s = {}, tr = K.SLOT - K.CY, c = K.PARK, fz = 1, sh = 0;
@@ -59,11 +59,15 @@
       var ztop = K.ZB + 2 * sn; P.platform.position.z = ztop; var pt = ztop + K.PLAT_OFF, sy = K.SLED_LOAD * (1 - s.a), pz = s.a > 0.995 ? Math.max(K.PLATE_Z0, pt) : K.PLATE_Z0;
       P.sled.position.y = sy; P.plate.position.set(0, sy, pz); P.lever.position.set(0, K.YF, K.ZB); P.lever.rotation.x = K.ALPHA0 - (th - K.TH0); dp.rotation.x = -Math.PI / 2 * s.d;
       P.box.visible = s.boxVis; P.box.position.set(0, sy + s.boxOff * 420, pz + K.PLATE_T);
-      state.hideDroneBatteries = t >= 6.4 && t < 13.2; state.hideDroneBox = t < 26;
+      state.hideDroneBatteries = t >= 6.4 && t < 13.2; state.hideDroneBox = t < 25.2;
+      // self-latching: box bottom h (CAD mm). Eye top meets the bolt ramp at h 300, eye pushes both spring bolts back, eye hole lines up at h 315 -> bolts snap through
+      var h = pz + K.PLATE_T; state.latch = t >= 25.2 ? 1 : h < 300 ? 1 : h < 309 ? 1 - (h - 300) / 9 : h < 314.5 ? 0 : 1; state.pull = 0;
     }
     function set(phase, p) {
       p = clamp(p || 0);
       var t = phase === 'lock' ? 3.6 + 0.4 * p : phase === 'swap' ? 4 + 11 * p : phase === 'restock' ? 15 + 7.5 * p : phase === 'load' ? 22.5 + 4.99 * p : phase === 'unlock' ? 27.5 : 3.6;
+      var xr = phase === 'load';   // x-ray the cabinet while the lift loads the box, so the eyes entering the forks and the bolts snapping are visible
+      [P.cabinet, P.deck, P.head, P.guides, dm].forEach(function (o) { var m = o.material; if (m.transparent !== xr) { m.transparent = xr; m.depthWrite = !xr; m.needsUpdate = true; } m.opacity = xr ? 0.18 : 1; });
       apply(t); P.cups.visible = phase !== 'idle' && !noCups; P.sw.material.color.setHex(phase !== 'idle' ? 0x2f9d44 : 0x1d1f24);
       if (phase === 'idle') state.hideDroneBox = false;
       if (phase === 'unlock') state.hideDroneBox = false;
@@ -111,9 +115,26 @@
     bx(0.0155, 0.042, 0.048, M.cup, -0.0543, PB - 0.049, 0);                                         // floating XT90-S socket plate
     bx(0.054, 0.01, 0.013, M.pack, -0.05, TOP + 0.009, 0.06);                                        // 2S backup pack
     cy(0.005, 0.005, 0.12, M.carbon, -0.12, TOP + 0.06, 0); cy(0.025, 0.025, 0.012, M.black, -0.12, TOP + 0.126, 0);   // GPS mast
-    bx(0.08, 0.004, 0.022, M.carbon, 0.24, PB - 0.004, 0); var cam = bx(0.012, 0.024, 0.025, M.black, 0.275, PB - 0.016, 0); cam.rotation.z = -0.5;   // nose camera
-    [-1, 1].forEach(function (k) { var z = k * 0.115; bx(0.024, 0.07, 0.024, M.cup, 0, PB - 0.035, z); bx(0.024, 0.032, 0.007, M.cup, 0, PB - 0.086, z + 0.0085); bx(0.024, 0.032, 0.007, M.cup, 0, PB - 0.086, z - 0.0085); cy(0.004, 0.004, 0.03, M.alu, 0, PB - 0.092, z, null, 'x'); });   // latch posts + bolts
+    var cam = new T.Group(); cam.position.set(0.158, TOP + 0.018, 0); cam.rotation.z = -0.44; g.add(cam);   // forward camera on the top plate front edge, 25 deg down: out of the cassette pull path (+x under the bottom plate)
+    bx(0.03, 0.003, 0.03, M.carbon, -0.006, -0.016, 0, cam); bx(0.012, 0.024, 0.025, M.black, 0, 0, 0, cam); cy(0.006, 0.006, 0.008, M.alu, 0.009, 0, 0, cam, 'x');
+    // box latch (self-latching, fail-safe closed): 2 PETG posts under the bottom plate at z +-0.115. Each post ends in a fork (2 cheeks 17 mm apart along x)
+    // with a 45 deg funnel that centres the box's lid eye (8 mm steel plate, 10 mm hole). A spring bolt (8 mm, bevelled underneath) crosses the fork along x:
+    // the rising eye pushes it back, the hole lines up, the spring snaps it through. Release: the MG996R horn pulls both bolts back by Bowden cables.
+    var bolts = [], horn;
+    [-1, 1].forEach(function (k) {
+      var z = k * 0.115; bx(0.024, 0.07, 0.024, M.cup, 0, PB - 0.035, z);
+      [-1, 1].forEach(function (j) { bx(0.007, 0.032, 0.024, M.cup, j * 0.0085, PB - 0.086, z); var f = bx(0.007, 0.02, 0.024, M.cup, j * 0.0145, PB - 0.106, z); f.rotation.z = -j * 0.78; });   // cheeks + funnel
+      bx(0.016, 0.016, 0.016, M.black, -0.022, PB - 0.092, z);                                         // spring housing
+      var b = new T.Group(); b.position.set(0, PB - 0.092, z); g.add(b); cy(0.004, 0.004, 0.03, M.alu, 0, 0, 0, b, 'x'); bx(0.006, 0.004, 0.008, mt(0xe23b3b), 0.012, -0.003, 0, b);   // bolt + red bevel tip
+      bolts.push(b);
+      var cab = cy(0.0012, 0.0012, Math.hypot(0.0105, 0.102, 0.115), M.black, -0.027, PB - 0.041, z / 2); cab.lookAt(-0.022, PB - 0.092, z); cab.rotateX(Math.PI / 2);   // Bowden cable
+    });
     bx(0.04, 0.026, 0.025, M.black, -0.0325, PB + 0.017, 0);                                         // MG996R between the plates
+    horn = bx(0.006, 0.004, 0.05, mt(0xf2f2f2), -0.0325, PB + 0.032, 0);
+    function setLatch(ext, pull) {   // ext 1 = bolts through the eyes; pull 1 = servo pulled them back
+      ext = clamp(ext == null ? 1 : ext); pull = clamp(pull || 0); var e = Math.min(ext, 1 - pull);
+      bolts.forEach(function (b) { b.position.x = -0.022 * (1 - e); }); horn.rotation.y = 0.9 * pull;
+    }
     var box = new T.Group(); box.position.set(0, (K.BOX_UP - S) / 1000 + 0.125, 0); g.add(box);   // 400 along x, 300 across, bottom 365 mm under the plate
     var boxMesh = bx(0.4, 0.25, 0.3, M.card, 0, 0, 0, box); bx(0.06, 0.254, 0.304, mt(0xf2f2f2), 0.1, 0, 0, box); bx(0.06, 0.254, 0.304, mt(0xf2f2f2), -0.1, 0, 0, box);
     bx(0.03, 0.008, 0.254, M.black, 0, 0.129, 0, box); [-1, 1].forEach(function (k) { bx(0.008, 0.03, 0.024, M.alu, 0, 0.148, k * 0.115, box); });   // lid bar + 2 eyes
@@ -125,7 +146,7 @@
       s = clamp(s || 0); propAng += s * 70 * dt;
       for (var i = 0; i < props.length; i++) { var u = props[i].userData; u.blades.rotation.y = propAng * (i % 2 ? -1 : 1); u.disc.material.opacity = 0.2 * s; }
     }
-    return { group: g, setProps: setProps, box: box, boxMesh: boxMesh, batteries: bat, setBox: setBox };
+    return { group: g, setProps: setProps, box: box, boxMesh: boxMesh, batteries: bat, setBox: setBox, setLatch: setLatch, boxDrop: (S - K.BOX_UP) / 1000 };
   }
   window.POCDOCK = { dims: DIMS, build: build, buildDrone: buildDrone };
 })();
