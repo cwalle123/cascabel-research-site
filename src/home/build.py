@@ -22,10 +22,6 @@ sections = [
      "Try your own build: cost, timeline, risks.",
      ["Swap any part in 3D", "Live cost and timeline", "Presets up to full autonomy"],
      [("15", "part slots"), ("3", "frames")]),
-    ("04", "https://claude.ai/artifact/HWone3vzFGAEg7zq4XMX5Z", "Site Planner", "Stores + missions in 3D",
-     "Real pharmacies, dock spots, full delivery loop.",
-     ["Spot finder: ground and roofs", "Drag and rotate drone + dock", "Animated delivery loop"],
-     [("16", "stores"), ("Private", "team only")]),
 ]
 cards = "".join(f'''<a class="card route" href="{path if path.startswith('http') else HOME+path}">
   <div class="row"><span class="step-no">{no}</span><span class="label">{route}</span></div>
@@ -57,8 +53,8 @@ news = [("17 Dec", "garage/", "New POC: Santanero Uno N3c", "Quad 22″ T-Motor 
         ("12 Dec", "design/#alternatives", "Design research", "Alternatives tab: semi- and fully autonomous POC variants")]
 news_html = '<ol class="todo news">' + "".join(f'<li><span><span class="mono dim">{d}</span> · <a href="{u if u.startswith('http') else HOME+u}">{s}</a> — {t}</span></li>' for d, u, s, t in news) + "</ol>"
 
-EXTRA = """.grid4{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px;align-items:stretch}
-@media (max-width:1180px){.grid4{grid-template-columns:repeat(2,minmax(0,1fr))}}
+EXTRA = """.grid4{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;align-items:stretch}
+@media (max-width:980px){.grid4{grid-template-columns:1fr}}
 @media (max-width:620px){.grid4{grid-template-columns:1fr}}
 .grid4 .card{padding:18px;gap:8px}.grid4 .card.route h2{font-size:clamp(20px,1.7vw,24px);line-height:1.15;margin:2px 0 0}.grid4 .go{align-self:stretch}
 .grid4 .card .sub.big{font-size:14.5px;min-height:2.6em}.grid4 .card ul.tidy{font-size:14px;margin:2px 0;flex:1}
@@ -112,13 +108,13 @@ page = f'''<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name
 <style>{CSS}{EXTRA}</style></head><body>
 <header class="nav"><div class="nav-in">
   <a class="brand" href="{HOME}">Cascabel · Home</a>
-  <div class="nav-tools"><span class="up-wrap"><button class="btn up-btn" id="upBtn" type="button" aria-expanded="false" aria-controls="upPanel" title="Check for a newer version of every section, and see what's new">Update<i class="up-dot" id="upDot" hidden></i></button><div class="up-panel" id="upPanel" role="dialog" aria-label="Site updates" hidden></div><div class="up-panel wn-panel" id="wnPanel" role="dialog" aria-label="Recent changes" hidden></div></span><button class="btn" id="tourBtn" type="button">Tutorial</button><a class="btn" href="{HOME}design/">Design research</a><a class="btn" href="{HOME}build/">Build &amp; manufacturing</a><a class="btn" href="{HOME}garage/">Drone garage</a><a class="btn" href="https://claude.ai/artifact/HWone3vzFGAEg7zq4XMX5Z">Site Planner</a></div>
+  <div class="nav-tools"><span class="up-wrap"><button class="btn up-btn" id="upBtn" type="button" aria-expanded="false" aria-controls="upPanel" title="Check for a newer version of every section, and see what's new">Update<i class="up-dot" id="upDot" hidden></i></button><div class="up-panel" id="upPanel" role="dialog" aria-label="Site updates" hidden></div><div class="up-panel wn-panel" id="wnPanel" role="dialog" aria-label="Recent changes" hidden></div></span><button class="btn" id="tourBtn" type="button">Tutorial</button><a class="btn" href="{HOME}design/">Design research</a><a class="btn" href="{HOME}build/">Build &amp; manufacturing</a><a class="btn" href="{HOME}garage/">Drone garage</a></div>
 </div></header>
 <main><div class="page">
 <div class="hero"><div>
   <div class="kicker"><span class="step-no">00</span><span class="label">Home · Santanero Uno · 13 Dec 2026</span></div>
   <h1>Cascabel drone: from research to first flight</h1>
-  <p class="lede">Everything behind Cascabel's delivery drone for Aruba, Curaçao and Bonaire, in four sections: from island market data to a drone design, from a box of parts to a flying drone, a 3D garage to try your own build, and a site planner for real pharmacies and delivery missions.</p></div>
+  <p class="lede">Everything behind Cascabel's delivery drone for Aruba, Curaçao and Bonaire, in three sections: from island market data to a drone design, from a box of parts to a flying drone, a 3D garage to try your own build, and a site planner for real pharmacies and delivery missions.</p></div>
   <div class="callout"><b>Answer in one line.</b> The POC is <b>Santanero Uno</b> (Quad 20", 2.0 kg payload, ~28 min, 6.1 km radius, €2,485 landed). <b>Design research</b> explains why this drone; <b>Build &amp; manufacturing</b> explains how it gets built and tested; the <b>Drone garage</b> lets you try other parts.</div>
 </div>
 <section class="block"><div class="bh"><h2>Choose a section</h2><p>Each section has its own tabs and tutorial.</p></div>
