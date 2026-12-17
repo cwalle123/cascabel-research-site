@@ -96,7 +96,7 @@
     [[1, 1], [1, -1], [-1, 1], [-1, -1]].forEach(function (q) {
       var x = q[0] * MOT, z = q[1] * MOT, L = Math.hypot(x, z) - 0.1, a = Math.atan2(z, x);
       var arm = cy(0.0125, 0.0125, L, M.carbon, Math.cos(a) * (0.1 + L / 2), ARMY, Math.sin(a) * (0.1 + L / 2)); arm.rotation.order = 'YXZ'; arm.rotation.set(0, -a, Math.PI / 2);
-      cy(0.0278, 0.0278, 0.04, M.motor, x, ARMY + 0.035, z); cy(0.012, 0.012, 0.02, M.alu, x, PLANE - 0.012, z);   // MN501-S
+      cy(0.0278, 0.0278, 0.04, M.motor, x, ARMY + 0.0325, z); cy(0.012, 0.012, 0.02, M.alu, x, PLANE - 0.012, z);   // MN501-S
       var pg = new T.Group(); pg.position.set(x, PLANE, z);
       var disc = new T.Mesh(new T.CircleGeometry(PR, 40), new T.MeshBasicMaterial({ color: 0x8a8f96, transparent: true, opacity: 0, side: T.DoubleSide, depthWrite: false }));
       disc.rotation.x = -Math.PI / 2; disc.position.y = 0.002; pg.add(disc); pg.userData.disc = disc;
@@ -106,13 +106,13 @@
       var z = k * 0.24; cy(0.0125, 0.0125, PB - SK - 0.008, M.carbon, 0, (PB + SK + 0.008) / 2, z); bx(0.05, 0.03, 0.03, M.alu, 0, SK + 0.006, z);
       cy(0.008, 0.008, 0.35, M.carbon, 0, SK, z, null, 'x');
       [-0.15, 0.15].forEach(function (x) { cy(0.012, 0.04, 0.035, M.cup, x, 0.0175, z); bx(0.034, 0.012, 0.024, M.cup, x, 0.036, z); });
-      var dc = bx(0.04, 0.012, 0.028, M.green, 0, Math.min(0.118, PB - 0.02), k * 0.27); dc.rotation.x = -k * 0.14;   // down camera, outer side of the leg
+      var dc = bx(0.04, 0.012, 0.028, M.green, 0, Math.min(0.118, PB - 0.02), k * 0.266); dc.rotation.x = -k * 0.14;   // down camera, outer side of the leg
     });
     var bat = [];   // cassette under the bottom plate: x -0.0405..0.1725 (CAD Y), z +-0.061, CAD Z 587..676
     [-1, 1].forEach(function (k) { bat.push(bx(0.19, 0.077, 0.059, M.pack, 0.056, (587 - S) / 1000 + 0.0425, k * 0.0305)); });
     bat.push(bx(0.193, 0.004, 0.132, M.tray, 0.056, (K.PB - 6 - S) / 1000, 0)); bat.push(bx(0.02, 0.089, 0.122, M.tray, 0.1625, (587 - S) / 1000 + 0.0445, 0));
     [-1, 1].forEach(function (k) { bx(0.24, 0.014, 0.003, M.alu, 0.058, PB - 0.007, k * 0.0685); });   // C-rails
-    bx(0.0155, 0.042, 0.048, M.cup, -0.0543, PB - 0.049, 0);                                         // floating XT90-S socket plate
+    bx(0.0155, 0.042, 0.048, M.cup, -0.0543, PB - 0.049, 0); [-1, 1].forEach(function (k) { bx(0.006, 0.028, 0.006, M.alu, -0.0543, PB - 0.016, k * 0.02); });   // floating XT90-S socket plate on 2 standoffs from the bottom plate
     bx(0.054, 0.01, 0.013, M.pack, -0.05, TOP + 0.009, 0.06);                                        // 2S backup pack
     cy(0.005, 0.005, 0.12, M.carbon, -0.12, TOP + 0.06, 0); cy(0.025, 0.025, 0.012, M.black, -0.12, TOP + 0.126, 0);   // GPS mast
     var cam = new T.Group(); cam.position.set(0.158, TOP + 0.018, 0); cam.rotation.z = -0.44; g.add(cam);   // forward camera on the top plate front edge, 25 deg down: out of the cassette pull path (+x under the bottom plate)

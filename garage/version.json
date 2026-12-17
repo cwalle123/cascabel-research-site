@@ -1,9 +1,9 @@
 {
- "version": "2026.12.17-2324-c2c6cd",
- "built": "2026-12-17T23:24:33Z",
+ "version": "2026.12.17-2334-fe6f0c",
+ "built": "2026-12-17T23:34:26Z",
  "notes": [
+  "Garage: LTE dongle no longer floats (lies on the top plate, plugged into the computer)",
   "Garage: box latch visible and animated (eyes into fork funnels, spring bolts click, servo release), x-ray dock while loading, forward camera moved to top plate (clears cassette swap)",
-  "Home: Site Planner card and button removed (it lives in the garage now)",
-  "Home: Site Planner card removed (it lives in the garage now)"
+  "Home: Site Planner card and button removed (it lives in the garage now)"
  ]
 }
