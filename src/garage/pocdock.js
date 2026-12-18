@@ -31,11 +31,11 @@
     function cyl(r, h, col, x, y, z, ax, par) { var o = new T.Mesh(new T.CylinderGeometry(r, r, h, 16), new T.MeshStandardMaterial({ color: col, metalness: 0.4, roughness: 0.45 }));
       if (ax === 'x') o.rotation.z = Math.PI / 2; if (ax === 'y') o.rotation.x = 0; if (ax === 'z') o.rotation.x = Math.PI / 2; o.position.set(x, y, z); o.castShadow = true; (par || root).add(o); return o; }
     function box(w, d, h, col, x, y, z, par) { var o = new T.Mesh(new T.BoxGeometry(w, d, h), new T.MeshStandardMaterial({ color: col, roughness: 0.6 })); o.position.set(x, y, z); o.castShadow = true; (par || root).add(o); return o; }
-    // push-pull rod (16 mm alu tube) from the carriage out of the head beam, yellow T-handle 460 mm from the hook, red trigger under the grip, Bowden cable to the pawl
+    // push-pull rod (16 mm alu tube) from the carriage out of the head beam, yellow T-handle 442 mm from the hook (at rest it reaches Y 700, level with the load lever's tip at ~710), red trigger under the grip, Bowden cable to the pawl
     var hdl = new T.Group(); root.add(hdl);
-    cyl(8, 446, 0xb9c0c8, 0, 16 + 223, 687, 'y', hdl); cyl(14, 130, 0xf2b705, 0, 470, 687, 'x', hdl); box(24, 30, 20, 0xf2b705, 0, 455, 687, hdl);
-    var trig = new T.Group(); trig.position.set(0, 462, 676); hdl.add(trig); box(10, 8, 26, 0xc1121f, 0, 0, -13, trig);
-    cyl(1.6, 440, 0x15161a, 6, 16 + 230, 697, 'y', hdl);
+    cyl(8, 428, 0xb9c0c8, 0, 16 + 214, 687, 'y', hdl); cyl(14, 130, 0xf2b705, 0, 452, 687, 'x', hdl); box(24, 30, 20, 0xf2b705, 0, 437, 687, hdl);
+    var trig = new T.Group(); trig.position.set(0, 444, 676); hdl.add(trig); box(10, 8, 26, 0xc1121f, 0, 0, -13, trig);
+    cyl(1.6, 422, 0x15161a, 6, 16 + 221, 697, 'y', hdl);
     // catch pin on each cassette's end cap (the hook drops behind it): steel, 6 mm, across the cassette top
     P.cA.add(cyl(3, 34, 0xd9dde2, 0, 88, 671, 'x', P.cA)); P.cB.add(cyl(3, 34, 0xd9dde2, 0, 88, 671, 'x', P.cB));
     // tray knob: rod through a slot in the cabinet side wall, slid by hand to bring the fresh cassette in line

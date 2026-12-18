@@ -1,9 +1,9 @@
 {
- "version": "2026.12.17-2353-eecea4",
- "built": "2026-12-17T23:53:44Z",
+ "version": "2026.12.18-0000-7f4ead",
+ "built": "2026-12-18T00:00:02Z",
  "notes": [
+  "Swap T-handle shortened to the load lever's reach; P1 = Santanero Uno N3c, recheck label only on P2",
   "Garage dock: manual battery swap (yellow T-handle, red hook clicks on the cassette catch pin, trigger to unhook, tray knob)",
-  "Design research POC: 3D hero and sheet draw N3c box-first; headline updated; P1/P2 values flagged for recheck",
-  "Design research: Santanero Uno's 3D button opens the exact N3c model in the garage"
+  "Design research POC: 3D hero and sheet draw N3c box-first; headline updated; P1/P2 values flagged for recheck"
  ]
 }
