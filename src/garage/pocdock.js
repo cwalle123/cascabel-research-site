@@ -20,7 +20,8 @@
     var outer = new T.Group(); outer.rotation.y = -Math.PI / 2; outer.position.y = -K.GROUND / 1000; group.add(outer);
     var root = new T.Group(); root.rotation.x = -Math.PI / 2; root.scale.setScalar(0.001); outer.add(root);   // CAD mm, Z up -> metres, Y up
     function mk(n, col) {
-      var g = new T.BufferGeometry(); g.setAttribute('position', new T.Float32BufferAttribute(D[n].v, 3)); g.setIndex(D[n].i); g.computeVertexNormals();
+      var arr = D[n].v; if (n === 'sled') { arr = arr.slice(); for (var q = 1; q < arr.length; q += 3) if (arr[q] >= 679) arr[q] += 14; }   // drawer pull out to Y 714 like the other handles
+      var g = new T.BufferGeometry(); g.setAttribute('position', new T.Float32BufferAttribute(arr, 3)); g.setIndex(D[n].i); g.computeVertexNormals();
       var m = new T.MeshStandardMaterial({ color: col || LOOK[n][0], metalness: n === 'cones' ? 0.6 : 0.12, roughness: n === 'cones' ? 0.35 : 0.65, side: T.DoubleSide });
       var o = new T.Mesh(g, m); o.castShadow = true; o.receiveShadow = true; return o;
     }
@@ -40,9 +41,9 @@
     P.cA.add(cyl(3, 34, 0xd9dde2, 0, 88, 671, 'x', P.cA)); P.cB.add(cyl(3, 34, 0xd9dde2, 0, 88, 671, 'x', P.cB));
     // tray handle (L): rod from the tray's front edge forward along +Y beside the head beam (X -100) to a vertical yellow grip at Y 696, past the prop tips (585):
     // the hand stays out from under the propellers in both tray lanes. Slide it sideways (X) to bring the fresh cassette in line.
-    var knob = new T.Group(); root.add(knob); box(30, 24, 22, 0x9aa0aa, -92, 458, 600, knob);   // bracket bolted to the tray's side face (X -78), holds the rod
+    var knob = new T.Group(); root.add(knob); box(37, 26, 22, 0x9aa0aa, -87.5, 453, 600, knob);   // bracket bolted flat to the tray's side wall (outer face X -70, wall ends Y 466), holds the rod
     cyl(6, 240, 0xb9c0c8, -100, 566, 600, 'y', knob); cyl(9, 14, 0xb9c0c8, -100, 694, 600, 'y', knob);
-    cyl(14, 110, 0xf2b705, -100, 700, 655, 'z', knob); cyl(16, 8, 0x15161a, -100, 700, 714, 'z', knob);   // all handles end ~0.70-0.72 m in front of the pad: tray grip 714, T-handle 714, drawer 700, load lever 722
+    cyl(14, 110, 0xf2b705, -100, 700, 655, 'z', knob); cyl(16, 8, 0x15161a, -100, 700, 714, 'z', knob);   // all handles end ~0.71-0.72 m in front of the pad: tray grip 714, T-handle 714, drawer 714, load lever 722
     var arms = [];
     K.ARMS.forEach(function (a) { [1, -1].forEach(function (k) { var o = mk('sarm'); root.add(o); arms.push({ g: o, x: K.PADX + k * a[1], kind: a[2], st: a[3] }); }); });
     var state = { hideDroneBatteries: false, hideDroneBox: false, latch: 1, pull: 0 };
