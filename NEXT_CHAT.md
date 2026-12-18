@@ -13,7 +13,9 @@ Paste this file into a new chat. Repos: `cwalle123/cascabel-research-site` (publ
   - The floating LTE dongle and other unseated parts are fixed.
   - POC info is updated on Home and Design research, and the POC 3D hero and 3D sheet draw N3c box-first.
   - P2 is flagged "values need rechecking". P1 is N3c and is current.
-  - **The battery swap is manual.** A yellow T-handle on a push-pull rod moves the red spring hook. Push in a little and the hook clicks behind the cassette's catch pin; pull out 290 mm; the red trigger unhooks; a side knob slides the tray; release the trigger onto the fresh cassette; push it all the way in; trigger again and pull back 40 mm.
+  - **The battery swap is manual (no motors).** A yellow T-handle on a push-pull rod moves the red spring hook. Push in ~40 mm and the hook clicks behind the 6 mm catch pin on the cassette end cap; pull out 290 mm; the red trigger lifts the hook (Bowden cable); slide the 2-lane tray with its L-handle (bracket on the tray wall, vertical grip in front); release the trigger onto the fresh cassette; push it all the way in; trigger again and pull back ~40 mm.
+  - All four dock handles (T-handle, tray grip, drawer pull, load lever) end ~0.71–0.72 m in front of the pad centre, past the prop tips (0.585 m). Handle lengths are set in `pocdock.js` (the drawer pull by stretching the `sled` mesh vertices at Y ≥ 679 by +14 mm).
+  - `source/poc_dock.md` (planner repo) describes the manual swap step by step.
 - **Not doable from CJ's main account:** the Site Planner artifact (slug `85bb9f0f…`) belongs to his other Claude account. The repo's `Cascabel Site Planner.html` is current.
 
 ## Tasks, in order
@@ -26,8 +28,9 @@ Paste this file into a new chat. Repos: `cwalle123/cascabel-research-site` (publ
    - Check the CG offset empty, loaded and after release, the per-motor thrust split, hover headroom, and CG height.
    - If the offset is too big, propose recentring the cassette or ballast, and check that the dock swap path still fits.
 3. **Manual swap check.** Check the 290 mm stroke, the hook/pin forces (XT90-S mates at ~30–50 N), and that the hook's rest position (40 mm back) clears the drone on landing. Add a close-up or x-ray view during the swap so the hook clicking onto the catch pin is easy to see.
-4. **Floating-part audit** after any model change: every mesh must touch its mount within 2 mm. Test hooks are `__garage.testDrone()` / `testCam()` with `window.__TEST__=1`; the audit idea is in CLAUDE.md.
-5. Optional:
+4. **Visual check of the 18 Dec dock changes**: no screenshot was taken after the last fix (tray-handle bracket on the tray wall, drawer pull lengthened). Render the garage dock in the swap phase and confirm nothing floats or clips.
+5. **Floating-part audit** after any model change: every mesh must touch its mount within 2 mm. Test hooks are `__garage.testDrone()` / `testCam()` with `window.__TEST__=1`; the audit idea is in CLAUDE.md.
+6. Optional:
    - Recheck P2's values.
    - Update the 8 Dec P1-vs-P2 table on Design research.
    - Check Home's "54.5 h first build" figure for N3c.
