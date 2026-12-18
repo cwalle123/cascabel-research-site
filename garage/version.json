@@ -1,9 +1,9 @@
 {
- "version": "2026.12.18-0000-7f4ead",
- "built": "2026-12-18T00:00:02Z",
+ "version": "2026.12.18-0003-aed4ba",
+ "built": "2026-12-18T00:03:02Z",
  "notes": [
+  "Swap tray handle is an L: forward grip past the prop tips",
   "Swap T-handle shortened to the load lever's reach; P1 = Santanero Uno N3c, recheck label only on P2",
-  "Garage dock: manual battery swap (yellow T-handle, red hook clicks on the cassette catch pin, trigger to unhook, tray knob)",
-  "Design research POC: 3D hero and sheet draw N3c box-first; headline updated; P1/P2 values flagged for recheck"
+  "Garage dock: manual battery swap (yellow T-handle, red hook clicks on the cassette catch pin, trigger to unhook, tray knob)"
  ]
 }

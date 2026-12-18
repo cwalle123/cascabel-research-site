@@ -38,8 +38,10 @@
     cyl(1.6, 422, 0x15161a, 6, 16 + 221, 697, 'y', hdl);
     // catch pin on each cassette's end cap (the hook drops behind it): steel, 6 mm, across the cassette top
     P.cA.add(cyl(3, 34, 0xd9dde2, 0, 88, 671, 'x', P.cA)); P.cB.add(cyl(3, 34, 0xd9dde2, 0, 88, 671, 'x', P.cB));
-    // tray knob: rod through a slot in the cabinet side wall, slid by hand to bring the fresh cassette in line
-    var knob = new T.Group(); root.add(knob); cyl(6, 180, 0xb9c0c8, -168, 358, 600, 'x', knob); cyl(16, 30, 0xf2b705, -264, 358, 600, 'x', knob);
+    // tray handle (L): rod from the tray's front edge forward along +Y beside the head beam (X -100) to a vertical yellow grip at Y 650, past the prop tips (585):
+    // the hand stays out from under the propellers in both tray lanes. Slide it sideways (X) to bring the fresh cassette in line.
+    var knob = new T.Group(); root.add(knob); cyl(6, 186, 0xb9c0c8, -100, 563, 600, 'y', knob); cyl(9, 14, 0xb9c0c8, -100, 650, 600, 'y', knob);
+    cyl(14, 110, 0xf2b705, -100, 656, 655, 'z', knob); cyl(16, 8, 0x15161a, -100, 656, 714, 'z', knob);
     var arms = [];
     K.ARMS.forEach(function (a) { [1, -1].forEach(function (k) { var o = mk('sarm'); root.add(o); arms.push({ g: o, x: K.PADX + k * a[1], kind: a[2], st: a[3] }); }); });
     var state = { hideDroneBatteries: false, hideDroneBox: false, latch: 1, pull: 0 };
