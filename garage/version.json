@@ -1,9 +1,9 @@
 {
- "version": "2026.12.18-0008-72aa9c",
- "built": "2026-12-18T00:08:31Z",
+ "version": "2026.12.21-1509-a00a47",
+ "built": "2026-12-21T15:09:27Z",
  "notes": [
+  "POC N3c recalculated with real prop data: EUR 2,556 landed, 27.1 min, 6.2 km, motor cap 1800 us; wider battery cassette, throw-away box hanger",
   "Dock: tray handle bracket seated, drawer pull matched to the other handles",
-  "Tray L-handle bolted to the tray; all dock handles end at the same reach",
-  "Swap tray handle is an L: forward grip past the prop tips"
+  "Tray L-handle bolted to the tray; all dock handles end at the same reach"
  ]
 }

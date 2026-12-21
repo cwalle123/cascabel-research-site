@@ -4,7 +4,7 @@
 Quad 22″: T-Motor MN501-S KV300 motors (mabrobotics.pl), T-Motor MF2211 22.4×8 folding props, Hobbywing XRotor 40A OPTO ESCs, 2× Turnigy 6S 16 Ah 20C,
 Holybro Kakute H7 (PX4), DIY MG996R box release, nose camera + 2 down cameras on the outer side of the gear legs, dock rev E layout
 (short 130 mm legs, box lowest, battery cassette in rails under the bottom plate, 4 PA12 landing cups, 16/12 mm skids 350 mm).
-Engine result (with the rev E extras in the BOM since 17 Dec late: cups, 2S backup pack + ideal diode, XT90-S + socket plate): €2,509 landed (€9 over the €2,500 cap; €2,478 without them), 26.2 min and 6.0 km in an 8 m/s wind with 2 kg, T/W 1.97, MTOW ≈ 9.55 kg.
+Engine result (with the rev E extras in the BOM since 17 Dec late: cups, 2S backup pack + ideal diode, XT90-S + socket plate): €2,556 landed (€56 over the €2,500 cap; €2,478 without them), 27.1 min and 6.2 km in an 8 m/s wind with 2 kg, T/W 1.73 with the 1800 µs motor cap, MTOW ≈ 9.55 kg.
 - Prop-guard variants N3cG1-3 (aluminium ring, carbon strip ring, short duct) are in the engine as `new`, not promoted (17 Dec). The engine takes `extra_parts`, `extra_drag` and `guard` from a design JSON.
 
 - The 20″ X6212S + MF2009 build (P1 v0 / P1b, and the P1c–P1e dock variants) is superseded. Nothing of it was ordered.
