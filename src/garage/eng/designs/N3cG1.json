@@ -6,11 +6,11 @@
  "base": "P1",
  "own_cfd": false,
  "notes": [
-  "Cost-down: Hobbywing XRotor 40A ESCs (\u20ac86 for 4, 26 g each; max motor current here is ~38 A) and a DIY MG996R servo + printed pin release (\u20ac14 instead of \u20ac46).",
+  "Cost-down: Hobbywing XRotor 40A ESCs (\u20ac86 for 4, 26 g each; uncapped ~48 A per motor, so PX4 caps the throttle: pwm_cap_us in the digital twin) and a DIY MG996R servo + printed pin release (\u20ac14 instead of \u20ac46).",
   "Chosen as the POC on 17 Dec 2026 (nothing of the 20\" plan had been ordered): best design under the \u20ac2,500 cap.",
   "Dock rev E layout (17 Dec): box-first short legs (130 mm), battery cassette under the bottom plate, 4 printed PA12 landing cups as feet (prints 367 g), skids 350 mm (16/12 mm tube).",
   "Camera layout D: nose camera + 2 down cameras on the outer side of the gear legs.",
-  "Rev E extras in the BOM since 17 Dec: 4 ASA cups, 2S 300 mAh backup pack + ideal diode, XT90-S + floating socket plate (about EUR 27, 42 g; bought from shops already in the BOM).",
+  "21 Dec: motor price incl. VAT, 8 arm clamps, ELRS receiver added; Remote ID, 2S backup pack + diode the PP strapping kit, lid bar and battery straps dropped (plywood hanger in the box, closed cassette); throttle capped at 1800 us (max ~38 A per motor).",
   "Prop guard estimate: ring 144 g + struts 55 g + hub 30 g per prop. Tip clearance 11 mm; thin ring, so thrust about -1 % and hover power about +2 % (estimate, no test).",
   "Torsion mode: each ring adds roll inertia at the arm tip (rings not tied together in the model: conservative)."
  ],
@@ -41,37 +41,76 @@
   "D": 0.569,
   "pitch": 0.2032,
   "blade_g": 71,
-  "test": [],
-  "rho_test": 1.225,
+  "torque_test": [
+   [
+    2884,
+    0.64
+   ],
+   [
+    3396,
+    0.88
+   ],
+   [
+    3873,
+    1.14
+   ],
+   [
+    4296,
+    1.4
+   ],
+   [
+    4672,
+    1.65
+   ]
+  ],
+  "test": [
+   {
+    "rpm": 2884,
+    "thrust_g": 2396
+   },
+   {
+    "rpm": 3641,
+    "thrust_g": 3817
+   },
+   {
+    "rpm": 4672,
+    "thrust_g": 6289
+   }
+  ],
+  "rho_test": 1.2,
   "power_test": [
    [
-    1204,
-    110.3
+    1953,
+    219.3
    ],
    [
-    1824,
-    192.8
+    2396,
+    294.8
    ],
    [
-    2530,
-    308.4
+    2851,
+    380.5
    ],
    [
-    3096,
-    449.8
+    3328,
+    480.4
    ],
    [
-    4027,
-    616.9
+    3817,
+    592.6
+   ],
+   [
+    4318,
+    717.1
    ]
   ],
   "max_test": [
-   5224,
-   37.7
+   5654,
+   48.5
   ],
-  "test_V": 24,
-  "src": "T-Motor MN501-S KV300 + P22x6.6 table (24 V); +5 % polymer",
-  "power_src": "T-Motor MN501-S P22x6.6 table +5 %; x1.02 power for the guard (estimate)"
+  "test_V": 24.27,
+  "src": "T-Motor 505-X table (MF2211 rpm/thrust/torque)",
+  "power_src": "MF2211 torque (T-Motor 505-X) + MN501-S KV300 losses (T-Motor MN501-S table); x1.02 power for the guard (estimate)"
  },
  "motor": {
   "kv": 300,
@@ -79,8 +118,13 @@
   "I0": 1.1,
   "rec_esc_A": 40,
   "eta_shaft": 0.85,
-  "src": "T-Motor: 170 g, 63 mOhm; mabrobotics.pl \u20ac85.32",
-  "name": "T-Motor MN501-S KV300"
+  "src": "T-Motor: 170 g, 63 mOhm; mabrobotics.pl \u20ac85.32 ex VAT = \u20ac103.24 incl. 21 percent (checked 21 Dec)",
+  "name": "T-Motor MN501-S KV300",
+  "loss": {
+   "R_eff": 0.1945,
+   "a": 0.1428,
+   "b": 0.01206
+  }
  },
  "battery": {
   "n": 2,
@@ -141,10 +185,10 @@
     "vat": true
    },
    {
-    "part": "Motor mounts",
-    "name": "Motor mount per arm: Tarot 25 mm metal tube clamp + 2 mm carbon motor plate cut from the sheet",
-    "qty": 4,
-    "total_eu": 31.2,
+    "part": "Arm clamps",
+    "name": "8x Tarot 25 mm metal tube clamp (4 at the motors, 4 at the arm roots, r 165); the 4 inner supports at r 118 are printed PETG saddles; motor plates are cut from the sheet",
+    "qty": 8,
+    "total_eu": 62.4,
     "shop": "www.flyingtech.co.uk",
     "region": "UK",
     "leg": "drone",
@@ -184,7 +228,7 @@
     "part": "Motors",
     "name": "4x T-Motor MN501-S KV300",
     "qty": 4,
-    "total_eu": 341.28,
+    "total_eu": 412.96,
     "shop": "mabrobotics.pl",
     "region": "EU",
     "leg": "drone",
@@ -206,12 +250,12 @@
     "part": "Propellers (pairs)",
     "name": "2x T-Motor MF2211 22.4x8 polymer folding (pair)",
     "qty": 2,
-    "total_eu": 115.8,
-    "shop": "onedrone.com",
+    "total_eu": 112.96,
+    "shop": "mabrobotics.pl",
     "region": "EU",
     "leg": "drone",
     "vat": true,
-    "url": "https://store.tmotor.com/product/mf2211-polymer-folding-prop.html"
+    "url": "https://www.mabrobotics.pl/product-page/mf2211-polymer-folding-propeller-2pcs-pair"
    },
    {
     "part": "Battery pack",
@@ -225,29 +269,20 @@
    },
    {
     "part": "Flight controller",
-    "name": "Holybro Kakute H7 V1.5 (STM32H743, PX4 target holybro_kakuteh7) - FC only",
+    "name": "Holybro Kakute H7 V1.5 (STM32H743, PX4 target holybro_kakuteh7) - FC only; 231.71 PLN incl. VAT + ~10 shipping",
     "qty": 1,
-    "total_eu": 86.4,
-    "shop": "www.flyingtech.co.uk",
-    "region": "UK",
+    "total_eu": 64.5,
+    "shop": "bzbuas.com",
+    "region": "EU",
     "leg": "drone",
-    "vat": false
+    "vat": true,
+    "url": "https://www.bzbuas.com/shop/11091-holybro-kakute-h7-v1-5-flight-controller-icm-42688-p-3195"
    },
    {
     "part": "GNSS",
-    "name": "Holybro M10 GPS (u-blox M10 + IST8310 compass)",
+    "name": "Holybro Micro M10 GPS (M10 + IST8310 compass), GBP 29.90; confirm stock in the cart, else the larger M10 at 52.68",
     "qty": 1,
-    "total_eu": 52.68,
-    "shop": "www.flyingtech.co.uk",
-    "region": "UK",
-    "leg": "drone",
-    "vat": false
-   },
-   {
-    "part": "Remote ID",
-    "name": "Holybro Remote ID (ArduRemoteID), un-cased - print the case in PETG",
-    "qty": 1,
-    "total_eu": 29.88,
+    "total_eu": 34.0,
     "shop": "www.flyingtech.co.uk",
     "region": "UK",
     "leg": "drone",
@@ -257,8 +292,8 @@
     "part": "LTE modem",
     "name": "Huawei E3372-325 4G USB modem",
     "qty": 1,
-    "total_eu": 44.99,
-    "shop": "www.conrad.nl",
+    "total_eu": 40.75,
+    "shop": "galaxus.nl",
     "region": "EU",
     "leg": "drone",
     "vat": true
@@ -325,21 +360,21 @@
     "vat": true
    },
    {
-    "part": "Box strapping kit (consumable)",
-    "name": "Box strapping kit (consumable, stays on the box): PP band 12 x 0.55 mm, 600 m with 200 buckles in a dispenser box (130 kg break strength) + 100 nylon cable ties 7.6 x 300 mm for the top loops",
-    "qty": 1,
-    "total_eu": 33.5,
-    "shop": "123-3D.nl",
+    "part": "Box hangers",
+    "name": "10 single-use plywood hangers (6 mm, strip + 2 tabs) inside a plain cardboard box: no metal, straps or bolts on the box",
+    "qty": 10,
+    "total_eu": 4.0,
+    "shop": "DIY store (NL)",
     "region": "EU",
     "leg": "drone",
     "vat": true
    },
    {
-    "part": "Manual quick-release battery tray",
-    "name": "Manual quick-release battery tray: 2 Kevlar straps 20x450 + Amass AS150U pair + anti-slip pad",
+    "part": "Cassette lining",
+    "name": "Foam + velcro inside the closed cassettes: the cassette clamps the 2 packs, no straps",
     "qty": 1,
-    "total_eu": 23.67,
-    "shop": "rotorama.com",
+    "total_eu": 3.0,
+    "shop": "DIY store (NL)",
     "region": "EU",
     "leg": "drone",
     "vat": true
@@ -385,28 +420,6 @@
     "vat": true
    },
    {
-    "part": "Backup pack for the battery swap (rev E)",
-    "name": "GNB 300 mAh 2S 60C HV LiPo, on the top plate: keeps the FC/Pi alive during the cassette swap",
-    "qty": 1,
-    "total_eu": 7.59,
-    "shop": "rotorama.com",
-    "url": "https://www.rotorama.com/baterie/2s",
-    "region": "EU",
-    "leg": "drone",
-    "vat": true
-   },
-   {
-    "part": "Ideal diode (backup OR-ing, rev E)",
-    "name": "Pololu Power ORing ideal diode pair 4-60 V 6 A (#5398) or equivalent; US list $7.95, EU price estimated",
-    "qty": 1,
-    "total_eu": 9.0,
-    "shop": "www.conrad.nl",
-    "url": "https://www.pololu.com/product/5398",
-    "region": "EU",
-    "leg": "drone",
-    "vat": true
-   },
-   {
     "part": "Cassette connector (rev E)",
     "name": "Amass XT90-S anti-spark pair (drone socket + cassette plug)",
     "qty": 1,
@@ -426,6 +439,16 @@
     "region": "EU",
     "leg": "drone",
     "vat": true
+   },
+   {
+    "part": "RC receiver",
+    "name": "RadioMaster RP3 ELRS 2.4 GHz receiver (manual takeover)",
+    "qty": 1,
+    "total_eu": 27.0,
+    "shop": "www.flyingtech.co.uk",
+    "region": "UK",
+    "leg": "drone",
+    "vat": false
    },
    {
     "part": "Prop guards (4 rings, aluminium)",
@@ -462,35 +485,19 @@
  "sources": [
   [
    "T-Motor MN501-S KV300",
-   "T-Motor: 170 g, 63 mOhm; mabrobotics.pl \u20ac85.32"
+   "T-Motor: 170 g, 63 mOhm; mabrobotics.pl \u20ac85.32 ex VAT = \u20ac103.24 incl. 21 percent (checked 21 Dec)"
   ],
   [
    "T-Motor MF2211 22.4x8 polymer folding",
-   "T-Motor MN501-S KV300 + P22x6.6 table (24 V); +5 % polymer"
+   "T-Motor 505-X table (MF2211 rpm/thrust/torque)"
   ],
   [
    "Turnigy High Capacity 6S 16000 mAh 20C",
    "HobbyKing: 1855 g, 179x77x65 mm, $147.99"
   ]
  ],
+ "u_cap": 0.833,
  "extra_parts": [
-  {
-   "id": "backup2s",
-   "name": "2S 300 mAh backup pack + ideal diode (top plate)",
-   "bom": "Backup pack for the battery swap (rev E)",
-   "mat": "lipo",
-   "g": 19,
-   "pos": [
-    -0.05,
-    0,
-    0.055
-   ],
-   "size": [
-    0.054,
-    0.013,
-    0.01
-   ]
-  },
   {
    "id": "xt90plate",
    "name": "XT90-S socket + floating plate + guide pins (rear of the bay)",

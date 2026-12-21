@@ -28,6 +28,7 @@
   "D": 0.457,
   "pitch": 0.155,
   "blade_g": 25,
+  "torque_test": null,
   "test": [],
   "rho_test": 1.225,
   "power_test": [
@@ -63,7 +64,8 @@
   "rec_esc_A": 40,
   "eta_shaft": 0.85,
   "src": "ligpower table, 135 g, 55 mOhm",
-  "name": "T-Motor Antigravity MN5008 KV340"
+  "name": "T-Motor Antigravity MN5008 KV340",
+  "loss": null
  },
  "battery": {
   "n": 2,

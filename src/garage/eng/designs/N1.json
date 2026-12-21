@@ -31,6 +31,7 @@
   "D": 0.569,
   "pitch": 0.2032,
   "blade_g": 71,
+  "torque_test": null,
   "test": [],
   "rho_test": 1.225,
   "power_test": [
@@ -74,7 +75,8 @@
   "rec_esc_A": 80,
   "eta_shaft": 0.85,
   "src": "buddyrc.com X6212S page: 323 g, 50 mOhm, 1.8 A@10 V",
-  "name": "SunnySky X6212S 340KV"
+  "name": "SunnySky X6212S 340KV",
+  "loss": null
  },
  "battery": {
   "n": 2,

@@ -84,7 +84,7 @@ overview = f'''<div class="page" data-page="overview">
       "Santanero Uno (the Cascabel POC, Quad 20\") is most likely built solo in Aruba. This page compares six ways to get from parts to a flying drone — from fully DIY to contract assembly — and lists the workshops, suppliers and tests that make the build reliable. It takes the drone chosen in Design research and works out how to build it.",
       "For the POC, outsource or pre-cut the carbon plates, pre-wire the power and pre-flash PX4 in NL, then ship subassemblies (route 4) {proposed}; for V1 at 5–20 units, outsource frame + harness and keep integration in-house (route 6).")}
 {kpis([("POC route", "Route 4", "outsourced plates + prints, NL prep", True), ("V1 route", "Route 6", "hybrid: plates + harness/PDB", False),
-       ("Landed cost", "€2,509", "€9 over the €2,500 cap (N3c + rev E parts)", False), ("First build", "54.5 h", "~6–7 days for 2 people {est}", False),
+       ("Landed cost", "€2,556", "€56 over the €2,500 cap (21 Dec: motor VAT, insured post)", False), ("First build", "54.5 h", "~6–7 days for 2 people {est}", False),
        ("Last part", "~21 Dec", "carbon plate, after Clifton leaves", False)])}
 {block("From parts to first flight", "The proposed path: everything risky or tool-heavy happens in NL.", flow_html)}
 {block("Open decisions", "These three decide whether route 4 works for the POC.", decide_html)}
@@ -94,13 +94,13 @@ overview = f'''<div class="page" data-page="overview">
 
 # ───────────────────────── 01 Build plan ─────────────────────────
 steps = [("0", "Order + check", ""), ("1", "Cut plates, arms", "risk"), ("2", "Motors, ESCs", ""), ("3", "Power distribution", ""),
-         ("4", "FC, GPS, Remote ID, Pi, camera", "risk"), ("5", "Wiring tidy", ""), ("6", "Box release, landing gear", ""),
+         ("4", "FC, GPS, Pi, camera", "risk"), ("5", "Wiring tidy", ""), ("6", "Box release, landing gear", ""),
          ("7", "Battery mount", "risk"), ("8", "PX4 v1.16+ config", "risk"), ("9", "Bench tests", ""), ("10", "First hover", ""),
          ("11", "Payload tests", ""), ("12", "QA + pack", "")]
 steps_html = '<ol class="steps">' + "".join(
     f'<li class="{c}"><span class="mono">{n}</span>{h}{"<span class=risk-dot title=Risky>risky</span>" if c else ""}</li>' for n, h, c in steps) + "</ol>"
 risky = ul(["<b>1</b> carbon cutting and drilling (dust, skill; ~4 h)",
-            "<b>4</b> remove 2 resistors on the Kakute for Remote ID on UART2; camera strip ~80 mm ahead of the nose; GPS mast ≥ 10 cm from 4G and power",
+            "<b>4</b> camera strip ~80 mm ahead of the nose; GPS mast ≥ 10 cm from 4G and power",
             "<b>7</b> match pack voltages before paralleling",
             "<b>8</b> flash the PX4 bootloader over Betaflight via DFU"])
 
@@ -108,22 +108,21 @@ bom = [
     ("Frame", "Carbon plate 3K 2.0 mm, 600×500", "Kopterworx (HR)", "94.65", "~Mon 21 Dec + 1 d cutting {est} · last part"),
     ("Frame", "Arm tubes 25×22 (22″ props: motors 425 mm out)", "Easy Composites EU", "85.79", "1–2 working days {est}"),
     ("Frame", "Skid tubes 16×12 thick wall, 2 × 350 mm (rev E short legs, PA12 landing cups as feet)", "Easy Composites EU", "29.00", "1–2 working days {est}"),
-    ("Frame", "Tarot 25 mm tube clamps ×4", "Flyingtech UK", "31.20", "Thu 17 – Mon 21 Dec"),
+    ("Frame", "Tarot 25 mm tube clamps ×8", "Flyingtech UK", "62.40", "Thu 17 – Mon 21 Dec"),
     ("Frame", "Tarot TL1802 tees", "Flyingtech UK", "21.00", "Thu 17 – Mon 21 Dec"),
     ("Frame", "PETG prints", "123-3D", "11.25", "Tue 15 Dec"),
-    ("Propulsion", "Motors T-Motor MN501-S KV300 ×4", "mabrobotics.pl", "341.28", "3–5 working days {est}"),
-    ("Propulsion", "ESC Hobbywing XRotor 40A OPTO ×4 (max ~37 A per motor)", "Flyingtech", "86.00", "2–3 working days"),
+    ("Propulsion", "Motors T-Motor MN501-S KV300 ×4", "mabrobotics.pl", "412.96", "3–5 working days {est}"),
+    ("Propulsion", "ESC Hobbywing XRotor 40A OPTO ×4 (capped at 1800 µs, max ~38 A per motor)", "Flyingtech", "86.00", "2–3 working days"),
     ("Propulsion", "Props T-Motor MF2211 22.4×8 folding, 2 pairs", "onedrone.com / T-Motor", "115.80", "3–7 working days {est}"),
     ("Power", "Matek FCHUB-12S, XT90s, 10 AWG", "Rotorama CZ", "57.14", "Thu 17 – Mon 21 {est}"),
-    ("Power", "Battery tray: Kevlar straps, AS150U", "Rotorama CZ", "23.67", "not stated"),
+    ("Power", "Closed battery cassette (printed, foam inside, no straps)", "123-3D + DIY store", "~3", "1–2 working days"),
     ("Avionics", "FC Holybro Kakute H7 V1.5 (PX4)", "Flyingtech", "86.40", "not stated"),
     ("Avionics", "GPS Holybro M10 (Micro M10 ~€34 if in stock)", "Holybro; reseller not stated", "52.68", "not stated"),
-    ("Avionics", "Remote ID", "Holybro; reseller not stated", "29.88", "not stated"),
     ("Avionics", "Pi 3A+ €31.99 · LTE E3372-325 €44.99 · OV5647 camera €5.54 · CSI 30 cm €2.52", "Conrad NL", "85.04", "Wed 16 Dec (backup 50 cm cable: Tinytronics €3)"),
-    ("Payload", "DIY release: MG996R servo + printed latch posts, spring bolts, lid bars", "TinyTronics NL + 123-3D", "14.00", "1–2 working days"),
+    ("Payload", "DIY release: MG996R servo + printed latch posts, spring bolts", "TinyTronics NL + 123-3D", "14.00", "1–2 working days"),
     ("Avionics", "2× ESP32-CAM OV2640 + 120° lens: down cameras on the outer side of the gear legs", "AZ-Delivery DE", "~22", "to order (added 16 Dec)"),
     ("Frame", "Battery bay: C-channel rails + spring latch under the bottom plate (dock rev E)", "rotorama.com", "~10", "estimate"),
-    ("Payload", "Box lid bars (2 eyes each) + strapping, guides", "not stated", "~38.50", "not stated"),
+    ("Payload", "10 single-use plywood box hangers (6 mm, 2 tabs through the lid; nothing else leaves with the box)", "DIY store", "~4", "cut on demand"),
     ("Battery", "2× Turnigy HC 16 Ah 6S 20C (USD 147.99 listed, 1,855 g, 8 left)", "HobbyKing US → Miami forwarder → Amerijet", "see cost", "LA → Miami ~22–23 Dec {est}"),
     ("Test only", "NL test pack DOGCOM 6S 12 Ah", "iFlight EU", "143.91", "not stated"),
 ]
@@ -224,14 +223,14 @@ workshops = f'''<div class="page" data-page="facilities" hidden>
 </div>'''
 
 # ───────────────────────── 05 Testing ─────────────────────────
-ladder = [("Bench, props off", "Motor order and direction; current vs clamp meter; RC and GCS failsafe; Remote ID on a phone; LTE round-trip; PX4 motor test."),
+ladder = [("Bench, props off", "Motor order and direction; current vs clamp meter; RC and GCS failsafe; battery out and in 10 times, drone back in the app by itself each time; LTE round-trip; PX4 motor test."),
           ("Thermal + soak", "10 min full throttle and 10 min idle with ESC telemetry; Pi/4G/video soak 30 min in heat, then cut Pi power. <b>Pass:</b> no desyncs, temperatures in limits, PX4 keeps its mission."),
           ("Release", "10/10 drops at 0.2 and 2.5 kg; only the box leaves."),
           ("Camera", "Live picture over LTE, delay < 0.5 s, steady with motors on, no box in view."),
           ("Tethered hover 1–2 m", "No payload. Then free hover with an RC takeover drill and a payload ramp 0.5 → 2.5 kg (in Aruba). <b>Pass:</b> vibration in range, no compass/EKF warnings, motor order right.")]
 ladder_html = '<ol class="ladder">' + "".join(f'<li><span class="step-no">{i+1}</span><div><h3>{h} {tag("proposed")}</h3><p class="sub">{T(b)}</p></div></li>' for i, (h, b) in enumerate(ladder)) + "</ol>"
 risks = ["<b>No motor redundancy:</b> one motor/ESC failure is a full-energy crash, ~2,700 J from 60 m (MTOW 9.4–9.9 kg).",
-         "<b>Flyingtech stock ambiguous:</b> release, Remote ID, Micro M10; the release is business orders only.",
+         "<b>Flyingtech stock ambiguous:</b> Micro M10, clamps.",
          "<b>UK customs delays over Christmas</b> (Flyingtech, 3DXR UK parts).",
          "<b>Thrust at 20\" unverified:</b> no cheaper propulsion with ≥ 4.7 kg per motor found.",
          "<b>Few spares on the island.</b> Spares to bring {proposed}: props, motor, ESC, GPS, SD card, 4G stick.",

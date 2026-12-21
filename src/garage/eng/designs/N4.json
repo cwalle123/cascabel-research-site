@@ -31,6 +31,7 @@
   "D": 0.569,
   "pitch": 0.2032,
   "blade_g": 71,
+  "torque_test": null,
   "test": [],
   "rho_test": 1.225,
   "power_test": [
@@ -66,7 +67,8 @@
   "rec_esc_A": 40,
   "eta_shaft": 0.85,
   "src": "T-Motor: 180 g (MN6007), 50 mOhm; koningdrone.be \u20ac99.17",
-  "name": "T-Motor Antigravity MN6007 II KV320"
+  "name": "T-Motor Antigravity MN6007 II KV320",
+  "loss": null
  },
  "battery": {
   "n": 3,

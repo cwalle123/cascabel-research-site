@@ -362,18 +362,18 @@ export function buildDrone(frame, sel, opt, LK = {}) {
     for (const z of [-bl * .25, bl * .25]) box(bw + .004, bh + .004, .012, M.pp, [0, boxBottom + bh / 2, z], PL);
     return b;
   };
-  if (pv === 'servo_pin' && boxFirst) {   // rev E self-latching box: lid bar with 2 steel eyes (z +-115) -> 2 forked posts under the bottom plate.
+  if (pv === 'servo_pin' && boxFirst) {   // self-latching box: throw-away plywood hanger inside the box, 2 tabs through the lid (z +-115) -> 2 forked posts under the bottom plate. Nothing reusable leaves with the box.
     // A 45 deg funnel on each fork centres the eye; the rising eye pushes the bevelled spring bolt back, the eye hole lines up, the bolt snaps through.
     // Fail-safe closed (springs). Release: one MG996R horn pulls both bolts back through Bowden cables. Animated by the dock (PD.state.latch) via PL.userData.setLatch.
-    const n0 = PL.children.length; cardboard(); const bt = boxBottom + bh;
-    box(.03, .008, .254, M.black, [0, bt + .004, 0], PL);                                       // lid bar, strapped to the box
-    for (const s of [-1, 1]) box(.008, .03, .024, M.alu, [0, bt + .023, s * .115], PL);         // eye plates (10 mm hole)
+    const n0 = PL.children.length; box(bw, bh, bl, M.cardboard, [0, boxBottom + bh / 2, 0], PL); const bt = boxBottom + bh;
+    box(.05, .001, .285, M.white, [0, bt + .0006, 0], PL).material = new THREE.MeshStandardMaterial({ color: 0xb98d55, roughness: .8 });   // outline of the 6 mm plywood hanger strip, which lies INSIDE the box under the lid (single use, about EUR 0.40)
+    for (const s of [-1, 1]) box(.006, .038, .04, new THREE.MeshStandardMaterial({ color: 0xd2a56a, roughness: .8 }), [0, bt + .019, s * .115], PL);   // plywood tabs through 2 slits in the lid (12 x 14 mm hole)
     const BX = new THREE.Group(); BX.name = 'boxparts'; PL.children.slice(n0).forEach(o => BX.add(o)); PL.add(BX); PL.userData.boxGroup = BX;
     const bolts = [];
     for (const s of [-1, 1]) {
       const z = s * .115;
       box(.024, .07, .024, M.petg, [0, plateY - .035, z], PL);                                   // post body (CAD 610..680)
-      for (const k of [-1, 1]) { box(.007, .032, .024, M.petg, [k * .0085, plateY - .086, z], PL); box(.007, .02, .024, M.petg, [k * .0145, plateY - .106, z], PL).rotation.z = -k * .78; }   // fork cheeks + funnel
+      for (const k of [-1, 1]) { box(.007, .032, .044, M.petg, [k * .0095, plateY - .086, z], PL); box(.007, .014, .044, M.petg, [k * .0145, plateY - .104, z], PL).rotation.z = -k * .78; box(.036, .006, .03, M.black, [k * .032, plateY - .112, z], PL); box(.036, .006, .024, M.petg, [k * .032, plateY - .106, z], PL); }   // fork cheeks (12 mm gap) + funnel + foam shoe on the lid
       box(.016, .016, .016, M.black, [-.022, plateY - .092, z], PL);                             // spring housing
       const bg = new THREE.Group(); bg.position.set(0, plateY - .092, z); PL.add(bg); bolts.push(bg);
       cyl(.004, .004, .03, M.alu, [0, 0, 0], bg, [0, 0, Math.PI / 2]); box(.006, .004, .008, M.accent, [.012, -.003, 0], bg);   // bolt + bevelled tip
@@ -417,7 +417,7 @@ export function buildDrone(frame, sel, opt, LK = {}) {
   const sv = vizOf('battery_swap') || 'strap';
   const RISE = bottomCass ? 0 : (g.battery_riser_mm || 0) / 1000;   // Santanero Uno (16 Dec): tray on 80 mm standoffs so the dock's side swap passes over the props
   const cassE = bottomCass && boxFirst;   // rev E (dock CAD): cassette X -40.5..172.5 mm (garage x), Z 587..676 under the plate at 680
-  if (cassE) { n = 2; pl = .19; pw = .059; ph = .077; }
+  if (cassE) { n = 2; pl = .179; pw = .065; ph = .077; }
   const packBase = cassE ? plateY - .093 : bottomCass ? plateY - .01 - ph : topY + .004 + RISE + (sv === 'latch' || sv === 'side_cassette' || sv === 'top_swap' ? .008 : 0);
   if (RISE > 0) { box(.2, .003, .18, carbon, [0, topY + RISE + .002, 0], BT); for (const [a, b] of [[1, 1], [1, -1], [-1, 1], [-1, -1]]) cyl(.004, .004, RISE, M.alu, [a * .08, topY + RISE / 2, b * .07], BT); }
   const cols = n === 4 ? [[-.09, -1.5], [-.09, -.5], [.09, .5], [.09, 1.5]] : n === 2 ? [[0, -.5], [0, .5]] : [[0, 0]];
@@ -425,7 +425,7 @@ export function buildDrone(frame, sel, opt, LK = {}) {
   const nn = n === 4 ? 2 : n;
   cols.forEach(([ox, k], i) => {
     const z = n === 4 ? (i % 2 ? .5 : -.5) * (pw + .002) : k * (pw + (cassE ? .002 : .006));
-    const x = n === 4 ? (i < 2 ? -.085 : .085) : cassE ? .056 : 0;
+    const x = n === 4 ? (i < 2 ? -.085 : .085) : cassE ? .0555 : 0;
     const p = box(pl, ph, pw, [packMat, packMat, packMat, packMat, lab, lab], [x, packBase + ph / 2, z], BT);
     packs.push(p);
     box(.012, .012, .012, M.red, [x - pl / 2 - .008, packBase + ph * .6, z + pw * .2], BT); box(.012, .012, .012, M.black, [x - pl / 2 - .008, packBase + ph * .6, z - pw * .2], BT);
@@ -459,15 +459,15 @@ export function buildDrone(frame, sel, opt, LK = {}) {
       box(.09, .03, .045, M.red, [-wx / 2 - .06, topY + .02, 0], SW);
       box(.04, .006, .04, M.pcb, [-wx / 2 - .06, topY + .04, 0], SW);
     }
-  } else if (sv === 'bottom_cassette' && cassE) {   // rev E: tray + end cap + rails + spring latch + floating XT90-S socket plate (rear) + 2S backup pack (top plate)
+  } else if (sv === 'bottom_cassette' && cassE) {   // rev E: tray + end cap + rails + spring latch + floating XT90-S socket plate (rear)
     const cm = new THREE.MeshStandardMaterial({ color: 0x3a3f47, metalness: .5, roughness: .45 });
-    box(.193, .004, .132, cm, [.056, plateY - .006, 0], SW);                                    // tray (CAD 672..676)
-    box(.02, .089, .122, cm, [.1625, plateY - .0485, 0], SW);                                  // front end cap, 22 mm past the plate edge, V-notch for the dog
-    for (const s of [-1, 1]) { box(.24, .014, .003, M.alu, [.058, plateY - .007, s * .0685], SW); box(.24, .003, .0085, M.alu, [.058, plateY - .0125, s * .066], SW); }   // C-rails
-    for (const s of [-1, 1]) box(.006, .005, .008, M.accent, [.175, plateY - .0085, s * .066], SW);   // spring latch (dock key)
+    box(.213, .004, .148, cm, [.066, plateY - .006, 0], SW);                                    // carrier lip (runs in the rails); the closed tray under it clamps both packs, no straps
+    box(.185, .0015, .138, cm, [.0555, plateY - .092, 0], SW); for (const s of [-1, 1]) box(.185, .03, .002, cm, [.0555, plateY - .078, s * .068], SW);
+    box(.02, .085, .138, cm, [.1625, plateY - .0485, 0], SW);                                  // front end cap, 22 mm past the plate edge, V-notch for the dog
+    for (const s of [-1, 1]) { box(.24, .014, .0015, M.alu, [.058, plateY - .007, s * .0758], SW); box(.24, .0015, .0145, M.alu, [.058, plateY - .0008, s * .0828], SW); box(.24, .003, .0055, M.alu, [.058, plateY - .0125, s * .0723], SW); }   // C-rails
+    for (const s of [-1, 1]) box(.006, .005, .008, M.accent, [.175, plateY - .0085, s * .0723], SW);   // spring latch (dock key)
     cyl(.003, .003, .034, M.alu, [.154, plateY - .009, 0], SW, [Math.PI / 2, 0, 0]);   // end-cap catch pin: the dock's hand-pushed hook clicks behind it (manual swap, 18 Dec)
     box(.0155, .042, .048, M.petg, [-.0543, plateY - .049, 0], SW); box(.006, .012, .02, M.gold, [-.046, plateY - .045, 0], SW);   // floating socket plate + XT90-S
-    box(.054, .01, .013, M.blue, [-.05, topY + .009, .06], SW);                                  // 2S 300 mAh backup pack + ideal diode
   } else if (sv === 'bottom_cassette') {
     const cm = new THREE.MeshStandardMaterial({ color: 0x2a2f37, metalness: .6, roughness: .4 });
     box(spanX + .03, .006, spanZ + .02, cm, [0, packBase - .004, 0], SW);

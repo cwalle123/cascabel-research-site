@@ -137,22 +137,22 @@
       [-0.15, 0.15].forEach(function (x) { cy(0.012, 0.04, 0.035, M.cup, x, 0.0175, z); bx(0.034, 0.012, 0.024, M.cup, x, 0.036, z); });
       var dc = bx(0.04, 0.012, 0.028, M.green, 0, Math.min(0.118, PB - 0.02), k * 0.266); dc.rotation.x = -k * 0.14;   // down camera, outer side of the leg
     });
-    var bat = [];   // cassette under the bottom plate: x -0.0405..0.1725 (CAD Y), z +-0.061, CAD Z 587..676
-    [-1, 1].forEach(function (k) { bat.push(bx(0.19, 0.077, 0.059, M.pack, 0.056, (587 - S) / 1000 + 0.0425, k * 0.0305)); });
-    bat.push(bx(0.193, 0.004, 0.132, M.tray, 0.056, (K.PB - 6 - S) / 1000, 0)); bat.push(cy(0.003, 0.003, 0.034, M.alu, 0.154, (671 - S) / 1000, 0, null, 'z'));   // end-cap catch pin: the dock's hand-pushed hook clicks behind it bat.push(bx(0.02, 0.089, 0.122, M.tray, 0.1625, (587 - S) / 1000 + 0.0445, 0));
-    [-1, 1].forEach(function (k) { bx(0.24, 0.014, 0.003, M.alu, 0.058, PB - 0.007, k * 0.0685); });   // C-rails
+    var bat = [];   // cassette under the bottom plate: x -0.0405..0.1725 (CAD Y), z +-0.069 (2 packs 179 x 77 x 65), CAD Z 587..676
+    [-1, 1].forEach(function (k) { bat.push(bx(0.179, 0.077, 0.065, M.pack, 0.0555, (587 - S) / 1000 + 0.0425, k * 0.0328)); });
+    bat.push(bx(0.213, 0.004, 0.148, M.tray, 0.066, (K.PB - 6 - S) / 1000, 0)); bat.push(cy(0.003, 0.003, 0.034, M.alu, 0.154, (671 - S) / 1000, 0, null, 'z'));   // end-cap catch pin: the dock's hand-pushed hook clicks behind it
+    bat.push(bx(0.02, 0.085, 0.138, M.tray, 0.1625, (587 - S) / 1000 + 0.0425, 0));   // end cap; the closed tray clamps both packs, no straps
+    [-1, 1].forEach(function (k) { bx(0.24, 0.014, 0.0015, M.alu, 0.058, PB - 0.007, k * 0.0758); bx(0.24, 0.0015, 0.0145, M.alu, 0.058, PB - 0.0008, k * 0.0828); bx(0.24, 0.003, 0.0055, M.alu, 0.058, PB - 0.0125, k * 0.0723); });   // C-rails
     bx(0.0155, 0.042, 0.048, M.cup, -0.0543, PB - 0.049, 0); [-1, 1].forEach(function (k) { bx(0.006, 0.028, 0.006, M.alu, -0.0543, PB - 0.016, k * 0.02); });   // floating XT90-S socket plate on 2 standoffs from the bottom plate
-    bx(0.054, 0.01, 0.013, M.pack, -0.05, TOP + 0.009, 0.06);                                        // 2S backup pack
     cy(0.005, 0.005, 0.12, M.carbon, -0.12, TOP + 0.06, 0); cy(0.025, 0.025, 0.012, M.black, -0.12, TOP + 0.126, 0);   // GPS mast
     var cam = new T.Group(); cam.position.set(0.158, TOP + 0.018, 0); cam.rotation.z = -0.44; g.add(cam);   // forward camera on the top plate front edge, 25 deg down: out of the cassette pull path (+x under the bottom plate)
     bx(0.03, 0.003, 0.03, M.carbon, -0.006, -0.016, 0, cam); bx(0.012, 0.024, 0.025, M.black, 0, 0, 0, cam); cy(0.006, 0.006, 0.008, M.alu, 0.009, 0, 0, cam, 'x');
-    // box latch (self-latching, fail-safe closed): 2 PETG posts under the bottom plate at z +-0.115. Each post ends in a fork (2 cheeks 17 mm apart along x)
-    // with a 45 deg funnel that centres the box's lid eye (8 mm steel plate, 10 mm hole). A spring bolt (8 mm, bevelled underneath) crosses the fork along x:
-    // the rising eye pushes it back, the hole lines up, the spring snaps it through. Release: the MG996R horn pulls both bolts back by Bowden cables.
+    // box latch (self-latching, fail-safe closed): 2 PETG posts under the bottom plate at z +-0.115. Each post ends in a fork (2 cheeks 12 mm apart along x)
+    // with a 45 deg funnel that centres the box's plywood tab (6 mm, 12 x 14 mm hole; the hanger strip lies inside the box under the lid and is thrown away with it). A spring bolt (8 mm, bevelled underneath) crosses the fork along x:
+    // the rising tab pushes it back, the hole lines up, the spring snaps it through. Release: the MG996R horn pulls both bolts back by Bowden cables.
     var bolts = [], horn;
     [-1, 1].forEach(function (k) {
       var z = k * 0.115; bx(0.024, 0.07, 0.024, M.cup, 0, PB - 0.035, z);
-      [-1, 1].forEach(function (j) { bx(0.007, 0.032, 0.024, M.cup, j * 0.0085, PB - 0.086, z); var f = bx(0.007, 0.02, 0.024, M.cup, j * 0.0145, PB - 0.106, z); f.rotation.z = -j * 0.78; });   // cheeks + funnel
+      [-1, 1].forEach(function (j) { bx(0.007, 0.032, 0.044, M.cup, j * 0.0095, PB - 0.086, z); bx(0.036, 0.006, 0.03, M.black, j * 0.032, PB - 0.112, z); bx(0.036, 0.006, 0.024, M.cup, j * 0.032, PB - 0.106, z); var f = bx(0.007, 0.014, 0.044, M.cup, j * 0.0145, PB - 0.104, z); f.rotation.z = -j * 0.78; });   // cheeks + funnel
       bx(0.016, 0.016, 0.016, M.black, -0.022, PB - 0.092, z);                                         // spring housing
       var b = new T.Group(); b.position.set(0, PB - 0.092, z); g.add(b); cy(0.004, 0.004, 0.03, M.alu, 0, 0, 0, b, 'x'); bx(0.006, 0.004, 0.008, mt(0xe23b3b), 0.012, -0.003, 0, b);   // bolt + red bevel tip
       bolts.push(b);
@@ -165,8 +165,8 @@
       bolts.forEach(function (b) { b.position.x = -0.022 * (1 - e); }); horn.rotation.y = 0.9 * pull;
     }
     var box = new T.Group(); box.position.set(0, (K.BOX_UP - S) / 1000 + 0.125, 0); g.add(box);   // 400 along x, 300 across, bottom 365 mm under the plate
-    var boxMesh = bx(0.4, 0.25, 0.3, M.card, 0, 0, 0, box); bx(0.06, 0.254, 0.304, mt(0xf2f2f2), 0.1, 0, 0, box); bx(0.06, 0.254, 0.304, mt(0xf2f2f2), -0.1, 0, 0, box);
-    bx(0.03, 0.008, 0.254, M.black, 0, 0.129, 0, box); [-1, 1].forEach(function (k) { bx(0.008, 0.03, 0.024, M.alu, 0, 0.148, k * 0.115, box); });   // lid bar + 2 eyes
+    var boxMesh = bx(0.4, 0.25, 0.3, M.card, 0, 0, 0, box);
+    [-1, 1].forEach(function (k) { bx(0.006, 0.038, 0.04, mt(0xd2a56a), 0, 0.144, k * 0.115, box); });   // the hanger's 2 plywood tabs through the lid
     g.traverse(function (o) { if (o.isMesh && o.material && o.material.transparent !== true) o.castShadow = true; });
     function setBox(v) { box.visible = !!v; }
     var propAng = 0, lastT = 0;

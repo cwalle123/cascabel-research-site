@@ -31,37 +31,76 @@
   "D": 0.569,
   "pitch": 0.2032,
   "blade_g": 71,
-  "test": [],
-  "rho_test": 1.225,
+  "torque_test": [
+   [
+    2884,
+    0.64
+   ],
+   [
+    3396,
+    0.88
+   ],
+   [
+    3873,
+    1.14
+   ],
+   [
+    4296,
+    1.4
+   ],
+   [
+    4672,
+    1.65
+   ]
+  ],
+  "test": [
+   {
+    "rpm": 2884,
+    "thrust_g": 2396
+   },
+   {
+    "rpm": 3641,
+    "thrust_g": 3817
+   },
+   {
+    "rpm": 4672,
+    "thrust_g": 6289
+   }
+  ],
+  "rho_test": 1.2,
   "power_test": [
    [
-    1204,
-    108.15
+    1953,
+    215
    ],
    [
-    1824,
-    189.0
+    2396,
+    289
    ],
    [
-    2530,
-    302.40000000000003
+    2851,
+    373
    ],
    [
-    3096,
-    441.0
+    3328,
+    471
    ],
    [
-    4027,
-    604.8000000000001
+    3817,
+    581
+   ],
+   [
+    4318,
+    703
    ]
   ],
   "max_test": [
-   5277,
-   37.7
+   5711,
+   48.5
   ],
-  "test_V": 24,
-  "src": "T-Motor MN501-S KV300 + P22x6.6 table (24 V); +5 % polymer",
-  "power_src": "T-Motor MN501-S P22x6.6 table +5 %"
+  "test_V": 24.27,
+  "src": "T-Motor 505-X table (MF2211 rpm/thrust/torque)",
+  "power_src": "MF2211 torque (T-Motor 505-X) + MN501-S KV300 losses (T-Motor MN501-S table)"
  },
  "motor": {
   "kv": 300,
@@ -69,8 +108,13 @@
   "I0": 1.1,
   "rec_esc_A": 40,
   "eta_shaft": 0.85,
-  "src": "T-Motor: 170 g, 63 mOhm; mabrobotics.pl \u20ac85.32",
-  "name": "T-Motor MN501-S KV300"
+  "src": "T-Motor: 170 g, 63 mOhm; mabrobotics.pl \u20ac85.32 ex VAT = \u20ac103.24 incl. 21 percent (checked 21 Dec)",
+  "name": "T-Motor MN501-S KV300",
+  "loss": {
+   "R_eff": 0.1945,
+   "a": 0.1428,
+   "b": 0.01206
+  }
  },
  "battery": {
   "n": 2,
@@ -170,7 +214,7 @@
     "part": "Motors",
     "name": "4x T-Motor MN501-S KV300",
     "qty": 4,
-    "total_eu": 341.28,
+    "total_eu": 412.96,
     "shop": "mabrobotics.pl",
     "region": "EU",
     "leg": "drone",
@@ -191,12 +235,12 @@
     "part": "Propellers (pairs)",
     "name": "2x T-Motor MF2211 22.4x8 polymer folding (pair)",
     "qty": 2,
-    "total_eu": 115.8,
-    "shop": "onedrone.com",
+    "total_eu": 112.96,
+    "shop": "mabrobotics.pl",
     "region": "EU",
     "leg": "drone",
     "vat": true,
-    "url": "https://store.tmotor.com/product/mf2211-polymer-folding-prop.html"
+    "url": "https://www.mabrobotics.pl/product-page/mf2211-polymer-folding-propeller-2pcs-pair"
    },
    {
     "part": "Battery pack",
@@ -361,11 +405,11 @@
  "sources": [
   [
    "T-Motor MN501-S KV300",
-   "T-Motor: 170 g, 63 mOhm; mabrobotics.pl \u20ac85.32"
+   "T-Motor: 170 g, 63 mOhm; mabrobotics.pl \u20ac85.32 ex VAT = \u20ac103.24 incl. 21 percent (checked 21 Dec)"
   ],
   [
    "T-Motor MF2211 22.4x8 polymer folding",
-   "T-Motor MN501-S KV300 + P22x6.6 table (24 V); +5 % polymer"
+   "T-Motor 505-X table (MF2211 rpm/thrust/torque)"
   ],
   [
    "Turnigy High Capacity 6S 16000 mAh 20C",

@@ -7,7 +7,7 @@
  "own_cfd": false,
  "notes": [
   "Briefly chosen on 16 Dec, then dropped the same day because the v0 parts were already ordered on 14 Dec. Upgrade path for a second unit: +8 min of flight, \u20ac30 over the cap.",
-  "Cost-down: Hobbywing XRotor 40A ESCs (\u20ac86 for 4, 26 g each; max motor current here is ~38 A) and a DIY MG996R servo + printed pin release (\u20ac14 instead of \u20ac46)."
+  "Cost-down: Hobbywing XRotor 40A ESCs (\u20ac86 for 4, 26 g each; uncapped ~48 A per motor, so PX4 caps the throttle: pwm_cap_us in the digital twin) and a DIY MG996R servo + printed pin release (\u20ac14 instead of \u20ac46)."
  ],
  "actions": [],
  "geom": {
@@ -33,6 +33,7 @@
   "D": 0.569,
   "pitch": 0.2032,
   "blade_g": 71,
+  "torque_test": null,
   "test": [],
   "rho_test": 1.225,
   "power_test": [
@@ -68,7 +69,8 @@
   "rec_esc_A": 40,
   "eta_shaft": 0.85,
   "src": "T-Motor: 180 g (MN6007), 50 mOhm; koningdrone.be \u20ac99.17",
-  "name": "T-Motor Antigravity MN6007 II KV320"
+  "name": "T-Motor Antigravity MN6007 II KV320",
+  "loss": null
  },
  "battery": {
   "n": 2,

@@ -29,7 +29,7 @@ CAMS_DOWN = dict(part='Down cameras (2x wide-angle, gear legs)', name='2x ESP32-
 MOT = {
  'X6212S': dict(name='SunnySky X6212S 340KV', kv=340, Rm=.05, I0=1.8, g=323, rec_esc_A=80, price4=295.2, shop='hobbydrone.cz', src='buddyrc.com X6212S page: 323 g, 50 mOhm, 1.8 A@10 V'),
  'MN6007II': dict(name='T-Motor Antigravity MN6007 II KV320', kv=320, Rm=.05, I0=1.0, g=180, rec_esc_A=40, price4=4 * 99.17, shop='koningdrone.be', src='T-Motor: 180 g (MN6007), 50 mOhm; koningdrone.be €99.17'),
- 'MN501S': dict(name='T-Motor MN501-S KV300', kv=300, Rm=.063, I0=1.1, g=170, rec_esc_A=40, price4=4 * 85.32, shop='mabrobotics.pl', url='https://www.mabrobotics.pl/product-page/mn501-s-ip45-navigator-type-uav-multi-motor-t-motor', src='T-Motor: 170 g, 63 mOhm; mabrobotics.pl €85.32'),
+ 'MN501S': dict(name='T-Motor MN501-S KV300', kv=300, Rm=.063, I0=1.1, loss=dict(R_eff=.1945, a=.1428, b=.01206), g=170, rec_esc_A=40, price4=4 * 103.24, shop='mabrobotics.pl', url='https://www.mabrobotics.pl/product-page/mn501-s-ip45-navigator-type-uav-multi-motor-t-motor', src='T-Motor: 170 g, 63 mOhm; mabrobotics.pl €85.32 ex VAT = €103.24 incl. 21 percent (checked 21 Dec)'),
  'MN5008': dict(name='T-Motor Antigravity MN5008 KV340', kv=340, Rm=.055, I0=.8, g=135, rec_esc_A=40, price4=None, shop='', src='ligpower table, 135 g, 55 mOhm'),
 }
 PROP = {  # power_test: [thrust g, electrical W] from the maker's table; max_test: [g, A]
@@ -39,8 +39,13 @@ PROP = {  # power_test: [thrust g, electrical W] from the maker's table; max_tes
      power_test=[[1000, 98], [2000, 240], [3000, 422], [4000, 630], [5000, 890], [6000, 1159]], max_test=[6200, 54.5], test_V=22.2, src='SunnySky X6212S 22x6.6 table (buddyrc)', power_src='SunnySky X6212S 22x6.6 table'),
  'MN6007II/22': dict(name='T-Motor MF2211 22.4x8 polymer folding', D=.569, pitch=.2032, blade_g=71, pair_eur=57.90, shop='onedrone.com', url='https://store.tmotor.com/product/mf2211-polymer-folding-prop.html', penalty=1.05,
      power_test=[[1573, 137], [2543, 270], [3061, 357], [4112, 560]], max_test=[5547, 38.3], test_V=24, src='T-Motor MN6007 + P22x6.6 CF table (24 V); +5 % for the polymer MF2211', power_src='T-Motor MN6007 P22x6.6 table +5 %'),
- 'MN501S/22': dict(name='T-Motor MF2211 22.4x8 polymer folding', D=.569, pitch=.2032, blade_g=71, pair_eur=57.90, shop='onedrone.com', url='https://store.tmotor.com/product/mf2211-polymer-folding-prop.html', penalty=1.05,
-     power_test=[[1204, 103], [1824, 180], [2530, 288], [3096, 420], [4027, 576]], max_test=[5277, 37.7], test_V=24, src='T-Motor MN501-S KV300 + P22x6.6 table (24 V); +5 % polymer', power_src='T-Motor MN501-S P22x6.6 table +5 %'),
+ 'MN501S/22': dict(name='T-Motor MF2211 22.4x8 polymer folding', D=.569, pitch=.2032, blade_g=71, pair_eur=56.48, shop='mabrobotics.pl', url='https://www.mabrobotics.pl/product-page/mf2211-polymer-folding-propeller-2pcs-pair',
+     # 21 Dec 2026: real MF2211 rpm/thrust/torque from T-Motor's 505-X table. It needs ~1.7x the torque of a P22x6.6 at the same rpm; the old
+     # "+5 percent on the P22x6.6 table" hid the full-throttle current (~48 A, not 37.7 A). Power = that torque + MN501-S losses fitted on its own P22x6.6 table.
+     torque_test=[[2884, .64], [3396, .88], [3873, 1.14], [4296, 1.40], [4672, 1.65]],
+     test=[{'rpm': 2884, 'thrust_g': 2396}, {'rpm': 3641, 'thrust_g': 3817}, {'rpm': 4672, 'thrust_g': 6289}], rho_test=1.2,
+     power_test=[[1953, 215], [2396, 289], [2851, 373], [3328, 471], [3817, 581], [4318, 703]], max_test=[5711, 48.5], test_V=24.27,
+     src='T-Motor 505-X table (MF2211 rpm/thrust/torque)', power_src='MF2211 torque (T-Motor 505-X) + MN501-S KV300 losses (T-Motor MN501-S table)'),
  'MN5008/18': dict(name='18x6.1 carbon', D=.457, pitch=.155, blade_g=25, pair_eur=None, shop='',
      power_test=[[1224, 125], [1697, 199], [2176, 287], [2701, 395]], max_test=[3556, 26.4], test_V=23, src='T-Motor MN5008 + 17x5.8 table (proxy for 18")', power_src='MN5008 17x5.8 table (proxy)'),
  'MN5008/17': dict(name='17x5.8 carbon', D=.432, pitch=.147, blade_g=22, pair_eur=None, shop='',
@@ -82,9 +87,9 @@ def design(id, name, base, motor, prop, bat, nbat, geom=None, notes=(), actions=
     D = dict(id=id, name=name, label=name, status=status, base=base, own_cfd=own_cfd, notes=list(notes), actions=list(actions),
              geom={**(geom or {}), 'n_motors': nm},
              mass_g=dict(motor=m['g'], motor_est=False, prop=2 * p['blade_g'] + 12, prop_est=False, esc=(esc or {}).get('g', 56), esc_est=False, battery=b['g'], battery_est='doubtful' in b['src']),
-             prop=dict(D=p['D'], pitch=p['pitch'], blade_g=p['blade_g'], test=p.get('test', []), rho_test=p.get('rho_test', 1.225),
+             prop=dict(D=p['D'], pitch=p['pitch'], blade_g=p['blade_g'], torque_test=p.get('torque_test'), test=p.get('test', []), rho_test=p.get('rho_test', 1.225),
                        power_test=[[t, w * p.get('penalty', 1)] for t, w in p['power_test']], max_test=p['max_test'], test_V=p['test_V'], src=p['src'], power_src=p['power_src']),
-             motor=dict(kv=m['kv'], Rm=m['Rm'], I0=m['I0'], rec_esc_A=m['rec_esc_A'], eta_shaft=.85, src=m['src'], name=m['name']),
+             motor=dict(kv=m['kv'], Rm=m['Rm'], I0=m['I0'], rec_esc_A=m['rec_esc_A'], eta_shaft=.85, src=m['src'], name=m['name'], loss=m.get('loss')),
              battery=dict(pack(bat, nbat), src=b['src']), esc=esc or dict(name='Hobbywing XRotor Pro 50A', A=50, g=56),
              cost=dict(bom=bom, battery_route=b['region']), site=SITE_P.get(base) if status == 'concept' else {},
              parts=dict(motor=m['name'], prop=p['name'], battery=f"{nbat}x {b['name']}", esc=(esc or {}).get('name', 'Hobbywing XRotor Pro 50A')),
@@ -93,7 +98,7 @@ def design(id, name, base, motor, prop, bat, nbat, geom=None, notes=(), actions=
 G22 = dict(motor_r=.425, skid_tube=[.016, .012])   # 22" props; thicker-wall skids (16/12 mm) for landing loads
 ESC40 = dict(name='Hobbywing XRotor 40A OPTO', A=40, g=26, price4=4 * 21.5, shop='www.flyingtech.co.uk', url='https://www.flyingtech.co.uk/product/hobbywing-xrotor-40a-2-6s-opto-multirotor-esc', src='flyingtech.co.uk £17.99 incl. VAT, 26 g, 40 A cont / 60 A 10 s')
 CD = dict(esc=ESC40, cheap_release=True)
-CDN = ['Cost-down: Hobbywing XRotor 40A ESCs (€86 for 4, 26 g each; max motor current here is ~38 A) and a DIY MG996R servo + printed pin release (€14 instead of €46).']
+CDN = ['Cost-down: Hobbywing XRotor 40A ESCs (€86 for 4, 26 g each; uncapped ~48 A per motor, so PX4 caps the throttle: pwm_cap_us in the digital twin) and a DIY MG996R servo + printed pin release (€14 instead of €46).']
 # rev E drone-side extras (17 Dec, site planner source/dock_cad_revD, dock_reve.py): were missing from N3c's BOM until 17 Dec
 REVE_LINES = [
  dict(part='Landing cups (rev E)', name='4x FDM ASA landing cups for the dock cones (19.8 g each, printed in-house, incl. spares); estimate', qty=4, total_eu=4.0, shop='123-3D.nl', region='EU', leg='drone', vat=True),
@@ -156,9 +161,20 @@ OUT = [
 ]
 for d in OUT:
     if d['id'] == 'N3c':
+        d['u_cap'] = .833   # 21 Dec: PX4 PWM_MAIN_MAX1-4 = 1100 + .833 * 840 = 1800 us (digital twin parts/avionics_santanero.yaml)
+        _b = d['cost']['bom']
+        def _set(_p, **kw): next(x for x in _b if x['part'].startswith(_p)).update(kw)
+        _set('Flight controller', name='Holybro Kakute H7 V1.5 (STM32H743, PX4 target holybro_kakuteh7) - FC only; 231.71 PLN incl. VAT + ~10 shipping', total_eu=64.5, shop='bzbuas.com', url='https://www.bzbuas.com/shop/11091-holybro-kakute-h7-v1-5-flight-controller-icm-42688-p-3195', region='EU', vat=True)
+        _set('GNSS', name='Holybro Micro M10 GPS (M10 + IST8310 compass), GBP 29.90; confirm stock in the cart, else the larger M10 at 52.68', total_eu=34.0)
+        _set('LTE modem', name='Huawei E3372-325 4G USB modem', total_eu=40.75, shop='galaxus.nl', region='EU', vat=True)
+        _set('Motor mounts', part='Arm clamps', name='8x Tarot 25 mm metal tube clamp (4 at the motors, 4 at the arm roots, r 165); the 4 inner supports at r 118 are printed PETG saddles; motor plates are cut from the sheet', qty=8, total_eu=62.40)
+        _set('Box strapping kit', part='Box hangers', name='10 single-use plywood hangers (6 mm, strip + 2 tabs) inside a plain cardboard box: no metal, straps or bolts on the box', qty=10, total_eu=4.0, shop='DIY store (NL)')
+        _set('Manual quick-release battery tray', part='Cassette lining', name='Foam + velcro inside the closed cassettes: the cassette clamps the 2 packs, no straps', total_eu=3.0, shop='DIY store (NL)')
+        d['cost']['bom'] = [x for x in _b if not x['part'].startswith(('Remote ID', 'Backup pack', 'Ideal diode'))]
+        d['cost']['bom'].append(dict(part='RC receiver', name='RadioMaster RP3 ELRS 2.4 GHz receiver (manual takeover)', qty=1, total_eu=27.0, shop='www.flyingtech.co.uk', region='UK', leg='drone', vat=False))
         d['mass_g']['prints'] = 388   # rev E: 4 FDM ASA landing cups, +21 g vs PA12 (N3c_revE_engine_variant, site planner source/dock_cad_revD)
-        d['extra_parts'] = copy.deepcopy(REVE_PARTS)
-        d['notes'].append('Rev E extras in the BOM since 17 Dec: 4 ASA cups, 2S 300 mAh backup pack + ideal diode, XT90-S + floating socket plate (about EUR 27, 42 g; bought from shops already in the BOM).')
+        d['extra_parts'] = copy.deepcopy(REVE_PARTS[1:])   # no 2S backup since 21 Dec: below the FCHUB-12S 8 V minimum; the drone reboots at a swap
+        d['notes'].append('21 Dec: motor price incl. VAT, 8 arm clamps, ELRS receiver added; Remote ID, 2S backup pack + diode the PP strapping kit, lid bar and battery straps dropped (plywood hanger in the box, closed cassette); throttle capped at 1800 us (max ~38 A per motor).')
 N3C = next(d for d in OUT if d['id'] == 'N3c')
 OUT += [
  guard_variant(N3C, 'N3cG1', 'N3c + aluminium ring guards: 10x1 mm 6060 tube rings + 8x1 mm struts (DIY)', 229,
