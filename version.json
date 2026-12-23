@@ -1,9 +1,9 @@
 {
- "version": "2026.12.23-1921-359230",
- "built": "2026-12-23T19:21:34Z",
+ "version": "2026.12.23-1927-defd00",
+ "built": "2026-12-23T19:27:30Z",
  "notes": [
+  "Rule: floor does not shut after the drop-off, the drone still flies home",
   "Capsule must stay shut: door and floor tests, rule for an open switch in flight",
-  "The POC lands on a simple landing pad, no dock",
-  "Build page: test order corrected, link to the plan document"
+  "The POC lands on a simple landing pad, no dock"
  ]
 }
