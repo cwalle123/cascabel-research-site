@@ -1,0 +1,325 @@
+{
+ "rate": {
+  "usd_per_eur": 1.0707,
+  "source": "Banque de France, 21 Dec 2026"
+ },
+ "lines": [
+  [
+   "4 T-Motor A6-M-6S, choice 'A6-M KV280+6S FOC 40A+MF23P-M' (with propeller; 2 CW, 2 CCW)",
+   "tmotor",
+   459.14,
+   "CN",
+   "read",
+   "https://store.tmotor.com/product/a6-m-6s-uav-modular-propulsion-kit.html",
+   "$122.90 each WITH propeller (the $99.90 choice has no propeller, read 23 Dec 2026); free express over $200; 5-8 working days guess"
+  ],
+  [
+   "Foxtech Diamond semi-solid 6S 30 Ah, 666 Wh, 5C max, XT90-S, 2570 g",
+   "insightfpv",
+   427.8,
+   "BAT",
+   "read",
+   "https://insightfpv.com/products/solid-state-li-ion-battery",
+   "$458; says battery shipping worldwide, 7-15 days, price on request. Maker's own page: https://www.foxtechfpv.com/foxtech-diamond-6s-22000mah-semi-solid-state-li-ion-battery.html"
+  ],
+  [
+   "Flight controller MicoAir H743 V2",
+   "rotorama",
+   60.09,
+   "EU",
+   "read",
+   "https://www.rotorama.com/product/micoair-h743-v2",
+   "in stock; shop closed 24 Dec - 3 Jan, ships week of 4 Jan"
+  ],
+  [
+   "GPS and compass HGLRC M100-5883",
+   "rotorama",
+   18.09,
+   "EU",
+   "read",
+   "https://www.rotorama.com/product/hglrc-m100-5883-gps-s-kompasem",
+   ""
+  ],
+  [
+   "Power board Matek FCHUB-12S V2",
+   "rotorama",
+   32.29,
+   "EU",
+   "read",
+   "https://www.rotorama.com/product/matek-xclass-pdb-fchub-12s",
+   "in stock (October copy of the page)"
+  ],
+  [
+   "Radio receiver Matek ELRS 2.4G dual",
+   "rotorama",
+   22.49,
+   "EU",
+   "read",
+   "https://www.rotorama.com/product/matek-elrs-2-4g-dual",
+   "in stock"
+  ],
+  [
+   "Height and flow sensor MicoAir MTF-01 (8 m, 5 m in full sun)",
+   "rotorama",
+   26.69,
+   "EU",
+   "read",
+   "https://www.rotorama.com/product/micoair-mtf-01-optical-flow-a-range-sensor",
+   "in stock, 23 Dec"
+  ],
+  [
+   "XT90-S spark-free plug pair",
+   "rotorama",
+   3.69,
+   "EU",
+   "read",
+   "https://www.rotorama.com/prislusenstvi/xt90s-antispark-konektor-par",
+   "in stock"
+  ],
+  [
+   "Wire 10/14 AWG, 4 plugs XT60, 4 signal plugs, heat-shrink",
+   "rotorama",
+   26,
+   "EU",
+   "guess",
+   "",
+   ""
+  ],
+  [
+   "Raspberry Pi Zero 2 W",
+   "welectron",
+   19.9,
+   "EU",
+   "read",
+   "https://www.welectron.com/Raspberry-Pi-Zero-2-W_1",
+   "stock not read; out of stock at three Dutch shops"
+  ],
+  [
+   "Down camera for the Pi Zero with cable, 32 GB card, USB adapter",
+   "welectron",
+   26,
+   "EU",
+   "guess",
+   "",
+   ""
+  ],
+  [
+   "4G stick Huawei E3372-325",
+   "galaxus",
+   42.02,
+   "EU",
+   "read",
+   "https://www.galaxus.nl/en/s1/product/huawei-e3372-325-routers-24422582",
+   ""
+  ],
+  [
+   "2 servos TD-8835MG 35 kgcm",
+   "tinytronics",
+   31.0,
+   "EU",
+   "read",
+   "https://www.tinytronics.nl/en/mechanics-and-actuators/motors/servomotors/td-8835mg-waterproof-digital-servo-35kg-helical-gears",
+   "in stock; must turn 180 degrees: check on the page"
+  ],
+  [
+   "13 micro switches, 3 MOSFETs, LED lamp, fuse, separate 5-6 V 8 A supply for the servos",
+   "tinytronics",
+   24,
+   "EU",
+   "guess",
+   "https://www.tinytronics.nl/nl/schakelaars/manuele-schakelaars/microschakelaars/micro-switch-met-hefboom",
+   "switches 0.30 each read"
+  ],
+  [
+   "Siren 105 dB",
+   "opencircuit",
+   12.95,
+   "EU",
+   "read",
+   "https://opencircuit.shop/product/micro-piëzo-sirene-compact-powerful-105-dba",
+   ""
+  ],
+  [
+   "2 alu round tubes 25x1.5, 1 m (cross tubes, cut to 553)",
+   "diy",
+   14.1,
+   "EU",
+   "read",
+   "https://www.hornbach.nl/p/kaiserthal-ronde-buis-o-25x1-5-mm-aluminium-blank-100-cm/8829155/",
+   "7.05 each; replaces carbon at 79.22: 130 g heavier, 85 euro cheaper on Aruba"
+  ],
+  [
+   "Blue twin-wall PP 3 mm printed with clouds, cut to shape, 0.7 m2",
+   "printer",
+   24,
+   "EU",
+   "guess",
+   "https://window2print.nl/kanaalplaat-polyprop-3-mm.html",
+   "from 11.73 per m2 read, 300 g/m2, ready in 2 working days; cutting guessed"
+  ],
+  [
+   "Makerlab TU Delft: laser cutter and 3D printer, one month",
+   "makerlab",
+   25,
+   "EU",
+   "read",
+   "https://www.tudelft.nl/en/tu-delft-science-centre/make/makerlab",
+   "introduction 25 euro, 30 days of access; or Snijlab Rotterdam from about 20 per order, same day"
+  ],
+  [
+   "Birch 2 and 3 mm, poplar 4 and 6 mm plywood (tracks, deck, yokes, 18 floor slats)",
+   "diy",
+   20,
+   "EU",
+   "guess",
+   "",
+   "laser cut: files on the Make tab"
+  ],
+  [
+   "ASA filament 1 kg (clamp blocks, servo stands, holders)",
+   "123-3d",
+   33.5,
+   "EU",
+   "read",
+   "https://www.123-3d.nl/3D-filament/Filamenttype/ASA-p15174.html",
+   "about 180 g used"
+  ],
+  [
+   "2 alu tubes 15x15x1, 1 m (rails, hanger bars)",
+   "diy",
+   10,
+   "EU",
+   "guess",
+   "",
+   ""
+  ],
+  [
+   "2 alu angles 10x10x1, 1 m (corner posts)",
+   "diy",
+   5.98,
+   "EU",
+   "read",
+   "https://www.gamma.nl/assortiment/hoekprofiel-aluminium-brut-10x10x1x1000mm/p/B175530",
+   ""
+  ],
+  [
+   "2 alu strips 20x2 and 1 alu tube 10x10x1, 1 m (clamp plates, cranks, lift strips)",
+   "diy",
+   9.5,
+   "EU",
+   "read",
+   "https://www.gamma.nl/assortiment/profiel-plat-aluminium-zilver-20x2x1000mm/p/B175353",
+   ""
+  ],
+  [
+   "16 screws M4x50 with lock nuts, M3 set, glue, thread lock",
+   "diy",
+   14,
+   "EU",
+   "guess",
+   "",
+   ""
+  ],
+  [
+   "Cloth tape 50 mm (floor hinges), hinge pin, 4 magnets, rubber feet, battery strap, front catch",
+   "diy",
+   20,
+   "EU",
+   "guess",
+   "",
+   ""
+  ]
+ ],
+ "ship_nl": {
+  "tmotor": 0,
+  "hobbyking": 0,
+  "rotorama": 10,
+  "welectron": 8,
+  "galaxus": 0,
+  "tinytronics": 5,
+  "opencircuit": 7,
+  "carbonwebshop": 8,
+  "printer": 10,
+  "makerlab": 0,
+  "diy": 0,
+  "123-3d": 5,
+  "foxtech": 0,
+  "rcbattery": 0
+ },
+ "kit": [
+  [
+   "Second battery, the same",
+   427.8,
+   "bat",
+   "https://insightfpv.com/products/solid-state-li-ion-battery"
+  ],
+  [
+   "1 charger HOTA D6 Pro",
+   130,
+   "ship",
+   "https://www.rotorama.com/product/hota-d6-pro"
+  ],
+  [
+   "Charging lead, thermometer",
+   35,
+   "ship",
+   "guess"
+  ],
+  [
+   "1 pair spare propellers MF23P-M",
+   40,
+   "ship",
+   "guess"
+  ],
+  [
+   "Pilot radio RadioMaster Pocket ELRS",
+   85,
+   "ship",
+   "https://www.rotorama.com/product/radiomaster-pocket-elrs"
+  ],
+  [
+   "Smoke alarm, sand, cement board, 2 radio cells",
+   60,
+   "aruba",
+   "guess"
+  ],
+  [
+   "Painted marker and mat, tools, spare plugs",
+   55,
+   "ship",
+   "guess"
+  ],
+  [
+   "2 test batteries CNHL 6S 12 Ah from the EU warehouse, for flights in the Netherlands",
+   187,
+   "nl",
+   "https://chinahobbyline.com/collections/eu-warehouse-products"
+  ]
+ ],
+ "spare_battery": [
+  [
+   "Xingto 6S 30 Ah semi-solid, 666 Wh, 2250 g +-200, 3C / 10C for 3 s",
+   "uavmodel",
+   227.0,
+   "BAT",
+   "read",
+   "https://www.uavmodel.com/products/xingto-solid-state-drone-battery-6s-330wh-kg",
+   "one price of $243 for three sizes: price of the 30 Ah not confirmed"
+  ],
+  [
+   "Tattu 6S 33 Ah 330 Wh/kg, 2450 g",
+   "gensace.de",
+   720.72,
+   "BAT",
+   "read",
+   "https://gensace.de/products/tarbg3333k06s10x",
+   "known brand, German shop; out of stock on 23 Dec"
+  ]
+ ],
+ "rejected": [
+  [
+   "LiperiAir 33 Ah, rcbattery.com",
+   "ships to the USA and Canada only (its FAQ); no pack rating in ampere"
+  ]
+ ]
+}

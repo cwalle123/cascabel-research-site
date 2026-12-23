@@ -13,11 +13,11 @@ sections = [
     ("01", "design/", "Design research", "Market → drone design",
      "Which drone to fly, under the €2,500 cap.",
      ["Island market and requirements", "24,476 concepts compared", "POC pick and V1 top 3"],
-     [("€2,556", "Santanero Uno"), ("95.2%", "orders ≤ 2 kg")]),
+     [("€2,547", "Santanero Uno"), ("95.2%", "orders ≤ 2 kg")]),
     ("02", "build/", "Build &amp; manufacturing", "Parts → flying drone",
-     "How Santanero Uno gets built and tested.",
-     ["13-step build plan", "Suppliers and workshops", "Test ladder and risks"],
-     [("54.5 h", "first build"), ("~21 Dec", "last part")]),
+     "Everything to buy, build, test and send Santanero Uno.",
+     ["Shopping list with links", "Drawings and 14 build steps", "Landing table, tests, shipping"],
+     [("42 h", "first build"), ("4", "order rounds")]),
     ("03", "garage/", "Drone garage", "Swap parts in 3D",
      "Try your own build: cost, timeline, risks.",
      ["Swap any part in 3D", "Live cost and timeline", "Presets up to full autonomy"],
@@ -35,6 +35,7 @@ chain = [("design", "Island market"), ("design", "Requirements"), ("design", "Co
 chain_html = '<ol class="chain">' + "".join(f'<li class="{s}"><span class="label">{"Design research" if s == "design" else "Build &amp; manufacturing"}</span><b>{h}</b></li>' for s, h in chain) + "</ol>"
 
 WN = [
+    {"d": "23 Dec 2026", "h": "20:20", "s": "Whole site", "t": "New POC: Santanero Uno, capsule version", "x": "The floor of the capsule rolls open at the customer. Build & manufacturing is new: shopping list, drawings, steps, landing table, tests. The garage shows the drone and its table with the real parts.", "url": "build/"},
     {"d": "17 Dec 2026", "h": "23:55", "s": "Design research", "t": "Rev E parts added: Santanero Uno €9 over the cap", "x": "Landing cups, 2S backup pack + ideal diode, XT90-S + socket plate are now in the N3c parts list: €2,509 landed, 26.2 min, 6.0 km with 2 kg. Assembly guide landing-gear and battery steps follow rev E; the garage shows the rev E box latch, battery cassette and POC tags.", "url": "design/"},
     {"d": "17 Dec 2026", "h": "22:45", "s": "Whole site", "t": "New POC: Santanero Uno is the 22″ N3c", "x": "MN501-S + MF2211, XRotor 40A, DIY release, dock rev E layout: €2,478 landed, 26.4 min, 6.1 km in 8 m/s wind with 2 kg.", "url": "garage/"},
     {"d": "13 Dec 2026", "h": "15:00", "s": "Home", "t": "Home tutorial", "x": "A short 5-step tutorial on Home: the two routes, how they connect, Update.", "url": ""},
@@ -47,7 +48,7 @@ WN = [
     {"d": "12 Dec 2026", "h": "23:50", "s": "Design research", "t": "Santanero Uno gets a live camera", "x": "OV5647 on the Pi, video over 4G; €2,485 landed.", "url": "design/#poc"},
     {"d": "12 Dec 2026", "h": "16:12", "s": "Design research", "t": "Alternatives tab", "x": "Semi- and fully autonomous POC variants.", "url": "design/#alternatives"},
 ]
-news = [("17 Dec", "garage/", "New POC: Santanero Uno N3c", "Quad 22″ T-Motor MN501-S + MF2211, XRotor 40A, DIY release, 2 gear-leg down cameras, dock rev E layout: 26.4 min, 6.1 km in 8 m/s wind with 2 kg, €2,478 landed"), ("15 Dec", "https://claude.ai/artifact/HWone3vzFGAEg7zq4XMX5Z", "Site Planner", "New private section: Aruba pharmacies in 3D, dock spots and full delivery missions"), ("14 Dec", "garage/", "Drone garage", "New section: build your own Santanero Uno in 3D, with cost, timeline and risks"), ("13 Dec", "build/", "Build &amp; manufacturing", "New section: build routes, suppliers, workshops, test ladder, with its own tutorial"),
+news = [("23 Dec", "build/", "New POC: Santanero Uno, capsule version", "Stands on its own capsule and sets the order down by itself: 8.96 kg, 7.0 km, €2,547. Shopping list, drawings, build steps and landing table are ready"), ("17 Dec", "garage/", "New POC: Santanero Uno N3c", "Quad 22″ T-Motor MN501-S + MF2211, XRotor 40A, DIY release, 2 gear-leg down cameras, dock rev E layout: 26.4 min, 6.1 km in 8 m/s wind with 2 kg, €2,478 landed"), ("15 Dec", "https://claude.ai/artifact/YRm86naUxhx7H1GUP88Agc", "Site Planner", "New private section: Aruba pharmacies in 3D, dock spots and full delivery missions"), ("14 Dec", "garage/", "Drone garage", "New section: build your own Santanero Uno in 3D, with cost, timeline and risks"), ("13 Dec", "build/", "Build &amp; manufacturing", "New section: build routes, suppliers, workshops, test ladder, with its own tutorial"),
         ("13 Dec", "design/#poc", "Design research", "Camera moved ahead of the box; cheaper-parts check"),
         ("12 Dec", "design/#poc", "Design research", "Santanero Uno gets a live camera over 4G (€2,485 landed)"),
         ("12 Dec", "design/#alternatives", "Design research", "Alternatives tab: semi- and fully autonomous POC variants")]
@@ -112,10 +113,10 @@ page = f'''<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name
 </div></header>
 <main><div class="page">
 <div class="hero"><div>
-  <div class="kicker"><span class="step-no">00</span><span class="label">Home · Santanero Uno · 13 Dec 2026</span></div>
+  <div class="kicker"><span class="step-no">00</span><span class="label">Home · Santanero Uno · 23 Dec 2026</span></div>
   <h1>Cascabel drone: from research to first flight</h1>
   <p class="lede">Everything behind Cascabel's delivery drone for Aruba, Curaçao and Bonaire, in three sections: from island market data to a drone design, from a box of parts to a flying drone, a 3D garage to try your own build, and a site planner for real pharmacies and delivery missions.</p></div>
-  <div class="callout"><b>Answer in one line.</b> The POC is <b>Santanero Uno</b> (N3c: quad 22″, 2 kg payload (2.5 kg max), 27 min and 6.2 km radius in an 8 m/s wind, €2,556 landed, €56 over the cap). <b>Design research</b> explains why this drone; <b>Build &amp; manufacturing</b> explains how it gets built and tested; the <b>Drone garage</b> lets you try other parts.</div>
+  <div class="callout"><b>Answer in one line.</b> The POC is <b>Santanero Uno</b> (1.20 m, stands on its own capsule, sets the order down by itself; 2 kg of goods, 7.0 km radius in 29 km/h (8 m/s) wind, €2,547 delivered on Aruba, €47 over the limit). <b>Design research</b> explains why this drone; <b>Build &amp; manufacturing</b> explains how it gets built and tested; the <b>Drone garage</b> lets you try other parts.</div>
 </div>
 <section class="block"><div class="bh"><h2>Choose a section</h2><p>Each section has its own tabs and tutorial.</p></div>
 <div class="grid4">{cards}</div></section>

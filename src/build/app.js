@@ -19,25 +19,22 @@ tabs.forEach((t, i) => {
 addEventListener('hashchange', () => show(location.hash.slice(1)));
 show(location.hash.slice(1));
 
+// ── ticks, kept on this device ──
+document.querySelectorAll('[data-tick]').forEach(c => { const k = 'cascabel-build-' + c.dataset.tick; try { c.checked = localStorage.getItem(k) === '1'; } catch (e) {}
+  c.addEventListener('change', () => { try { c.checked ? localStorage.setItem(k, '1') : localStorage.removeItem(k); } catch (e) {} }); });
+
 // ── tutorial ──
 const KEY = 'cascabel-mfg-tour-off';
 const store = { get() { try { return localStorage.getItem(KEY) === '1'; } catch (e) { return false; } },
                 set(v) { try { v ? localStorage.setItem(KEY, '1') : localStorage.removeItem(KEY); } catch (e) {} } };
 const S = [
-  { tab: 'overview', sel: '.nav-in', h: 'Build & manufacturing', p: 'This section of the Cascabel site covers how Santanero Uno gets from a box of parts to a flying drone. Seven tabs, each opening with one headline and a few big numbers.' },
-  { tab: 'overview', sel: '.page:not([hidden]) .callout', h: 'Start with the answer', p: 'Every tab opens with the answer in one line. Read that first; the rest backs it up.' },
-  { tab: 'overview', sel: '.page:not([hidden]) .kpis', h: 'The numbers that matter', p: 'POC and V1 route, landed cost against the €2,500 cap, hours for the first build, and when the last part arrives.' },
-  { tab: 'overview', sel: '.page:not([hidden]) ol.pipe', h: 'The proposed path', p: 'Buy parts → frame shop → NL prep → ship a near-kit → final build in Aruba. Anything risky or tool-heavy happens in NL while Clifton is still there.' },
-  { tab: 'overview', sel: '.page:not([hidden]) .grid3', h: 'Open decisions', p: 'Timing of the carbon plate, the €15 budget margin and where the final build happens. These decide whether the plan works.' },
-  { tab: 'plan', sel: '.page:not([hidden]) ol.steps', h: 'Build plan: 13 steps', p: 'The build in order. Steps marked risky need tools, skill or care, which is why they are best done in NL.' },
-  { tab: 'plan', sel: '.page:not([hidden]) table.bom', h: 'Parts by supplier', p: 'Every part, its shop, price and expected arrival if ordered Monday 14 Dec. The carbon plate is the last to land.' },
-  { tab: 'routes', sel: '.page:not([hidden]) table.routes', h: 'Six routes compared', p: 'From fully DIY to contract assembly: cost against the baseline, lead time, effort and whether it fits the POC or V1.' },
-  { tab: 'routes', sel: '.page:not([hidden]) .stack', h: 'Open a route for details', p: 'Risks and suppliers with links. The POC pick (route 4) and V1 pick (route 6) are already open.' },
-  { tab: 'methods', sel: '.page:not([hidden]) .grid2', h: 'Suppliers per part', p: 'Who cuts the plates, prints the brackets, makes the harness, and why no kit fits.' },
-  { tab: 'facilities', sel: '.page:not([hidden]) .grid2', h: 'Workshops near Delft', p: 'Where to cut, print and assemble. Recommended places are highlighted.' },
-  { tab: 'reliability', sel: '.page:not([hidden]) ol.ladder', h: 'Test every unit', p: 'Five workshop tests before any flight, then the open risks and pass thresholds. Real flight acceptance happens in Aruba.' },
-  { tab: 'sources', sel: '.page:not([hidden]) .hero .lede', h: 'Tags tell you how sure we are', p: 'est. = estimate, proposed = not yet agreed, unsure / unverified = not confirmed, conflict = sources disagree. Every source is listed on this tab.' },
-  { tab: null, sel: '.nav-tools', h: 'Back home', p: 'Home goes to the Cascabel home page, where you can open Design research. Reopen this tutorial any time with Tutorial.' },
+  { tab: 'overview', sel: '.nav-in', h: 'Build & manufacturing', p: 'Everything to buy, build, test and ship Santanero Uno. Seven tabs, in the order you need them.' },
+  { tab: 'overview', sel: '.page:not([hidden]) .kpis', h: 'The numbers', p: 'Weight, size, distance and time. All calculated, nothing measured yet.' },
+  { tab: 'buy', sel: '.page:not([hidden]) section.block', h: 'Shopping list', p: 'Four order rounds with a link per part. Tick what you ordered.' },
+  { tab: 'make', sel: '.page:not([hidden]) section.block', h: 'Home-made parts', p: 'Download the drawings for the laser and the printer.' },
+  { tab: 'plan', sel: '.page:not([hidden]) ol.ladder', h: 'Assembly', p: 'Do the steps in order. Each one ends with a check.' },
+  { tab: 'dock', sel: '.page:not([hidden]) .figs', h: 'Landing table', p: 'The landing pad and dock of this version: two sheets of plywood.' },
+  { tab: 'testing', sel: '.page:not([hidden]) table', h: 'Tests', p: 'Nine steps, from the bench to a full delivery.' },
 ];
 let k = 0, els = null;
 const place = () => {

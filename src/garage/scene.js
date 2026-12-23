@@ -260,7 +260,15 @@ function matOf(l) {
 const mm = (l, i, d) => (l && l.dims_mm && l.dims_mm[i] > 0 ? l.dims_mm[i] / 1000 : d);
 const PACKS = { pack_2x16: [2, .2, .07, .075], pack_2x12: [2, .17, .065, .065], pack_2x22ss: [2, .21, .09, .075], pack_liion: [1, .22, .15, .085], pack_1x22: [1, .21, .09, .075], pack_4x10: [4, .16, .05, .06] };
 
+// Santanero Uno, capsule version: drawn from the CAD (pocdock.js + pocdock_mesh.js). Swapped parts change the numbers, not this model.
+function buildCapsuleDrone(frame) {
+  const D = grp(null, 'drone'), cc = POCDOCK.buildDrone(THREE); D.add(cc.group); const S = { ...cc.slots };
+  ['frame', 'battery_swap', ...Object.keys(cc.slots)].forEach(k => S[k] = grp(D, k)); S.payload.userData.meshes = cc.slots.payload;
+  D.userData = { cc, meshes: cc.slots, slots: S, props: cc.props.map(p => { const o = new THREE.Object3D(); o.position.set(p.g.position.x / 1000, p.g.position.z / 1000, -p.g.position.y / 1000); D.add(o); return o; }), strobes: [], motors: frame.geometry.motor_positions_m.map(([x, z]) => V(x, cc.propY, z)), gearH: 0, topY: .42, boxDrop: 0, propLift: 0, revE: false, span: Math.hypot(.3085, .3085) + .2925 };
+  cc.pose({ goods: [0, 0] }); return D;
+}
 export function buildDrone(frame, sel, opt, LK = {}) {
+  if (frame.geometry.capsule && window.POCDOCK && !LK.__parts) return buildCapsuleDrone(frame);
   const g = frame.geometry, D = grp(null, 'drone');
   const lk = (slot, viz) => { const v = sel[slot]; const ids = Array.isArray(v) ? v : [v]; const id = ids.find(i => opt[i] && (!viz || opt[i].viz === viz)); return (id && LK[id]) || {}; };
   const has = (slot, viz) => { const v = sel[slot]; if (Array.isArray(v)) return v.some(id => opt[id] && opt[id].viz === viz); return v && opt[v] && opt[v].viz === viz; };
@@ -633,6 +641,7 @@ function droneFit(drone, frame) {
       b.setFromObject(p).applyMatrix4(inv); F.discs.push({ x: c.x, z: c.z, r }); F.pMin = Math.min(F.pMin, b.min.y); F.pMax = Math.max(F.pMax, b.max.y); }
     b.setFromObject(drone).applyMatrix4(inv); F.top = b.max.y;
   }
+  if (drone && drone.userData.cc) { const y = drone.userData.cc.propY; F.discs = drone.userData.motors.map(m => ({ x: m.x, z: m.z, r: .2925 })); F.pMin = y - .01; F.pMax = y + .02; F.top = .46; }
   F.tip = Math.max(...F.discs.map(d => Math.hypot(d.x, d.z) + d.r));          // radial reach of the prop tips
   F.sq = Math.max(...F.discs.map(d => Math.max(Math.abs(d.x), Math.abs(d.z)) + d.r)); // half-size of the square the props fit in
   F.clear = (x, z) => Math.min(...F.discs.map(d => Math.hypot(x - d.x, z - d.z) - d.r)); // gap from a point to the nearest prop disc
@@ -828,7 +837,19 @@ function buildGround(frame, sel, opt, LK = {}, drone = null) {
       return { dy, spin: u < .26 || u > .78 };
     };
   }
-  else if (dv === 'poc_cabinet' && window.POCDOCK) { // Santanero Uno POC dock: same model as the Site Planner (pocdock.js)
+  else if (dv === 'cc_table' && window.POCDOCK) {   // landing table of the capsule drone, with the whole shop procedure
+    const PD = POCDOCK.build(THREE); PD.group.position.y = .085; DK.add(PD.group); h = .5; DK.userData.secs = 24;
+    DK.userData.anim = (u, t, drone) => {
+      const cc = drone && drone.userData.cc; if (!cc) return { dy: u == null ? 0 : u < .14 ? .7 * (1 - seg(u, 0, .14)) : u > .88 ? .7 * seg(u, .88, 1) : 0, spin: u < .14 || u > .84 };
+      if (u == null) { cc.pose({ goods: [0, 0] }); cc.setWarn(0); cc.setProps(0); PD.setDoors(0, 0); PD.setSpare(true); return { dy: 0 }; }
+      const s = u * 24, k = (a, b) => seg(s, a, b);   // seconds: 0-3 land, 4-7 old battery out, 7-10 order in, 11-15 new battery, 15-16 plug, 16-22 warning, 22-24 take-off
+      const old = s < 7, plug = old ? k(3.6, 4.4) : 1 - k(15, 16), up = old ? k(4.4, 5.4) : 1 - k(13.4, 14.8), fwd = old ? k(5.2, 6.6) : 1 - k(12, 13.6);
+      cc.pose({ door: k(7, 8) * (1 - k(9.8, 10.8)), goods: s < 8 ? null : [430 * (1 - k(8, 9.6)), 2], bat: s > 6.7 && s < 11.6 ? null : [430 * fwd, 230 * up], plug });
+      PD.setDoors(k(5.4, 6.2) * (1 - k(12.2, 13)), 0); PD.setSpare(s < 11.4); cc.setWarn(s > 16 && s < 22 ? 1 : 0); const sp = s < 3 ? 1 : s < 4 ? 1 - k(3, 4) : k(21.6, 22.4); cc.setProps(sp);
+      return { dy: s < 3 ? .7 * (1 - k(0, 3)) : .7 * k(22.4, 24), spin: false };
+    };
+  }
+  else if (dv === 'poc_cabinet' && window.POCDOCK_MESH) { // Santanero Uno POC dock: same model as the Site Planner (pocdock.js)
     // swap height follows this drone's battery, kept >= 4 cm under its props (audit: test/audit.js)
     let cassY; if (drone && drone.userData.slots && drone.userData.slots.battery) { const by = partY(drone, 'battery'); const mid = (by.min + by.max) / 2;
       cassY = by.min >= F.pMax + .01 ? mid : Math.min(mid, F.pMin - .0425 - .04); }   // pack above the props (riser): swap passes over them; else the model keeps it under the discs
@@ -930,7 +951,7 @@ function buildGround(frame, sel, opt, LK = {}, drone = null) {
     const r = mesh(new THREE.TorusGeometry(1.25 + i * .07, .006, 6, 96, Math.PI * (1.2 + i * .15)), new THREE.MeshBasicMaterial({ color: lc, transparent: true, opacity: .75 }), [0, .2 + i * .22, 0], [Math.PI / 2, 0, i], AU);
     r.castShadow = false; rings.push(r);
   }
-  G.userData = { dockH: h, rings, lvl, lc, dockAnim: DK.userData.anim || null, boxHole: dv === 'poc_cabinet' };
+  G.userData = { dockH: h, rings, lvl, lc, dockAnim: DK.userData.anim || null, dockS: DK.userData.secs || 9, boxHole: dv === 'poc_cabinet' };
   return G;
 }
 
@@ -1288,9 +1309,10 @@ export function createGarage(canvas, opts = {}) {
     if (drone && MS) { missionTick(dt); const ty = drone.position.clone().add(V(0, .4, 0)); const dlt = ty.sub(controls.target).multiplyScalar(Math.min(1, dt * 2.5)); controls.target.add(dlt); camera.position.add(dlt); controls.update(); renderer.render(scene, camera); return; }
     if (drone) {
       hoverT += ((dockRun ? 0 : hover) - hoverT) * dt * 2;
-      let dr = null; if (dockRun && !RA) { dockT += dt / DOCK_S; dr = tickDock(dockT % 1, t); }
+      let dr = null; if (dockRun && !RA) { dockT += dt / (ground.userData.dockS || DOCK_S); dr = tickDock(dockT % 1, t); }
       drone.position.y = .085 + dH() + hoverT * (.55 + Math.sin(t * 1.6) * .04) + dockDy;
       const sp = RA && RA.propsOn === false ? 0 : spin || hover || (dr && dr.spin) || (RA && env === 'outdoor_flight') ? 1 : 0; drone.userData.props.forEach((p, i) => { p.rotation.y += (i % 2 ? -1 : 1) * sp * dt * 40; });
+      if (drone.userData.cc && !(dockRun && !RA)) { drone.userData.cc.setProps(sp); }
       drone.userData.strobes.forEach((s, i) => { s.material.opacity = (Math.sin(t * 6 + i) > .6) ? 1 : .15; });
       if (RA) applyRA(t);
       if (risk) { placeRisk(); risk.userData.update(RA ? t - RA.t0 : t); if (!RA) { if (riskViz === 'wind') drone.rotation.z = Math.sin(t * 2) * .06 * (hoverT); else drone.rotation.z = 0; } }
@@ -1318,7 +1340,7 @@ function iconCanvas(kind, label) {
   }
   return c.toDataURL();
 }
-export function makeThumbs(frame, baseSel, opt, LK, slots, onEach) {
+export function makeThumbs(frame, baseSel, opt, LK0, slots, onEach) { let LK = LK0;
   const size = 160, cv = document.createElement('canvas'); cv.width = cv.height = size;
   let r; try { r = new THREE.WebGLRenderer({ canvas: cv, antialias: true, alpha: true, preserveDrawingBuffer: true }); } catch (e) { return; }
   r.setSize(size, size, false); r.toneMapping = THREE.ACESFilmicToneMapping; r.outputColorSpace = THREE.SRGBColorSpace; r.setClearColor(0, 0);
@@ -1333,17 +1355,19 @@ export function makeThumbs(frame, baseSel, opt, LK, slots, onEach) {
     if (o.viz === 'none') return iconCanvas('none');
     const sel = JSON.parse(JSON.stringify(baseSel)); slots.forEach(s => { if (s.multi) sel[s.id] = []; });
     sel[o.slot] = multi[o.slot] ? [id] : id;
-    const holder = new THREE.Group(); let parts = [];
+    const holder = new THREE.Group(); let parts = []; const isCC = o.viz.startsWith('cc_'); if (!isCC) LK = { ...LK0, __parts: true }; else LK = LK0;
     if (['dock', 'tools'].includes(o.slot)) { const G = buildGround(frame, sel, opt, LK, buildDrone(frame, sel, opt, LK)); parts = [G.getObjectByName(o.slot)]; }
     else {
       const D = buildDrone(frame, sel, opt, LK), S = D.userData.slots;
-      if (o.slot === 'props') parts = [D.userData.props[0]];
+      if (isCC) D.updateMatrixWorld(true);
+      if (isCC) parts = (D.userData.meshes || {})[o.viz.slice(3) === 'battery_swap' ? 'battery' : o.viz.slice(3)] || [];
+      else if (o.slot === 'props') parts = [D.userData.props[0]];
       else if (o.slot === 'battery_swap') parts = [S.battery_swap, S.battery];
       else if (o.slot === 'protection' && o.viz !== 'canopy_ip43') { const f = new THREE.Group(); const plate = S.frame.children[1]; parts = [S.frame]; }
       else parts = [S[o.slot]];
     }
-    parts.filter(Boolean).forEach(p => { p.updateMatrixWorld(true); const c = p.clone(); c.applyMatrix4(p.parent ? p.parent.matrixWorld : new THREE.Matrix4()); holder.add(c); });
-    if (o.slot === 'props') holder.children.forEach(c => c.position.set(0, 0, 0));
+    parts.filter(Boolean).forEach(p => { if (!isCC) p.updateMatrixWorld(true); const c = p.clone(); c.applyMatrix4(p.parent ? p.parent.matrixWorld : new THREE.Matrix4()); holder.add(c); });
+    if (o.slot === 'props' && !isCC) holder.children.forEach(c => c.position.set(0, 0, 0));
     holder.updateMatrixWorld(true);
     const b = new THREE.Box3().setFromObject(holder); if (b.isEmpty()) return iconCanvas('none');
     const ctr = b.getCenter(new THREE.Vector3()), sz = b.getSize(new THREE.Vector3()); const rad = Math.max(sz.x, sz.y, sz.z) * .62 || .1;

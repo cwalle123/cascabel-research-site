@@ -1,1469 +1,1586 @@
 {
- "P1": {
-  "id": "P1",
-  "name": "Quad 22\" · T-Motor MN501-S KV300 · 2x Turnigy High Capacity 6S 16000 mAh 20C · custom · 50 km/h · H7 · manual swap",
-  "geometry": {
-   "wheelbase_mm": 850,
-   "arm_count": 4,
-   "arm_length_mm": 275,
-   "arm_diameter_mm": 25,
-   "motor_positions_m": [
-    [
-     0.3005,
-     0.3005
-    ],
-    [
-     -0.3005,
-     0.3005
-    ],
-    [
-     -0.3005,
-     -0.3005
-    ],
-    [
-     0.3005,
-     -0.3005
-    ]
-   ],
-   "prop_diameter_in": 22.4,
-   "prop_diameter_mm": 569,
-   "coaxial": false,
-   "body_plate_mm": [
-    300,
-    300,
-    4
-   ],
-   "battery_cassette_mm": [
-    203,
-    112,
-    85
-   ],
-   "box_mm": [
-    400,
-    300,
-    250
-   ],
-   "box_insulated": false,
-   "landing_gear_height_mm": 130,
-   "footprint_m": [
-    1.17,
-    1.17
-   ],
-   "motor_height_mm": 30,
-   "body_shape": "square",
-   "battery_position": "cassette (2 packs) slides in C-channel rails under the bottom plate, spring latch opened by the dock key; XT90-S blind-mate at the rear (dock rev D/E one-lane swap)",
-   "box_position": "box-first: short legs (130 mm) so the box is the lowest point; a throw-away plywood hanger inside the box (2 tabs through the lid) latches on 2 spring-bolt posts beside the battery bay, one servo releases both; at the customer the box touches down first, then the drone releases it and climbs",
-   "gear": {
-    "type": "t_skid",
-    "height_mm": 130,
-    "track_mm": 480,
-    "skid_length_mm": 350,
-    "downtube_d_mm": 25,
-    "skid_d_mm": 16,
-    "box_gap_mm": 30,
-    "box_ground_clearance_mm": 65,
-    "note": "Dock rev E gear (17 Dec): two 25 mm downtubes in tabs at ±240 mm make 130 mm legs, Tarot TL1802 tees, 350 mm 16/12 mm skids with 4 printed ASA/PA12 cups as feet at ±150 mm (they seat on the dock cones). The box is the lowest point: a throw-away 6 mm plywood hanger inside it (2 tabs through the lid at ±115 mm, no metal or straps) is latched by 2 spring bolts in posts under the bottom plate, so the box hangs with its bottom 365 mm under the plate; one MG996R releases both bolts. The battery cassette (2 packs) slides in C-rails under the bottom plate (XT90-S at the rear, spring latch at the front); the closed cassette clamps the packs, no straps. During a swap the power is off; the drone starts and reconnects to the app by itself. Down cameras: one wide-angle camera on the outer side of each gear leg, 8° inward."
-   },
-   "battery_riser_mm": 0
-  },
-  "specs": {
-   "mtow_kg_design": 9.53,
-   "mtow_kg_max": 10.03,
-   "empty_kg_incl_box_battery": 7.527,
-   "thrust_to_weight": {
-    "at_2_0": 1.96,
-    "at_2_25": 1.91,
-    "at_2_5": 1.87
-   },
-   "by_payload": {
-    "0.0": {
-     "endurance_min": 38.1,
-     "radius_deliver_km_27": 7.7
-    },
-    "0.54": {
-     "endurance_min": 34.64,
-     "radius_deliver_km_27": 7.27
-    },
-    "1.0": {
-     "endurance_min": 31.9,
-     "radius_deliver_km_27": 6.9
-    },
-    "1.5": {
-     "endurance_min": 29.4,
-     "radius_deliver_km_27": 6.6
-    },
-    "2.0": {
-     "endurance_min": 27.1,
-     "radius_deliver_km_27": 6.2
-    },
-    "2.25": {
-     "endurance_min": 26.1,
-     "radius_deliver_km_27": 6.0
-    },
-    "2.5": {
-     "endurance_min": 25.1,
-     "radius_deliver_km_27": 5.8
-    }
-   },
-   "endurance_design_min": 27.1,
-   "delivery_radius_design_km": 6.2,
-   "wind_tolerance_kmh": 70,
-   "wind_tolerance_ms": 19.5,
-   "footprint_m": [
-    1.17,
-    1.17
-   ],
-   "noise": "low",
-   "cruise_kmh": 50,
-   "battery": "2x Turnigy High Capacity 6S 16000 mAh 20C",
-   "battery_wh": 710,
-   "redundant": false,
-   "insulated_box": false,
-   "fails_against_current_requirements": [
-    "R-06: 5.9 km < 8 km at 2.25 kg",
-    "R-16: no insulated box"
-   ],
-   "motors": "T-Motor MN501-S KV300",
-   "props": "T-Motor MF2211 22.4x8 polymer folding",
-   "esc": "Hobbywing XRotor 40A OPTO",
-   "engine_design": "N3c",
-   "engine_note": "numbers from src/garage/eng (engine.py), 20 % reserve, Aruba air, radius in 8 m/s wind"
-  },
-  "cost": {
-   "route": "L2: parts → NL, assemble & test-fly with a test pack; drone by PostNL without battery; flight battery US shop → Miami forwarder → Amerijet DG",
-   "landed_strict": 2556,
-   "landed_L3": 2791,
-   "landed_L1": 2978,
-   "landed_L4": 1791,
-   "landed_cheapest": 2247,
-   "landed_export": 2791,
-   "first_unit_incl_test_pack": 2628,
-   "spare_pack_eur": 305,
-   "battery_freight": 300,
-   "drone_via_nl": 1864,
-   "battery_leg": 692,
-   "breakdown": {
-    "strict": {
-     "drone_goods": 1240,
-     "drone_vat": 216,
-     "inbound_shipping": 120,
-     "nl_import_duty": 13,
-     "nl_import_vat": 15,
-     "nl_clearance": 15,
-     "consumables_packaging": 57,
-     "outbound_drone": 50,
-     "drone_aruba_duty": 251,
-     "drone_aruba_clearance": 30,
-     "battery_goods": 252,
-     "battery_freight": 300,
-     "battery_aruba_duty": 110,
-     "battery_aruba_clearance": 30,
-     "goods": 1492,
-     "outbound": 350,
-     "aruba_duty_taxes": 361,
-     "aruba_clearance": 60,
-     "total": 2485
-    },
-    "engine": {
-     "drone_goods": 1249,
-     "battery_goods": 252,
-     "inbound": 128,
-     "nl_import": 22,
-     "aruba_duty": 383,
-     "battery_freight": 300,
-     "total": 2556,
-     "margin": -56
-    }
-   }
-  },
-  "performance": {
-   "ok20": true,
-   "tw20": 1.96,
-   "tw25": 1.87,
-   "e20": 27.1,
-   "e15": 29.4,
-   "e054": 34.64,
-   "r20": 6.2,
-   "r15": 6.6,
-   "spare_pack_eur": 305,
-   "weak": false
-  },
-  "risks": [
-   "Over the cap: €2,556 landed (€56 over €2,500). The battery leg is still an estimate (€300 ±80 freight, no written quote).",
-   "Heavier than P2: MTOW 9.5 kg (2 kg payload) vs 7.4–7.9 kg and 1.17 m across the 22\" props vs 0.96 m: more energy in a crash, a bigger test site and still within the EU open category A3 limit for privately built drones (< 25 kg). Check the Aruba DCA conditions for a ~10 kg drone.",
-   "No motor redundancy (quad) and no parachute: a motor/ESC/prop failure means a crash. Mitigate with conservative routes away from crowds, geofencing, pre-flight checks, ESC telemetry and a flight-termination (motor-cut) function; authorities may still ask for a parachute.",
-   "Custom cut-carbon frame: CAD + one test cut; allow a re-cut (EUR 60-100).",
-   "Flight controller Holybro Kakute H7 V1.5 (PX4 target holybro_kakuteh7, on PX4's manufacturer-supported list): one IMU, no backup radio; LTE loss -> return-to-home. It ships with Betaflight, so the PX4 bootloader is flashed once over USB/DFU. PX4's Kakute H7 page still shows the first revision's MPU6000 IMU; the V1.5 board has an ICM-42688-P - check on the bench (day 2–3 after ordering) that PX4 detects the IMU. Fallbacks if not: MicoAir743-Lite (Unmanned Tech UK GBP 39.95, stock unclear) or Pixhawk 6C Mini.",
-   "No insulated box: ambient goods only during the POC.",
-   "No weather protection on the POC (R-11 relaxed): fly only in dry weather; check the forecast and abort on rain; keep the drone dry and indoors, and inspect boards for salt/corrosion after coastal flights.",
-   "Automatic box release: one MG996R servo pulls both spring bolts (2 latch posts through the 2 plywood tabs of the box hanger, rev E); a servo or wiring fault could drop the box in flight. Mitigate: release only enabled in the landed state of the mission, bolts spring-closed when the servo is unpowered, pre-flight release test, 2.5 kg shake and pull test (6.2 kg static) on the DIY printed parts.",
-   "ESCs, flight controller, GNSS, Remote ID, motor clamps and gear tees come from one UK shop (Flyingtech): DHL Express, 2–3 working days, EU import VAT/duty paid on delivery. Motors from mabrobotics.pl (PL), props MF2211 from onedrone.com / T-Motor.",
-   "Centre plates are cut in-house from a carbon sheet (no waterjet this week): hole positions ±0.5 mm by hand vs ±0.2 mm waterjet. Use the DXF printed 1:1 as a template, drill pilot holes, check the arm-clamp and gear-tab holes with the real parts before final drilling, wet-cut with FFP3 masks.",
-   "Box-first drop: the box touches the ground first and the drone releases it by its 2 plywood tabs. A split tab or a soft, wet lid can fail: pull-test one box per batch at 12.5 kg for 1 minute and never reuse a hanger.",
-   "Turnigy 6S 16 Ah flight packs: in stock at HobbyKing US (US/Global warehouse) on 8 Dec; stock moves - confirm at checkout and ship by ground to the Miami forwarder.",
-   "Live video rides on one 4G network (SETAR): a dead spot at flying height freezes the picture (the drone flies on; PX4's own failsafes decide). Check coverage at ~100 m on the trial route; a second modem on Digicel is the V1 fix (~EUR 55 parts)."
-  ],
-  "camera": {
-   "date": "2026-12-12",
-   "what": "Live camera feed",
-   "parts_eur_incl_vat": 9.06,
-   "landed_delta_eur": 10,
-   "mass_g": 10,
-   "power_w": 1.0,
-   "before": {
-    "landed_strict": 2475,
-    "landed_L3": 2781,
-    "landed_L1": 2968,
-    "landed_L4": 1781,
-    "landed_cheapest": 2239,
-    "landed_export": 2781,
-    "first_unit_incl_test_pack": 2618,
-    "drone_via_nl": 1783
-   },
-   "after": {
-    "landed_strict": 2485,
-    "landed_L3": 2791,
-    "landed_L1": 2978,
-    "landed_L4": 1791,
-    "landed_cheapest": 2247,
-    "landed_export": 2791,
-    "first_unit_incl_test_pack": 2628,
-    "drone_via_nl": 1793
-   },
-   "link": "existing Huawei E3372 4G stick on the Pi 3A+ (no new radio); MediaMTX + Tailscale; 720p H.264 ~0.8-1.5 Mbit/s",
-   "data": "~150-280 MB per 25-min flight; SETAR Hybrid 20-30 GB (Afl. 55-75/month, ~EUR 26-36) covers POC volumes",
-   "latency": "typically 0.2-0.3 s at 50-100 m over LTE (more higher up): for watching and confirming, not for flying by the picture",
-   "not_chosen": "Camera Module 3 (EUR 28.90, lands ~EUR 2,510, over the cap); analog/OpenIPC/DJI radio video (line of sight only); SIYI HM30 EUR 390; Herelink USD 1,270+; CUAV LTE Link SE EUR 899",
-   "note": "Pi 3A+ has a hardware H.264 encoder; a Pi 5 has none, so the Pi stays. Flight time and radius unchanged at one decimal (+10 g on 9.4 kg).",
-   "layout": "nose + 2 down cameras on the outer side of the gear legs (layout D)",
-   "down": {
-    "parts": "2x ESP32-CAM OV2640 + 120 deg lens",
-    "eur": 22,
-    "mass_g": 24,
-    "touchdown_seen_pct_5m": 100
-   }
-  },
-  "bom": [
-   {
-    "part": "Arms (carbon tube, per m)",
-    "name": "Carbon fibre roll-wrapped tube 25 mm OD x 22 mm ID, 1 m — arms 4 x 0.31 m",
-    "qty": 2.11,
-    "total_eu": 85.79,
-    "shop": "www.easycomposites.eu",
-    "url": ""
-   },
-   {
-    "part": "Centre plates (carbon sheet, cut in-house)",
-    "name": "3K carbon plate 2.0 mm, 600 x 500 mm (matt) - cut in-house: 2 centre plates 300 x 300, 4 gear tabs, 4 motor plates",
-    "qty": 1,
-    "total_eu": 94.65,
-    "shop": "kopterworx.com",
-    "url": ""
-   },
-   {
-    "part": "3D prints (non-structural: covers, cassette guides, GPS mast)",
-    "name": "3D-printed non-structural parts (PETG, ~0.5 kg incl. supports, printed in-house/Makerzone)",
-    "qty": 1,
-    "total_eu": 11.25,
-    "shop": "123-3D.nl",
-    "url": ""
-   },
-   {
-    "part": "Arm clamps",
-    "name": "8x Tarot 25 mm metal tube clamp (4 at the motors, 4 at the arm roots, r 165); the 4 inner supports at r 118 are printed PETG saddles; motor plates are cut from the sheet",
-    "qty": 8,
-    "total_eu": 62.4,
-    "shop": "www.flyingtech.co.uk",
-    "url": ""
-   },
-   {
-    "part": "Landing gear skids (16 mm tube)",
-    "name": "Roll-wrapped carbon tube 16/12 mm, 1 m (thicker wall)",
-    "qty": 1.0,
-    "total_eu": 29.0,
-    "shop": "www.easycomposites.eu",
-    "url": ""
-   },
-   {
-    "part": "Landing gear tees",
-    "name": "Tarot TL1802 aluminium T-piece pair (25 mm downtube to 16 mm skid)",
-    "qty": 1,
-    "total_eu": 21.0,
-    "shop": "www.flyingtech.co.uk",
-    "url": ""
-   },
-   {
-    "part": "Landing gear tabs",
-    "name": "Gear tabs with 25 mm sockets (cut from the same 600 x 500 mm sheet)",
-    "qty": 1,
-    "total_eu": 0.0,
-    "shop": "kopterworx.com",
-    "url": ""
-   },
-   {
-    "part": "Motors",
-    "name": "4x T-Motor MN501-S KV300",
-    "qty": 4,
-    "total_eu": 412.96,
-    "shop": "mabrobotics.pl",
-    "url": "https://www.mabrobotics.pl/product-page/mn501-s-ip45-navigator-type-uav-multi-motor-t-motor"
-   },
-   {
-    "part": "ESCs",
-    "name": "4x Hobbywing XRotor 40A OPTO",
-    "qty": 4,
-    "total_eu": 86.0,
-    "shop": "www.flyingtech.co.uk",
-    "url": "https://www.flyingtech.co.uk/product/hobbywing-xrotor-40a-2-6s-opto-multirotor-esc"
-   },
-   {
-    "part": "Propellers (pairs)",
-    "name": "2x T-Motor MF2211 22.4x8 polymer folding (pair)",
-    "qty": 2,
-    "total_eu": 112.96,
-    "shop": "mabrobotics.pl",
-    "url": "https://www.mabrobotics.pl/product-page/mf2211-polymer-folding-propeller-2pcs-pair"
-   },
-   {
-    "part": "Battery pack",
-    "name": "2x Turnigy High Capacity 6S 16000 mAh 20C",
-    "qty": 2,
-    "total_eu": 252,
-    "shop": "hobbyking.com",
-    "url": ""
-   },
-   {
-    "part": "Flight controller",
-    "name": "Holybro Kakute H7 V1.5 (STM32H743, PX4 target holybro_kakuteh7) - FC only; 231.71 PLN incl. VAT + ~10 shipping",
-    "qty": 1,
-    "total_eu": 64.5,
-    "shop": "bzbuas.com",
-    "url": "https://www.bzbuas.com/shop/11091-holybro-kakute-h7-v1-5-flight-controller-icm-42688-p-3195"
-   },
-   {
-    "part": "GNSS",
-    "name": "Holybro Micro M10 GPS (M10 + IST8310 compass), GBP 29.90; confirm stock in the cart, else the larger M10 at 52.68",
-    "qty": 1,
-    "total_eu": 34.0,
-    "shop": "www.flyingtech.co.uk",
-    "url": ""
-   },
-   {
-    "part": "LTE modem",
-    "name": "Huawei E3372-325 4G USB modem",
-    "qty": 1,
-    "total_eu": 40.75,
-    "shop": "galaxus.nl",
-    "url": ""
-   },
-   {
-    "part": "Companion (MAVLink-LTE bridge)",
-    "name": "Raspberry Pi 3 Model A+ (MAVLink-to-LTE bridge; E3372 plugs straight into its USB-A port)",
-    "qty": 1,
-    "total_eu": 31.99,
-    "shop": "www.conrad.nl",
-    "url": ""
-   },
-   {
-    "part": "Camera",
-    "name": "Joy-IT rb-camera_JT 5 MP camera (OV5647, 1080p30 / 720p60, 75°) - plugs into the Pi 3A+'s camera port",
-    "qty": 1,
-    "total_eu": 5.54,
-    "shop": "www.conrad.nl",
-    "url": ""
-   },
-   {
-    "part": "Camera cable",
-    "name": "Raspberry Pi camera cable 15-pin CSI, 30 cm (the camera's own 16 cm cable is too short from the top plate to the nose)",
-    "qty": 1,
-    "total_eu": 2.52,
-    "shop": "www.conrad.nl",
-    "url": ""
-   },
-   {
-    "part": "Power distribution & wiring",
-    "name": "Power: Matek FCHUB-12S V2 PDB (440 A sensor, 5/12 V BEC) + 3 XT90 pairs + 2 m 10 AWG + heat-shrink/14 AWG/LED",
-    "qty": 1,
-    "total_eu": 57.14,
-    "shop": "rotorama.com",
-    "url": ""
-   },
-   {
-    "part": "Automatic box release (servo pin)",
-    "name": "MG996R metal-gear servo (TinyTronics, €7) + 3D-printed pin and bracket (DIY, PETG via 123-3D.nl)",
-    "qty": 1,
-    "total_eu": 14.0,
-    "shop": "tinytronics.nl",
-    "url": "https://www.tinytronics.nl/nl/mechanica-en-actuatoren/motoren/servomotoren/mg996r-servo"
-   },
-   {
-    "part": "Box guides and release bracket",
-    "name": "Box guides + release bracket: aluminium angle bracket for the release (any NL DIY store), 4 printed PETG skid guides (print line) - stay on the drone",
-    "qty": 1,
-    "total_eu": 5.0,
-    "shop": "DIY store (NL)",
-    "url": ""
-   },
-   {
-    "part": "Box hangers",
-    "name": "10 single-use plywood hangers (6 mm, strip + 2 tabs) inside a plain cardboard box: no metal, straps or bolts on the box",
-    "qty": 10,
-    "total_eu": 4.0,
-    "shop": "DIY store (NL)",
-    "url": ""
-   },
-   {
-    "part": "Cassette lining",
-    "name": "Foam + velcro inside the closed cassettes: the cassette clamps the 2 packs, no straps",
-    "qty": 1,
-    "total_eu": 3.0,
-    "shop": "DIY store (NL)",
-    "url": ""
-   },
-   {
-    "part": "Camera mount",
-    "name": "Camera mount: 25 mm wide carbon strip cut from the same 600 x 500 sheet, bolted under the bottom-plate nose so the lens sits ~80 mm ahead of the plate (about 30 mm ahead of the box's front face); printed PETG bracket on it, tilted 30° down, + 2 M2 nylon screws and 3 mm foam pads (vibration)",
-    "qty": 1,
-    "total_eu": 1.0,
-    "shop": "DIY store (NL)",
-    "url": ""
-   },
-   {
-    "part": "Down cameras (2x wide-angle, gear legs)",
-    "name": "2x ESP32-CAM OV2640 + 120 deg lens, Wi-Fi to the Pi (AZ-Delivery class)",
-    "qty": 2,
-    "total_eu": 22.0,
-    "shop": "az-delivery.de",
-    "url": ""
-   },
-   {
-    "part": "Battery bay rails (rev E)",
-    "name": "C-channel rails + spring latch under the bottom plate for the slide-in battery cassette (dock rev D/E one-lane swap); estimate",
-    "qty": 1,
-    "total_eu": 10.0,
-    "shop": "rotorama.com",
-    "url": ""
-   },
-   {
-    "part": "Landing cups (rev E)",
-    "name": "4x FDM ASA landing cups for the dock cones (19.8 g each, printed in-house, incl. spares); estimate",
-    "qty": 4,
-    "total_eu": 4.0,
-    "shop": "123-3D.nl",
-    "url": ""
-   },
-   {
-    "part": "Cassette connector (rev E)",
-    "name": "Amass XT90-S anti-spark pair (drone socket + cassette plug)",
-    "qty": 1,
-    "total_eu": 3.69,
-    "shop": "rotorama.com",
-    "url": "https://www.rotorama.com/prislusenstvi/xt90s-antispark-konektor-par"
-   },
-   {
-    "part": "Floating socket plate (rev E)",
-    "name": "Printed floating XT90 socket plate + 2 x 4 mm steel guide pins + springs; estimate",
-    "qty": 1,
-    "total_eu": 3.0,
-    "shop": "123-3D.nl",
-    "url": ""
-   },
-   {
-    "part": "RC receiver",
-    "name": "RadioMaster RP3 ELRS 2.4 GHz receiver (manual takeover)",
-    "qty": 1,
-    "total_eu": 27.0,
-    "shop": "www.flyingtech.co.uk",
-    "url": ""
-   }
-  ],
-  "changed": {
-   "date": "2026-12-21",
-   "from_": "quad 20\" SunnySky X6212S + MF2009, XRotor Pro 50A, Tarot release, 16/14 skids, nose camera only (plan of 14-16 Dec; nothing was ordered)",
-   "to": "quad 22\" T-Motor MN501-S KV300 + T-Motor MF2211 22.4x8 polymer folding, Hobbywing XRotor 40A OPTO, DIY MG996R servo release, 16/12 skids, dock rev E layout (130 mm legs, box lowest, battery cassette under the bottom plate), nose + 2 gear-leg down cameras",
-   "design": "N3c"
-  }
- },
- "P2": {
-  "id": "P2",
-  "name": "Quad 18\" · T-Motor Antigravity MN5008 KV340 · 2× CNHL 6S 12000 mAh 20C · custom · 50 km/h · H7 · manual swap",
-  "geometry": {
-   "wheelbase_mm": 711,
-   "arm_count": 4,
-   "arm_length_mm": 206,
-   "arm_diameter_mm": 25,
-   "motor_positions_m": [
-    [
-     0.251,
-     0.251
-    ],
-    [
-     -0.251,
-     0.251
-    ],
-    [
-     -0.251,
-     -0.251
-    ],
-    [
-     0.251,
-     -0.251
-    ]
-   ],
-   "prop_diameter_in": 18,
-   "prop_diameter_mm": 457,
-   "coaxial": false,
-   "body_plate_mm": [
-    300,
-    300,
-    4
-   ],
-   "battery_cassette_mm": [
-    182,
-    100,
-    76
-   ],
-   "box_mm": [
-    400,
-    300,
-    250
-   ],
-   "box_insulated": false,
-   "landing_gear_height_mm": 345,
-   "footprint_m": [
-    0.96,
-    0.96
-   ],
-   "motor_height_mm": 40,
-   "body_shape": "square",
-   "battery_position": "top of centre body, strap + quick-release",
-   "box_position": "underslung between the skids; the box carries its own PP strapping (2 bands crossed underneath) with a cable-tie top loop that hangs on the pin of a servo release recessed through the bottom centre plate (65 mm ground clearance); PETG guides on the skids stop it swinging; PX4 opens the release after landing and only the box drops",
-   "gear": {
-    "type": "t_skid",
-    "height_mm": 345,
-    "track_mm": 480,
-    "skid_length_mm": 480,
-    "downtube_d_mm": 25,
-    "skid_d_mm": 16,
-    "box_gap_mm": 30,
-    "box_ground_clearance_mm": 65,
-    "note": "Box-straddling T-skid gear: two 25 mm downtubes socketed in tabs on both centre plates at ±240 mm, Tarot TL1802 tees, 16 mm skids 480 mm long. The 40 × 30 × 25 cm box hangs between the skids, 65 mm off the ground; after landing PX4 opens the servo release, only the box (with its own PP straps and cable-tie loop) settles on the ground, and the drone takes off over it with the release, bracket and guides."
-   }
-  },
-  "specs": {
-   "mtow_kg_design": 7.38,
-   "mtow_kg_max": 7.88,
-   "empty_kg_incl_box_battery": 5.38,
-   "thrust_to_weight": {
-    "at_2_0": 2.28,
-    "at_2_25": 2.2,
-    "at_2_5": 2.13
-   },
-   "by_payload": {
-    "0.0": {
-     "endurance_min": 37.6,
-     "radius_deliver_km_27": 8.0
-    },
-    "0.54": {
-     "endurance_min": 34.1,
-     "radius_deliver_km_27": 7.3
-    },
-    "1.0": {
-     "endurance_min": 31.4,
-     "radius_deliver_km_27": 6.8
-    },
-    "1.5": {
-     "endurance_min": 28.9,
-     "radius_deliver_km_27": 6.3
-    },
-    "2.0": {
-     "endurance_min": 26.5,
-     "radius_deliver_km_27": 5.8
-    },
-    "2.25": {
-     "endurance_min": 25.5,
-     "radius_deliver_km_27": 5.5
-    },
-    "2.5": {
-     "endurance_min": 24.5,
-     "radius_deliver_km_27": 5.3
-    }
-   },
-   "endurance_design_min": 26.5,
-   "delivery_radius_design_km": 5.8,
-   "wind_tolerance_kmh": 100,
-   "wind_tolerance_ms": 27.8,
-   "footprint_m": [
-    0.96,
-    0.96
-   ],
-   "noise": "low",
-   "cruise_kmh": 50,
-   "battery": "2x CNHL 6S 12000 mAh 20C (XT90, US warehouse)",
-   "battery_wh": 533,
-   "redundant": false,
-   "insulated_box": false,
-   "fails_against_current_requirements": [
-    "R-06: 5.5 km < 8 km at 2.25 kg",
-    "R-16: no insulated box"
-   ]
-  },
-  "cost": {
-   "route": "L2: parts → NL, assemble & test-fly with a test pack; drone by PostNL without battery; flight battery US shop → Miami forwarder → Amerijet DG",
-   "landed_strict": 2428,
-   "landed_L3": 2672,
-   "landed_L1": 2904,
-   "landed_L4": 1748,
-   "landed_cheapest": 2192,
-   "landed_export": 2672,
-   "first_unit_incl_test_pack": 2572,
-   "spare_pack_eur": 257,
-   "battery_freight": 300,
-   "drone_via_nl": 1784,
-   "battery_leg": 644,
-   "breakdown": {
-    "strict": {
-     "drone_goods": 1260,
-     "drone_vat": 219,
-     "inbound_shipping": 78,
-     "nl_import_duty": 20,
-     "nl_import_vat": 10,
-     "nl_clearance": 30,
-     "consumables_packaging": 57,
-     "outbound_drone": 50,
-     "drone_aruba_duty": 247,
-     "drone_aruba_clearance": 30,
-     "battery_goods": 212,
-     "battery_freight": 300,
-     "battery_aruba_duty": 102,
-     "battery_aruba_clearance": 30,
-     "goods": 1472,
-     "outbound": 350,
-     "aruba_duty_taxes": 349,
-     "aruba_clearance": 60,
-     "total": 2426
-    }
-   }
-  },
-  "performance": {
-   "ok20": true,
-   "tw20": 2.28,
-   "tw25": 2.13,
-   "e20": 26.5,
-   "e15": 28.9,
-   "e054": 34.1,
-   "r20": 5.8,
-   "r15": 6.3,
-   "spare_pack_eur": 257,
-   "weak": false
-  },
-  "risks": [
-   "No motor redundancy (quad) and no parachute: a motor/ESC/prop failure means a crash. Mitigate with conservative routes away from crowds, geofencing, pre-flight checks, ESC telemetry and a flight-termination (motor-cut) function; authorities may still ask for a parachute.",
-   "Custom cut-carbon frame: CAD + one test cut; allow a re-cut (EUR 60-100).",
-   "CNHL 12 Ah only in the US warehouse (few left); EU variant out of stock.",
-   "Flight controller Holybro Kakute H7 V1.5 (PX4 target holybro_kakuteh7, on PX4's manufacturer-supported list): one IMU, no backup radio; LTE loss -> return-to-home. It ships with Betaflight, so the PX4 bootloader is flashed once over USB/DFU. PX4's Kakute H7 page still shows the first revision's MPU6000 IMU; the V1.5 board has an ICM-42688-P - check on the bench (day 2–3 after ordering) that PX4 detects the IMU. Fallbacks if not: MicoAir743-Lite (Unmanned Tech UK GBP 39.95, stock unclear) or Pixhawk 6C Mini.",
-   "No insulated box: ambient goods only during the POC.",
-   "No weather protection on the POC (R-11 relaxed): fly only in dry weather; check the forecast and abort on rain; keep the drone dry and indoors, and inspect boards for salt/corrosion after coastal flights.",
-   "Automatic box release: a single servo pin holds the box; a servo or wiring fault could drop the box in flight. Mitigate: release only enabled in the landed state of the mission, pin travel set so the slot stays closed when the servo is unpowered/centred, pre-flight release test, 2.5 kg shake and pull test (6.2 kg static), visual check of the box straps, buckles and cable-tie loop on every box.",
-   "ESCs, flight controller, GNSS, Remote ID, motor clamps, gear tees and the box release come from one UK shop (Flyingtech; the release is sold to businesses/education only - order as Cascabel): DHL Express, 2–3 working days, EU import VAT/duty paid on delivery.",
-   "Centre plates are cut in-house from a carbon sheet (no waterjet this week): hole positions ±0.5 mm by hand vs ±0.2 mm waterjet. Use the DXF printed 1:1 as a template, drill pilot holes, check the arm-clamp and gear-tab holes with the real parts before final drilling, wet-cut with FFP3 masks.",
-   "Box-only drop: the box is held only by its own PP strapping and a cable-tie loop on the release pin. A badly tensioned band or a tie closed too small can slip or jam: strap every box the same way (checklist on the build sheet), load-test the first boxes at 6.2 kg and release-test light (0.2 kg) and full (2.5 kg) boxes before every test day.",
-   "Motors + props from T-Motor's LIGPOWER store (China): stock is not shown on the page and transit is not stated (~5–8 working days by free express) - confirm stock by email before paying."
-  ],
-  "bom": [
-   {
-    "part": "Arms (carbon tube, per m)",
-    "name": "Carbon fibre roll-wrapped tube 25 mm OD x 22 mm ID, 1 m — arms 4 x 0.27 m",
-    "qty": 1.83,
-    "total_eu": 74.41,
-    "shop": "www.easycomposites.eu",
-    "delivery_days_max": 1
-   },
-   {
-    "part": "Centre plates (carbon sheet, cut in-house)",
-    "name": "3K carbon plate 2.0 mm, 600 x 500 mm (matt) - cut in-house: 2 centre plates 300 x 300, 4 gear tabs, 4 motor plates",
-    "qty": 1,
-    "total_eu": 94.65,
-    "shop": "kopterworx.com",
-    "delivery_days_max": 5
-   },
-   {
-    "part": "3D prints (non-structural: covers, cassette guides, GPS mast)",
-    "name": "3D-printed non-structural parts (PETG, ~0.5 kg incl. supports, printed in-house/Makerzone)",
-    "qty": 1,
-    "total_eu": 11.25,
-    "shop": "123-3D.nl",
-    "delivery_days_max": 1
-   },
-   {
-    "part": "Motor mounts",
-    "name": "Motor mount per arm: Tarot 25 mm metal tube clamp + 2 mm carbon motor plate cut from the sheet",
-    "qty": 4,
-    "total_eu": 31.2,
-    "shop": "www.flyingtech.co.uk",
-    "delivery_days_max": 3
-   },
-   {
-    "part": "Landing gear skids (16 mm tube)",
-    "name": "Carbon fibre tube 16 mm OD x 14 mm ID, 1 m (2 skids x 0.48 m)",
-    "qty": 1.0,
-    "total_eu": 24.14,
-    "shop": "www.easycomposites.eu",
-    "delivery_days_max": 1
-   },
-   {
-    "part": "Landing gear tees",
-    "name": "Tarot TL1802 aluminium T-piece pair (25 mm downtube to 16 mm skid)",
-    "qty": 1,
-    "total_eu": 21.0,
-    "shop": "www.flyingtech.co.uk",
-    "delivery_days_max": 3
-   },
-   {
-    "part": "Landing gear tabs",
-    "name": "Gear tabs with 25 mm sockets (cut from the same 600 x 500 mm sheet)",
-    "qty": 1,
-    "total_eu": 0.0,
-    "shop": "kopterworx.com",
-    "delivery_days_max": 5
-   },
-   {
-    "part": "Motors",
-    "name": "T-Motor Antigravity MN5008 KV340 (LIGPOWER, T-Motor's own brand store)",
-    "qty": 4,
-    "total_eu": 378.6,
-    "shop": "ligpower.com (free express)",
-    "delivery_days_max": 8
-   },
-   {
-    "part": "ESCs",
-    "name": "Hobbywing XRotor Pro 40A (3-6S), per unit - dual pack from Flyingtech (UK)",
-    "qty": 4,
-    "total_eu": 119.96,
-    "shop": "www.flyingtech.co.uk",
-    "delivery_days_max": 3
-   },
-   {
-    "part": "Propellers (pairs)",
-    "name": "T-Motor MF1806 polymer folding prop (pair, 18 in) - LIGPOWER store",
-    "qty": 2,
-    "total_eu": 94.44,
-    "shop": "ligpower.com (free express)",
-    "delivery_days_max": 8
-   },
-   {
-    "part": "Battery pack",
-    "name": "CNHL 6S 12000 mAh 20C (XT90, US warehouse)",
-    "qty": 2,
-    "total_eu": 256.6,
-    "shop": "chinahobbyline.com",
-    "delivery_days_max": 0
-   },
-   {
-    "part": "Flight controller",
-    "name": "Holybro Kakute H7 V1.5 (STM32H743, PX4 target holybro_kakuteh7) - FC only",
-    "qty": 1,
-    "total_eu": 86.4,
-    "shop": "www.flyingtech.co.uk",
-    "delivery_days_max": 3
-   },
-   {
-    "part": "GNSS",
-    "name": "Holybro M10 GPS (u-blox M10 + IST8310 compass)",
-    "qty": 1,
-    "total_eu": 52.68,
-    "shop": "www.flyingtech.co.uk",
-    "delivery_days_max": 3
-   },
-   {
-    "part": "Remote ID",
-    "name": "Holybro Remote ID (ArduRemoteID), un-cased - print the case in PETG",
-    "qty": 1,
-    "total_eu": 29.88,
-    "shop": "www.flyingtech.co.uk",
-    "delivery_days_max": 3
-   },
-   {
-    "part": "LTE modem",
-    "name": "Huawei E3372-325 4G USB modem",
-    "qty": 1,
-    "total_eu": 44.99,
-    "shop": "www.conrad.nl",
-    "delivery_days_max": 1
-   },
-   {
-    "part": "Companion (MAVLink-LTE bridge)",
-    "name": "Raspberry Pi 3 Model A+ (MAVLink-to-LTE bridge; E3372 plugs straight into its USB-A port)",
-    "qty": 1,
-    "total_eu": 31.99,
-    "shop": "www.conrad.nl",
-    "delivery_days_max": 1
-   },
-   {
-    "part": "Power distribution & wiring",
-    "name": "Power: Matek FCHUB-12S V2 PDB (440 A sensor, 5/12 V BEC) + 3 XT90 pairs + 2 m 10 AWG + heat-shrink/14 AWG/LED",
-    "qty": 1,
-    "total_eu": 57.14,
-    "shop": "rotorama.com",
-    "delivery_days_max": 4
-   },
-   {
-    "part": "Automatic box release (servo pin)",
-    "name": "Tarot servo-driven payload release, single throw (6061 aluminium sliding pin, HENGE MD752 metal-gear servo included, 8-10 kg rated)",
-    "qty": 1,
-    "total_eu": 45.59,
-    "shop": "www.flyingtech.co.uk",
-    "delivery_days_max": 3
-   },
-   {
-    "part": "Box guides and release bracket",
-    "name": "Box guides + release bracket: aluminium angle bracket for the release (any NL DIY store), 4 printed PETG skid guides (print line) - stay on the drone",
-    "qty": 1,
-    "total_eu": 5.0,
-    "shop": "DIY store (NL)",
-    "delivery_days_max": 0
-   },
-   {
-    "part": "Box strapping kit (consumable)",
-    "name": "Box strapping kit (consumable, stays on the box): PP band 12 x 0.55 mm, 600 m with 200 buckles in a dispenser box (130 kg break strength) + 100 nylon cable ties 7.6 x 300 mm for the top loops",
-    "qty": 1,
-    "total_eu": 33.5,
-    "shop": "123-3D.nl",
-    "delivery_days_max": 1
-   },
-   {
-    "part": "Manual quick-release battery tray",
-    "name": "Manual quick-release battery tray: 2 Kevlar straps 20x450 + Amass AS150U pair + anti-slip pad",
-    "qty": 1,
-    "total_eu": 23.67,
-    "shop": "rotorama.com",
-    "delivery_days_max": 4
-   }
-  ]
- },
- "V1-1": {
-  "id": "V1-1",
-  "name": "Hexa 16\" · T-Motor Antigravity MN5008 KV340 · 2× Tattu semi-solid 6S 22000 mAh · custom · 60 km/h · Pixhawk · auto swap",
-  "geometry": {
-   "wheelbase_mm": 894,
-   "arm_count": 6,
-   "arm_length_mm": 297,
-   "arm_diameter_mm": 25,
-   "motor_positions_m": [
-    [
-     0.387,
-     0.223
-    ],
-    [
-     0.0,
-     0.447
-    ],
-    [
-     -0.387,
-     0.224
-    ],
-    [
-     -0.387,
-     -0.223
-    ],
-    [
-     -0.0,
-     -0.447
-    ],
-    [
-     0.387,
-     -0.223
-    ]
-   ],
-   "prop_diameter_in": 16,
-   "prop_diameter_mm": 406,
-   "coaxial": false,
-   "body_plate_mm": [
-    300,
-    300,
-    4
-   ],
-   "battery_cassette_mm": [
-    196,
-    108,
-    82
-   ],
-   "box_mm": [
-    400,
-    300,
-    250
-   ],
-   "box_insulated": true,
-   "landing_gear_height_mm": 330,
-   "footprint_m": [
-    1.3,
-    1.181
-   ],
-   "motor_height_mm": 40,
-   "body_shape": "hexagon",
-   "battery_position": "top of centre body, strap + quick-release",
-   "box_position": "underslung below centre body, 30 mm gap"
-  },
-  "specs": {
-   "mtow_kg_design": 9.31,
-   "mtow_kg_max": 9.81,
-   "empty_kg_incl_box_battery": 7.31,
-   "thrust_to_weight": {
-    "at_2_0": 2.32,
-    "at_2_25": 2.26,
-    "at_2_5": 2.2
-   },
-   "by_payload": {
-    "0.0": {
-     "endurance_min": 45.9,
-     "radius_deliver_km_27": 13.4
-    },
-    "0.54": {
-     "endurance_min": 43.0,
-     "radius_deliver_km_27": 12.7
-    },
-    "1.0": {
-     "endurance_min": 40.7,
-     "radius_deliver_km_27": 12.1
-    },
-    "1.5": {
-     "endurance_min": 38.3,
-     "radius_deliver_km_27": 11.5
-    },
-    "2.0": {
-     "endurance_min": 36.2,
-     "radius_deliver_km_27": 11.0
-    },
-    "2.25": {
-     "endurance_min": 35.2,
-     "radius_deliver_km_27": 10.7
-    },
-    "2.5": {
-     "endurance_min": 34.2,
-     "radius_deliver_km_27": 10.4
-    }
-   },
-   "endurance_design_min": 36.2,
-   "delivery_radius_design_km": 11.0,
-   "wind_tolerance_kmh": 100,
-   "wind_tolerance_ms": 27.8,
-   "footprint_m": [
-    1.3,
-    1.181
-   ],
-   "noise": "medium",
-   "cruise_kmh": 60,
-   "battery": "2x Tattu semi-solid 6S 22000 mAh",
-   "battery_wh": 977,
-   "redundant": true,
-   "insulated_box": true,
-   "fails_against_current_requirements": []
-  },
-  "cost": {
-   "route": "L2: parts → NL, assemble & test-fly with a test pack; drone by PostNL without battery; flight battery US shop → Miami forwarder → Amerijet DG",
-   "landed_strict": 4005,
-   "landed_L3": 4324,
-   "landed_L1": 4491,
-   "landed_L4": 3089,
-   "landed_cheapest": 3571,
-   "landed_export": 4324,
-   "first_unit_incl_test_pack": 4140,
-   "spare_pack_eur": 866,
-   "battery_freight": 300,
-   "drone_via_nl": 2757,
-   "battery_leg": 1248,
-   "breakdown": {
-    "strict": {
-     "drone_goods": 1987,
-     "drone_vat": 345,
-     "inbound_shipping": 171,
-     "nl_import_duty": 14,
-     "nl_import_vat": 14,
-     "nl_clearance": 15,
-     "consumables_packaging": 57,
-     "outbound_drone": 80,
-     "drone_aruba_duty": 390,
-     "drone_aruba_clearance": 30,
-     "battery_goods": 716,
-     "battery_freight": 300,
-     "battery_aruba_duty": 202,
-     "battery_aruba_clearance": 30,
-     "goods": 2703,
-     "outbound": 380,
-     "aruba_duty_taxes": 592,
-     "aruba_clearance": 60,
-     "total": 4006
-    }
-   }
-  },
-  "performance": {
-   "ok20": true,
-   "tw20": 2.32,
-   "tw25": 2.2,
-   "e20": 36.2,
-   "e15": 38.3,
-   "e054": 43.0,
-   "r20": 11.0,
-   "r15": 11.5,
-   "spare_pack_eur": 866,
-   "weak": false
-  },
-  "risks": [
-   "Custom cut-carbon frame: CAD + one test cut; allow a re-cut (EUR 60-100).",
-   "Semi-solid packs ~5-6C: fine for hover; check climb/gust peaks in NL test flights."
-  ],
-  "bom": [
-   {
-    "part": "Arms (carbon tube, per m)",
-    "name": "Carbon fibre roll-wrapped tube 25 mm OD x 22 mm ID, 1 m — arms 6 x 0.36 m",
-    "qty": 2.54,
-    "total_eu": 103.28,
-    "shop": "www.easycomposites.eu"
-   },
-   {
-    "part": "Centre plates (CNC/laser-cut carbon)",
-    "name": "Waterjet/laser-cut carbon plates set (2-3 mm, centre plates) via online service",
-    "qty": 1,
-    "total_eu": 100.0,
-    "shop": "carbonwebshop.com (NL, quote)"
-   },
-   {
-    "part": "3D prints (non-structural: covers, cassette guides, GPS mast)",
-    "name": "3D-printed non-structural parts (PETG, ~0.5 kg incl. supports, printed in-house/Makerzone)",
-    "qty": 1,
-    "total_eu": 11.25,
-    "shop": "123-3D.nl"
-   },
-   {
-    "part": "Motor mounts",
-    "name": "Motor mount per arm: 3K carbon motor plate (25 mm tube) + Tarot 25 mm metal tube clamp",
-    "qty": 6,
-    "total_eu": 66.18,
-    "shop": "ebay.de + flyingtech.co.uk"
-   },
-   {
-    "part": "Landing gear",
-    "name": "Landing gear: 2 x 0.5 m carbon tube 20 mm + T-clamps",
-    "qty": 1,
-    "total_eu": 45.0,
-    "shop": "easycomposites.co.uk"
-   },
-   {
-    "part": "Motors",
-    "name": "T-Motor Antigravity MN5008 KV340",
-    "qty": 6,
-    "total_eu": 567.72,
-    "shop": "mabrobotics.pl"
-   },
-   {
-    "part": "ESCs",
-    "name": "Hobbywing XRotor Pro 40A (3-6S), per unit",
-    "qty": 6,
-    "total_eu": 173.52,
-    "shop": "hobbywingdirect.com"
-   },
-   {
-    "part": "Propellers (pairs)",
-    "name": "T-Motor P16x5.4 carbon prop (pair)",
-    "qty": 3,
-    "total_eu": 208.47,
-    "shop": "eu.robotshop.com"
-   },
-   {
-    "part": "Battery pack",
-    "name": "Tattu semi-solid 6S 22000 mAh",
-    "qty": 2,
-    "total_eu": 866.32,
-    "shop": "gensace.de"
-   },
-   {
-    "part": "Flight controller",
-    "name": "Holybro Pixhawk 6C (plastic case)",
-    "qty": 1,
-    "total_eu": 274.53,
-    "shop": "mybotshop.de"
-   },
-   {
-    "part": "GNSS",
-    "name": "Holybro M10 GPS",
-    "qty": 1,
-    "total_eu": 46.27,
-    "shop": "holybro.com"
-   },
-   {
-    "part": "Remote ID",
-    "name": "Holybro Remote ID (with case)",
-    "qty": 1,
-    "total_eu": 31.12,
-    "shop": "holybro.com"
-   },
-   {
-    "part": "LTE modem",
-    "name": "Huawei E3372-325 4G USB modem",
-    "qty": 1,
-    "total_eu": 44.99,
-    "shop": "www.conrad.nl"
-   },
-   {
-    "part": "Companion (MAVLink-LTE bridge)",
-    "name": "Raspberry Pi Zero 2 W (MAVLink-to-LTE bridge)",
-    "qty": 1,
-    "total_eu": 18.9,
-    "shop": "berrybase.de"
-   },
-   {
-    "part": "Telemetry radio (backup link)",
-    "name": "Holybro SiK Telemetry Radio V3 100 mW (pair)",
-    "qty": 1,
-    "total_eu": 62.04,
-    "shop": "holybro.com"
-   },
-   {
-    "part": "Power distribution & wiring",
-    "name": "Power: Matek FCHUB-12S V2 PDB (440 A sensor, 5/12 V BEC) + 3 XT90 pairs + 2 m 10 AWG + heat-shrink/14 AWG/LED",
-    "qty": 1,
-    "total_eu": 57.14,
-    "shop": "rotorama.com"
-   },
-   {
-    "part": "Insulated box (40x30x25 inside)",
-    "name": "EPS insulated box 45 L (outer 600x400x400, inner 500x300x300 mm)",
-    "qty": 1,
-    "total_eu": 28.19,
-    "shop": "cooledsolutions.nl"
-   },
-   {
-    "part": "Box mount",
-    "name": "Box mount: 4 x RS PRO stainless toggle latch 50 x 22 mm + Kevlar strap + bracket",
-    "qty": 1,
-    "total_eu": 39.75,
-    "shop": "rs-online.com"
-   },
-   {
-    "part": "Battery swap cassette (rails, guides, latch, pogo)",
-    "name": "Battery quick-release / cassette: rails, guide pins, latch, 3D-printed/laser-cut adapters",
-    "qty": 1,
-    "total_eu": 70.52,
-    "shop": "ebay.de + estimate"
-   },
-   {
-    "part": "Blind-mate power connector",
-    "name": "Amass AS150U connector pair",
-    "qty": 1,
-    "total_eu": 13.09,
-    "shop": "www.rotorama.com"
-   },
-   {
-    "part": "Weather protection (IP43-class coating + covers)",
-    "name": "Conformal coating: Electrolube clear acrylic 200 ml aerosol (MG 422C equivalent)",
-    "qty": 1,
-    "total_eu": 25.11,
-    "shop": "rs-online.com"
-   }
-  ]
- },
- "H1": {
-  "id": "H1",
-  "name": "Hexa 17\" · T-Motor Antigravity MN5008 KV340 · 2× Turnigy High Capacity 6S 16000 mAh 12C · Tarot X6 · 60 km/h · Pixhawk · manual swap",
-  "geometry": {
-   "wheelbase_mm": 960,
-   "arm_count": 6,
-   "arm_length_mm": 392,
-   "arm_diameter_mm": 25,
-   "motor_positions_m": [
-    [
-     0.416,
-     0.24
-    ],
-    [
-     0.0,
-     0.48
-    ],
-    [
-     -0.416,
-     0.24
-    ],
-    [
-     -0.416,
-     -0.24
-    ],
-    [
-     -0.0,
-     -0.48
-    ],
-    [
-     0.416,
-     -0.24
-    ]
-   ],
-   "prop_diameter_in": 17,
-   "prop_diameter_mm": 432,
-   "coaxial": false,
-   "body_plate_mm": [
-    328,
-    328,
-    3
-   ],
-   "battery_cassette_mm": [
-    190,
-    160,
-    75
-   ],
-   "box_mm": [
-    400,
-    300,
-    250
-   ],
-   "box_insulated": true,
-   "landing_gear_height_mm": 320,
-   "footprint_m": [
-    1.392,
-    1.264
-   ],
-   "motor_height_mm": 40,
-   "body_shape": "hexagon",
-   "battery_position": "top of centre body, strap + quick-release",
-   "box_position": "underslung below centre body, 30 mm gap"
-  },
-  "specs": {
-   "mtow_kg_design": 9.25,
-   "mtow_kg_max": 9.75,
-   "empty_kg_incl_box_battery": 7.25,
-   "thrust_to_weight": {
-    "at_2_0": 2.24,
-    "at_2_25": 2.18,
-    "at_2_5": 2.12
-   },
-   "by_payload": {
-    "0.0": {
-     "endurance_min": 37.9,
-     "radius_deliver_km_27": 11.3
-    },
-    "0.54": {
-     "endurance_min": 35.1,
-     "radius_deliver_km_27": 10.5
-    },
-    "1.0": {
-     "endurance_min": 33.0,
-     "radius_deliver_km_27": 9.9
-    },
-    "1.5": {
-     "endurance_min": 31.0,
-     "radius_deliver_km_27": 9.2
-    },
-    "2.0": {
-     "endurance_min": 29.1,
-     "radius_deliver_km_27": 8.7
-    },
-    "2.25": {
-     "endurance_min": 28.2,
-     "radius_deliver_km_27": 8.4
-    },
-    "2.5": {
-     "endurance_min": 27.4,
-     "radius_deliver_km_27": 8.2
-    }
-   },
-   "endurance_design_min": 29.1,
-   "delivery_radius_design_km": 8.7,
-   "wind_tolerance_kmh": 100,
-   "wind_tolerance_ms": 27.8,
-   "footprint_m": [
-    1.392,
-    1.264
-   ],
-   "noise": "medium",
-   "cruise_kmh": 60,
-   "battery": "2x Turnigy High Capacity 6S 16000 mAh 12C (XT90)",
-   "battery_wh": 710,
-   "redundant": true,
-   "insulated_box": true,
-   "fails_against_current_requirements": []
-  },
-  "cost": {
-   "route": "L2: parts → NL, assemble & test-fly with a test pack; drone by PostNL without battery; flight battery US shop → Miami forwarder → Amerijet DG (L1/L3/L4/cheapest = strict + average P1/V1 route deltas, estimated; strict is built line by line)",
-   "landed_strict": 3456,
-   "landed_L3": 3768,
-   "landed_L1": 3946,
-   "landed_L4": 2651,
-   "landed_cheapest": 3120,
-   "landed_export": 3768,
-   "first_unit_incl_test_pack": 3595,
-   "spare_pack_eur": 305,
-   "battery_freight": 300,
-   "drone_via_nl": 2764,
-   "battery_leg": 692,
-   "breakdown": {
-    "strict": {
-     "drone_goods": 2011,
-     "drone_vat": 350,
-     "inbound_shipping": 150,
-     "nl_import_duty": 14,
-     "nl_import_vat": 14,
-     "nl_clearance": 15,
-     "consumables_packaging": 57,
-     "outbound_drone": 75,
-     "drone_aruba_duty": 398,
-     "drone_aruba_clearance": 30,
-     "battery_goods": 252,
-     "battery_freight": 300,
-     "battery_aruba_duty": 110,
-     "battery_aruba_clearance": 30,
-     "goods": 2263,
-     "outbound": 375,
-     "aruba_duty_taxes": 508,
-     "aruba_clearance": 60,
-     "total": 3456
-    }
-   }
-  },
-  "performance": {
-   "ok20": true,
-   "tw20": 2.24,
-   "tw25": 2.18,
-   "e20": 29.1,
-   "e15": 31.0,
-   "e054": 35.1,
-   "r20": 8.7,
-   "r15": 9.2,
-   "spare_pack_eur": 305,
-   "weak": false
-  },
-  "risks": [
-   "Tarot X6 is 2.0 kg and sold in the UK (GBP 329.90 incl. UK VAT, EUR 1.15 assumed); T960 (1.05 kg) is sold out almost everywhere. Confirm the motor-mount fit of MN5008 on the X6 arm ends (motor plates cost is an estimate, EUR 30).",
-   "Turnigy 16 Ah packs show out of stock at HobbyKing (US) on 13 Dec; stock moves. Fallback: Tattu semi-solid 22 Ah (EUR 433 each, 2.25 kg) adds about EUR 560 landed and breaks the EUR 3,500 cap.",
-   "Cap margin is thin: landed_strict 3456 vs EUR 3,500 (FX, duty rate and the EUR 300 battery freight are estimates).",
-   "Retractable gear of the X6 is left deployed (fixed); box hangs 40 mm above ground at 320 mm clearance.",
-   "17 in props limit the hover thrust margin to about 2.2 at 2 kg; with one motor out about 1.9, but yaw authority drops; test motor-out in PX4 (hex-X, ESC telemetry) in NL before Aruba."
-  ],
-  "bom": [
-   {
-    "part": "Frame (hexa, folding, with PCB boards + gear)",
-    "name": "Tarot X6 960 mm foldable hexacopter frame TL6X001 (2.0 kg, 18 in max, GBP 329.90 at EUR 1.15)",
-    "qty": 1,
-    "total_eu": 379.38,
-    "shop": "flyingtech.co.uk"
-   },
-   {
-    "part": "Motor mounts / hardware",
-    "name": "Carbon motor plates + clamps + screws for 6 motors (estimate, check X6 arm-end fit)",
-    "qty": 1,
-    "total_eu": 30.0,
-    "shop": "ebay.de + estimate"
-   },
-   {
-    "part": "3D prints (non-structural: covers, battery guides, GPS mast)",
-    "name": "3D-printed non-structural parts (PETG, ~0.5 kg incl. supports, printed in-house/Makerzone)",
-    "qty": 1,
-    "total_eu": 11.25,
-    "shop": "123-3D.nl"
-   },
-   {
-    "part": "Motors",
-    "name": "T-Motor Antigravity MN5008 KV340 (135 g, 3.56 kg max with P17x5.8 at 22.7 V)",
-    "qty": 6,
-    "total_eu": 567.72,
-    "shop": "mabrobotics.pl"
-   },
-   {
-    "part": "ESCs",
-    "name": "Hobbywing XRotor Pro 40A (3-6S), per unit",
-    "qty": 6,
-    "total_eu": 173.52,
-    "shop": "hobbywingdirect.com"
-   },
-   {
-    "part": "Propellers (pairs)",
-    "name": "T-Motor NS17x5.8 carbon prop (pair, 17 in)",
-    "qty": 3,
-    "total_eu": 197.88,
-    "shop": "mabrobotics.pl"
-   },
-   {
-    "part": "Battery pack",
-    "name": "Turnigy High Capacity 6S 16000 mAh 12C (XT90), 2.015 kg each",
-    "qty": 2,
-    "total_eu": 304.98,
-    "shop": "hobbyking.com"
-   },
-   {
-    "part": "Flight controller",
-    "name": "Holybro Pixhawk 6C (plastic case)",
-    "qty": 1,
-    "total_eu": 274.53,
-    "shop": "mybotshop.de"
-   },
-   {
-    "part": "GNSS",
-    "name": "Holybro M10 GPS",
-    "qty": 1,
-    "total_eu": 46.27,
-    "shop": "holybro.com"
-   },
-   {
-    "part": "Remote ID",
-    "name": "Holybro Remote ID (with case)",
-    "qty": 1,
-    "total_eu": 31.12,
-    "shop": "holybro.com"
-   },
-   {
-    "part": "LTE modem",
-    "name": "Huawei E3372-325 4G USB modem",
-    "qty": 1,
-    "total_eu": 44.99,
-    "shop": "www.conrad.nl"
-   },
-   {
-    "part": "Companion (MAVLink-LTE bridge)",
-    "name": "Raspberry Pi Zero 2 W (MAVLink-to-LTE bridge)",
-    "qty": 1,
-    "total_eu": 18.9,
-    "shop": "berrybase.de"
-   },
-   {
-    "part": "Telemetry radio (backup link)",
-    "name": "Holybro SiK Telemetry Radio V3 100 mW (pair)",
-    "qty": 1,
-    "total_eu": 62.04,
-    "shop": "holybro.com"
-   },
-   {
-    "part": "Power distribution & wiring",
-    "name": "Power: Matek FCHUB-12S V2 PDB (440 A sensor, 5/12 V BEC) + 3 XT90 pairs + 2 m 10 AWG + heatshrink",
-    "qty": 1,
-    "total_eu": 57.14,
-    "shop": "rotorama.com"
-   },
-   {
-    "part": "Insulated box (40x30x25 inside)",
-    "name": "EPS insulated box 45 L (outer 600x400x400, inner 500x300x300 mm)",
-    "qty": 1,
-    "total_eu": 28.19,
-    "shop": "cooledsolutions.nl"
-   },
-   {
-    "part": "Box mount",
-    "name": "Box mount: 4 x RS PRO stainless toggle latch 50 x 22 mm + Kevlar strap + bracket",
-    "qty": 1,
-    "total_eu": 39.75,
-    "shop": "rs-online.com"
-   },
-   {
-    "part": "Manual quick-release battery tray",
-    "name": "Manual quick-release battery tray: 2 Kevlar straps 20x450 + Amass AS150U pair + anti-slip",
-    "qty": 1,
-    "total_eu": 23.67,
-    "shop": "rotorama.com"
-   },
-   {
-    "part": "Weather protection (conformal coating)",
-    "name": "Conformal coating: Electrolube clear acrylic 200 ml aerosol (MG 422C equivalent)",
-    "qty": 1,
-    "total_eu": 25.11,
-    "shop": "rs-online.com"
-   }
-  ],
-  "notes": "Between P1 and V1: V1's proven motors, ESCs and Pixhawk on an off-the-shelf Tarot X6 frame with cheap Turnigy LiPo and manual swap, so no custom cut and a EUR 550 lower landed cost. Motor-out: T/W 1.86 at 2 kg (1.77 at 2.5 kg) with five motors, enough to hover and land. Gives up vs V1: 7 min endurance (29 vs 36), 8.7 vs 11 km radius, auto battery swap, 2 kg heavier frame."
- }
+"P1": {
+"id": "P1",
+"name": "Santanero Uno, capsule version",
+"geometry": {
+"wheelbase_mm": 873,
+"arm_count": 4,
+"arm_length_mm": 275,
+"arm_diameter_mm": 25,
+"motor_positions_m": [
+[
+0.3085,
+0.3085
+],
+[
+-0.3085,
+0.3085
+],
+[
+-0.3085,
+-0.3085
+],
+[
+0.3085,
+-0.3085
+]
+],
+"prop_diameter_in": 23,
+"prop_diameter_mm": 585,
+"coaxial": false,
+"body_plate_mm": [
+300,
+300,
+4
+],
+"battery_cassette_mm": [
+203,
+112,
+85
+],
+"box_mm": [
+400,
+300,
+250
+],
+"box_insulated": false,
+"landing_gear_height_mm": 262,
+"footprint_m": [
+1.2,
+1.2
+],
+"motor_height_mm": 30,
+"body_shape": "square",
+"battery_position": "on the deck above the capsule, in from above, two straps, plug last",
+"box_position": "capsule: the drone stands on its own box, front door for loading, floor in two halves that roll up inside the side walls",
+"battery_riser_mm": 0,
+"capsule": true
+},
+"specs": {
+"mtow_kg_design": 8.96,
+"mtow_kg_max": 9.46,
+"empty_kg_incl_box_battery": 6.96,
+"battery": "Foxtech Diamond 6S 30 Ah semi-solid",
+"battery_wh": 666,
+"cruise_kmh": 54,
+"thrust_to_weight": {
+"at_2_0": 2.0
+},
+"endurance_design_min": 32,
+"delivery_radius_design_km": 7.0,
+"footprint_m": [
+1.2,
+1.2
+],
+"motors": "T-Motor A6-M-6S (KV280)",
+"props": "T-Motor MF23P-M 23 inch folding",
+"esc": "in the motor unit, 40 A FOC",
+"engine_design": "cheap/ round 3",
+"engine_note": "cascabel-engineering-team cheap/result.py, 23 Dec 2026: 20 % left, Aruba air, 29 km/h (8 m/s) wind against on the way out, no tail wind counted home"
+},
+"cost": {
+"route": "Parts to NL, build and test in NL, drone by PostNL without battery, flight battery straight to Aruba",
+"landed_strict": 2547,
+"breakdown": {
+"engine": {
+"parts": 1408,
+"nl_import": 133,
+"inbound": 45,
+"packing": 65,
+"parcel": 97,
+"battery_freight": 360,
+"aruba_duty": 439,
+"total": 2547,
+"margin": -47
+}
+}
+},
+"performance": {
+"ok20": true,
+"tw20": 2.0,
+"tw25": 1.9,
+"e20": 32,
+"e15": 34.5,
+"e054": 39,
+"r20": 7.0,
+"r15": 7.3,
+"weak": false
+},
+"risks": [
+"Battery freight to Aruba is a guess (€360). €200 gives €2,356, €400 gives €2,595. Ask both shops before ordering.",
+"On the worst numbers: radius 4.8 km and lift 1.39 at the customer.",
+"The rolling floor is new: test it on the bench first (20 times with 2 kg, then with 4 kg).",
+"Hands go between the propellers for the battery. Both locks are software: plug in last, out first.",
+"No motor redundancy: a failed motor means a crash. Fly away from people.",
+"Electronics are not rain-proof: dry weather only.",
+"T-Motor gives no time limit above 2.5 kg per motor: ask."
+]
+},
+"P2": {
+"id": "P2",
+"name": "Quad 18\" · T-Motor Antigravity MN5008 KV340 · 2× CNHL 6S 12000 mAh 20C · custom · 50 km/h · H7 · manual swap",
+"geometry": {
+"wheelbase_mm": 711,
+"arm_count": 4,
+"arm_length_mm": 206,
+"arm_diameter_mm": 25,
+"motor_positions_m": [
+[
+0.251,
+0.251
+],
+[
+-0.251,
+0.251
+],
+[
+-0.251,
+-0.251
+],
+[
+0.251,
+-0.251
+]
+],
+"prop_diameter_in": 18,
+"prop_diameter_mm": 457,
+"coaxial": false,
+"body_plate_mm": [
+300,
+300,
+4
+],
+"battery_cassette_mm": [
+182,
+100,
+76
+],
+"box_mm": [
+400,
+300,
+250
+],
+"box_insulated": false,
+"landing_gear_height_mm": 345,
+"footprint_m": [
+0.96,
+0.96
+],
+"motor_height_mm": 40,
+"body_shape": "square",
+"battery_position": "top of centre body, strap + quick-release",
+"box_position": "underslung between the skids; the box carries its own PP strapping (2 bands crossed underneath) with a cable-tie top loop that hangs on the pin of a servo release recessed through the bottom centre plate (65 mm ground clearance); PETG guides on the skids stop it swinging; PX4 opens the release after landing and only the box drops",
+"gear": {
+"type": "t_skid",
+"height_mm": 345,
+"track_mm": 480,
+"skid_length_mm": 480,
+"downtube_d_mm": 25,
+"skid_d_mm": 16,
+"box_gap_mm": 30,
+"box_ground_clearance_mm": 65,
+"note": "Box-straddling T-skid gear: two 25 mm downtubes socketed in tabs on both centre plates at ±240 mm, Tarot TL1802 tees, 16 mm skids 480 mm long. The 40 × 30 × 25 cm box hangs between the skids, 65 mm off the ground; after landing PX4 opens the servo release, only the box (with its own PP straps and cable-tie loop) settles on the ground, and the drone takes off over it with the release, bracket and guides."
+}
+},
+"specs": {
+"mtow_kg_design": 7.38,
+"mtow_kg_max": 7.88,
+"empty_kg_incl_box_battery": 5.38,
+"thrust_to_weight": {
+"at_2_0": 2.28,
+"at_2_25": 2.2,
+"at_2_5": 2.13
+},
+"by_payload": {
+"0.0": {
+"endurance_min": 37.6,
+"radius_deliver_km_27": 8.0
+},
+"0.54": {
+"endurance_min": 34.1,
+"radius_deliver_km_27": 7.3
+},
+"1.0": {
+"endurance_min": 31.4,
+"radius_deliver_km_27": 6.8
+},
+"1.5": {
+"endurance_min": 28.9,
+"radius_deliver_km_27": 6.3
+},
+"2.0": {
+"endurance_min": 26.5,
+"radius_deliver_km_27": 5.8
+},
+"2.25": {
+"endurance_min": 25.5,
+"radius_deliver_km_27": 5.5
+},
+"2.5": {
+"endurance_min": 24.5,
+"radius_deliver_km_27": 5.3
+}
+},
+"endurance_design_min": 26.5,
+"delivery_radius_design_km": 5.8,
+"wind_tolerance_kmh": 100,
+"wind_tolerance_ms": 27.8,
+"footprint_m": [
+0.96,
+0.96
+],
+"noise": "low",
+"cruise_kmh": 50,
+"battery": "2x CNHL 6S 12000 mAh 20C (XT90, US warehouse)",
+"battery_wh": 533,
+"redundant": false,
+"insulated_box": false,
+"fails_against_current_requirements": [
+"R-06: 5.5 km < 8 km at 2.25 kg",
+"R-16: no insulated box"
+]
+},
+"cost": {
+"route": "L2: parts → NL, assemble & test-fly with a test pack; drone by PostNL without battery; flight battery US shop → Miami forwarder → Amerijet DG",
+"landed_strict": 2428,
+"landed_L3": 2672,
+"landed_L1": 2904,
+"landed_L4": 1748,
+"landed_cheapest": 2192,
+"landed_export": 2672,
+"first_unit_incl_test_pack": 2572,
+"spare_pack_eur": 257,
+"battery_freight": 300,
+"drone_via_nl": 1784,
+"battery_leg": 644,
+"breakdown": {
+"strict": {
+"drone_goods": 1260,
+"drone_vat": 219,
+"inbound_shipping": 78,
+"nl_import_duty": 20,
+"nl_import_vat": 10,
+"nl_clearance": 30,
+"consumables_packaging": 57,
+"outbound_drone": 50,
+"drone_aruba_duty": 247,
+"drone_aruba_clearance": 30,
+"battery_goods": 212,
+"battery_freight": 300,
+"battery_aruba_duty": 102,
+"battery_aruba_clearance": 30,
+"goods": 1472,
+"outbound": 350,
+"aruba_duty_taxes": 349,
+"aruba_clearance": 60,
+"total": 2426
+}
+}
+},
+"performance": {
+"ok20": true,
+"tw20": 2.28,
+"tw25": 2.13,
+"e20": 26.5,
+"e15": 28.9,
+"e054": 34.1,
+"r20": 5.8,
+"r15": 6.3,
+"spare_pack_eur": 257,
+"weak": false
+},
+"risks": [
+"No motor redundancy (quad) and no parachute: a motor/ESC/prop failure means a crash. Mitigate with conservative routes away from crowds, geofencing, pre-flight checks, ESC telemetry and a flight-termination (motor-cut) function; authorities may still ask for a parachute.",
+"Custom cut-carbon frame: CAD + one test cut; allow a re-cut (EUR 60-100).",
+"CNHL 12 Ah only in the US warehouse (few left); EU variant out of stock.",
+"Flight controller Holybro Kakute H7 V1.5 (PX4 target holybro_kakuteh7, on PX4's manufacturer-supported list): one IMU, no backup radio; LTE loss -> return-to-home. It ships with Betaflight, so the PX4 bootloader is flashed once over USB/DFU. PX4's Kakute H7 page still shows the first revision's MPU6000 IMU; the V1.5 board has an ICM-42688-P - check on the bench (day 2–3 after ordering) that PX4 detects the IMU. Fallbacks if not: MicoAir743-Lite (Unmanned Tech UK GBP 39.95, stock unclear) or Pixhawk 6C Mini.",
+"No insulated box: ambient goods only during the POC.",
+"No weather protection on the POC (R-11 relaxed): fly only in dry weather; check the forecast and abort on rain; keep the drone dry and indoors, and inspect boards for salt/corrosion after coastal flights.",
+"Automatic box release: a single servo pin holds the box; a servo or wiring fault could drop the box in flight. Mitigate: release only enabled in the landed state of the mission, pin travel set so the slot stays closed when the servo is unpowered/centred, pre-flight release test, 2.5 kg shake and pull test (6.2 kg static), visual check of the box straps, buckles and cable-tie loop on every box.",
+"ESCs, flight controller, GNSS, Remote ID, motor clamps, gear tees and the box release come from one UK shop (Flyingtech; the release is sold to businesses/education only - order as Cascabel): DHL Express, 2–3 working days, EU import VAT/duty paid on delivery.",
+"Centre plates are cut in-house from a carbon sheet (no waterjet this week): hole positions ±0.5 mm by hand vs ±0.2 mm waterjet. Use the DXF printed 1:1 as a template, drill pilot holes, check the arm-clamp and gear-tab holes with the real parts before final drilling, wet-cut with FFP3 masks.",
+"Box-only drop: the box is held only by its own PP strapping and a cable-tie loop on the release pin. A badly tensioned band or a tie closed too small can slip or jam: strap every box the same way (checklist on the build sheet), load-test the first boxes at 6.2 kg and release-test light (0.2 kg) and full (2.5 kg) boxes before every test day.",
+"Motors + props from T-Motor's LIGPOWER store (China): stock is not shown on the page and transit is not stated (~5–8 working days by free express) - confirm stock by email before paying."
+],
+"bom": [
+{
+"part": "Arms (carbon tube, per m)",
+"name": "Carbon fibre roll-wrapped tube 25 mm OD x 22 mm ID, 1 m — arms 4 x 0.27 m",
+"qty": 1.83,
+"total_eu": 74.41,
+"shop": "www.easycomposites.eu",
+"delivery_days_max": 1
+},
+{
+"part": "Centre plates (carbon sheet, cut in-house)",
+"name": "3K carbon plate 2.0 mm, 600 x 500 mm (matt) - cut in-house: 2 centre plates 300 x 300, 4 gear tabs, 4 motor plates",
+"qty": 1,
+"total_eu": 94.65,
+"shop": "kopterworx.com",
+"delivery_days_max": 5
+},
+{
+"part": "3D prints (non-structural: covers, cassette guides, GPS mast)",
+"name": "3D-printed non-structural parts (PETG, ~0.5 kg incl. supports, printed in-house/Makerzone)",
+"qty": 1,
+"total_eu": 11.25,
+"shop": "123-3D.nl",
+"delivery_days_max": 1
+},
+{
+"part": "Motor mounts",
+"name": "Motor mount per arm: Tarot 25 mm metal tube clamp + 2 mm carbon motor plate cut from the sheet",
+"qty": 4,
+"total_eu": 31.2,
+"shop": "www.flyingtech.co.uk",
+"delivery_days_max": 3
+},
+{
+"part": "Landing gear skids (16 mm tube)",
+"name": "Carbon fibre tube 16 mm OD x 14 mm ID, 1 m (2 skids x 0.48 m)",
+"qty": 1.0,
+"total_eu": 24.14,
+"shop": "www.easycomposites.eu",
+"delivery_days_max": 1
+},
+{
+"part": "Landing gear tees",
+"name": "Tarot TL1802 aluminium T-piece pair (25 mm downtube to 16 mm skid)",
+"qty": 1,
+"total_eu": 21.0,
+"shop": "www.flyingtech.co.uk",
+"delivery_days_max": 3
+},
+{
+"part": "Landing gear tabs",
+"name": "Gear tabs with 25 mm sockets (cut from the same 600 x 500 mm sheet)",
+"qty": 1,
+"total_eu": 0.0,
+"shop": "kopterworx.com",
+"delivery_days_max": 5
+},
+{
+"part": "Motors",
+"name": "T-Motor Antigravity MN5008 KV340 (LIGPOWER, T-Motor's own brand store)",
+"qty": 4,
+"total_eu": 378.6,
+"shop": "ligpower.com (free express)",
+"delivery_days_max": 8
+},
+{
+"part": "ESCs",
+"name": "Hobbywing XRotor Pro 40A (3-6S), per unit - dual pack from Flyingtech (UK)",
+"qty": 4,
+"total_eu": 119.96,
+"shop": "www.flyingtech.co.uk",
+"delivery_days_max": 3
+},
+{
+"part": "Propellers (pairs)",
+"name": "T-Motor MF1806 polymer folding prop (pair, 18 in) - LIGPOWER store",
+"qty": 2,
+"total_eu": 94.44,
+"shop": "ligpower.com (free express)",
+"delivery_days_max": 8
+},
+{
+"part": "Battery pack",
+"name": "CNHL 6S 12000 mAh 20C (XT90, US warehouse)",
+"qty": 2,
+"total_eu": 256.6,
+"shop": "chinahobbyline.com",
+"delivery_days_max": 0
+},
+{
+"part": "Flight controller",
+"name": "Holybro Kakute H7 V1.5 (STM32H743, PX4 target holybro_kakuteh7) - FC only",
+"qty": 1,
+"total_eu": 86.4,
+"shop": "www.flyingtech.co.uk",
+"delivery_days_max": 3
+},
+{
+"part": "GNSS",
+"name": "Holybro M10 GPS (u-blox M10 + IST8310 compass)",
+"qty": 1,
+"total_eu": 52.68,
+"shop": "www.flyingtech.co.uk",
+"delivery_days_max": 3
+},
+{
+"part": "Remote ID",
+"name": "Holybro Remote ID (ArduRemoteID), un-cased - print the case in PETG",
+"qty": 1,
+"total_eu": 29.88,
+"shop": "www.flyingtech.co.uk",
+"delivery_days_max": 3
+},
+{
+"part": "LTE modem",
+"name": "Huawei E3372-325 4G USB modem",
+"qty": 1,
+"total_eu": 44.99,
+"shop": "www.conrad.nl",
+"delivery_days_max": 1
+},
+{
+"part": "Companion (MAVLink-LTE bridge)",
+"name": "Raspberry Pi 3 Model A+ (MAVLink-to-LTE bridge; E3372 plugs straight into its USB-A port)",
+"qty": 1,
+"total_eu": 31.99,
+"shop": "www.conrad.nl",
+"delivery_days_max": 1
+},
+{
+"part": "Power distribution & wiring",
+"name": "Power: Matek FCHUB-12S V2 PDB (440 A sensor, 5/12 V BEC) + 3 XT90 pairs + 2 m 10 AWG + heat-shrink/14 AWG/LED",
+"qty": 1,
+"total_eu": 57.14,
+"shop": "rotorama.com",
+"delivery_days_max": 4
+},
+{
+"part": "Automatic box release (servo pin)",
+"name": "Tarot servo-driven payload release, single throw (6061 aluminium sliding pin, HENGE MD752 metal-gear servo included, 8-10 kg rated)",
+"qty": 1,
+"total_eu": 45.59,
+"shop": "www.flyingtech.co.uk",
+"delivery_days_max": 3
+},
+{
+"part": "Box guides and release bracket",
+"name": "Box guides + release bracket: aluminium angle bracket for the release (any NL DIY store), 4 printed PETG skid guides (print line) - stay on the drone",
+"qty": 1,
+"total_eu": 5.0,
+"shop": "DIY store (NL)",
+"delivery_days_max": 0
+},
+{
+"part": "Box strapping kit (consumable)",
+"name": "Box strapping kit (consumable, stays on the box): PP band 12 x 0.55 mm, 600 m with 200 buckles in a dispenser box (130 kg break strength) + 100 nylon cable ties 7.6 x 300 mm for the top loops",
+"qty": 1,
+"total_eu": 33.5,
+"shop": "123-3D.nl",
+"delivery_days_max": 1
+},
+{
+"part": "Manual quick-release battery tray",
+"name": "Manual quick-release battery tray: 2 Kevlar straps 20x450 + Amass AS150U pair + anti-slip pad",
+"qty": 1,
+"total_eu": 23.67,
+"shop": "rotorama.com",
+"delivery_days_max": 4
+}
+]
+},
+"V1-1": {
+"id": "V1-1",
+"name": "Hexa 16\" · T-Motor Antigravity MN5008 KV340 · 2× Tattu semi-solid 6S 22000 mAh · custom · 60 km/h · Pixhawk · auto swap",
+"geometry": {
+"wheelbase_mm": 894,
+"arm_count": 6,
+"arm_length_mm": 297,
+"arm_diameter_mm": 25,
+"motor_positions_m": [
+[
+0.387,
+0.223
+],
+[
+0.0,
+0.447
+],
+[
+-0.387,
+0.224
+],
+[
+-0.387,
+-0.223
+],
+[
+-0.0,
+-0.447
+],
+[
+0.387,
+-0.223
+]
+],
+"prop_diameter_in": 16,
+"prop_diameter_mm": 406,
+"coaxial": false,
+"body_plate_mm": [
+300,
+300,
+4
+],
+"battery_cassette_mm": [
+196,
+108,
+82
+],
+"box_mm": [
+400,
+300,
+250
+],
+"box_insulated": true,
+"landing_gear_height_mm": 330,
+"footprint_m": [
+1.3,
+1.181
+],
+"motor_height_mm": 40,
+"body_shape": "hexagon",
+"battery_position": "top of centre body, strap + quick-release",
+"box_position": "underslung below centre body, 30 mm gap"
+},
+"specs": {
+"mtow_kg_design": 9.31,
+"mtow_kg_max": 9.81,
+"empty_kg_incl_box_battery": 7.31,
+"thrust_to_weight": {
+"at_2_0": 2.32,
+"at_2_25": 2.26,
+"at_2_5": 2.2
+},
+"by_payload": {
+"0.0": {
+"endurance_min": 45.9,
+"radius_deliver_km_27": 13.4
+},
+"0.54": {
+"endurance_min": 43.0,
+"radius_deliver_km_27": 12.7
+},
+"1.0": {
+"endurance_min": 40.7,
+"radius_deliver_km_27": 12.1
+},
+"1.5": {
+"endurance_min": 38.3,
+"radius_deliver_km_27": 11.5
+},
+"2.0": {
+"endurance_min": 36.2,
+"radius_deliver_km_27": 11.0
+},
+"2.25": {
+"endurance_min": 35.2,
+"radius_deliver_km_27": 10.7
+},
+"2.5": {
+"endurance_min": 34.2,
+"radius_deliver_km_27": 10.4
+}
+},
+"endurance_design_min": 36.2,
+"delivery_radius_design_km": 11.0,
+"wind_tolerance_kmh": 100,
+"wind_tolerance_ms": 27.8,
+"footprint_m": [
+1.3,
+1.181
+],
+"noise": "medium",
+"cruise_kmh": 60,
+"battery": "2x Tattu semi-solid 6S 22000 mAh",
+"battery_wh": 977,
+"redundant": true,
+"insulated_box": true,
+"fails_against_current_requirements": []
+},
+"cost": {
+"route": "L2: parts → NL, assemble & test-fly with a test pack; drone by PostNL without battery; flight battery US shop → Miami forwarder → Amerijet DG",
+"landed_strict": 4005,
+"landed_L3": 4324,
+"landed_L1": 4491,
+"landed_L4": 3089,
+"landed_cheapest": 3571,
+"landed_export": 4324,
+"first_unit_incl_test_pack": 4140,
+"spare_pack_eur": 866,
+"battery_freight": 300,
+"drone_via_nl": 2757,
+"battery_leg": 1248,
+"breakdown": {
+"strict": {
+"drone_goods": 1987,
+"drone_vat": 345,
+"inbound_shipping": 171,
+"nl_import_duty": 14,
+"nl_import_vat": 14,
+"nl_clearance": 15,
+"consumables_packaging": 57,
+"outbound_drone": 80,
+"drone_aruba_duty": 390,
+"drone_aruba_clearance": 30,
+"battery_goods": 716,
+"battery_freight": 300,
+"battery_aruba_duty": 202,
+"battery_aruba_clearance": 30,
+"goods": 2703,
+"outbound": 380,
+"aruba_duty_taxes": 592,
+"aruba_clearance": 60,
+"total": 4006
+}
+}
+},
+"performance": {
+"ok20": true,
+"tw20": 2.32,
+"tw25": 2.2,
+"e20": 36.2,
+"e15": 38.3,
+"e054": 43.0,
+"r20": 11.0,
+"r15": 11.5,
+"spare_pack_eur": 866,
+"weak": false
+},
+"risks": [
+"Custom cut-carbon frame: CAD + one test cut; allow a re-cut (EUR 60-100).",
+"Semi-solid packs ~5-6C: fine for hover; check climb/gust peaks in NL test flights."
+],
+"bom": [
+{
+"part": "Arms (carbon tube, per m)",
+"name": "Carbon fibre roll-wrapped tube 25 mm OD x 22 mm ID, 1 m — arms 6 x 0.36 m",
+"qty": 2.54,
+"total_eu": 103.28,
+"shop": "www.easycomposites.eu"
+},
+{
+"part": "Centre plates (CNC/laser-cut carbon)",
+"name": "Waterjet/laser-cut carbon plates set (2-3 mm, centre plates) via online service",
+"qty": 1,
+"total_eu": 100.0,
+"shop": "carbonwebshop.com (NL, quote)"
+},
+{
+"part": "3D prints (non-structural: covers, cassette guides, GPS mast)",
+"name": "3D-printed non-structural parts (PETG, ~0.5 kg incl. supports, printed in-house/Makerzone)",
+"qty": 1,
+"total_eu": 11.25,
+"shop": "123-3D.nl"
+},
+{
+"part": "Motor mounts",
+"name": "Motor mount per arm: 3K carbon motor plate (25 mm tube) + Tarot 25 mm metal tube clamp",
+"qty": 6,
+"total_eu": 66.18,
+"shop": "ebay.de + flyingtech.co.uk"
+},
+{
+"part": "Landing gear",
+"name": "Landing gear: 2 x 0.5 m carbon tube 20 mm + T-clamps",
+"qty": 1,
+"total_eu": 45.0,
+"shop": "easycomposites.co.uk"
+},
+{
+"part": "Motors",
+"name": "T-Motor Antigravity MN5008 KV340",
+"qty": 6,
+"total_eu": 567.72,
+"shop": "mabrobotics.pl"
+},
+{
+"part": "ESCs",
+"name": "Hobbywing XRotor Pro 40A (3-6S), per unit",
+"qty": 6,
+"total_eu": 173.52,
+"shop": "hobbywingdirect.com"
+},
+{
+"part": "Propellers (pairs)",
+"name": "T-Motor P16x5.4 carbon prop (pair)",
+"qty": 3,
+"total_eu": 208.47,
+"shop": "eu.robotshop.com"
+},
+{
+"part": "Battery pack",
+"name": "Tattu semi-solid 6S 22000 mAh",
+"qty": 2,
+"total_eu": 866.32,
+"shop": "gensace.de"
+},
+{
+"part": "Flight controller",
+"name": "Holybro Pixhawk 6C (plastic case)",
+"qty": 1,
+"total_eu": 274.53,
+"shop": "mybotshop.de"
+},
+{
+"part": "GNSS",
+"name": "Holybro M10 GPS",
+"qty": 1,
+"total_eu": 46.27,
+"shop": "holybro.com"
+},
+{
+"part": "Remote ID",
+"name": "Holybro Remote ID (with case)",
+"qty": 1,
+"total_eu": 31.12,
+"shop": "holybro.com"
+},
+{
+"part": "LTE modem",
+"name": "Huawei E3372-325 4G USB modem",
+"qty": 1,
+"total_eu": 44.99,
+"shop": "www.conrad.nl"
+},
+{
+"part": "Companion (MAVLink-LTE bridge)",
+"name": "Raspberry Pi Zero 2 W (MAVLink-to-LTE bridge)",
+"qty": 1,
+"total_eu": 18.9,
+"shop": "berrybase.de"
+},
+{
+"part": "Telemetry radio (backup link)",
+"name": "Holybro SiK Telemetry Radio V3 100 mW (pair)",
+"qty": 1,
+"total_eu": 62.04,
+"shop": "holybro.com"
+},
+{
+"part": "Power distribution & wiring",
+"name": "Power: Matek FCHUB-12S V2 PDB (440 A sensor, 5/12 V BEC) + 3 XT90 pairs + 2 m 10 AWG + heat-shrink/14 AWG/LED",
+"qty": 1,
+"total_eu": 57.14,
+"shop": "rotorama.com"
+},
+{
+"part": "Insulated box (40x30x25 inside)",
+"name": "EPS insulated box 45 L (outer 600x400x400, inner 500x300x300 mm)",
+"qty": 1,
+"total_eu": 28.19,
+"shop": "cooledsolutions.nl"
+},
+{
+"part": "Box mount",
+"name": "Box mount: 4 x RS PRO stainless toggle latch 50 x 22 mm + Kevlar strap + bracket",
+"qty": 1,
+"total_eu": 39.75,
+"shop": "rs-online.com"
+},
+{
+"part": "Battery swap cassette (rails, guides, latch, pogo)",
+"name": "Battery quick-release / cassette: rails, guide pins, latch, 3D-printed/laser-cut adapters",
+"qty": 1,
+"total_eu": 70.52,
+"shop": "ebay.de + estimate"
+},
+{
+"part": "Blind-mate power connector",
+"name": "Amass AS150U connector pair",
+"qty": 1,
+"total_eu": 13.09,
+"shop": "www.rotorama.com"
+},
+{
+"part": "Weather protection (IP43-class coating + covers)",
+"name": "Conformal coating: Electrolube clear acrylic 200 ml aerosol (MG 422C equivalent)",
+"qty": 1,
+"total_eu": 25.11,
+"shop": "rs-online.com"
+}
+]
+},
+"H1": {
+"id": "H1",
+"name": "Hexa 17\" · T-Motor Antigravity MN5008 KV340 · 2× Turnigy High Capacity 6S 16000 mAh 12C · Tarot X6 · 60 km/h · Pixhawk · manual swap",
+"geometry": {
+"wheelbase_mm": 960,
+"arm_count": 6,
+"arm_length_mm": 392,
+"arm_diameter_mm": 25,
+"motor_positions_m": [
+[
+0.416,
+0.24
+],
+[
+0.0,
+0.48
+],
+[
+-0.416,
+0.24
+],
+[
+-0.416,
+-0.24
+],
+[
+-0.0,
+-0.48
+],
+[
+0.416,
+-0.24
+]
+],
+"prop_diameter_in": 17,
+"prop_diameter_mm": 432,
+"coaxial": false,
+"body_plate_mm": [
+328,
+328,
+3
+],
+"battery_cassette_mm": [
+190,
+160,
+75
+],
+"box_mm": [
+400,
+300,
+250
+],
+"box_insulated": true,
+"landing_gear_height_mm": 320,
+"footprint_m": [
+1.392,
+1.264
+],
+"motor_height_mm": 40,
+"body_shape": "hexagon",
+"battery_position": "top of centre body, strap + quick-release",
+"box_position": "underslung below centre body, 30 mm gap"
+},
+"specs": {
+"mtow_kg_design": 9.25,
+"mtow_kg_max": 9.75,
+"empty_kg_incl_box_battery": 7.25,
+"thrust_to_weight": {
+"at_2_0": 2.24,
+"at_2_25": 2.18,
+"at_2_5": 2.12
+},
+"by_payload": {
+"0.0": {
+"endurance_min": 37.9,
+"radius_deliver_km_27": 11.3
+},
+"0.54": {
+"endurance_min": 35.1,
+"radius_deliver_km_27": 10.5
+},
+"1.0": {
+"endurance_min": 33.0,
+"radius_deliver_km_27": 9.9
+},
+"1.5": {
+"endurance_min": 31.0,
+"radius_deliver_km_27": 9.2
+},
+"2.0": {
+"endurance_min": 29.1,
+"radius_deliver_km_27": 8.7
+},
+"2.25": {
+"endurance_min": 28.2,
+"radius_deliver_km_27": 8.4
+},
+"2.5": {
+"endurance_min": 27.4,
+"radius_deliver_km_27": 8.2
+}
+},
+"endurance_design_min": 29.1,
+"delivery_radius_design_km": 8.7,
+"wind_tolerance_kmh": 100,
+"wind_tolerance_ms": 27.8,
+"footprint_m": [
+1.392,
+1.264
+],
+"noise": "medium",
+"cruise_kmh": 60,
+"battery": "2x Turnigy High Capacity 6S 16000 mAh 12C (XT90)",
+"battery_wh": 710,
+"redundant": true,
+"insulated_box": true,
+"fails_against_current_requirements": []
+},
+"cost": {
+"route": "L2: parts → NL, assemble & test-fly with a test pack; drone by PostNL without battery; flight battery US shop → Miami forwarder → Amerijet DG (L1/L3/L4/cheapest = strict + average P1/V1 route deltas, estimated; strict is built line by line)",
+"landed_strict": 3456,
+"landed_L3": 3768,
+"landed_L1": 3946,
+"landed_L4": 2651,
+"landed_cheapest": 3120,
+"landed_export": 3768,
+"first_unit_incl_test_pack": 3595,
+"spare_pack_eur": 305,
+"battery_freight": 300,
+"drone_via_nl": 2764,
+"battery_leg": 692,
+"breakdown": {
+"strict": {
+"drone_goods": 2011,
+"drone_vat": 350,
+"inbound_shipping": 150,
+"nl_import_duty": 14,
+"nl_import_vat": 14,
+"nl_clearance": 15,
+"consumables_packaging": 57,
+"outbound_drone": 75,
+"drone_aruba_duty": 398,
+"drone_aruba_clearance": 30,
+"battery_goods": 252,
+"battery_freight": 300,
+"battery_aruba_duty": 110,
+"battery_aruba_clearance": 30,
+"goods": 2263,
+"outbound": 375,
+"aruba_duty_taxes": 508,
+"aruba_clearance": 60,
+"total": 3456
+}
+}
+},
+"performance": {
+"ok20": true,
+"tw20": 2.24,
+"tw25": 2.18,
+"e20": 29.1,
+"e15": 31.0,
+"e054": 35.1,
+"r20": 8.7,
+"r15": 9.2,
+"spare_pack_eur": 305,
+"weak": false
+},
+"risks": [
+"Tarot X6 is 2.0 kg and sold in the UK (GBP 329.90 incl. UK VAT, EUR 1.15 assumed); T960 (1.05 kg) is sold out almost everywhere. Confirm the motor-mount fit of MN5008 on the X6 arm ends (motor plates cost is an estimate, EUR 30).",
+"Turnigy 16 Ah packs show out of stock at HobbyKing (US) on 13 Dec; stock moves. Fallback: Tattu semi-solid 22 Ah (EUR 433 each, 2.25 kg) adds about EUR 560 landed and breaks the EUR 3,500 cap.",
+"Cap margin is thin: landed_strict 3456 vs EUR 3,500 (FX, duty rate and the EUR 300 battery freight are estimates).",
+"Retractable gear of the X6 is left deployed (fixed); box hangs 40 mm above ground at 320 mm clearance.",
+"17 in props limit the hover thrust margin to about 2.2 at 2 kg; with one motor out about 1.9, but yaw authority drops; test motor-out in PX4 (hex-X, ESC telemetry) in NL before Aruba."
+],
+"bom": [
+{
+"part": "Frame (hexa, folding, with PCB boards + gear)",
+"name": "Tarot X6 960 mm foldable hexacopter frame TL6X001 (2.0 kg, 18 in max, GBP 329.90 at EUR 1.15)",
+"qty": 1,
+"total_eu": 379.38,
+"shop": "flyingtech.co.uk"
+},
+{
+"part": "Motor mounts / hardware",
+"name": "Carbon motor plates + clamps + screws for 6 motors (estimate, check X6 arm-end fit)",
+"qty": 1,
+"total_eu": 30.0,
+"shop": "ebay.de + estimate"
+},
+{
+"part": "3D prints (non-structural: covers, battery guides, GPS mast)",
+"name": "3D-printed non-structural parts (PETG, ~0.5 kg incl. supports, printed in-house/Makerzone)",
+"qty": 1,
+"total_eu": 11.25,
+"shop": "123-3D.nl"
+},
+{
+"part": "Motors",
+"name": "T-Motor Antigravity MN5008 KV340 (135 g, 3.56 kg max with P17x5.8 at 22.7 V)",
+"qty": 6,
+"total_eu": 567.72,
+"shop": "mabrobotics.pl"
+},
+{
+"part": "ESCs",
+"name": "Hobbywing XRotor Pro 40A (3-6S), per unit",
+"qty": 6,
+"total_eu": 173.52,
+"shop": "hobbywingdirect.com"
+},
+{
+"part": "Propellers (pairs)",
+"name": "T-Motor NS17x5.8 carbon prop (pair, 17 in)",
+"qty": 3,
+"total_eu": 197.88,
+"shop": "mabrobotics.pl"
+},
+{
+"part": "Battery pack",
+"name": "Turnigy High Capacity 6S 16000 mAh 12C (XT90), 2.015 kg each",
+"qty": 2,
+"total_eu": 304.98,
+"shop": "hobbyking.com"
+},
+{
+"part": "Flight controller",
+"name": "Holybro Pixhawk 6C (plastic case)",
+"qty": 1,
+"total_eu": 274.53,
+"shop": "mybotshop.de"
+},
+{
+"part": "GNSS",
+"name": "Holybro M10 GPS",
+"qty": 1,
+"total_eu": 46.27,
+"shop": "holybro.com"
+},
+{
+"part": "Remote ID",
+"name": "Holybro Remote ID (with case)",
+"qty": 1,
+"total_eu": 31.12,
+"shop": "holybro.com"
+},
+{
+"part": "LTE modem",
+"name": "Huawei E3372-325 4G USB modem",
+"qty": 1,
+"total_eu": 44.99,
+"shop": "www.conrad.nl"
+},
+{
+"part": "Companion (MAVLink-LTE bridge)",
+"name": "Raspberry Pi Zero 2 W (MAVLink-to-LTE bridge)",
+"qty": 1,
+"total_eu": 18.9,
+"shop": "berrybase.de"
+},
+{
+"part": "Telemetry radio (backup link)",
+"name": "Holybro SiK Telemetry Radio V3 100 mW (pair)",
+"qty": 1,
+"total_eu": 62.04,
+"shop": "holybro.com"
+},
+{
+"part": "Power distribution & wiring",
+"name": "Power: Matek FCHUB-12S V2 PDB (440 A sensor, 5/12 V BEC) + 3 XT90 pairs + 2 m 10 AWG + heatshrink",
+"qty": 1,
+"total_eu": 57.14,
+"shop": "rotorama.com"
+},
+{
+"part": "Insulated box (40x30x25 inside)",
+"name": "EPS insulated box 45 L (outer 600x400x400, inner 500x300x300 mm)",
+"qty": 1,
+"total_eu": 28.19,
+"shop": "cooledsolutions.nl"
+},
+{
+"part": "Box mount",
+"name": "Box mount: 4 x RS PRO stainless toggle latch 50 x 22 mm + Kevlar strap + bracket",
+"qty": 1,
+"total_eu": 39.75,
+"shop": "rs-online.com"
+},
+{
+"part": "Manual quick-release battery tray",
+"name": "Manual quick-release battery tray: 2 Kevlar straps 20x450 + Amass AS150U pair + anti-slip",
+"qty": 1,
+"total_eu": 23.67,
+"shop": "rotorama.com"
+},
+{
+"part": "Weather protection (conformal coating)",
+"name": "Conformal coating: Electrolube clear acrylic 200 ml aerosol (MG 422C equivalent)",
+"qty": 1,
+"total_eu": 25.11,
+"shop": "rs-online.com"
+}
+],
+"notes": "Between P1 and V1: V1's proven motors, ESCs and Pixhawk on an off-the-shelf Tarot X6 frame with cheap Turnigy LiPo and manual swap, so no custom cut and a EUR 550 lower landed cost. Motor-out: T/W 1.86 at 2 kg (1.77 at 2.5 kg) with five motors, enough to hover and land. Gives up vs V1: 7 min endurance (29 vs 36), 8.7 vs 11 km radius, auto battery swap, 2 kg heavier frame."
+},
+"P1_N3c": {
+"id": "P1",
+"name": "Quad 22\" · T-Motor MN501-S KV300 · 2x Turnigy High Capacity 6S 16000 mAh 20C · custom · 50 km/h · H7 · manual swap",
+"geometry": {
+"wheelbase_mm": 850,
+"arm_count": 4,
+"arm_length_mm": 275,
+"arm_diameter_mm": 25,
+"motor_positions_m": [
+[
+0.3005,
+0.3005
+],
+[
+-0.3005,
+0.3005
+],
+[
+-0.3005,
+-0.3005
+],
+[
+0.3005,
+-0.3005
+]
+],
+"prop_diameter_in": 22.4,
+"prop_diameter_mm": 569,
+"coaxial": false,
+"body_plate_mm": [
+300,
+300,
+4
+],
+"battery_cassette_mm": [
+203,
+112,
+85
+],
+"box_mm": [
+400,
+300,
+250
+],
+"box_insulated": false,
+"landing_gear_height_mm": 130,
+"footprint_m": [
+1.17,
+1.17
+],
+"motor_height_mm": 30,
+"body_shape": "square",
+"battery_position": "cassette (2 packs) slides in C-channel rails under the bottom plate, spring latch opened by the dock key; XT90-S blind-mate at the rear (dock rev D/E one-lane swap)",
+"box_position": "box-first: short legs (130 mm) so the box is the lowest point; a throw-away plywood hanger inside the box (2 tabs through the lid) latches on 2 spring-bolt posts beside the battery bay, one servo releases both; at the customer the box touches down first, then the drone releases it and climbs",
+"gear": {
+"type": "t_skid",
+"height_mm": 130,
+"track_mm": 480,
+"skid_length_mm": 350,
+"downtube_d_mm": 25,
+"skid_d_mm": 16,
+"box_gap_mm": 30,
+"box_ground_clearance_mm": 65,
+"note": "Dock rev E gear (17 Dec): two 25 mm downtubes in tabs at ±240 mm make 130 mm legs, Tarot TL1802 tees, 350 mm 16/12 mm skids with 4 printed ASA/PA12 cups as feet at ±150 mm (they seat on the dock cones). The box is the lowest point: a throw-away 6 mm plywood hanger inside it (2 tabs through the lid at ±115 mm, no metal or straps) is latched by 2 spring bolts in posts under the bottom plate, so the box hangs with its bottom 365 mm under the plate; one MG996R releases both bolts. The battery cassette (2 packs) slides in C-rails under the bottom plate (XT90-S at the rear, spring latch at the front); the closed cassette clamps the packs, no straps. During a swap the power is off; the drone starts and reconnects to the app by itself. Down cameras: one wide-angle camera on the outer side of each gear leg, 8° inward."
+},
+"battery_riser_mm": 0
+},
+"specs": {
+"mtow_kg_design": 9.53,
+"mtow_kg_max": 10.03,
+"empty_kg_incl_box_battery": 7.527,
+"thrust_to_weight": {
+"at_2_0": 1.96,
+"at_2_25": 1.91,
+"at_2_5": 1.87
+},
+"by_payload": {
+"0.0": {
+"endurance_min": 38.1,
+"radius_deliver_km_27": 7.7
+},
+"0.54": {
+"endurance_min": 34.64,
+"radius_deliver_km_27": 7.27
+},
+"1.0": {
+"endurance_min": 31.9,
+"radius_deliver_km_27": 6.9
+},
+"1.5": {
+"endurance_min": 29.4,
+"radius_deliver_km_27": 6.6
+},
+"2.0": {
+"endurance_min": 27.1,
+"radius_deliver_km_27": 6.2
+},
+"2.25": {
+"endurance_min": 26.1,
+"radius_deliver_km_27": 6.0
+},
+"2.5": {
+"endurance_min": 25.1,
+"radius_deliver_km_27": 5.8
+}
+},
+"endurance_design_min": 27.1,
+"delivery_radius_design_km": 6.2,
+"wind_tolerance_kmh": 70,
+"wind_tolerance_ms": 19.5,
+"footprint_m": [
+1.17,
+1.17
+],
+"noise": "low",
+"cruise_kmh": 50,
+"battery": "2x Turnigy High Capacity 6S 16000 mAh 20C",
+"battery_wh": 710,
+"redundant": false,
+"insulated_box": false,
+"fails_against_current_requirements": [
+"R-06: 5.9 km < 8 km at 2.25 kg",
+"R-16: no insulated box"
+],
+"motors": "T-Motor MN501-S KV300",
+"props": "T-Motor MF2211 22.4x8 polymer folding",
+"esc": "Hobbywing XRotor 40A OPTO",
+"engine_design": "N3c",
+"engine_note": "numbers from src/garage/eng (engine.py), 20 % reserve, Aruba air, radius in 8 m/s wind"
+},
+"cost": {
+"route": "L2: parts → NL, assemble & test-fly with a test pack; drone by PostNL without battery; flight battery US shop → Miami forwarder → Amerijet DG",
+"landed_strict": 2556,
+"landed_L3": 2791,
+"landed_L1": 2978,
+"landed_L4": 1791,
+"landed_cheapest": 2247,
+"landed_export": 2791,
+"first_unit_incl_test_pack": 2628,
+"spare_pack_eur": 305,
+"battery_freight": 300,
+"drone_via_nl": 1864,
+"battery_leg": 692,
+"breakdown": {
+"strict": {
+"drone_goods": 1240,
+"drone_vat": 216,
+"inbound_shipping": 120,
+"nl_import_duty": 13,
+"nl_import_vat": 15,
+"nl_clearance": 15,
+"consumables_packaging": 57,
+"outbound_drone": 50,
+"drone_aruba_duty": 251,
+"drone_aruba_clearance": 30,
+"battery_goods": 252,
+"battery_freight": 300,
+"battery_aruba_duty": 110,
+"battery_aruba_clearance": 30,
+"goods": 1492,
+"outbound": 350,
+"aruba_duty_taxes": 361,
+"aruba_clearance": 60,
+"total": 2485
+},
+"engine": {
+"drone_goods": 1249,
+"battery_goods": 252,
+"inbound": 128,
+"nl_import": 22,
+"aruba_duty": 383,
+"battery_freight": 300,
+"total": 2556,
+"margin": -56
+}
+}
+},
+"performance": {
+"ok20": true,
+"tw20": 1.96,
+"tw25": 1.87,
+"e20": 27.1,
+"e15": 29.4,
+"e054": 34.64,
+"r20": 6.2,
+"r15": 6.6,
+"spare_pack_eur": 305,
+"weak": false
+},
+"risks": [
+"Over the cap: €2,556 landed (€56 over €2,500). The battery leg is still an estimate (€300 ±80 freight, no written quote).",
+"Heavier than P2: MTOW 9.5 kg (2 kg payload) vs 7.4–7.9 kg and 1.17 m across the 22\" props vs 0.96 m: more energy in a crash, a bigger test site and still within the EU open category A3 limit for privately built drones (< 25 kg). Check the Aruba DCA conditions for a ~10 kg drone.",
+"No motor redundancy (quad) and no parachute: a motor/ESC/prop failure means a crash. Mitigate with conservative routes away from crowds, geofencing, pre-flight checks, ESC telemetry and a flight-termination (motor-cut) function; authorities may still ask for a parachute.",
+"Custom cut-carbon frame: CAD + one test cut; allow a re-cut (EUR 60-100).",
+"Flight controller Holybro Kakute H7 V1.5 (PX4 target holybro_kakuteh7, on PX4's manufacturer-supported list): one IMU, no backup radio; LTE loss -> return-to-home. It ships with Betaflight, so the PX4 bootloader is flashed once over USB/DFU. PX4's Kakute H7 page still shows the first revision's MPU6000 IMU; the V1.5 board has an ICM-42688-P - check on the bench (day 2–3 after ordering) that PX4 detects the IMU. Fallbacks if not: MicoAir743-Lite (Unmanned Tech UK GBP 39.95, stock unclear) or Pixhawk 6C Mini.",
+"No insulated box: ambient goods only during the POC.",
+"No weather protection on the POC (R-11 relaxed): fly only in dry weather; check the forecast and abort on rain; keep the drone dry and indoors, and inspect boards for salt/corrosion after coastal flights.",
+"Automatic box release: one MG996R servo pulls both spring bolts (2 latch posts through the 2 plywood tabs of the box hanger, rev E); a servo or wiring fault could drop the box in flight. Mitigate: release only enabled in the landed state of the mission, bolts spring-closed when the servo is unpowered, pre-flight release test, 2.5 kg shake and pull test (6.2 kg static) on the DIY printed parts.",
+"ESCs, flight controller, GNSS, Remote ID, motor clamps and gear tees come from one UK shop (Flyingtech): DHL Express, 2–3 working days, EU import VAT/duty paid on delivery. Motors from mabrobotics.pl (PL), props MF2211 from onedrone.com / T-Motor.",
+"Centre plates are cut in-house from a carbon sheet (no waterjet this week): hole positions ±0.5 mm by hand vs ±0.2 mm waterjet. Use the DXF printed 1:1 as a template, drill pilot holes, check the arm-clamp and gear-tab holes with the real parts before final drilling, wet-cut with FFP3 masks.",
+"Box-first drop: the box touches the ground first and the drone releases it by its 2 plywood tabs. A split tab or a soft, wet lid can fail: pull-test one box per batch at 12.5 kg for 1 minute and never reuse a hanger.",
+"Turnigy 6S 16 Ah flight packs: in stock at HobbyKing US (US/Global warehouse) on 8 Dec; stock moves - confirm at checkout and ship by ground to the Miami forwarder.",
+"Live video rides on one 4G network (SETAR): a dead spot at flying height freezes the picture (the drone flies on; PX4's own failsafes decide). Check coverage at ~100 m on the trial route; a second modem on Digicel is the V1 fix (~EUR 55 parts)."
+],
+"camera": {
+"date": "2026-12-12",
+"what": "Live camera feed",
+"parts_eur_incl_vat": 9.06,
+"landed_delta_eur": 10,
+"mass_g": 10,
+"power_w": 1.0,
+"before": {
+"landed_strict": 2475,
+"landed_L3": 2781,
+"landed_L1": 2968,
+"landed_L4": 1781,
+"landed_cheapest": 2239,
+"landed_export": 2781,
+"first_unit_incl_test_pack": 2618,
+"drone_via_nl": 1783
+},
+"after": {
+"landed_strict": 2485,
+"landed_L3": 2791,
+"landed_L1": 2978,
+"landed_L4": 1791,
+"landed_cheapest": 2247,
+"landed_export": 2791,
+"first_unit_incl_test_pack": 2628,
+"drone_via_nl": 1793
+},
+"link": "existing Huawei E3372 4G stick on the Pi 3A+ (no new radio); MediaMTX + Tailscale; 720p H.264 ~0.8-1.5 Mbit/s",
+"data": "~150-280 MB per 25-min flight; SETAR Hybrid 20-30 GB (Afl. 55-75/month, ~EUR 26-36) covers POC volumes",
+"latency": "typically 0.2-0.3 s at 50-100 m over LTE (more higher up): for watching and confirming, not for flying by the picture",
+"not_chosen": "Camera Module 3 (EUR 28.90, lands ~EUR 2,510, over the cap); analog/OpenIPC/DJI radio video (line of sight only); SIYI HM30 EUR 390; Herelink USD 1,270+; CUAV LTE Link SE EUR 899",
+"note": "Pi 3A+ has a hardware H.264 encoder; a Pi 5 has none, so the Pi stays. Flight time and radius unchanged at one decimal (+10 g on 9.4 kg).",
+"layout": "nose + 2 down cameras on the outer side of the gear legs (layout D)",
+"down": {
+"parts": "2x ESP32-CAM OV2640 + 120 deg lens",
+"eur": 22,
+"mass_g": 24,
+"touchdown_seen_pct_5m": 100
+}
+},
+"bom": [
+{
+"part": "Arms (carbon tube, per m)",
+"name": "Carbon fibre roll-wrapped tube 25 mm OD x 22 mm ID, 1 m — arms 4 x 0.31 m",
+"qty": 2.11,
+"total_eu": 85.79,
+"shop": "www.easycomposites.eu",
+"url": ""
+},
+{
+"part": "Centre plates (carbon sheet, cut in-house)",
+"name": "3K carbon plate 2.0 mm, 600 x 500 mm (matt) - cut in-house: 2 centre plates 300 x 300, 4 gear tabs, 4 motor plates",
+"qty": 1,
+"total_eu": 94.65,
+"shop": "kopterworx.com",
+"url": ""
+},
+{
+"part": "3D prints (non-structural: covers, cassette guides, GPS mast)",
+"name": "3D-printed non-structural parts (PETG, ~0.5 kg incl. supports, printed in-house/Makerzone)",
+"qty": 1,
+"total_eu": 11.25,
+"shop": "123-3D.nl",
+"url": ""
+},
+{
+"part": "Arm clamps",
+"name": "8x Tarot 25 mm metal tube clamp (4 at the motors, 4 at the arm roots, r 165); the 4 inner supports at r 118 are printed PETG saddles; motor plates are cut from the sheet",
+"qty": 8,
+"total_eu": 62.4,
+"shop": "www.flyingtech.co.uk",
+"url": ""
+},
+{
+"part": "Landing gear skids (16 mm tube)",
+"name": "Roll-wrapped carbon tube 16/12 mm, 1 m (thicker wall)",
+"qty": 1.0,
+"total_eu": 29.0,
+"shop": "www.easycomposites.eu",
+"url": ""
+},
+{
+"part": "Landing gear tees",
+"name": "Tarot TL1802 aluminium T-piece pair (25 mm downtube to 16 mm skid)",
+"qty": 1,
+"total_eu": 21.0,
+"shop": "www.flyingtech.co.uk",
+"url": ""
+},
+{
+"part": "Landing gear tabs",
+"name": "Gear tabs with 25 mm sockets (cut from the same 600 x 500 mm sheet)",
+"qty": 1,
+"total_eu": 0.0,
+"shop": "kopterworx.com",
+"url": ""
+},
+{
+"part": "Motors",
+"name": "4x T-Motor MN501-S KV300",
+"qty": 4,
+"total_eu": 412.96,
+"shop": "mabrobotics.pl",
+"url": "https://www.mabrobotics.pl/product-page/mn501-s-ip45-navigator-type-uav-multi-motor-t-motor"
+},
+{
+"part": "ESCs",
+"name": "4x Hobbywing XRotor 40A OPTO",
+"qty": 4,
+"total_eu": 86.0,
+"shop": "www.flyingtech.co.uk",
+"url": "https://www.flyingtech.co.uk/product/hobbywing-xrotor-40a-2-6s-opto-multirotor-esc"
+},
+{
+"part": "Propellers (pairs)",
+"name": "2x T-Motor MF2211 22.4x8 polymer folding (pair)",
+"qty": 2,
+"total_eu": 112.96,
+"shop": "mabrobotics.pl",
+"url": "https://www.mabrobotics.pl/product-page/mf2211-polymer-folding-propeller-2pcs-pair"
+},
+{
+"part": "Battery pack",
+"name": "2x Turnigy High Capacity 6S 16000 mAh 20C",
+"qty": 2,
+"total_eu": 252,
+"shop": "hobbyking.com",
+"url": ""
+},
+{
+"part": "Flight controller",
+"name": "Holybro Kakute H7 V1.5 (STM32H743, PX4 target holybro_kakuteh7) - FC only; 231.71 PLN incl. VAT + ~10 shipping",
+"qty": 1,
+"total_eu": 64.5,
+"shop": "bzbuas.com",
+"url": "https://www.bzbuas.com/shop/11091-holybro-kakute-h7-v1-5-flight-controller-icm-42688-p-3195"
+},
+{
+"part": "GNSS",
+"name": "Holybro Micro M10 GPS (M10 + IST8310 compass), GBP 29.90; confirm stock in the cart, else the larger M10 at 52.68",
+"qty": 1,
+"total_eu": 34.0,
+"shop": "www.flyingtech.co.uk",
+"url": ""
+},
+{
+"part": "LTE modem",
+"name": "Huawei E3372-325 4G USB modem",
+"qty": 1,
+"total_eu": 40.75,
+"shop": "galaxus.nl",
+"url": ""
+},
+{
+"part": "Companion (MAVLink-LTE bridge)",
+"name": "Raspberry Pi 3 Model A+ (MAVLink-to-LTE bridge; E3372 plugs straight into its USB-A port)",
+"qty": 1,
+"total_eu": 31.99,
+"shop": "www.conrad.nl",
+"url": ""
+},
+{
+"part": "Camera",
+"name": "Joy-IT rb-camera_JT 5 MP camera (OV5647, 1080p30 / 720p60, 75°) - plugs into the Pi 3A+'s camera port",
+"qty": 1,
+"total_eu": 5.54,
+"shop": "www.conrad.nl",
+"url": ""
+},
+{
+"part": "Camera cable",
+"name": "Raspberry Pi camera cable 15-pin CSI, 30 cm (the camera's own 16 cm cable is too short from the top plate to the nose)",
+"qty": 1,
+"total_eu": 2.52,
+"shop": "www.conrad.nl",
+"url": ""
+},
+{
+"part": "Power distribution & wiring",
+"name": "Power: Matek FCHUB-12S V2 PDB (440 A sensor, 5/12 V BEC) + 3 XT90 pairs + 2 m 10 AWG + heat-shrink/14 AWG/LED",
+"qty": 1,
+"total_eu": 57.14,
+"shop": "rotorama.com",
+"url": ""
+},
+{
+"part": "Automatic box release (servo pin)",
+"name": "MG996R metal-gear servo (TinyTronics, €7) + 3D-printed pin and bracket (DIY, PETG via 123-3D.nl)",
+"qty": 1,
+"total_eu": 14.0,
+"shop": "tinytronics.nl",
+"url": "https://www.tinytronics.nl/nl/mechanica-en-actuatoren/motoren/servomotoren/mg996r-servo"
+},
+{
+"part": "Box guides and release bracket",
+"name": "Box guides + release bracket: aluminium angle bracket for the release (any NL DIY store), 4 printed PETG skid guides (print line) - stay on the drone",
+"qty": 1,
+"total_eu": 5.0,
+"shop": "DIY store (NL)",
+"url": ""
+},
+{
+"part": "Box hangers",
+"name": "10 single-use plywood hangers (6 mm, strip + 2 tabs) inside a plain cardboard box: no metal, straps or bolts on the box",
+"qty": 10,
+"total_eu": 4.0,
+"shop": "DIY store (NL)",
+"url": ""
+},
+{
+"part": "Cassette lining",
+"name": "Foam + velcro inside the closed cassettes: the cassette clamps the 2 packs, no straps",
+"qty": 1,
+"total_eu": 3.0,
+"shop": "DIY store (NL)",
+"url": ""
+},
+{
+"part": "Camera mount",
+"name": "Camera mount: 25 mm wide carbon strip cut from the same 600 x 500 sheet, bolted under the bottom-plate nose so the lens sits ~80 mm ahead of the plate (about 30 mm ahead of the box's front face); printed PETG bracket on it, tilted 30° down, + 2 M2 nylon screws and 3 mm foam pads (vibration)",
+"qty": 1,
+"total_eu": 1.0,
+"shop": "DIY store (NL)",
+"url": ""
+},
+{
+"part": "Down cameras (2x wide-angle, gear legs)",
+"name": "2x ESP32-CAM OV2640 + 120 deg lens, Wi-Fi to the Pi (AZ-Delivery class)",
+"qty": 2,
+"total_eu": 22.0,
+"shop": "az-delivery.de",
+"url": ""
+},
+{
+"part": "Battery bay rails (rev E)",
+"name": "C-channel rails + spring latch under the bottom plate for the slide-in battery cassette (dock rev D/E one-lane swap); estimate",
+"qty": 1,
+"total_eu": 10.0,
+"shop": "rotorama.com",
+"url": ""
+},
+{
+"part": "Landing cups (rev E)",
+"name": "4x FDM ASA landing cups for the dock cones (19.8 g each, printed in-house, incl. spares); estimate",
+"qty": 4,
+"total_eu": 4.0,
+"shop": "123-3D.nl",
+"url": ""
+},
+{
+"part": "Cassette connector (rev E)",
+"name": "Amass XT90-S anti-spark pair (drone socket + cassette plug)",
+"qty": 1,
+"total_eu": 3.69,
+"shop": "rotorama.com",
+"url": "https://www.rotorama.com/prislusenstvi/xt90s-antispark-konektor-par"
+},
+{
+"part": "Floating socket plate (rev E)",
+"name": "Printed floating XT90 socket plate + 2 x 4 mm steel guide pins + springs; estimate",
+"qty": 1,
+"total_eu": 3.0,
+"shop": "123-3D.nl",
+"url": ""
+},
+{
+"part": "RC receiver",
+"name": "RadioMaster RP3 ELRS 2.4 GHz receiver (manual takeover)",
+"qty": 1,
+"total_eu": 27.0,
+"shop": "www.flyingtech.co.uk",
+"url": ""
+}
+],
+"changed": {
+"date": "2026-12-21",
+"from_": "quad 20\" SunnySky X6212S + MF2009, XRotor Pro 50A, Tarot release, 16/14 skids, nose camera only (plan of 14-16 Dec; nothing was ordered)",
+"to": "quad 22\" T-Motor MN501-S KV300 + T-Motor MF2211 22.4x8 polymer folding, Hobbywing XRotor 40A OPTO, DIY MG996R servo release, 16/12 skids, dock rev E layout (130 mm legs, box lowest, battery cassette under the bottom plate), nose + 2 gear-leg down cameras",
+"design": "N3c"
+}
+}
 }
