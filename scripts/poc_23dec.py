@@ -25,12 +25,12 @@ HERO = f'''<div class="page" data-page="poc" hidden>
   </section>'''
 OLD = '''<section class="block" id="p2-cards">
     <div class="bh"><h2>Older plans, kept as history: N3c and P2</h2><p>Everything below this line is from before 23 December 2026 and is no longer the plan. N3c (card P1) was the POC until 22 December; P2 was the second option. Do not order from these lists.</p></div>'''
-NEWS = '''{ d: "23 Dec 2026", h: "20:15", t: "New POC: Santanero Uno, capsule version", x: "The drone stands on its own capsule; the floor rolls open at the customer and only the order stays. €2,547 on Aruba, 8.96 kg, 7.0 km. Build & manufacturing has the full shopping list, drawings, steps and landing table; the garage shows it in 3D. N3c and P2 are kept as history.", tab: "poc", a: "poc-capsule" },'''
+NEWS = '''{ d: "23 Dec 2026", h: "20:15", t: "New POC: Santanero Uno, capsule version", x: "The drone stands on its own capsule; the floor rolls open at the customer and only the order stays. €2,547 on Aruba, 8.96 kg, 7.0 km. Build & manufacturing has the full shopping list, drawings, steps and landing pad; the garage shows it in 3D. N3c and P2 are kept as history.", tab: "poc", a: "poc-capsule" },'''
 def patch(t, js):
     i = t.index('<div class="page" data-page="poc" hidden>'); k = t.index('<section class="block" id="p-goals">', i); t = t[:i] + HERO + "\n    " + t[k:]
     t, n = re.subn(r'<section class="block" id="p2-cards">\s*<div class="bh">.*?</div>', lambda m: OLD, t, count=1, flags=re.S); assert n == 1
     t = t.replace("const WHATS_NEW = [", "const WHATS_NEW = [\n  " + NEWS, 1)
-    t = t.replace("six build routes compared, suppliers, workshops near Delft, the 13-step build and a test ladder", "shopping list with links, drawings, 14 assembly steps, the landing table and the tests")
+    t = t.replace("six build routes compared, suppliers, workshops near Delft, the 13-step build and a test ladder", "shopping list with links, drawings, 14 assembly steps, the landing pad and the tests")
     return t
 def pjs(t):
     a = t.index('  $("ovAnswer").innerHTML = `Drones can carry'); b = t.index("\n", a)

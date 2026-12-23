@@ -837,15 +837,15 @@ function buildGround(frame, sel, opt, LK = {}, drone = null) {
       return { dy, spin: u < .26 || u > .78 };
     };
   }
-  else if (dv === 'cc_table' && window.POCDOCK) {   // landing table of the capsule drone, with the whole shop procedure
-    const PD = POCDOCK.build(THREE); PD.group.position.y = .085; DK.add(PD.group); h = .5; DK.userData.secs = 24;
+  else if (dv === 'cc_pad' && window.POCDOCK) {   // landing pad of the capsule drone, with the whole shop procedure
+    const PD = POCDOCK.build(THREE); PD.group.position.y = .085; DK.add(PD.group); h = .018; PD.setSpare(false); DK.userData.secs = 24;
     DK.userData.anim = (u, t, drone) => {
       const cc = drone && drone.userData.cc; if (!cc) return { dy: u == null ? 0 : u < .14 ? .7 * (1 - seg(u, 0, .14)) : u > .88 ? .7 * seg(u, .88, 1) : 0, spin: u < .14 || u > .84 };
-      if (u == null) { cc.pose({ goods: [0, 0] }); cc.setWarn(0); cc.setProps(0); PD.setDoors(0, 0); PD.setSpare(true); return { dy: 0 }; }
+      if (u == null) { cc.pose({ goods: [0, 0] }); cc.setWarn(0); cc.setProps(0); PD.setSpare(false); return { dy: 0 }; }
       const s = u * 24, k = (a, b) => seg(s, a, b);   // seconds: 0-3 land, 4-7 old battery out, 7-10 order in, 11-15 new battery, 15-16 plug, 16-22 warning, 22-24 take-off
       const old = s < 7, plug = old ? k(3.6, 4.4) : 1 - k(15, 16), up = old ? k(4.4, 5.4) : 1 - k(13.4, 14.8), fwd = old ? k(5.2, 6.6) : 1 - k(12, 13.6);
       cc.pose({ door: k(7, 8) * (1 - k(9.8, 10.8)), goods: s < 8 ? null : [430 * (1 - k(8, 9.6)), 2], bat: s > 6.7 && s < 11.6 ? null : [430 * fwd, 230 * up], plug });
-      PD.setDoors(k(5.4, 6.2) * (1 - k(12.2, 13)), 0); PD.setSpare(s < 11.4); cc.setWarn(s > 16 && s < 22 ? 1 : 0); const sp = s < 3 ? 1 : s < 4 ? 1 - k(3, 4) : k(21.6, 22.4); cc.setProps(sp);
+      PD.setSpare(s > 6.7 && s < 11.4); cc.setWarn(s > 16 && s < 22 ? 1 : 0); const sp = s < 3 ? 1 : s < 4 ? 1 - k(3, 4) : k(21.6, 22.4); cc.setProps(sp);
       return { dy: s < 3 ? .7 * (1 - k(0, 3)) : .7 * k(22.4, 24), spin: false };
     };
   }

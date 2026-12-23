@@ -33,7 +33,7 @@ const S = [
   { tab: 'buy', sel: '.page:not([hidden]) section.block', h: 'Shopping list', p: 'Four order rounds with a link per part. Tick what you ordered.' },
   { tab: 'make', sel: '.page:not([hidden]) section.block', h: 'Home-made parts', p: 'Download the drawings for the laser and the printer.' },
   { tab: 'plan', sel: '.page:not([hidden]) ol.ladder', h: 'Assembly', p: 'Do the steps in order. Each one ends with a check.' },
-  { tab: 'dock', sel: '.page:not([hidden]) .figs', h: 'Landing table', p: 'The landing pad and dock of this version: two sheets of plywood.' },
+  { tab: 'dock', sel: '.page:not([hidden]) .figs', h: 'Landing pad', p: 'One flat board with a marker. An employee does the rest by hand.' },
   { tab: 'testing', sel: '.page:not([hidden]) table', h: 'Tests', p: 'Nine steps, from the bench to a full delivery.' },
 ];
 let k = 0, els = null;

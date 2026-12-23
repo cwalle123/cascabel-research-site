@@ -1,9 +1,9 @@
 # Cascabel research site — notes for Claude
 
-**The POC drone is Santanero Uno, capsule version (since 23 Dec 2026).** Source of truth: `cwalle123/cascabel-engineering-team`, folder `cheap/` (README.md = numbers, cad.py = drone, dock.py = landing table, parts.json = shopping list).
+**The POC drone is Santanero Uno, capsule version (since 23 Dec 2026).** Source of truth: `cwalle123/cascabel-engineering-team`, folder `cheap/` (README.md = numbers, cad.py = drone, pad.py = landing pad, parts.json = shopping list).
 1.20 x 1.20 m, 8.96 kg with 2 kg, 7.0 km radius in 8 m/s wind, 32 min hover, lift 1.69 at the customer, EUR 2,547 delivered on Aruba. All calculated, nothing built.
-- **Build page** (`build/`): all content in `src/poc/plan.py` + `src/poc/parts.json` + `src/poc/table.json`; layout in `src/build/build.py`; pictures `build/img/`, drawings `build/files/` (copied from the team repo's `cheap/drawings/`).
-- **Garage**: frame P1 in `src/garage/data/site_extract.json`; the 3D drone and table come from `pocdock.js` + `pocdock_mesh.js`, which are made in the team repo (`cheap/pocdock.js`, `cheap/poc_mesh.py`) and are the same files as in the Site Planner. Swapping parts changes the numbers, not that 3D model. The record P1_N3c is the older plan.
+- **Build page** (`build/`): all content in `src/poc/plan.py` + `src/poc/parts.json`; layout in `src/build/build.py`; pictures `build/img/`, drawings `build/files/` (copied from the team repo's `cheap/drawings/`).
+- **Garage**: frame P1 in `src/garage/data/site_extract.json`; the 3D drone and pad come from `pocdock.js` + `pocdock_mesh.js`, which are made in the team repo (`cheap/pocdock.js`, `cheap/poc_mesh.py`) and are the same files as in the Site Planner. Swapping parts changes the numbers, not that 3D model. The record P1_N3c is the older plan.
 - **Design research** (`design/index.html`): the full build needs files outside this repo, so change `src/site_template.html` / `src/r2/*` and the built page the same way (example: `scripts/poc_23dec.py`), then `python3 -I scripts/stamp.py "<what>"`. N3c and P2 stay there as history.
 - Site Planner (private): https://claude.ai/artifact/YRm86naUxhx7H1GUP88Agc
 - Not updated to this drone yet: `src/garage/eng/` (engine), `garage/uno/`, digital twin.

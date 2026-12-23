@@ -7781,25 +7781,25 @@
 "mass_abs": 320
 },
 {
-"id": "dock_landing_table",
+"id": "dock_landing_pad",
 "slot": "dock",
-"name": "Landing table",
-"tagline": "Plywood box, marker on top, batteries under it",
-"viz": "cc_table",
+"name": "Landing pad",
+"tagline": "One flat board with a marker",
+"viz": "cc_pad",
 "default": false,
 "cost_eur": 0,
-"ground_cost_eur": 200,
+"ground_cost_eur": 50,
 "mass_g": 0,
 "wh": null,
-"lead_days": 3,
+"lead_days": 1,
 "dev_weeks": 0,
 "autonomy": 0,
 "pros": [
-"No cones, no motors",
-"Two sheets of plywood"
+"Nothing can break",
+"Any flat ground works"
 ],
 "cons": [
-"People do the loading and charging"
+"A person does the loading and the battery"
 ],
 "requires": [],
 "conflicts": [],
@@ -7810,14 +7810,13 @@
 "supplier_tier": "",
 "score_poc": 95,
 "score_v1": 60,
-"why": "The drone lands anywhere on the 1.22 m top, nose to the front. You load the order and the battery at a good height. Batteries charge in a cement-board bay.",
+"why": "The POC needs no dock. The drone lands on the pad; an employee swaps the battery and puts the order in.",
 "specs": {},
 "price_abs": 0,
 "mass_abs": 0,
-"ground_note": "Two sheets of 18 mm plywood, cement board, hinges, paint. Guess, ask Kooyman on Aruba.",
+"ground_note": "Half a sheet of 18 mm plywood and paint. Guess.",
 "functions": [
-"landing pad",
-"battery storage and charging by hand"
+"landing pad"
 ],
 "scale": "shop",
 "stage": "poc",

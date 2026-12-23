@@ -1,8 +1,8 @@
-/* Santanero Uno, capsule version (POC since 23 Dec 2026) + its landing table, drawn from the CAD (window.POC_MESH, made by cascabel-engineering-team cheap/poc_mesh.py).
+/* Santanero Uno, capsule version (POC since 23 Dec 2026) + its landing pad, drawn from the CAD (window.POC_MESH, made by cascabel-engineering-team cheap/poc_mesh.py).
    Same file in the research-site garage (src/garage/pocdock.js) and the Site Planner (source/web/sim/pocdock.js): edit cheap/pocdock.js in the team repo and copy it to both.
-   Plain script, global THREE-like T. Metres, y up. Nose and person's side = +x. Table origin = ground centre; drone origin = its feet.
+   Plain script, global THREE-like T. Metres, y up. Nose and person's side = +x. Pad origin = ground centre; drone origin = its feet.
    buildDrone(T): pose({door, floor, bat:[forward mm, up mm] or null, plug 0..1 (0 = in), goods:[forward mm, up mm] or null}), setProps(0..1), setWarn(0..1).
-   build(T): the table; setDoors(battery door 0..1, tool door 0..1), setSpare(visible), anchors pad / stand / bay. */
+   build(T): the pad, one flat board with a marker; setSpare(visible) = charged battery lying on it; anchors pad / stand / spare. */
 (function () {
   var J = window.POC_MESH, MM = 0.001;
   function clamp(v) { return Math.max(0, Math.min(1, v)); }
@@ -66,20 +66,13 @@
     var t = new T.CanvasTexture(c); t.magFilter = T.NearestFilter; return t;
   }
   function build(T) {
-    var K = J.table, g = new T.Group(); g.name = 'POCDOCK'; var root = frame(T, g), G = {}, parts = [];
+    var K = J.pad, g = new T.Group(); g.name = 'POCDOCK'; var root = frame(T, g), G = {}, parts = [];
     function grp(n) { if (!G[n]) { G[n] = new T.Group(); root.add(G[n]); } return G[n]; }
-    var hy = K.dw + 3, hx = K.BODY / 2;
-    J.dock.forEach(function (p) {
-      var o = new T.Mesh(geo(T, p), mat(T, p.c, /door|side|back|bottom|wall|top/.test(p.id) ? 'ply' : 'plastic')); o.castShadow = o.receiveShadow = true; o.name = p.id; o.userData.label = p.l; parts.push(o);
-      if (/^dockdoor/.test(p.g)) { var s = /L$/.test(p.g) ? 1 : -1; o.position.set(-hx, -s * hy, 0); grp(p.g).position.set(hx, s * hy, 0); }
-      grp(p.g).add(o);
-    });
+    J.dock.forEach(function (p) { var o = new T.Mesh(geo(T, p), mat(T, p.c, p.id === 'pad' ? 'ply' : 'plastic')); o.castShadow = o.receiveShadow = true; o.name = p.id; o.userData.label = p.l; parts.push(o); grp(p.g).add(o); });
     var mk = new T.Mesh(new T.PlaneGeometry(K.mark, K.mark), new T.MeshLambertMaterial({ map: marker(T) })); mk.position.z = K.H + 1; mk.receiveShadow = true; root.add(mk);
-    function setDoors(a, b) { G.dockdoorL.rotation.z = 1.85 * clamp(a || 0); G.dockdoorR.rotation.z = -1.85 * clamp(b || 0); }
-    setDoors(0, 0);
     var V = function (x, y, z) { return new T.Vector3(x, y, z); };
-    return { group: g, set: function () { }, setDoors: setDoors, setSpare: function (v) { G.spare.visible = !!v; }, parts: parts, state: { hideDroneBatteries: false, hideDroneBox: false, latch: 1, pull: 0 },
-      anchors: { pad: V(0, K.H * MM, 0), courier: V(0.8, 0, 0), stand: V(0.8, 0, 0), boxIn: V(0.4, K.H * MM + 0.13, 0), bay: V(K.spare[0] * MM, K.spare[2] * MM, -K.spare[1] * MM) } };
+    return { group: g, set: function () { }, setSpare: function (v) { G.spare.visible = !!v; }, parts: parts, state: { hideDroneBatteries: false, hideDroneBox: false, latch: 1, pull: 0 },
+      anchors: { pad: V(0, K.H * MM, 0), courier: V(0.78, 0, 0), stand: V(0.78, 0, 0), boxIn: V(0.4, 0.15, 0), spare: V(K.spare[0] * MM, K.spare[2] * MM, -K.spare[1] * MM) } };
   }
-  window.POCDOCK = { dims: { L: 1.22, W: 1.22, H: 0.5 }, build: build, buildDrone: buildDrone, capsule: true };
+  window.POCDOCK = { dims: { L: 1.22, W: 1.22, H: 0.018 }, build: build, buildDrone: buildDrone, capsule: true };
 })();
