@@ -2335,7 +2335,7 @@ function card(d, best, group) {
   const s = d.specs, c = d.cost, dk = d.requirements_used && d.requirements_used.design_kg ? d.requirements_used.design_kg : 2.25;
   const v1 = d.id.startsWith("V1"), cap = v1 ? 5000 : 2500;
   const fwd = d.condition ? ((d.condition.lever.match(/€\s?([\d,]+)/) || [])[1] || "") : "";
-  const badge = best ? `<span class="rd-badge mint">${v1 ? "Recommended" : "The POC"}</span>` : (!v1 && d.id === D.poc_second && D.su ? `<span class="rd-badge amber">Fallback if quote &gt; €${D.su.quote_max[D.poc_best]}</span>` : (d.condition && d.condition.fits ? `<span class="rd-badge amber">Fits if forwarder ≤ €${fwd}</span>` : (c.landed_strict > cap ? '<span class="rd-badge coral">Over cap</span>' : "")));
+  const badge = best ? `<span class="rd-badge mint">${v1 ? "Recommended" : "POC until 22 Dec"}</span>` : (!v1 && d.id === D.poc_second && D.su ? `<span class="rd-badge amber">Fallback if quote &gt; €${D.su.quote_max[D.poc_best]}</span>` : (d.condition && d.condition.fits ? `<span class="rd-badge amber">Fits if forwarder ≤ €${fwd}</span>` : (c.landed_strict > cap ? '<span class="rd-badge coral">Over cap</span>' : "")));
   const stats = [[f1(s.endurance_design_min), "min", `flight at ${dk} kg`], [f1(s.delivery_radius_design_km), "km", "delivery radius"], [(+s.footprint_m[0]).toFixed(2), "m", "size incl. props"]];
   const name = d.label.split(" · ")[0];
   return `<article class="dcard rd-card${best ? " best" : ""}" id="card-${d.id}">
