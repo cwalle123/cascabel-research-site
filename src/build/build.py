@@ -61,6 +61,7 @@ overview = f'''<div class="page" data-page="overview">
 {block("What it looks like", "Drawn from the CAD, bought parts at their real size.", '<div class="figs">' + fig("drone", "Ready to fly") + fig("exploded", "The main parts, pulled apart") + fig("floor", "The floor rolls up inside the side walls; left half open, right open") + fig("table", "On its landing table") + "</div>")}
 {block("Price on Aruba", "Drone only. The table and the running kit are on their own tabs.", '<div class="card">' + table(["What", "Euro €"], [(a, eur(b)) for a, b in P.COST] + [("<b>Total</b>", f"<b>{eur(P.TOTAL)}</b>")]) + '<p class="sub note">Battery freight €200 gives €2,356; €400 gives €2,595. Everything on this page is calculated; nothing is built yet.</p></div>')}
 {block("Planning", "Counted from today. CJ is away from 25 December to 8 January.", '<div class="card">' + table(["When", "What", "Who"], P.DATES) + "</div>")}
+{block("The whole plan in one document", "Private to CJ until he shares it.", f'<p><a class="btn primary" href="https://claude.ai/artifact/Nk66tA4WJv4TBpbmbu9j3m">From buying to flying on Aruba</a></p>')}
 {block("Still open", "Answer these before the money is gone.", ul(P.OPEN))}
 </div>'''
 
@@ -104,14 +105,14 @@ dock = f'''<div class="page" data-page="dock" hidden>
 </div>'''
 
 testing = f'''<div class="page" data-page="testing" hidden>
-{hero("05", "Tests", "Nine steps from the bench to a full delivery.", "Never skip one. A failed test means: fix it and start that step again.", "Steps 1 to 4 without propellers, 5 to 7 in the Netherlands, 8 and 9 on Aruba.")}
+{hero("05", "Tests", "Nine steps from the bench to a full delivery.", "Never skip one. A failed test means: fix it and start that step again.", "Tests 1, 2 and 4 without propellers, 5 to 7 in the Netherlands, 3, 8 and 9 on Aruba.")}
 {block("Test ladder", "", '<div class="card">' + table(["", "Step", "Do this", "Good when"], [(tick("t" + n, n), f"<b>{t}</b>", d, g) for n, t, d, g in P.TESTS]) + "</div>")}
 {block("Rules while testing", "", ul(["Nobody within 10 m while the propellers turn; the pilot always has the radio in hand.", "Plug out before a hand goes between the propellers.", "In the Netherlands: register as operator, get the A1/A3 certificate, and fly far from people and houses. On Aruba: only with DCA permission.", "Dry weather only. The boards on the deck are not covered."]))}
 </div>'''
 
 ship = f'''<div class="page" data-page="ship" hidden>
 {hero("06", "To Aruba", "Drone by parcel, battery on its own.", "The drone flies in the Netherlands first. Then it comes apart into one box. The flight battery never enters the Netherlands: it goes from the shop straight to Aruba.", "Take off the propellers and motor units, loosen the four clamps, pack. Putting it back takes about two hours.")}
-{block("Packing", "One box of at most 100 × 50 × 50 cm.", ul(["Capsule stays whole. Rails, cross tubes and the four motor units lie next to it.", "Mark every wire and every clamp left, right, front, rear.", "Take out the propellers' weight from the clamps: wrap the blades flat.", "No battery in the box, also no small one. Write that on the customs form.", "Add a list with prices: customs asks for it."]))}
+{block("Packing", "One box of at most 100 × 50 × 50 cm.", ul(["Capsule stays whole. Rails, cross tubes and the four motor units lie next to it.", "Mark every wire and every clamp left, right, front, rear.", "Take the propellers off and wrap the blades flat.", "No battery in the box, also no small one. Write that on the customs form.", "Add a list with prices: customs asks for it."]))}
 {block("Choose the speed", "", '<div class="grid3">' + card("Normal parcel", "€97, two to three weeks. In the price.") + card("Express courier", "About €250, three to seven working days.") + card("Someone flying", "Fits in a suitcase of 100 × 50 × 50 cm at most; cheapest and fastest. Without the battery.") + "</div>")}
 {block("On Aruba", "", ul(["Pick up the battery, weigh it, charge it once while you watch.", "Build the table and put the drone together.", "Repeat tests 2 to 7, then 8 and 9.", "Then the first pilot delivery."]))}
 </div>'''

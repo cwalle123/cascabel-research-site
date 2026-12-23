@@ -6,7 +6,7 @@ SPECS = [("Weight with 2 kg", "8.96 kg", "6.96 kg without the order"), ("Size", 
 COST = [("Parts, tax included", 1408), ("Import into NL: duty, VAT, handling", 133), ("Delivery to NL", 45), ("Packing and small checks", 65), ("Parcel to Aruba, PostNL", 97), ("Battery freight to Aruba (guess)", 360), ("Aruba duty, tax and clearance", 439)]
 TOTAL = 2547
 # order rounds: (title, when, why, [index in parts.json lines])
-G = [("1 · Today or 24 December", "These take longest, or can sell out.", ["tmotor", "insightfpv", "welectron", "galaxus"]),
+G = [("1 · Today or 24 December", "These take longest, or can sell out. Battery: ask the price to Aruba first, order it after that.", ["tmotor", "insightfpv", "welectron", "galaxus"]),
      ("2 · Order now, sent from 4 January", "Rotorama is closed from 24 December to 3 January.", ["rotorama"]),
      ("3 · Week of 4 January", "In stock in the Netherlands, one or two days.", ["tinytronics", "opencircuit", "123-3d", "printer"]),
      ("4 · Pick up yourself, 9 to 11 January", "DIY shop and Makerlab in Delft.", ["diy", "makerlab"])]
@@ -28,11 +28,11 @@ STEPS = [("Check and weigh every part", 1.5, "Weigh the motor units and the batt
  ("Power wiring", 3, "Motor wires along the rails to the power board. Battery plug XT90-S fixed at the front of the deck. Separate 6 V supply for the servos, and only through the feet switches.", "No short on the meter; first power through a 5 A fuse."),
  ("Electronics", 3, "Power board, flight controller on top of it, small computer, 4G stick, GPS on its mast, radio receiver, camera and height sensor looking down through the deck.", "Every board gets the right voltage."),
  ("Software", 6, "PX4 on the flight controller, quad X, motors 617 mm apart both ways. Motor signal 1100 to 1940 microseconds. Then the two propeller locks, the warning of 6 seconds and the floor commands.", "Motors refuse to turn without a job, and without a go."),
- ("Bench tests, no propellers", 3, "Test ladder steps 1 to 4 on the Test tab.", "All pass."),
+ ("Bench tests, no propellers", 3, "Tests 1, 2 and 4 on the Test tab.", "All pass."),
  ("Propellers and first hover", 2, "Fit the propellers as the very last thing. Hover at 1 m, tied down, then free, without load.", "Calm hover for 5 minutes, motors under 80 °C."),
  ("Balance and tune", 3, "Hover with 1 kg and 2 kg. Look for shaking: these propellers push about 93 times per second in hover, close to the stiffness of the tubes.", "No strong shaking in the flight log.")]
 TESTS = [("1", "Floor", "20 times open and shut with 2 kg, then hold 4 kg for 10 minutes, then shake it", "Never opens by itself"), ("2", "Locks", "Try to start without a job, without a go, with the door open, with the floor open", "Refuses every time"),
- ("3", "Battery", "Weigh it. Draw 40 A until 20 % is left, then 120 A for 3 seconds", "At least 630 Wh, stays above 19 V"), ("4", "Warning", "Lamp and siren", "Exactly 6 seconds before every start"),
+ ("3", "Battery (on Aruba)", "Weigh it. Draw 40 A until 20 % is left, then 120 A for 3 seconds", "At least 630 Wh, stays above 19 V"), ("4", "Warning", "Lamp and siren", "Exactly 6 seconds before every start"),
  ("5", "Hover", "Tied down, then free: empty, 1 kg, 2 kg", "At most 950 W with 2 kg"), ("6", "Landing", "20 landings on the marker", "Feet within 30 cm of the middle, every time"),
  ("7", "Drop-off", "20 times on pavement and short grass: box, bag, bottle", "Order upright, floor shuts in the air"), ("8", "Distance", "1 km, 3 km, then 5 km with 2 kg", "At least 35 % left after 5 km out and back"), ("9", "Full round", "5 complete deliveries in a row with the table", "No fault, no touch by the engineer")]
 PANELS = json.load(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "table.json"), encoding="utf-8"))["panels"]
