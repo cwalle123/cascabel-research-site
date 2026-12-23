@@ -1,9 +1,9 @@
 {
- "version": "2026.12.23-1918-145eda",
- "built": "2026-12-23T19:18:36Z",
+ "version": "2026.12.23-1921-359230",
+ "built": "2026-12-23T19:21:34Z",
  "notes": [
+  "Capsule must stay shut: door and floor tests, rule for an open switch in flight",
   "The POC lands on a simple landing pad, no dock",
-  "Build page: test order corrected, link to the plan document",
-  "New POC: Santanero Uno, capsule version, with shopping list, drawings, build steps and landing pad"
+  "Build page: test order corrected, link to the plan document"
  ]
 }
