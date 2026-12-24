@@ -7514,49 +7514,49 @@
 "score_v1": 60,
 "why": "No rails and no tools. The plug goes in last and comes out first, always.",
 "specs": {
-"plug": "XT90-S"
+"plug": "anti-spark, 120 A, type to be chosen"
 },
 "price_abs": 10,
 "mass_abs": 60
 },
 {
-"id": "pack_diamond30",
+"id": "pack_xingto40",
 "slot": "battery",
-"name": "Diamond 6S 30 Ah semi-solid",
-"tagline": "666 Wh in 2.57 kg",
+"name": "Xingto 6S 40 Ah semi-solid",
+"tagline": "888 Wh in 2.77 kg",
 "viz": "cc_battery",
 "default": false,
-"cost_eur": 428,
+"cost_eur": 413,
 "ground_cost_eur": 0,
-"mass_g": 2570,
-"wh": 666,
+"mass_g": 2770,
+"wh": 888,
 "lead_days": 15,
 "dev_weeks": 0,
 "autonomy": 0,
 "pros": [
 "One battery per flight",
-"Lightest per Wh"
+"A third more energy than the 30 Ah"
 ],
 "cons": [
-"At most 150 A, advised 90 A",
+"No independent test found: test one first",
 "Freight price unknown"
 ],
 "requires": [],
 "conflicts": [],
 "parts": "",
-"source": "https://insightfpv.com/products/solid-state-li-ion-battery",
+"source": "https://www.uavmodel.com/products/xingto-solid-state-drone-battery-6s-340wh-kg",
 "estimate": false,
-"maker": "Foxtech",
+"maker": "Xingto",
 "supplier_tier": "",
 "score_poc": 95,
 "score_v1": 60,
-"why": "Flies 7 km out in wind. Ships worldwide; ask the shop for the price to Aruba.",
+"why": "Flies 9.3 km out in wind, on the shop's figures. Ask for papers, a 120 A plug and the price to Aruba.",
 "specs": {
-"size mm": "210 x 90 x 68",
-"limit": "5C = 150 A"
+"size mm": "213 x 69 x 92",
+"limit": "3C = 120 A"
 },
-"price_abs": 428,
-"mass_abs": 2570
+"price_abs": 413,
+"mass_abs": 2770
 },
 {
 "id": "fc_micoair743v2",

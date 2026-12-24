@@ -1121,9 +1121,9 @@ a.brand{color:inherit;text-decoration:none}a.brand:hover i{background:color-mix(
 <div class="page" data-page="poc" hidden>
   <div class="hero">
     <div>
-      <div class="kicker"><span class="step-no">05</span><span class="label">Proof of concept · 23 Dec 2026</span></div>
+      <div class="kicker"><span class="step-no">05</span><span class="label">Proof of concept · 24 Dec 2026</span></div>
       <h1>Santanero Uno: a drone that stands on its own capsule and sets the order down</h1>
-      <p class="lede">At the customer it lands, the floor of the capsule rolls open and the order stands on the ground. Nothing stays behind and nobody touches the drone. It weighs 8.96 kg with 2 kg of goods, is 1.20 m square, reaches 7.0 km in 29 km/h (8 m/s) wind and costs €2,547 delivered on Aruba. All calculated, nothing built yet.</p>
+      <p class="lede">At the customer it lands, the floor of the capsule rolls open and the order stands on the ground. Nothing stays behind and nobody touches the drone. It weighs 9.2 kg with 2 kg of goods, is 1.20 m square, reaches 9.3 km in 29 km/h (8 m/s) wind and costs €2,537 delivered on Aruba. All calculated, nothing built yet.</p>
     </div>
     <div class="smart"><span class="label">Go on</span><p><a class="btn primary" href="https://cwalle123.github.io/cascabel-research-site/build/">Buy and build it</a> <a class="btn" href="https://cwalle123.github.io/cascabel-research-site/garage/">See it in 3D</a></p></div>
   <a class="hm3d" href="https://cwalle123.github.io/cascabel-research-site/garage/" aria-label="Open the drone in the garage"><img src="../build/img/drone.jpg" alt="" style="width:100%;height:100%;object-fit:cover;display:block"><span class="hm-hint" style="color:#223">3D in the garage ↗</span></a>
@@ -1131,13 +1131,13 @@ a.brand{color:inherit;text-decoration:none}a.brand:hover i{background:color-mix(
   <section class="block" id="poc-capsule">
     <div class="bh"><h2>Why this one</h2><p>Three versions were worked out until 23 December. Same rules for all: out loaded against the wind, home without counting tail wind, 20 % battery left.</p></div>
     <div class="scroll"><table><thead><tr><th></th><th class="r">Capsule, rolling floor</th><th class="r">Capsule, swinging sides</th><th class="r">N3c, drops a box</th></tr></thead><tbody>
-    <tr><td>Delivered on Aruba</td><td class="r"><b>€2,547</b></td><td class="r">€3,033</td><td class="r">€2,626</td></tr>
-    <tr><td>Weight with 2 kg</td><td class="r"><b>8.96 kg</b></td><td class="r">11.27 kg</td><td class="r">10.7 kg</td></tr>
-    <tr><td>Radius</td><td class="r"><b>7.0 km</b></td><td class="r">5.6 km</td><td class="r">6.1 km</td></tr>
-    <tr><td>Lift at the customer, for seconds</td><td class="r"><b>1.69</b></td><td class="r">1.41</td><td class="r">1.48</td></tr>
+    <tr><td>Delivered on Aruba</td><td class="r"><b>€2,537</b></td><td class="r">€3,033</td><td class="r">€2,626</td></tr>
+    <tr><td>Weight with 2 kg</td><td class="r"><b>9.2 kg</b></td><td class="r">11.27 kg</td><td class="r">10.7 kg</td></tr>
+    <tr><td>Radius</td><td class="r"><b>9.3 km</b></td><td class="r">5.6 km</td><td class="r">6.1 km</td></tr>
+    <tr><td>Lift at the customer, for seconds</td><td class="r"><b>1.95</b></td><td class="r">1.41</td><td class="r">1.48</td></tr>
     <tr><td>Size with propellers</td><td class="r"><b>1.20 m</b></td><td class="r">1.17 m</td><td class="r">1.17 m</td></tr>
     <tr><td>Stays with the customer</td><td class="r"><b>Only the order</b></td><td class="r">Only the order</td><td class="r">A cardboard box</td></tr></tbody></table></div>
-    <p class="sub">On the worst numbers: 4.8 km and 1.39. The battery's freight to Aruba is a guess of €360. The rolling floor must pass its bench test first.</p>
+    <p class="sub">On the worst numbers: 6.4 km and 1.60. The battery (Xingto 40 Ah) counts with its shop's figures and must be tested first. The battery's freight to Aruba is a guess of €360. The rolling floor must pass its bench test first.</p>
   </section>
     <section class="block" id="p-goals">
   <div class="bh"><h2>What makes the POC a success</h2><p>Five goals, kept general on purpose so we can try different ways of meeting them. The POC counts as a success when all five are shown on Aruba.</p></div>
@@ -1636,6 +1636,7 @@ const PAGES_URL = "https://cwalle123.github.io/cascabel-research-site/design/";
 // ---- What's new: recent changes with jump links ----
 const WN_VERSION = "2026-12-07n";
 const WHATS_NEW = [
+  { d: "24 Dec 2026", h: "15:30", t: "New battery for the POC: Xingto 40 Ah", x: "Radius 9.3 km instead of 7.0, €2,537 on Aruba, 9.2 kg. Shop figures: one battery is to be tested first.", tab: "poc" },
   { d: "23 Dec 2026", h: "20:15", t: "New POC: Santanero Uno, capsule version", x: "The drone stands on its own capsule; the floor rolls open at the customer and only the order stays. €2,547 on Aruba, 8.96 kg, 7.0 km. Build & manufacturing has the full shopping list, drawings, steps and landing pad; the garage shows it in 3D. N3c and P2 are kept as history.", tab: "poc", a: "poc-capsule" },
   { d: "17 Dec 2026", h: "23:55", t: "Rev E parts added: Santanero Uno is €9 over the cap", x: "The rev E drone parts that were missing from the N3c parts list are in: 4 printed landing cups, a 2S 300 mAh backup pack with an ideal diode (keeps the flight controller on during the swap), the XT90-S connector and its floating socket plate (~€27, 42 g). N3c now lands at €2,509 (€9 over €2,500), 26.2 min and 6.0 km with 2 kg. The assembly guide's landing-gear, box-latch and battery steps now follow rev E. Prop guards were also studied (not adopted): see the engineering page.", tab: "poc", a: "p2-build-fold" },
   { d: "17 Dec 2026", h: "22:45", t: "New POC: Santanero Uno is now the 22″ N3c", x: "Santanero Uno switches to engine design N3c: quad 22″ with T-Motor MN501-S KV300 motors and MF2211 props, Hobbywing XRotor 40A ESCs, a DIY MG996R box release and the dock rev E layout (short legs, box lowest, battery cassette under the bottom plate, PA12 landing cups). €2,478 landed (€22 under the cap), 26.4 min and 6.1 km in an 8 m/s wind with 2 kg (was 20.8 min / 4.6 km at €2,535). Nothing of the 20″ plan had been ordered. Card, parts list, ordering guide and assembly updated." },

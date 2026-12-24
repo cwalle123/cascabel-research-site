@@ -14,13 +14,13 @@
    "$122.90 each WITH propeller (the $99.90 choice has no propeller, read 23 Dec 2026); free express over $200; 5-8 working days guess"
   ],
   [
-   "Foxtech Diamond semi-solid 6S 30 Ah, 666 Wh, 5C max, XT90-S, 2570 g",
-   "insightfpv",
-   427.8,
+   "Xingto semi-solid 6S 40 Ah, 888 Wh, 120 A (shop figures), 2770 g +-200, to be tested first",
+   "uavmodel",
+   412.8,
    "BAT",
    "read",
-   "https://insightfpv.com/products/solid-state-li-ion-battery",
-   "$458; says battery shipping worldwide, 7-15 days, price on request. Maker's own page: https://www.foxtechfpv.com/foxtech-diamond-6s-22000mah-semi-solid-state-li-ion-battery.html"
+   "https://www.uavmodel.com/products/xingto-solid-state-drone-battery-6s-340wh-kg",
+   "$442, version ZXGT004-6S40AH, read 24 Dec 2026; worldwide shipping, ships in 7-15 working days"
   ],
   [
    "Flight controller MicoAir H743 V2",
@@ -68,13 +68,13 @@
    "in stock, 23 Dec"
   ],
   [
-   "XT90-S spark-free plug pair",
+   "Anti-spark plug pair for 120 A (type to be chosen with the battery)",
    "rotorama",
-   3.69,
+   10,
    "EU",
-   "read",
-   "https://www.rotorama.com/prislusenstvi/xt90s-antispark-konektor-par",
-   "in stock"
+   "guess",
+   null,
+   "The usual XT90 is too small for 120 A. Ask the battery shop to fit the same type"
   ],
   [
    "Wire 10/14 AWG, 4 plugs XT60, 4 signal plugs, heat-shrink",
@@ -249,9 +249,9 @@
  "kit": [
   [
    "Second battery, the same",
-   427.8,
+   412.8,
    "bat",
-   "https://insightfpv.com/products/solid-state-li-ion-battery"
+   "https://www.uavmodel.com/products/xingto-solid-state-drone-battery-6s-340wh-kg"
   ],
   [
    "1 charger HOTA S6 Ultra, fills two batteries at once (124.90 plus shipping)",

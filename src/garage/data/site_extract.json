@@ -57,17 +57,17 @@
 "capsule": true
 },
 "specs": {
-"mtow_kg_design": 8.96,
-"mtow_kg_max": 9.46,
-"empty_kg_incl_box_battery": 6.96,
-"battery": "Foxtech Diamond 6S 30 Ah semi-solid",
-"battery_wh": 666,
+"mtow_kg_design": 9.21,
+"mtow_kg_max": 9.71,
+"empty_kg_incl_box_battery": 7.21,
+"battery": "Xingto 6S 40 Ah semi-solid",
+"battery_wh": 888,
 "cruise_kmh": 54,
 "thrust_to_weight": {
-"at_2_0": 2.0
+"at_2_0": 2.2
 },
-"endurance_design_min": 32,
-"delivery_radius_design_km": 7.0,
+"endurance_design_min": 41,
+"delivery_radius_design_km": 9.3,
 "footprint_m": [
 1.2,
 1.2
@@ -75,40 +75,41 @@
 "motors": "T-Motor A6-M-6S (KV280)",
 "props": "T-Motor MF23P-M 23 inch folding",
 "esc": "in the motor unit, 40 A FOC",
-"engine_design": "cheap/ round 3",
-"engine_note": "cascabel-engineering-team cheap/result.py, 23 Dec 2026: 20 % left, Aruba air, 29 km/h (8 m/s) wind against on the way out, no tail wind counted home"
+"engine_design": "cheap/ round 3, new battery 24 Dec",
+"engine_note": "cascabel-engineering-team cheap/result.py, 24 Dec 2026, Xingto 40 Ah with its shop's figures: 20 % left, Aruba air, 29 km/h (8 m/s) wind against on the way out, no tail wind counted home"
 },
 "cost": {
 "route": "Parts to NL, build and test in NL, drone by PostNL without battery, flight battery straight to Aruba",
-"landed_strict": 2547,
+"landed_strict": 2537,
 "breakdown": {
 "engine": {
-"parts": 1408,
+"parts": 1400,
 "nl_import": 133,
 "inbound": 45,
 "packing": 65,
 "parcel": 97,
 "battery_freight": 360,
-"aruba_duty": 439,
-"total": 2547,
-"margin": -47
+"aruba_duty": 437,
+"total": 2537,
+"margin": -37
 }
 }
 },
 "performance": {
 "ok20": true,
-"tw20": 2.0,
-"tw25": 1.9,
-"e20": 32,
-"e15": 34.5,
-"e054": 39,
-"r20": 7.0,
-"r15": 7.3,
+"tw20": 2.2,
+"tw25": 2.1,
+"e20": 41,
+"e15": 44,
+"e054": 50,
+"r20": 9.3,
+"r15": 9.7,
 "weak": false
 },
 "risks": [
-"Battery freight to Aruba is a guess (€360). €200 gives €2,356, €400 gives €2,595. Ask both shops before ordering.",
-"On the worst numbers: radius 4.8 km and lift 1.39 at the customer.",
+"Battery freight to Aruba is a guess (€360). €200 gives €2,345, €400 gives €2,585. Ask the shop before ordering.",
+"On the worst numbers: radius 6.4 km and lift 1.60 at the customer.",
+"The battery counts with its shop's figures; no independent test found. Test one first.",
 "The rolling floor is new: test it on the bench first (20 times with 2 kg, then with 4 kg).",
 "Hands go between the propellers for the battery. Both locks are software: plug in last, out first.",
 "No motor redundancy: a failed motor means a crash. Fly away from people.",
