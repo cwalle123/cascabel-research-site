@@ -1,9 +1,9 @@
 {
- "version": "2026.12.24-1616-2f753a",
- "built": "2026-12-24T16:16:05Z",
+ "version": "2026.12.24-1812-51502c",
+ "built": "2026-12-24T18:12:05Z",
  "notes": [
+  "Santanero Uno without forward camera",
   "Forward camera on Santanero Uno; new price",
-  "Santanero Uno lands by its camera; new price and figures",
-  "New battery for the POC: Xingto 40 Ah (shop figures, test one first)"
+  "Santanero Uno lands by its camera; new price and figures"
  ]
 }

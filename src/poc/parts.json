@@ -104,24 +104,6 @@
    "sum of camera, cable, card and adapter; the camera alone is about EUR 15 to 25 at several EU shops, 24 Dec"
   ],
   [
-   "Forward camera, USB, wide, 1080p with its own video chip (Arducam IMX291 type)",
-   "welectron",
-   50,
-   "EU",
-   "guess",
-   "https://welectron.com/Arducam-B0202-1080P-Low-Light-Wide-Angle-USB-Camera-Module-with-Microphone-for-Computer_1",
-   "in stock 24 Dec, price not read; the 100 degree version is 52.79 at RobotShop"
-  ],
-  [
-   "USB hub board for the Pi Zero, 4 ports (Waveshare USB HUB HAT B)",
-   "welectron",
-   10,
-   "EU",
-   "guess",
-   "https://www.waveshare.com/usb-hub-hat-b.htm",
-   "USD 7.99 at the maker"
-  ],
-  [
    "4G stick Huawei E3372-325",
    "galaxus",
    42.02,
@@ -338,6 +320,26 @@
   [
    "LiperiAir 33 Ah, rcbattery.com",
    "ships to the USA and Canada only (its FAQ); no pack rating in ampere"
+  ]
+ ],
+ "optional": [
+  [
+   "Forward camera, USB, wide, 1080p with its own video chip (Arducam IMX291 type)",
+   "welectron",
+   50,
+   "EU",
+   "guess",
+   "https://welectron.com/Arducam-B0202-1080P-Low-Light-Wide-Angle-USB-Camera-Module-with-Microphone-for-Computer_1",
+   "in stock 24 Dec, price not read; the 100 degree version is 52.79 at RobotShop"
+  ],
+  [
+   "USB hub board for the Pi Zero, 4 ports (Waveshare USB HUB HAT B)",
+   "welectron",
+   10,
+   "EU",
+   "guess",
+   "https://www.waveshare.com/usb-hub-hat-b.htm",
+   "USD 7.99 at the maker"
   ]
  ]
 }

@@ -19,7 +19,7 @@
   function buildDrone(T) {
     var g = new T.Group(); g.name = 'POCDRONE'; var root = frame(T, g), G = {}, slots = {}, props = [], t = J.track;
     function grp(n) { if (!G[n]) { G[n] = new T.Group(); G[n].matrixAutoUpdate = false; root.add(G[n]); } return G[n]; }
-    var SLOT = { battery: /^battery|main plug|fixed plug|plug holder/, fc: /^flight|^power|standoff|chips/, compute: /^small computer|^4G|^USB hub/, camera: /^(down camera|camera|forward camera)/, sensors: /^height|^GPS/, comms: /^radio|^receiver/, safety: /^siren|^warning/, payload: /^crank|^lift|^servo|^rod|^track/, gear: /^corner|^rubber/, props: /^propeller|^motor bell|^motor ring|^drive/ };
+    var SLOT = { battery: /^battery|main plug|fixed plug|plug holder/, fc: /^flight|^power|standoff|chips/, compute: /^small computer|^4G/, camera: /^(down camera|camera)/, sensors: /^height|^GPS/, comms: /^radio|^receiver/, safety: /^siren|^warning/, payload: /^crank|^lift|^servo|^rod|^track/, gear: /^corner|^rubber/, props: /^propeller|^motor bell|^motor ring|^drive/ };
     var warnM = null, parts = [];
     J.drone.forEach(function (p) {
       var ge = geo(T, p), m = mat(T, p.c, p.mt), names = p.g === 'rod' ? [] : [p.g];
