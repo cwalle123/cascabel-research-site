@@ -7520,6 +7520,45 @@
 "mass_abs": 60
 },
 {
+"id": "pack_xingto36",
+"slot": "battery",
+"name": "Xingto 6S 36 Ah semi-solid",
+"tagline": "799 Wh in 2.70 kg",
+"viz": "cc_battery",
+"default": false,
+"cost_eur": 372,
+"ground_cost_eur": 0,
+"mass_g": 2700,
+"wh": 799,
+"lead_days": 15,
+"dev_weeks": 0,
+"autonomy": 0,
+"pros": [
+"One battery per flight",
+"The 40 Ah fits the same holder"
+],
+"cons": [
+"No independent test found: test one first",
+"Freight price unknown"
+],
+"requires": [],
+"conflicts": [],
+"parts": "",
+"source": "https://www.uavmodel.com/products/xingto-solid-state-drone-battery-6s-330wh-kg",
+"estimate": false,
+"maker": "Xingto",
+"supplier_tier": "",
+"score_poc": 95,
+"score_v1": 60,
+"why": "Flies 8.3 km out in wind, on the shop's figures. Ask for papers, a 120 A plug and the price to Aruba.",
+"specs": {
+"size mm": "213 x 69 x 90",
+"limit": "3C = 108 A"
+},
+"price_abs": 372,
+"mass_abs": 2700
+},
+{
 "id": "pack_xingto40",
 "slot": "battery",
 "name": "Xingto 6S 40 Ah semi-solid",
@@ -7548,9 +7587,9 @@
 "estimate": false,
 "maker": "Xingto",
 "supplier_tier": "",
-"score_poc": 95,
+"score_poc": 94,
 "score_v1": 60,
-"why": "Flies 9.2 km out in wind, on the shop's figures. Ask for papers, a 120 A plug and the price to Aruba.",
+"why": "The upgrade: €49 more delivered, flies 9.2 km out in wind on the shop's figures. Ask for papers, a 120 A plug and the price to Aruba.",
 "specs": {
 "size mm": "213 x 69 x 92",
 "limit": "3C = 120 A"

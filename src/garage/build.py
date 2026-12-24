@@ -16,14 +16,14 @@ def frame(k, short, sub, cap, lead, asm, included):
                 geometry=g, included=included)
 
 frames = {
-  'P1': frame('P1', 'Santanero Uno', 'POC · quad 23″ with capsule', 2500, 12, 7, {'camera': 'cam_down_pizero', 'props': 'props_mf23pm', 'payload': 'payload_roll_floor', 'battery_swap': 'swap_top_drop', 'battery': 'pack_xingto40', 'fc': 'fc_micoair743v2', 'compute': 'compute_pizero2w', 'gear': 'gear_capsule_feet', 'dock': 'dock_landing_pad'}),
+  'P1': frame('P1', 'Santanero Uno', 'POC · quad 23″ with capsule', 2500, 12, 7, {'camera': 'cam_down_pizero', 'props': 'props_mf23pm', 'payload': 'payload_roll_floor', 'battery_swap': 'swap_top_drop', 'battery': 'pack_xingto36', 'fc': 'fc_micoair743v2', 'compute': 'compute_pizero2w', 'gear': 'gear_capsule_feet', 'dock': 'dock_landing_pad'}),
   'P2': frame('P2', 'P2', 'POC · quad 18″', 2500, 5, 7, {'battery': 'pack_2x12'}),
   'H1': frame('H1', 'H1', 'Mid · hexa 17″', 3500, 6, 8, {'fc': 'fc_pixhawk_6c'}),
   'V1-1': frame('V1-1', 'V1', 'Production · hexa 16″', 5000, 7, 10,
                 {'fc': 'fc_pixhawk_6c', 'battery': 'pack_2x22ss', 'battery_swap': 'swap_side_cassette', 'payload': 'payload_insulated_box'}),
 }
 # parts in use on Santanero Uno (capsule version, 23 Dec 2026; the old N3c record is site_extract P1_N3c): tiles get a POC tag
-POC_IDS = ['swap_top_drop', 'pack_xingto40', 'fc_micoair743v2', 'compute_pizero2w', 'cam_down_pizero', 'sens_mtf01', 'payload_roll_floor', 'dock_landing_pad', 'gear_capsule_feet', 'props_mf23pm']
+POC_IDS = ['swap_top_drop', 'pack_xingto36', 'fc_micoair743v2', 'compute_pizero2w', 'cam_down_pizero', 'sens_mtf01', 'payload_roll_floor', 'dock_landing_pad', 'gear_capsule_feet', 'props_mf23pm']
 frames['P2']['name'] = 'P2 · Quad 18″'; frames['H1']['name'] = 'H1 · Hexa 17″'; frames['V1-1']['name'] = 'V1 · Hexa 16″'
 
 slots = [

@@ -1,10 +1,10 @@
 """Santanero Uno, capsule version (23 Dec 2026): everything the Build page and the build document say. Prices come from parts.json (copy of cascabel-engineering-team cheap/parts.json)."""
 import json, os
 J = json.load(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "parts.json"), encoding="utf-8"))
-SPECS = [("Weight with 2 kg", "9.2 kg", "7.2 kg without the order"), ("Size", "1.20 m", "square, with propellers; 0.46 m high"), ("Radius", "9.2 km", "out with 2 kg against 29 km/h (8 m/s) wind, home empty, 20 % left; 6.3 km on the worst numbers"),
- ("Hover time", "41 min", "with 2 kg"), ("Lift at the customer", "1.95", "times its own weight for seconds; 1.60 on the worst numbers"), ("Order", "2 kg", "inside about 37 × 27 × 22 cm, the shop's own bag or box"), ("Battery", "888 Wh", "Xingto 6S 40 Ah semi-solid, one per flight, 2.77 kg; shop figures, to be tested first")]
-COST = [("Parts, tax included", 1420), ("Import into NL: duty, VAT, handling", 133), ("Delivery to NL", 45), ("Packing and small checks", 65), ("Parcel to Aruba, PostNL", 97), ("Battery freight to Aruba (guess)", 360), ("Aruba duty, tax and clearance", 441)]
-TOTAL = 2561
+SPECS = [("Weight with 2 kg", "9.2 kg", "7.2 kg without the order"), ("Size", "1.20 m", "square, with propellers; 0.46 m high"), ("Radius", "8.3 km", "out with 2 kg against 29 km/h (8 m/s) wind, home empty, 20 % left; 5.7 km on the worst numbers"),
+ ("Hover time", "37 min", "with 2 kg"), ("Lift at the customer", "1.82", "times its own weight for seconds; 1.48 on the worst numbers"), ("Order", "2 kg", "inside about 37 × 27 × 22 cm, the shop's own bag or box"), ("Battery", "799 Wh", "Xingto 6S 36 Ah semi-solid, one per flight, 2.70 kg; shop figures, to be tested first")]
+COST = [("Parts, tax included", 1379), ("Import into NL: duty, VAT, handling", 133), ("Delivery to NL", 45), ("Packing and small checks", 65), ("Parcel to Aruba, PostNL", 97), ("Battery freight to Aruba (guess)", 360), ("Aruba duty, tax and clearance", 432)]
+TOTAL = 2512
 # order rounds: (title, when, why, [index in parts.json lines])
 G = [("1 · Today or 24 December", "These take longest, or can sell out. Battery: ask the price to Aruba first, order it after that.", ["tmotor", "uavmodel", "welectron", "galaxus"]),
      ("2 · Order now, sent from 4 January", "Rotorama is closed from 24 December to 3 January.", ["rotorama"]),
@@ -32,7 +32,7 @@ STEPS = [("Check and weigh every part", 1.5, "Weigh the motor units and the batt
  ("Propellers and first hover", 2, "Fit the propellers as the very last thing. Hover at 1 m, tied down, then free, without load.", "Calm hover for 5 minutes, motors under 80 °C."),
  ("Balance and tune", 3, "Hover with 1 kg and 2 kg. Look for shaking: these propellers push about 93 times per second in hover, close to the stiffness of the tubes.", "No strong shaking in the flight log.")]
 TESTS = [("1", "Floor and door", "Floor: 20 times open and shut with 2 kg, then hold 6 kg for 10 minutes, then shake it. Door: shut it and pull with 50 N (5 kg) for 1 minute, then shake it", "Neither opens by itself"), ("2", "Locks", "Try to start without a job, without a go, with the door open, with the floor open", "Refuses every time"),
- ("3", "Battery (our advice: one in Delft before a flight battery is ordered)", "Weigh it. Pack at 35 °C and half full: draw 120 A for 60 seconds. Later 55 A from full down to 18 V", "Stays above 19.8 V, under 55 °C, no swelling; at least 640 Wh"), ("4", "Warning", "Lamp and siren", "Exactly 6 seconds before every start"),
+ ("3", "Battery (our advice: one in Delft before a flight battery is ordered)", "Weigh it. Pack at 35 °C and half full: draw 108 A for 60 seconds. Later 55 A from full down to 18 V", "Stays above 19.8 V, under 55 °C, no swelling; at least 580 Wh"), ("4", "Warning", "Lamp and siren", "Exactly 6 seconds before every start"),
  ("5", "Hover", "Tied down, then free: empty, 1 kg, 2 kg", "At most 950 W with 2 kg"), ("6", "Landing", "20 landings on the marker", "Feet within 30 cm of the middle, every time"),
  ("7", "Drop-off", "20 times on pavement and short grass: box, bag, bottle", "Order upright, floor shuts in the air"), ("8", "Distance", "1 km, 3 km, then 5 km with 2 kg", "At least 35 % left after 5 km out and back"), ("9", "Full round", "5 complete deliveries in a row from the pad", "No fault, no touch by the engineer")]
 PAD_BUY = [("Half a sheet of outdoor plywood 18 mm, 1220 × 1220", 30), ("White and black outdoor paint, or the marker printed on a sticker", 20)]

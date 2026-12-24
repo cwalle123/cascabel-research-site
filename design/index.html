@@ -1123,7 +1123,7 @@ a.brand{color:inherit;text-decoration:none}a.brand:hover i{background:color-mix(
     <div>
       <div class="kicker"><span class="step-no">05</span><span class="label">Proof of concept · 24 Dec 2026</span></div>
       <h1>Santanero Uno: a drone that stands on its own capsule and sets the order down</h1>
-      <p class="lede">At the customer it lands, the floor of the capsule rolls open and the order stands on the ground. Nothing stays behind and nobody touches the drone. It weighs 9.2 kg with 2 kg of goods, is 1.20 m square, reaches 9.2 km in 29 km/h (8 m/s) wind and costs €2,561 delivered on Aruba. All calculated, nothing built yet.</p>
+      <p class="lede">At the customer it lands, the floor of the capsule rolls open and the order stands on the ground. Nothing stays behind and nobody touches the drone. It weighs 9.2 kg with 2 kg of goods, is 1.20 m square, reaches 8.3 km in 29 km/h (8 m/s) wind and costs €2,512 delivered on Aruba. All calculated, nothing built yet.</p>
     </div>
     <div class="smart"><span class="label">Go on</span><p><a class="btn primary" href="https://cwalle123.github.io/cascabel-research-site/build/">Buy and build it</a> <a class="btn" href="https://cwalle123.github.io/cascabel-research-site/garage/">See it in 3D</a></p></div>
   <a class="hm3d" href="https://cwalle123.github.io/cascabel-research-site/garage/" aria-label="Open the drone in the garage"><img src="../build/img/drone.jpg" alt="" style="width:100%;height:100%;object-fit:cover;display:block"><span class="hm-hint" style="color:#223">3D in the garage ↗</span></a>
@@ -1131,13 +1131,13 @@ a.brand{color:inherit;text-decoration:none}a.brand:hover i{background:color-mix(
   <section class="block" id="poc-capsule">
     <div class="bh"><h2>Why this one</h2><p>Three versions were worked out until 23 December. Same rules for all: out loaded against the wind, home without counting tail wind, 20 % battery left.</p></div>
     <div class="scroll"><table><thead><tr><th></th><th class="r">Capsule, rolling floor</th><th class="r">Capsule, swinging sides</th><th class="r">N3c, drops a box</th></tr></thead><tbody>
-    <tr><td>Delivered on Aruba</td><td class="r"><b>€2,561</b></td><td class="r">€3,033</td><td class="r">€2,626</td></tr>
+    <tr><td>Delivered on Aruba</td><td class="r"><b>€2,512</b></td><td class="r">€3,033</td><td class="r">€2,626</td></tr>
     <tr><td>Weight with 2 kg</td><td class="r"><b>9.2 kg</b></td><td class="r">11.27 kg</td><td class="r">10.7 kg</td></tr>
-    <tr><td>Radius</td><td class="r"><b>9.2 km</b></td><td class="r">5.6 km</td><td class="r">6.1 km</td></tr>
-    <tr><td>Lift at the customer, for seconds</td><td class="r"><b>1.95</b></td><td class="r">1.41</td><td class="r">1.48</td></tr>
+    <tr><td>Radius</td><td class="r"><b>8.3 km</b></td><td class="r">5.6 km</td><td class="r">6.1 km</td></tr>
+    <tr><td>Lift at the customer, for seconds</td><td class="r"><b>1.82</b></td><td class="r">1.41</td><td class="r">1.48</td></tr>
     <tr><td>Size with propellers</td><td class="r"><b>1.20 m</b></td><td class="r">1.17 m</td><td class="r">1.17 m</td></tr>
     <tr><td>Stays with the customer</td><td class="r"><b>Only the order</b></td><td class="r">Only the order</td><td class="r">A cardboard box</td></tr></tbody></table></div>
-    <p class="sub">On the worst numbers: 6.3 km and 1.60. The battery (Xingto 40 Ah) counts with its shop's figures and must be tested first. The battery's freight to Aruba is a guess of €360. The rolling floor must pass its bench test first.</p>
+    <p class="sub">On the worst numbers: 5.7 km and 1.48. The battery (Xingto 36 Ah) counts with its shop's figures and must be tested first. The 40 Ah fits the same holder: €49 more, 9.2 km. The battery's freight to Aruba is a guess of €360. The rolling floor must pass its bench test first.</p>
   </section>
     <section class="block" id="p-goals">
   <div class="bh"><h2>What makes the POC a success</h2><p>Five goals, kept general on purpose so we can try different ways of meeting them. The POC counts as a success when all five are shown on Aruba.</p></div>
@@ -1588,7 +1588,7 @@ function show(tab, anchor) {
 }
 document.querySelectorAll(".tab").forEach(b => b.addEventListener("click", () => show(b.dataset.tab)));
 // ---- Update: checks GitHub Pages for a newer build; one click gets it ----
-const BUILD = {"version": "2026.12.24-1812-51502c", "built": "2026-12-24T18:12:05Z", "notes": ["Santanero Uno without forward camera", "Forward camera on Santanero Uno; new price", "Santanero Uno lands by its camera; new price and figures"]};
+const BUILD = {"version": "2026.12.24-1913-56f398", "built": "2026-12-24T19:13:42Z", "notes": ["Santanero Uno on the 36 Ah battery; 40 Ah as upgrade", "Santanero Uno without forward camera", "Forward camera on Santanero Uno; new price"]};
 const PAGES_URL = "https://cwalle123.github.io/cascabel-research-site/design/";
 (function initUpdate() {
   const btn = $("upBtn"), panel = $("upPanel"), dot = $("upDot"); if (!btn || !panel) return;
@@ -1640,6 +1640,7 @@ const PAGES_URL = "https://cwalle123.github.io/cascabel-research-site/design/";
 // ---- What's new: recent changes with jump links ----
 const WN_VERSION = "2026-12-07n";
 const WHATS_NEW = [
+  { d: "24 Dec 2026", h: "20:30", t: "Santanero Uno on the 36 Ah battery", x: "€2,512 on Aruba, radius 8.3 km. The 40 Ah fits the same holder: €49 more takes it 9.2 km out.", tab: "poc" },
   { d: "24 Dec 2026", h: "17:40", t: "Santanero Uno lands by its camera", x: "Half of the landings within 0.18 m of the chosen spot instead of 1.5 m (calculated), and it moves aside for trees. €2,561 on Aruba, radius 9.2 km.", tab: "poc" },
   { d: "24 Dec 2026", h: "15:30", t: "New battery for the POC: Xingto 40 Ah", x: "Radius 9.3 km instead of 7.0, €2,537 on Aruba, 9.2 kg. Shop figures: one battery is to be tested first.", tab: "poc" },
   { d: "23 Dec 2026", h: "20:15", t: "New POC: Santanero Uno, capsule version", x: "The drone stands on its own capsule; the floor rolls open at the customer and only the order stays. €2,547 on Aruba, 8.96 kg, 7.0 km. Build & manufacturing has the full shopping list, drawings, steps and landing pad; the garage shows it in 3D. N3c and P2 are kept as history.", tab: "poc", a: "poc-capsule" },
@@ -2810,8 +2811,8 @@ GOALS.push(
 function renderOverview2() {
   const P1 = BY.get(D.poc_best), V = D.v1_top3, s = sizing("poc"), y3 = s.yrs[2], o = MK2.fit.overall;
   const P2s = BY.get(D.poc_second || "P2") || P1;
-  $("ovAnswer").innerHTML = `Drones can carry <b>${f1(o["purch_fit_2.5"])}%</b> of what island households buy. The POC, <b>Santanero Uno</b> (capsule version, 24 Dec 2026), is 1.20 m square, hovers <b>41 min</b> with 2.0 kg (9.2 km radius in wind) and costs <b>€2,561</b> delivered on Aruba: built and test-flown in the Netherlands, shipped without battery, the battery sent straight to Aruba.`;
-  $("ovKpis").innerHTML = [[f1(o["purch_fit_2.5"]) + "%", "of purchases fit the drone"], [n0(MKT.sam_n), "SAM · businesses that could subscribe"], [eurM(s.sam.rec), "SAM · subscriptions / yr"], [eurM(y3.rec + y3.st), "SOM · year 3 revenue"], [eur(q.feP) + "/mo", "POC subscription (+" + eur(q.suP) + " startup)"], ["€2,561", "POC drone (Santanero Uno), landed"], [eur(Math.min(...V.map(d => d.cost.landed_strict))).replace("€", "€"), "cheapest V1 drone"]]
+  $("ovAnswer").innerHTML = `Drones can carry <b>${f1(o["purch_fit_2.5"])}%</b> of what island households buy. The POC, <b>Santanero Uno</b> (capsule version, 24 Dec 2026), is 1.20 m square, hovers <b>37 min</b> with 2.0 kg (8.3 km radius in wind) and costs <b>€2,512</b> delivered on Aruba: built and test-flown in the Netherlands, shipped without battery, the battery sent straight to Aruba.`;
+  $("ovKpis").innerHTML = [[f1(o["purch_fit_2.5"]) + "%", "of purchases fit the drone"], [n0(MKT.sam_n), "SAM · businesses that could subscribe"], [eurM(s.sam.rec), "SAM · subscriptions / yr"], [eurM(y3.rec + y3.st), "SOM · year 3 revenue"], [eur(q.feP) + "/mo", "POC subscription (+" + eur(q.suP) + " startup)"], ["€2,512", "POC drone (Santanero Uno), landed"], [eur(Math.min(...V.map(d => d.cost.landed_strict))).replace("€", "€"), "cheapest V1 drone"]]
     .map(([b, t], i) => `<div class="kpi${i === 5 ? " accent" : ""}"><b>${b}</b><span>${t}</span></div>`).join("");
   const steps = [["00", "Overview", "overview", "The chain from data to V1.", "5 SMART goals"], ["01", "Market", "market", "Products, fit, subscriptions, segments.", f1(o["purch_fit_2.5"]) + "% fit"], ["02", "Requirements", "requirements", "Spec sheet, hard €2,500 budget, traces.", "25 + budget"], ["03", "Concepts", "concepts", "Full rerun with real parts, no parachute rule.", n0(RR.n_concepts || 0) + " concepts"], ["04", "Sensitivity", "sensitivity", "Routes L1–L4, box, redundancy, parachute.", "4 routes"], ["05", "POC", "poc", NMS(P1) + " (POC) + " + (D.poc_second || "P2") + " with 3D, parts and ordering guides.", eur(P1.cost.landed_strict)], ["06", "Alternatives", "alternatives", "Autonomous and semi-autonomous POC variants.", "7 variants"], ["07", "V1", "v1", "Production drone, dock, subscription.", eur(Math.min(...V.map(d => d.cost.landed_strict))) + "+"]];
   $("flow").innerHTML = steps.map(st => `<button type="button" data-goto="${st[2]}"><span class="n">${st[0]}</span><h3>${st[1]}</h3><p>${st[3]}</p><span class="out">→ ${st[4]}</span></button>`).join("");

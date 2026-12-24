@@ -14,13 +14,13 @@
    "$122.90 each WITH propeller (the $99.90 choice has no propeller, read 23 Dec 2026); free express over $200; 5-8 working days guess"
   ],
   [
-   "Xingto semi-solid 6S 40 Ah, 888 Wh, 120 A (shop figures), 2770 g +-200, to be tested first",
+   "Xingto semi-solid 6S 36 Ah, 799 Wh, 108 A (shop figures), 2700 g +-200, to be tested first",
    "uavmodel",
-   412.8,
+   371.7,
    "BAT",
    "read",
-   "https://www.uavmodel.com/products/xingto-solid-state-drone-battery-6s-340wh-kg",
-   "$442, version ZXGT004-6S40AH, read 24 Dec 2026; worldwide shipping, ships in 7-15 working days"
+   "https://www.uavmodel.com/products/xingto-solid-state-drone-battery-6s-330wh-kg",
+   "$398, version ZXGT001-6S36AH, read 24 Dec 2026; 213 x 69 x 90 mm: same holder as the 40 Ah (92 high), which is the upgrade for about EUR 49 delivered"
   ],
   [
    "Flight controller MicoAir H743 V2",
@@ -249,9 +249,9 @@
  "kit": [
   [
    "Second battery, the same",
-   412.8,
+   371.7,
    "bat",
-   "https://www.uavmodel.com/products/xingto-solid-state-drone-battery-6s-340wh-kg"
+   "https://www.uavmodel.com/products/xingto-solid-state-drone-battery-6s-330wh-kg"
   ],
   [
    "1 charger HOTA S6 Ultra, fills two batteries at once (124.90 plus shipping)",
@@ -340,6 +340,15 @@
    "guess",
    "https://www.waveshare.com/usb-hub-hat-b.htm",
    "USD 7.99 at the maker"
+  ],
+  [
+   "Xingto semi-solid 6S 40 Ah, 888 Wh, 120 A (shop figures), 2770 g +-200, to be tested first",
+   "uavmodel",
+   412.8,
+   "BAT",
+   "read",
+   "https://www.uavmodel.com/products/xingto-solid-state-drone-battery-6s-340wh-kg",
+   "$442, version ZXGT004-6S40AH, read 24 Dec 2026; worldwide shipping, ships in 7-15 working days"
   ]
  ]
 }

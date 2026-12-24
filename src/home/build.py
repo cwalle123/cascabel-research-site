@@ -13,7 +13,7 @@ sections = [
     ("01", "design/", "Design research", "Market → drone design",
      "Which drone to fly, under the €2,500 cap.",
      ["Island market and requirements", "24,476 concepts compared", "POC pick and V1 top 3"],
-     [("€2,561", "Santanero Uno"), ("95.2%", "orders ≤ 2 kg")]),
+     [("€2,512", "Santanero Uno"), ("95.2%", "orders ≤ 2 kg")]),
     ("02", "build/", "Build &amp; manufacturing", "Parts → flying drone",
      "Everything to buy, build, test and send Santanero Uno.",
      ["Shopping list with links", "Drawings and 14 build steps", "Landing pad, tests, shipping"],
@@ -116,7 +116,7 @@ page = f'''<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name
   <div class="kicker"><span class="step-no">00</span><span class="label">Home · Santanero Uno · 23 Dec 2026</span></div>
   <h1>Cascabel drone: from research to first flight</h1>
   <p class="lede">Everything behind Cascabel's delivery drone for Aruba, Curaçao and Bonaire, in three sections: from island market data to a drone design, from a box of parts to a flying drone, a 3D garage to try your own build, and a site planner for real pharmacies and delivery missions.</p></div>
-  <div class="callout"><b>Answer in one line.</b> The POC is <b>Santanero Uno</b> (1.20 m, stands on its own capsule, sets the order down by itself; 2 kg of goods, 9.2 km radius in 29 km/h (8 m/s) wind, €2,561 delivered on Aruba, €61 over the limit; the battery still has to be tested). <b>Design research</b> explains why this drone; <b>Build &amp; manufacturing</b> explains how it gets built and tested; the <b>Drone garage</b> lets you try other parts.</div>
+  <div class="callout"><b>Answer in one line.</b> The POC is <b>Santanero Uno</b> (1.20 m, stands on its own capsule, sets the order down by itself; 2 kg of goods, 8.3 km radius in 29 km/h (8 m/s) wind, €2,512 delivered on Aruba, €12 over the limit; the battery still has to be tested). <b>Design research</b> explains why this drone; <b>Build &amp; manufacturing</b> explains how it gets built and tested; the <b>Drone garage</b> lets you try other parts.</div>
 </div>
 <section class="block"><div class="bh"><h2>Choose a section</h2><p>Each section has its own tabs and tutorial.</p></div>
 <div class="grid4">{cards}</div></section>
