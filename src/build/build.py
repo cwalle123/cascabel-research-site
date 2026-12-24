@@ -59,7 +59,7 @@ overview = f'''<div class="page" data-page="overview">
       f"{eur(P.TOTAL)} delivered on Aruba, {eur(P.TOTAL-2500)} over the limit; the battery's freight is the biggest guess. Order the first round today.")}
 {kpis([(a, b, c, a == "Radius") for a, b, c in P.SPECS])}
 {block("What it looks like", "Drawn from the CAD, bought parts at their real size.", '<div class="figs">' + fig("drone", "Ready to fly") + fig("exploded", "The main parts, pulled apart") + fig("floor", "The floor rolls up inside the side walls; left half open, right open") + fig("pad", "On its landing pad") + "</div>")}
-{block("Price on Aruba", "Drone only. The pad and the running kit are on their own tabs.", '<div class="card">' + table(["What", "Euro €"], [(a, eur(b)) for a, b in P.COST] + [("<b>Total</b>", f"<b>{eur(P.TOTAL)}</b>")]) + '<p class="sub note">Battery freight €200 gives €2,345; €400 gives €2,585. Everything on this page is calculated; nothing is built yet.</p></div>')}
+{block("Price on Aruba", "Drone only. The pad and the running kit are on their own tabs.", '<div class="card">' + table(["What", "Euro €"], [(a, eur(b)) for a, b in P.COST] + [("<b>Total</b>", f"<b>{eur(P.TOTAL)}</b>")]) + '<p class="sub note">Battery freight €200 gives €2,369; €400 gives €2,609. Everything on this page is calculated; nothing is built yet.</p></div>')}
 {block("Planning", "Counted from today. CJ is away from 25 December to 8 January.", '<div class="card">' + table(["When", "What", "Who"], P.DATES) + "</div>")}
 {block("The whole plan in one document", "Private to CJ until he shares it.", f'<p><a class="btn primary" href="https://claude.ai/artifact/Nk66tA4WJv4TBpbmbu9j3m">From buying to flying on Aruba</a></p>')}
 {block("Still open", "Answer these before the money is gone.", ul(P.OPEN))}
@@ -123,6 +123,7 @@ CSS = open(os.path.join(ROOT, "src/build/style.css"), encoding="utf-8").read()
 JS = open(os.path.join(ROOT, "src/build/app.js"), encoding="utf-8").read()
 VER = json.load(open(os.path.join(ROOT, "version.json"), encoding="utf-8"))
 WHATS_NEW = [
+    {"d": "24 Dec 2026", "h": "17:40", "t": "It lands by its camera", "x": "A wide camera now sits low behind the capsule and steers the landing: half within 0.18 m of the chosen spot instead of 1.5 m, calculated. It also moves aside for trees. €2,561."},
     {"d": "24 Dec 2026", "h": "15:30", "t": "New battery: Xingto 40 Ah", "x": "A third more energy for a little less money: radius 9.3 km, 41 minutes hover, €2,537. These are the shop's figures; our advice is to test one battery first. The 3D model and drawings show its real size.", "tab": "buy"},
     {"d": "23 Dec 2026", "h": "20:00", "t": "New page for the capsule version", "x": "Santanero Uno is now the capsule drone. This page has the shopping list with links, the drawings, 14 assembly steps, the landing pad, the tests and the shipping plan.", "tab": "overview"},
     {"d": "13 Dec 2026", "h": "14:50", "t": "One Update for every section", "x": "Update checks the whole site and refreshes all sections at once; What's new moved into the Update panel; Home is now far right.", "tab": "overview"},

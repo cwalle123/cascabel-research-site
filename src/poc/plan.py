@@ -1,10 +1,10 @@
 """Santanero Uno, capsule version (23 Dec 2026): everything the Build page and the build document say. Prices come from parts.json (copy of cascabel-engineering-team cheap/parts.json)."""
 import json, os
 J = json.load(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "parts.json"), encoding="utf-8"))
-SPECS = [("Weight with 2 kg", "9.2 kg", "7.2 kg without the order"), ("Size", "1.20 m", "square, with propellers; 0.46 m high"), ("Radius", "9.3 km", "out with 2 kg against 29 km/h (8 m/s) wind, home empty, 20 % left; 6.4 km on the worst numbers"),
+SPECS = [("Weight with 2 kg", "9.2 kg", "7.2 kg without the order"), ("Size", "1.20 m", "square, with propellers; 0.46 m high"), ("Radius", "9.2 km", "out with 2 kg against 29 km/h (8 m/s) wind, home empty, 20 % left; 6.3 km on the worst numbers"),
  ("Hover time", "41 min", "with 2 kg"), ("Lift at the customer", "1.95", "times its own weight for seconds; 1.60 on the worst numbers"), ("Order", "2 kg", "inside about 37 × 27 × 22 cm, the shop's own bag or box"), ("Battery", "888 Wh", "Xingto 6S 40 Ah semi-solid, one per flight, 2.77 kg; shop figures, to be tested first")]
-COST = [("Parts, tax included", 1400), ("Import into NL: duty, VAT, handling", 133), ("Delivery to NL", 45), ("Packing and small checks", 65), ("Parcel to Aruba, PostNL", 97), ("Battery freight to Aruba (guess)", 360), ("Aruba duty, tax and clearance", 437)]
-TOTAL = 2537
+COST = [("Parts, tax included", 1420), ("Import into NL: duty, VAT, handling", 133), ("Delivery to NL", 45), ("Packing and small checks", 65), ("Parcel to Aruba, PostNL", 97), ("Battery freight to Aruba (guess)", 360), ("Aruba duty, tax and clearance", 441)]
+TOTAL = 2561
 # order rounds: (title, when, why, [index in parts.json lines])
 G = [("1 · Today or 24 December", "These take longest, or can sell out. Battery: ask the price to Aruba first, order it after that.", ["tmotor", "uavmodel", "welectron", "galaxus"]),
      ("2 · Order now, sent from 4 January", "Rotorama is closed from 24 December to 3 January.", ["rotorama"]),
@@ -15,7 +15,7 @@ MADE = [("2 cross tubes", "alu tube 25 × 1.5", "553 mm; one 10 mm wire hole 62 
  ("2 rails", "alu tube 15 × 15 × 1", "663 mm", "saw", ""), ("2 hanger bars", "the ends of the same tubes", "292 mm", "saw", ""), ("4 corner posts", "alu angle 10 × 10 × 1", "262 mm", "saw", ""),
  ("16 clamp strips", "alu strip 20 × 2", "48 mm, 4.2 mm holes 30 mm × 38 mm apart per pair", "saw, drill", ""), ("2 cranks", "alu strip 20 × 2", "90 mm, hole to pin 77.5 mm", "saw, drill", ""), ("2 lift strips", "alu strip 20 × 2 and tube 10 × 10", "278 mm high together", "saw, drill", ""),
  ("Deck", "birch 3 mm", "430 × 164, slots and holes in the file", "laser", "deck_birch3.dxf"), ("2 floor tracks", "birch 2 mm and poplar 6 mm, glued", "the slot the floor slides in", "laser", "track_base_birch2.dxf track_rim_poplar6.dxf"), ("18 floor slats", "poplar 4 mm", "386 × 17.2 with tongues", "laser", "slat_poplar4_x18.dxf"), ("2 lift slots", "plywood 4 mm", "171 × 14", "laser", "yoke_ply4.dxf"),
- ("4 clamp blocks", "ASA", "the cross tube goes through", "3D print", "clamp_block.stl"), ("2 servo stands", "ASA", "", "3D print", "servo_stand.stl"), ("Plug holder and battery stop", "ASA", "", "3D print", "plug_holder.stl battery_stop.stl"),
+ ("4 clamp blocks", "ASA", "the cross tube goes through", "3D print", "clamp_block.stl"), ("2 servo stands", "ASA", "", "3D print", "servo_stand.stl"), ("Plug holder, battery stop and camera arm", "ASA", "", "3D print", "plug_holder.stl battery_stop.stl camera_arm.stl"),
  ("Walls, roof and door", "blue twin-wall plastic 3 mm", "7 pieces, cloud printed on", "printer cuts them", "sheet_side_wall.dxf sheet_inner_liner.dxf sheet_rear_wall.dxf sheet_roof.dxf sheet_door.dxf")]
 STEPS = [("Check and weigh every part", 1.5, "Weigh the motor units and the battery. Measure the 25 mm tube in the motor clamp. Turn both servos: they must reach 180 degrees.", "Weights within 5 % of the list."),
  ("Saw and drill the aluminium", 2, "Use the list of home-made parts. File every edge smooth where a wire passes.", "Both cross tubes and both rails equal within 0.5 mm."),
@@ -26,7 +26,7 @@ STEPS = [("Check and weigh every part", 1.5, "Weigh the motor units and the batt
  ("Frame", 2, "Rails on the hanger bars, cross tubes in the four clamps, deck on top. Check that the tubes are square: both diagonals 873 mm between motor centres.", "Diagonals equal within 2 mm."),
  ("Motor units", 2, "Pull the wires through the tube first. Push each unit 42 mm onto the tube, level it, tighten. Turning direction: front left and rear right the same, the other two opposite. No propellers yet.", "All four units level within 1 degree."),
  ("Power wiring", 3, "Motor wires along the rails to the power board. Battery plug (anti-spark, for 120 A) fixed at the front of the deck. Separate 6 V supply for the servos, and only through the feet switches.", "No short on the meter; first power through a 5 A fuse."),
- ("Electronics", 3, "Power board, flight controller on top of it, small computer, 4G stick, GPS on its mast, radio receiver, camera and height sensor looking down through the deck.", "Every board gets the right voltage."),
+ ("Electronics", 3, "Power board, flight controller on top of it, small computer, 4G stick, GPS on its mast, radio receiver, height sensor looking down through the deck. The wide camera goes low behind the capsule on its printed arm, lens down, 6 cm above the ground; its flat cable runs up the rear wall.", "Every board gets the right voltage."),
  ("Software", 6, "PX4 on the flight controller, quad X, motors 617 mm apart both ways. Motor signal 1100 to 1940 microseconds. Then the two propeller locks, the warning of 6 seconds and the floor commands. With the order inside, if the door or floor opens in flight: slow down, warn the pilot and land at the nearest safe spot. After the drop-off, if the floor does not shut: try twice, then fly home with a warning, and no new start until someone has checked it.", "Motors refuse to turn without a job, and without a go."),
  ("Bench tests, no propellers", 3, "Tests 1, 2 and 4 on the Test tab.", "All pass."),
  ("Propellers and first hover", 2, "Fit the propellers as the very last thing. Hover at 1 m, tied down, then free, without load.", "Calm hover for 5 minutes, motors under 80 °C."),

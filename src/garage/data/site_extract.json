@@ -57,7 +57,7 @@
 "capsule": true
 },
 "specs": {
-"mtow_kg_design": 9.21,
+"mtow_kg_design": 9.23,
 "mtow_kg_max": 9.71,
 "empty_kg_incl_box_battery": 7.21,
 "battery": "Xingto 6S 40 Ah semi-solid",
@@ -80,18 +80,18 @@
 },
 "cost": {
 "route": "Parts to NL, build and test in NL, drone by PostNL without battery, flight battery straight to Aruba",
-"landed_strict": 2537,
+"landed_strict": 2561,
 "breakdown": {
 "engine": {
-"parts": 1400,
+"parts": 1420,
 "nl_import": 133,
 "inbound": 45,
 "packing": 65,
 "parcel": 97,
 "battery_freight": 360,
-"aruba_duty": 437,
-"total": 2537,
-"margin": -37
+"aruba_duty": 441,
+"total": 2561,
+"margin": -61
 }
 }
 },
@@ -102,13 +102,13 @@
 "e20": 41,
 "e15": 44,
 "e054": 50,
-"r20": 9.3,
+"r20": 9.2,
 "r15": 9.7,
 "weak": false
 },
 "risks": [
-"Battery freight to Aruba is a guess (€360). €200 gives €2,345, €400 gives €2,585. Ask the shop before ordering.",
-"On the worst numbers: radius 6.4 km and lift 1.60 at the customer.",
+"Battery freight to Aruba is a guess (€360). €200 gives €2,369, €400 gives €2,609. Ask the shop before ordering.",
+"On the worst numbers: radius 6.3 km and lift 1.60 at the customer.",
 "The battery counts with its shop's figures; no independent test found. Test one first.",
 "The rolling floor is new: test it on the bench first (20 times with 2 kg, then with 4 kg).",
 "Hands go between the propellers for the battery. Both locks are software: plug in last, out first.",

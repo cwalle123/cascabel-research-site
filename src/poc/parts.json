@@ -59,13 +59,13 @@
    "in stock"
   ],
   [
-   "Height and flow sensor MicoAir MTF-01 (8 m, 5 m in full sun)",
+   "Height and flow sensor MicoAir MTF-01P (12 m, further in the sun)",
    "rotorama",
-   26.69,
+   31.59,
    "EU",
    "read",
-   "https://www.rotorama.com/product/micoair-mtf-01-optical-flow-a-range-sensor",
-   "in stock, 23 Dec"
+   "",
+   "same price as on the list of Dos"
   ],
   [
    "Anti-spark plug pair for 120 A (type to be chosen with the battery)",
@@ -95,13 +95,13 @@
    "stock not read; out of stock at three Dutch shops"
   ],
   [
-   "Down camera for the Pi Zero with cable, 32 GB card, USB adapter",
+   "Down camera, wide 120 degrees (IMX219), 30 cm cable, 32 GB card, USB adapter",
    "welectron",
-   26,
+   42,
    "EU",
    "guess",
-   "",
-   ""
+   "https://eu.robotshop.com/products/imx219-8mp-camera-module-raspberry-pi-5-mipi-csi-interface-120-fov",
+   "sum of camera, cable, card and adapter; the camera alone is about EUR 15 to 25 at several EU shops, 24 Dec"
   ],
   [
    "4G stick Huawei E3372-325",
